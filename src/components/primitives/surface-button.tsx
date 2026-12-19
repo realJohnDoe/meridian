@@ -9,7 +9,7 @@
  * - No default hover background (callers supply their own via className)
  * - Inherits shadcn's focus-visible ring and disabled states
  */
-import * as React from 'react'
+import type * as React from 'react'
 import { Button } from './button'
 import { cn } from '@/lib/cn'
 

@@ -21,7 +21,7 @@
  *                        used to hand-assemble from `Button variant="ghost"
  *                        size="icon"` plus a manual `rounded-full`).
  */
-import * as React from 'react'
+import type * as React from 'react'
 import { cn } from '@/lib/cn'
 
 interface IconButtonProps extends React.ComponentProps<'button'> {

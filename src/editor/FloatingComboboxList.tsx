@@ -1,4 +1,4 @@
-import * as React from 'react'
+import type * as React from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '@/lib/cn'
 import type { FloatingComboboxPlacement } from '@/hooks'
