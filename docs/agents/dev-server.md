@@ -9,8 +9,6 @@ http://localhost:5173/
 http://localhost:5173/entry/<vaultId>/<fileSlug>
 ```
 
-Only the GitHub Pages build is under `/meridian/` (`BASE_PATH=/meridian/`, set in `.github/workflows/build.yml`); `vite.config.ts` says which settings that build overrides.
-
 The `pnpm dev` server defaults to port 5173 but may bind to another port if that's taken.
 
 An entry lives at its own route, not a search param on the agenda. The URL

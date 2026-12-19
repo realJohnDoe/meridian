@@ -1,7 +1,6 @@
 import type { StorageBackend, RawFile, PermissionOutcome } from './backend'
 import type { VaultKind } from '@/vaultRef'
 import { icsToEntries, shortHash, type SkippedEvent, type SynthesizedEntry } from './ical/icsToEntries'
-import { WORKER_ORIGIN } from './workerOrigin'
 import { warn } from './notifications'
 import { setVaultSync } from '@/storeBridge'
 import { readVaultJSON, writeVaultJSON } from '@/lib/vaultStorage'
@@ -22,7 +21,7 @@ const MEMO_MS = 30_000
 
 /** A feed the browser cannot read directly goes through Meridian's Worker. */
 function proxyUrl(feedUrl: string): string {
-  return `${WORKER_ORIGIN}/ical?url=${encodeURIComponent(feedUrl)}`
+  return `/ical?url=${encodeURIComponent(feedUrl)}`
 }
 
 /** The Worker's JSON error body, when it sent one. */

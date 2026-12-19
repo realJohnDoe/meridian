@@ -26,7 +26,7 @@ vacation, and now nobody can move it.
 The second: I wanted tags to be real things. In Obsidian a tag is a label. I wanted a tag
 that can have its own description and its own tags.
 
-So I built [Meridian](https://realjohndoe.github.io/meridian/): a calendar, task manager,
+So I built [Meridian](https://meridian.realjohndoe.workers.dev/): a calendar, task manager,
 and notes app where every entry is a plain Markdown file.
 
 <figure class="post-figure post-figure--phone">
@@ -257,7 +257,7 @@ Same word, different project — this Meridian is the calendar app.
 
 If any of this sounds like the thing you've been assembling out of separate apps, try it:
 the whole app runs in your browser, with nothing to install and no account. The built-in
-[example vault](https://realjohndoe.github.io/meridian/) needs nothing at all; to keep
+[example vault](https://meridian.realjohndoe.workers.dev/) needs nothing at all; to keep
 your own data, you point Meridian at a GitHub repository, or at a local folder in a
 Chromium browser (Chrome or Edge on the desktop). Tell me what works and what
 doesn't — the best place for that is a
