@@ -10,8 +10,6 @@ import { flushActiveAutoSave } from '@/autoSaveFlushPort'
 import { flushPendingDelete, onNavigationResolved } from '@/occurrenceActions'
 import { onIdle } from '@/lib/idle'
 import { Toaster } from '@/components/ui/sonner'
-import { MovedNotice } from './-movedNotice'
-import { ReconnectVaults } from './-reconnectVaults'
 
 export const Route = createRootRoute({
   component: Root,
@@ -322,8 +320,6 @@ function Root() {
       <div id="app" className="flex flex-col">
         <Outlet />
       </div>
-      <MovedNotice />
-      <ReconnectVaults />
       <Toaster />
     </ThemeProvider>
   )
