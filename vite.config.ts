@@ -11,20 +11,7 @@ import { execSync } from 'child_process'
 import { createHash } from 'crypto'
 import type { Plugin } from 'vite'
 
-/**
- * Where the build will be served. The defaults are the `meridian` Worker, which
- * serves the app at `/` on an origin of its own and its endpoints same-origin
- * (empty `VITE_WORKER_ORIGIN`). The GitHub Pages build overrides all three —
- * see `.github/workflows/build.yml`.
- *
- * `BASE_PATH` is the one base path every URL below derives from, normalised to
- * a leading and trailing slash, as Vite's `base` requires.
- */
-const BASE_SEGMENT = (process.env.BASE_PATH ?? '/').replace(/^\/+|\/+$/g, '')
-const BASE_PATH = BASE_SEGMENT ? `/${BASE_SEGMENT}/` : '/'
-const BASE_NO_SLASH = BASE_PATH.slice(0, -1)
-const APP_ORIGIN = process.env.APP_ORIGIN ?? 'https://meridian.realjohndoe.workers.dev'
-const WORKER_ORIGIN = process.env.VITE_WORKER_ORIGIN ?? ''
+const APP_URL = 'https://meridian.realjohndoe.workers.dev/'
 
 /**
  * Short commit SHA, baked in at build time for the About section (settings/AboutSettings.tsx).
@@ -42,10 +29,9 @@ function getCommitSha(): string {
 }
 
 /**
- * Serves debug.html under the base path (e.g. /meridian/debug.html) in dev mode.
+ * Serves debug.html in dev mode.
  *
- * Why a custom plugin instead of Vite's built-in MPA mode: with a non-root base
- * the VitePWA plugin's transformIndexHtml hook intercepts all HTML requests and
+ * Why a custom plugin instead of Vite's built-in MPA mode: the VitePWA plugin's transformIndexHtml hook intercepts all HTML requests and
  * replaces the entry script with the main app's. We bypass that by injecting the
  * Vite HMR + React-refresh preamble manually and serving the file directly.
  */
@@ -56,7 +42,6 @@ function debugPagePlugin(): Plugin {
       server.middlewares.use(async (req, res, next) => {
         const url = req.url ?? ''
         if (
-          url === `${BASE_PATH}debug.html` || url === `${BASE_PATH}debug/` || url === `${BASE_NO_SLASH}/debug` ||
           url === '/debug.html' || url === '/debug/' || url === '/debug'
         ) {
           try {
@@ -65,20 +50,15 @@ function debugPagePlugin(): Plugin {
             // otherwise replace our entry script with the main app's script.
             let html = fs.readFileSync(resolve(import.meta.dirname, 'debug.html'), 'utf-8')
             const viteHead = [
-              `<script type="module" src="${BASE_PATH}@vite/client"></script>`,
+              `<script type="module" src="/@vite/client"></script>`,
               `<script type="module">`,
-              `  import RefreshRuntime from '${BASE_PATH}@react-refresh'`,
+              `  import RefreshRuntime from '/@react-refresh'`,
               `  RefreshRuntime.injectIntoGlobalHook(window)`,
               `  window.$RefreshReg$ = () => {}`,
               `  window.$RefreshSig$ = () => (type) => type`,
               `  window.__vite_plugin_react_preamble_installed__ = true`,
               `</script>`,
             ].join('\n')
-            // Add base prefix to the entry script path
-            html = html.replace(
-              'src="/src/debug/main.tsx"',
-              `src="${BASE_PATH}src/debug/main.tsx"`,
-            )
             html = html.replace('</head>', `${viteHead}\n  </head>`)
             res.setHeader('Content-Type', 'text/html; charset=utf-8')
             res.end(html)
@@ -94,7 +74,7 @@ function debugPagePlugin(): Plugin {
 }
 
 /**
- * Injects a strict Content-Security-Policy <meta> tag into the built index.html.
+ * Writes the strict Content-Security-Policy and hardening headers as a Cloudflare `_headers` file.
  *
  * Build-only (`apply: 'build'`): Vite's dev server injects CSS via inline
  * <style> tags for HMR, which `style-src` blocks with no way to relax just
@@ -106,14 +86,7 @@ function debugPagePlugin(): Plugin {
  * per-render, so a static hash/nonce allowlist isn't viable. `script-src`
  * stays strict since that's what actually gates arbitrary code execution
  * (and therefore token exfiltration); CSS-only injection isn't a viable
- * channel to read IndexedDB and make network requests. `<meta>` CSP
- * delivery doesn't support frame-ancestors, report-uri, or sandbox —
- * omitted rather than silently ignored.
- *
- * The Worker build (base `/`) also writes a Cloudflare `_headers` file, so the
- * same policy ships as a real header there, plus `frame-ancestors 'none'` and
- * the other hardening headers. The GitHub Pages build ignores `_headers`, so
- * it is not emitted for it.
+ * channel to read IndexedDB and make network requests.
  */
 function cspPlugin(): Plugin {
   const csp = (scriptHashes: string[]) => [
@@ -125,7 +98,7 @@ function cspPlugin(): Plugin {
     // codeload.github.com: the repo-archive (zipball) endpoint on api.github.com
     // 302-redirects here, and CSP is enforced against the redirected URL too — so
     // fetching a vault as an archive needs this host explicitly allowed.
-    `connect-src 'self' https://api.github.com https://codeload.github.com ${WORKER_ORIGIN}`.trim(),
+    `connect-src 'self' https://api.github.com https://codeload.github.com`,
     "manifest-src 'self'",
     "object-src 'none'",
     "base-uri 'none'",
@@ -136,7 +109,6 @@ function cspPlugin(): Plugin {
     name: 'inject-csp',
     apply: 'build',
     closeBundle() {
-      if (BASE_PATH !== '/') return
       const headers = [
         `Content-Security-Policy: ${csp(hashes)}; frame-ancestors 'none'`,
         'Cross-Origin-Opener-Policy: same-origin',
@@ -151,45 +123,19 @@ function cspPlugin(): Plugin {
       hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
         m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`,
       )
-      return html.replace(
-        '<meta charset="UTF-8" />',
-        `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${csp(hashes)}">`,
-      )
     },
   }
 }
 
-/**
- * Copies the built index.html to 404.html — the standard GitHub Pages
- * SPA-fallback trick. Unused on the Worker, which has a real SPA fallback
- * (`worker/wrangler.toml`). GitHub Pages does no server-side rewrites, so a fresh
- * top-level navigation to any client-only route (e.g. GitHub's OAuth redirect
- * landing on /meridian/auth/callback) hits the static file server directly and
- * 404s before our JS ever loads. Serving the same app shell for 404s means the
- * URL bar still shows the real path, and TanStack Router picks up routing
- * from there once the app boots.
- */
-function spaFallbackPlugin(): Plugin {
-  return {
-    name: 'spa-404-fallback',
-    apply: 'build',
-    closeBundle() {
-      const outDir = resolve(import.meta.dirname, 'dist')
-      fs.copyFileSync(resolve(outDir, 'index.html'), resolve(outDir, '404.html'))
-    },
-  }
-}
-
-/** Fills index.html's absolute social-card URLs from the base path. */
+/** Fills index.html's absolute social-card URLs. */
 function socialUrlPlugin(): Plugin {
   return {
     name: 'social-urls',
-    transformIndexHtml: html => html.replaceAll('%APP_URL%', `${APP_ORIGIN}${BASE_PATH}`),
+    transformIndexHtml: html => html.replaceAll('%APP_URL%', APP_URL),
   }
 }
 
 export default defineConfig({
-  base: BASE_PATH,
   define: {
     __APP_VERSION__: JSON.stringify(getCommitSha()),
   },
@@ -212,7 +158,7 @@ export default defineConfig({
         // Without this, the NavigationRoute catches all navigations and serves
         // the main app instead of the debug page.
         navigateFallback: 'index.html',
-        navigateFallbackDenylist: [new RegExp(`^${BASE_NO_SLASH}/debug(\\.html)?$`)],
+        navigateFallbackDenylist: [/^\/debug(\.html)?$/],
       },
       manifest: {
         name: 'Meridian',
@@ -241,7 +187,7 @@ export default defineConfig({
         // Splash-screen background only — not the status bar.
         background_color: '#011227',
         display: 'standalone',
-        start_url: BASE_PATH,
+        start_url: '/',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
@@ -255,7 +201,6 @@ export default defineConfig({
         ],
       },
     }),
-    spaFallbackPlugin(),
   ],
   resolve: {
     alias: [

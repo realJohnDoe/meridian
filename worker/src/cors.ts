@@ -1,6 +1,6 @@
 // The one browser origin allowed to read cross-origin responses from this
-// Worker: `env.ALLOWED_ORIGIN`, set per deployment in `wrangler.toml` — the
-// Worker's own origin for `meridian`, the GitHub Pages origin for `legacy`.
+// Worker: `env.ALLOWED_ORIGIN`, set in `wrangler.toml` to the
+// Worker's own origin.
 //
 // For `/oauth/token`, a request from another origin still *executes* — that
 // endpoint has no ambient session or cookie to protect, since a caller must

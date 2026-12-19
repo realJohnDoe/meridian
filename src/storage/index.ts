@@ -36,4 +36,3 @@ export type { OAuthTokens, InstalledRepo, ReusableGitHubSession } from './github
 
 export type { VaultRef } from '@/vaultRef'
 
-export { encodeHandoff, parseHandoff, isHandoffPresent, savePendingGitHub, takePendingGitHub } from './vaultHandoff'

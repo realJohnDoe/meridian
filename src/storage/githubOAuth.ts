@@ -1,6 +1,5 @@
 import { tokenLoad, refreshTokenLoad, tokenExpiryLoad, credentialsSave } from './cache/credentials'
 import { TransientSyncError } from './conflictError'
-import { WORKER_ORIGIN } from './workerOrigin'
 import { journal } from './syncJournal'
 import { notifyError } from './notifications'
 
@@ -160,7 +159,7 @@ function isUnwellStatus(status: number): boolean {
 async function exchangeForTokens(body: Record<string, string>): Promise<OAuthTokens> {
   let res: Response
   try {
-    res = await fetch(`${WORKER_ORIGIN}/oauth/token`, {
+    res = await fetch('/oauth/token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams(body).toString(),
@@ -204,7 +203,7 @@ async function exchangeForTokens(body: Record<string, string>): Promise<OAuthTok
  */
 export async function revokeGitHubToken(accessToken: string): Promise<void> {
   try {
-    const res = await fetch(`${WORKER_ORIGIN}/oauth/revoke`, {
+    const res = await fetch('/oauth/revoke', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ access_token: accessToken }).toString(),

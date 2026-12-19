@@ -3,9 +3,6 @@ name: Build & Test
 on:
   workflow_call:
 
-# Only contents: read needed here — upload-pages-artifact is just a
-# compressed upload-artifact; deploy-pages (which needs pages: write
-# and id-token: write) lives in the deploy workflow, not here.
 permissions:
   contents: read
 
@@ -17,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
@@ -29,10 +26,6 @@ jobs:
       # writes worker/worker-configuration.d.ts (gitignored, from wrangler.toml) via
       # the worker's pretypecheck; without it Request/Response/Env resolve to `any`.
       - run: pnpm run build
-      # That build is the `meridian` Worker's, under the root base; the Pages
-      # build below is under /meridian/. A path that only works under one base
-      # fails here instead of breaking one deployment silently.
-      - run: "! grep -rIl '/meridian/' dist --include='*.html' --include='*.js' --include='*.webmanifest'"
       # Also runs `lint:deps` (dependency-cruiser), which needs the same
       # generated routeTree.gen.ts the type-aware rules do — it is part of the
       # module graph. ESLint enforces the per-file import boundaries; this is
@@ -40,13 +33,6 @@ jobs:
       - run: pnpm run lint
       - run: pnpm run test:coverage
       - run: pnpm run knip
-      # The GitHub Pages site is retired (#1343): it serves only the teardown
-      # page that signs the old origin out and removes its data, using the
-      # `legacy` Worker for the revokes (see src/teardown/).
-      - run: pnpm exec vite build --config vite.teardown.config.ts
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: dist-teardown
 
   e2e:
     runs-on: ubuntu-latest
@@ -55,7 +41,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm

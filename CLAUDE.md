@@ -48,7 +48,7 @@ Before creating, labelling or ordering an issue, or opening a PR, follow the wor
 
 ## Dev server base path
 
-The app is served at `/` (only the GitHub Pages build is under `/meridian/`). Before driving the dev server or a browser (preview tools, Playwright, surveys), read `docs/agents/dev-server.md` for URLs, entry routes and preview-tool gotchas.
+The app is served at `/`. Before driving the dev server or a browser (preview tools, Playwright, surveys), read `docs/agents/dev-server.md` for URLs, entry routes and preview-tool gotchas.
 
 ## Build verification
 
