@@ -57,7 +57,6 @@
     "@tanstack/router-plugin": "^1.170.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
-    "@types/babel__core": "^7.20.5",
     "@types/culori": "^4.0.1",
     "@types/node": "^26.6.12",
     "@types/pngjs": "^6.0.5",
