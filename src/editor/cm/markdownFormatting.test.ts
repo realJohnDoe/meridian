@@ -345,7 +345,7 @@ describe('markdownLanguage keymap', () => {
     view.dispatch({ selection: { anchor: view.state.doc.length } })
     const handled = runScopeHandlers(
       view,
-      new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13 }),
+      new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter' }),
       'editor',
     )
     expect(handled).toBe(true)

@@ -466,6 +466,12 @@ export default [
     ignores: ['src/components/ui/**', 'src/debug/**', 'src/**/*.test.ts'],
     rules: { 'no-restricted-syntax': ['error', ...NO_COLOR_ARITHMETIC, ...NO_FILL_AS_TEXT] },
   },
+  // shadcn writes `import * as React from "react"` even where React is only
+  // used for types; keep the components/ui/ mirror byte-identical to upstream.
+  {
+    files: ['src/components/ui/**'],
+    rules: { '@typescript-eslint/consistent-type-imports': 'off' },
+  },
 
   // Within a module, relative imports into its own subdirectories (e.g.
   // editor/ importing './dialogs/RepeatDialog') are ordinary internal
