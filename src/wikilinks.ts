@@ -80,8 +80,8 @@ export function resolveWikilink(ref: string, roots: Roots, vaultId: string): Ent
 /**
  * Build an O(1) reverse lookup for `resolveWikilink`, partitioned by vault:
  * vaultId → (lowercased fileSlug|title → EntryKey). Encodes the same resolution
- * order — fileSlug wins over title, case-insensitive, first title wins on
- * duplicate titles — so
+ * order — fileSlug wins over title, case-insensitive, first in iteration wins
+ * among duplicate titles or slugs differing only in case — so
  * `buildResolveIndex(roots).get(vaultId)?.get(ref.toLowerCase())` equals
  * `resolveWikilink(ref, roots, vaultId)`. Callers that resolve many refs against
  * one `roots` build this once instead of paying `resolveWikilink`'s two linear
@@ -99,12 +99,13 @@ export function buildResolveIndex(roots: Roots): Map<string, Map<string, EntryKe
   }
   // Titles first (first-in-iteration wins), then fileSlugs overwrite so a fileSlug match
   // always beats a title alias — matching resolveWikilink's fileSlug-before-title order.
+  // The fileSlug pass runs in reverse, so the first in iteration is written last and wins.
   for (const [key, meta] of roots) {
     const m = forVault(meta.vaultId)
     const titleKey = meta.title.toLowerCase()
     if (!m.has(titleKey)) m.set(titleKey, key)
   }
-  for (const [key, meta] of roots) {
+  for (const [key, meta] of [...roots].reverse()) {
     forVault(meta.vaultId).set(meta.fileSlug.toLowerCase(), key)
   }
   return index

@@ -15,7 +15,7 @@ import { dayBefore } from './dateUtils'
 import { stableOccId, ruleStartDate, seriesHasDay } from './expansion'
 import { followDate, repeatUntil } from './repeat'
 import { deepEqual } from './fieldRegistry'
-import { resolveWikilink, parseWikilinks, unwrapRef } from '../wikilinks'
+import { resolveWikilink, buildResolveIndex, parseWikilinks, unwrapRef } from '../wikilinks'
 
 export interface StoreData {
   /**
@@ -50,6 +50,15 @@ function rootsView(entries: Entries): Roots {
   const roots: Roots = new Map()
   for (const [key, entry] of entries) roots.set(key, entry.root)
   return roots
+}
+
+/**
+ * `resolveWikilink` for stored items, for loops over every file: indexed once
+ * up front instead of scanning all of `roots` per item.
+ */
+function itemResolver(roots: Roots): (raw: string, vaultId: string) => EntryKey | undefined {
+  const index = buildResolveIndex(roots)
+  return (raw, vaultId) => index.get(vaultId)?.get(unwrapRef(raw).toLowerCase())
 }
 
 /**
@@ -1276,15 +1285,13 @@ export function deleteByEntryKey(
   data: StoreData,
   entryKey: EntryKey,
 ): { data: StoreData; affectedKeys: EntryKey[] } {
-  const roots = rootsView(data.entries)
+  const resolve = itemResolver(rootsView(data.entries))
   const next = new Map(data.entries)
   const affectedKeys: EntryKey[] = []
   for (const [key, entry] of next) {
     if (key === entryKey) continue
     const meta = entry.root
-    const filtered = meta.items.filter(
-      raw => resolveWikilink(unwrapRef(raw), roots, meta.vaultId) !== entryKey,
-    )
+    const filtered = meta.items.filter(raw => resolve(raw, meta.vaultId) !== entryKey)
     if (filtered.length !== meta.items.length) {
       next.set(key, { ...entry, root: { ...meta, items: filtered } })
       affectedKeys.push(key)
@@ -1389,10 +1396,11 @@ export function moveLinkBreakage(
 ): LinkBreakage {
   const roots = rootsView(data.entries)
   const fromVaultId = parseEntryKey(fromKey).vaultId
+  const resolve = itemResolver(roots)
   const inbound: EntryKey[] = []
   for (const [key, meta] of roots) {
     if (key === fromKey) continue
-    if (meta.items.some(raw => resolveWikilink(unwrapRef(raw), roots, meta.vaultId) === fromKey)) {
+    if (meta.items.some(raw => resolve(raw, meta.vaultId) === fromKey)) {
       inbound.push(key)
     }
   }
