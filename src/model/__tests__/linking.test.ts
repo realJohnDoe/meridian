@@ -3,7 +3,7 @@ import { addDays, addYears, subMonths } from 'date-fns'
 import { parseToStoreItems } from '@/model/storeItems'
 import { resolveWikilink, buildResolveIndex, unwrapRef } from '@/wikilinks'
 import { fileEntries, buildBacklinkIndex, updateFileOccurrenceMap, fileOccurrenceMap } from '@/fileOccurrence'
-import { toggleDone } from '@/model/storeOps'
+import { toggleDone, deleteByEntryKey } from '@/model/storeOps'
 import type { StoreItem, Roots, Occurrence, Entries, Entry } from '@/types'
 import type { StoreData } from '@/model'
 import { firstOccurrenceFrom, expandRange, fmtISO } from '@/model'
@@ -284,6 +284,62 @@ describe('buildResolveIndex', () => {
     for (const ref of refs) {
       expect(index.get(TEST_VAULT)?.get(ref.toLowerCase())).toBe(resolveWikilink(ref, roots, TEST_VAULT))
     }
+  })
+
+  it('agrees with resolveWikilink on slugs differing only in case', () => {
+    const { roots } = makeFlat([
+      { slug: 'Foo', yaml: ALPHA_YAML },
+      { slug: 'foo', yaml: BETA_YAML  },
+    ])
+    const index = buildResolveIndex(roots)
+    for (const ref of ['Foo', 'foo', 'FOO']) {
+      expect(index.get(TEST_VAULT)?.get(ref.toLowerCase())).toBe(resolveWikilink(ref, roots, TEST_VAULT))
+    }
+  })
+})
+
+// ── deleteByEntryKey ─────────────────────────────────────────────────────────
+
+describe('deleteByEntryKey link cleanup', () => {
+  const HUB_YAML = `---
+title: Hub
+items:
+  - "[[target]]"
+  - "[[Target Title]]"
+  - "[[Foo]]"
+  - "[[foo]]"
+  - "[ ] plain text"
+  - "milk"
+---
+`
+  const data = makeStore([
+    { slug: 'hub',    yaml: HUB_YAML },
+    { slug: 'target', yaml: '---\ntitle: Target Title\n---\n' },
+    { slug: 'Foo',    yaml: ALPHA_YAML },
+    { slug: 'foo',    yaml: BETA_YAML },
+  ])
+  for (const [slug, yaml] of [['hub', HUB_YAML], ['target', ALPHA_YAML]] as const) {
+    data.entries.set(entryKey('other', slug), parseToStoreItems(`${slug}.md`, yaml, 'other'))
+  }
+
+  it.each(['target', 'Foo', 'foo'])('matches a per-item resolveWikilink filter when deleting %s', slug => {
+    const deleted = keyOf(slug)
+    const roots = rootsIn(data)
+    const expected = new Map(data.entries)
+    const expectedKeys: EntryKey[] = []
+    expected.delete(deleted)
+    for (const [key, entry] of expected) {
+      const items = entry.root.items.filter(
+        raw => resolveWikilink(unwrapRef(raw), roots, entry.root.vaultId) !== deleted,
+      )
+      if (items.length === entry.root.items.length) continue
+      expected.set(key, { ...entry, root: { ...entry.root, items } })
+      expectedKeys.push(key)
+    }
+
+    const result = deleteByEntryKey(data, deleted)
+    expect(result.data.entries).toEqual(expected)
+    expect(result.affectedKeys).toEqual(expectedKeys)
   })
 })
 
