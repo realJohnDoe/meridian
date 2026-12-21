@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 
 /**
  * Keeps a row rendered, in the place it already occupied, after the data it
@@ -26,9 +26,10 @@ interface LeavingRow<T, K> {
 export function useLeavingRows<T, K>(current: readonly T[], keyOf: (item: T) => K) {
   const [leaving, setLeaving] = useState<{ item: T; key: K; at: number }[]>([])
 
-  const endLeave = (key: K) => {
+  // Stable, so passing it to a memoised row doesn't defeat the memo.
+  const endLeave = useCallback((key: K) => {
     setLeaving(prev => prev.filter(l => l.key !== key))
-  }
+  }, [])
 
   // A row that is still in `current` is dropped from there rather than from the
   // retained set: rendering both copies would put the same key on screen twice,

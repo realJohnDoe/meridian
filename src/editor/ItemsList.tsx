@@ -1,23 +1,21 @@
-import { useState, useDeferredValue, type ReactNode } from 'react'
-import { X, ChevronDown } from 'lucide-react'
+import { useState, useDeferredValue, useRef, useLayoutEffect, useCallback, type ReactNode } from 'react'
+import { ChevronDown } from 'lucide-react'
 import type { Occurrence, Roots } from '@/types'
 import type { EntryKey } from '@/fileIO'
-import { parseItemEntry, itemKeys, serializeTaskEntry } from './items'
+import { parseItemEntry, itemKeys, serializeTaskEntry, type ItemEntry } from './items'
 import { fileOccurrenceMap } from '@/fileOccurrence'
 import { useStore } from '@/store'
 import { resolveWikilink } from '@/wikilinks'
-import { OccurrenceCard, TagChip, FlipList } from '@/components'
-import MarkdownTaskCard from './MarkdownTaskCard'
+import { FlipList } from '@/components'
+import { ItemRow, ROW_GAP, type RowAction } from './ItemRow'
 import { isDimmed, priorityRank, occSortKey, compareSortKeys } from '@/calendar'
 import type { SortKey } from '@/calendar'
 import { occKind } from '@/occView'
-import { IconButton } from '@/components/primitives/icon-button'
 import { Collapsible, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { CollapsibleBody } from '@/components/primitives/collapsible-body'
 import { ItemsPicker } from './ItemsPicker'
 import { reopenOcc } from '@/occurrenceActions'
 import { useFileOccurrenceMap, useLeavingRows } from '@/hooks'
-import { CollapseRow } from '@/components/primitives/collapse-row'
 
 interface Props {
   items:           string[]
@@ -31,19 +29,9 @@ interface Props {
   onToggleDone?:   (occ: Occurrence) => void
 }
 
-/**
- * The gap between item rows. A plain `gap-1.5` class would do for layout, but
- * a collapsing row has to cancel exactly this much bottom margin on its way out
- * (see CollapseRow), so the value is named once and passed to both rather than
- * written as a utility class here and a matching number there.
- */
-const ROW_GAP = '0.375rem'
-
-// `idx` is where the entry sits in `items` — what every mutation below writes
-// through. `key` is the row's identity (see itemKeys): the two are deliberately
-// separate, because a removal renumbers every later `idx` while leaving each
-// row's `key` alone.
-type ParsedEntry = ReturnType<typeof parseItemEntry> & { idx: number; key: string }
+// `key` is the row's identity (see itemKeys), and what every mutation below
+// finds the entry by: an index would go stale as soon as an earlier item left.
+type ParsedEntry = ItemEntry & { key: string }
 type Row = { entry: ParsedEntry; occ: Occurrence | undefined }
 
 // Reuses sortOccs' own rule (type, then priority, then time, then title —
@@ -77,15 +65,12 @@ export function rowSortKey({ entry, occ }: Row, now: Date): SortKey {
 }
 
 export default function ItemsList({ items, onChange, roots, currentKey, vaultId, onPromote, onOpenWikilink, onToggleDone }: Props) {
-  const [editingIdx,  setEditingIdx]  = useState<number | null>(null)
-  const [editText,    setEditText]    = useState('')
-
   const occBySlug = useFileOccurrenceMap()
   const backlinks = useStore(s => s.backlinks)
 
   const parsed = items.map(parseItemEntry)
   const keys = itemKeys(parsed)
-  const entries: ParsedEntry[] = parsed.map((entry, idx) => ({ ...entry, idx, key: keys[idx]! }))
+  const entries: ParsedEntry[] = parsed.map((entry, idx) => ({ ...entry, key: keys[idx]! }))
 
   // Files already linked from this entry have no business appearing in "Link
   // file" again — a wikilink's stored ref is always the bare fileSlug (see
@@ -103,14 +88,6 @@ export default function ItemsList({ items, onChange, roots, currentKey, vaultId,
     decorated.sort((a, b) => compareSortKeys(a.key, b.key))
     return decorated.map(d => d.row)
   })()
-
-  const toggleTask = (idx: number, text: string, done: boolean, row?: Row) => {
-    // Animate out of whichever section it's leaving; commit immediately (optimistic)
-    if (row != null) leave(row)
-    const next = [...items]
-    next[idx] = serializeTaskEntry(text, !done)
-    onChange(next)
-  }
 
   const addTask = (text: string) => {
     const t = text.trim()
@@ -133,36 +110,6 @@ export default function ItemsList({ items, onChange, roots, currentKey, vaultId,
     }
   }
 
-  // Animate out, exactly as ticking a row done does — a removal is the same
-  // shape of change, so it reads the same way instead of snapping out.
-  const remove = (row: Row) => {
-    leave(row)
-    onChange(items.filter((_, i) => i !== row.entry.idx))
-  }
-
-  function startEdit(idx: number, text: string) {
-    setEditingIdx(idx)
-    setEditText(text)
-  }
-
-  function commitEdit(idx: number, done: boolean) {
-    const t = editText.trim()
-    if (t) {
-      const next = [...items]
-      next[idx] = serializeTaskEntry(t, done)
-      onChange(next)
-    }
-    setEditingIdx(null)
-  }
-
-  function promote(idx: number, text: string, done: boolean) {
-    const fileSlug = onPromote(text, done)
-    if (!fileSlug) return
-    const next = [...items]
-    next[idx] = `[[${fileSlug}]]`
-    onChange(next)
-  }
-
   const isDoneRow = ({ entry, occ }: Row) => {
     if (entry.kind === 'link') return !!occ && isDimmed(occ)
     return entry.done
@@ -179,122 +126,96 @@ export default function ItemsList({ items, onChange, roots, currentKey, vaultId,
   const doneList   = useLeavingRows(doneRows,   row => row.entry.key)
   const leave = (row: Row) => (isDoneRow(row) ? doneList : activeList).beginLeave(row)
 
-  const redoItem = (row: Row) => {
-    const { entry, occ } = row
-    if (entry.kind === 'task') {
-      toggleTask(entry.idx, entry.text, entry.done, row)
-    } else if (occ) {
-      reopenOcc(occ)
+  // The newest list, which may be ahead of the `items` prop: `commit` advances
+  // it at once, so a second action landing before the first one's render still
+  // builds on it instead of undoing it.
+  const itemsRef = useRef(items)
+  const commit = (next: string[]) => {
+    itemsRef.current = next
+    onChange(next)
+  }
+
+  const runAction = (key: string, action: RowAction) => {
+    const row = sortedRows.find(r => r.entry.key === key)
+    const current = itemsRef.current
+    const parsedNow = current.map(parseItemEntry)
+    const idx = itemKeys(parsedNow).indexOf(key)
+    const entry = parsedNow[idx]
+    if (!row || !entry) return
+    const replace = (raw: string) => commit(current.map((it, i) => (i === idx ? raw : it)))
+
+    if (action.type === 'remove') {
+      // Animate out, exactly as ticking a row done does — a removal is the same
+      // shape of change, so it reads the same way instead of snapping out.
+      leave(row)
+      commit(current.filter((_, i) => i !== idx))
+    } else if (entry.kind === 'task') {
+      if (action.type === 'toggle') {
+        // Animate out of whichever section it's leaving; commit immediately (optimistic)
+        leave(row)
+        replace(serializeTaskEntry(entry.text, !entry.done))
+      } else if (action.type === 'edit') {
+        replace(serializeTaskEntry(action.text, entry.done))
+      } else if (action.type === 'promote') {
+        const fileSlug = onPromote(entry.text, entry.done)
+        if (fileSlug) replace(`[[${fileSlug}]]`)
+      }
+    } else if (row.occ) {
+      const { occ } = row
+      if (action.type === 'open') {
+        onOpenWikilink?.(occ.metadata.fileSlug)
+      } else if (action.type === 'toggle') {
+        onToggleDone?.(occ)
+        // A wikilink row represents a *file*, not one occurrence — for
+        // a recurring series, checking off today's occurrence doesn't
+        // empty the row, it re-resolves to the series' next open one
+        // (see fileOccurrenceMap's resolveOneKey). Animating an exit
+        // in that case would fade a stale copy over a row that's
+        // still there, just showing a different date. Only animate
+        // when the file's representative occurrence actually changed
+        // section — read post-toggle via the store directly, since the
+        // occBySlug this render closed over is the pre-toggle value.
+        const fresh = fileOccurrenceMap(useStore.getState().entries, roots).get(occ.entryKey)
+        if (!fresh || isDimmed(fresh) !== isDoneRow(row)) leave(row)
+      }
     }
   }
 
-  function renderRowContent(row: Row) {
-    const { entry, occ } = row
-    const { idx } = entry
+  // The rows get one callback that never changes identity, so a tick leaves the
+  // props of the rows it didn't touch equal (see ItemRow). It reaches the
+  // latest render's `runAction` through a ref, so it can't act on an old list.
+  const runActionRef = useRef(runAction)
+  useLayoutEffect(() => { itemsRef.current = items; runActionRef.current = runAction })
+  const onAction = useCallback((key: string, action: RowAction) => runActionRef.current(key, action), [])
 
-    if (entry.kind === 'link') {
-      const listedOn = occ
-        ? (backlinks.get(occ.entryKey) ?? [])
-            .filter(key => key !== currentKey)
-            .map(key => roots.get(key)?.title ?? key)
-        : []
-      return (
-        <>
-          <div className="flex-1 min-w-0">
-            {occ ? (
-              <OccurrenceCard
-                occ={occ}
-                leadingIcon="both"
-                showTime="badge"
-                showDate
-                showTagsParticipants
-                listedOn={listedOn}
-                onOpen={() => onOpenWikilink?.(occ.metadata.fileSlug)}
-                onToggleDone={() => {
-                  onToggleDone?.(occ)
-                  // A wikilink row represents a *file*, not one occurrence — for
-                  // a recurring series, checking off today's occurrence doesn't
-                  // empty the row, it re-resolves to the series' next open one
-                  // (see fileOccurrenceMap's resolveOneKey). Animating an exit
-                  // in that case would fade a stale copy over a row that's
-                  // still there, just showing a different date. Only animate
-                  // when the file's representative occurrence actually changed
-                  // section — read post-toggle via the store directly, since the
-                  // occBySlug this render closed over is the pre-toggle value.
-                  const fresh = fileOccurrenceMap(useStore.getState().entries, roots).get(occ.entryKey)
-                  if (!fresh || isDimmed(fresh) !== isDoneRow(row)) leave(row)
-                }}
-                animate={false}
-              />
-            ) : (
-              <TagChip label={entry.ref} isTopic className="opacity-50 line-through" />
-            )}
-          </div>
-          <IconButton
-            label="Remove"
-            className="mt-2.5 p-1 text-muted-foreground hover:text-foreground"
-            onClick={() => remove(row)}
-          >
-            <X size={13} />
-          </IconButton>
-        </>
-      )
-    }
-
-    const { text, done } = entry
-    const isEditing = editingIdx === idx
-    return (
-      <>
-        <div className="flex-1 min-w-0">
-          <MarkdownTaskCard
-            text={text}
-            done={done}
-            onToggle={() => toggleTask(idx, text, done, row)}
-            onPromote={() => promote(idx, text, done)}
-            onClickText={isEditing ? undefined : () => startEdit(idx, text)}
-            editValue={isEditing ? editText : undefined}
-            onEditChange={setEditText}
-            onEditCommit={() => commitEdit(idx, done)}
-            onEditCancel={() => setEditingIdx(null)}
-          />
-        </div>
-        <IconButton
-          label="Remove"
-          className="mt-2.5 p-1 text-muted-foreground hover:text-foreground"
-          onClick={() => remove(row)}
-        >
-          <X size={13} />
-        </IconButton>
-      </>
-    )
+  const redoItem = ({ entry, occ }: Row) => {
+    if (entry.kind === 'task') runAction(entry.key, { type: 'toggle' })
+    else if (occ) reopenOcc(occ)
   }
 
-  // `leaving` rows keep their key and their place, so React reuses the element
-  // already on screen and the collapse has a height to transition *from*.
-  // A leaving row also drops its `data-item-key`, which takes it out of the
-  // FlipList's diff: it is being animated by CSS, not glided.
-  function renderRow(row: Row, leaving: boolean, endLeave: (key: string) => void) {
-    const { key } = row.entry
-    return (
-      <CollapseRow
-        key={key}
-        {...(leaving ? {} : { 'data-item-key': key })}
-        collapsed={leaving}
-        onCollapsed={() => endLeave(key)}
-        gap={ROW_GAP}
-      >
-        <div className="flex items-start gap-1">
-          {renderRowContent(row)}
-        </div>
-      </CollapseRow>
-    )
-  }
+  const listedOn = (occ: Occurrence) =>
+    (backlinks.get(occ.entryKey) ?? [])
+      .filter(key => key !== currentKey)
+      .map(key => roots.get(key)?.title ?? key)
 
   function renderSection({ rows, endLeave, anyLeaving }: typeof activeList) {
     return (
       <FlipList items={rows} itemAttr="data-item-key" suspended={anyLeaving}>
         <div className="flex flex-col" style={{ gap: ROW_GAP }}>
-          {rows.map(({ item, leaving }) => renderRow(item, leaving, endLeave))}
+          {rows.map(({ item: { entry, occ }, key, leaving }) => (
+            <ItemRow
+              key={key}
+              rowKey={key}
+              kind={entry.kind}
+              text={entry.kind === 'task' ? entry.text : entry.ref}
+              done={entry.kind === 'task' && entry.done}
+              occ={occ}
+              listedOn={JSON.stringify(occ ? listedOn(occ) : [])}
+              leaving={leaving}
+              onAction={onAction}
+              onLeft={endLeave}
+            />
+          ))}
         </div>
       </FlipList>
     )
