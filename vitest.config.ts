@@ -267,7 +267,7 @@ export default defineConfig({
         // (onOpenChange, onCloseAutoFocus) stay out of reach under jsdom and
         // now weigh more against a shorter file, which is why functions sits
         // well below -entryTopbar.tsx/-pagedTopbar.tsx's 95.
-        'src/routes/_app.tsx': { statements: 75, branches: 80, functions: 55, lines: 85 },
+        'src/routes/_app.tsx': { statements: 75, branches: 80, functions: 64, lines: 85 },
         // The five per-view chrome adapters, the ViewChrome port they
         // implement and the composition root that picks between them
         // (health-ui-results.md finding #1). This is the per-view topbar and

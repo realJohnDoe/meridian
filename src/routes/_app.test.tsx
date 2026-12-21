@@ -263,6 +263,26 @@ describe('_app — quick-nav panel keyboard dismissal', () => {
   })
 })
 
+// The closed panel's content is hidden so navigations don't pay to render it,
+// but only once the collapse has played — hidden at once, it would snap shut.
+describe('_app — quick-nav panel content while closed', () => {
+  it('is hidden at first, shown while open, and hidden again only after the close animation', () => {
+    seedStore([], makeRoots('note.md'))
+    const { container } = render(<AppLayout />)
+    const strip = () => container.querySelector('[aria-label="Jump to month"]')
+    expect(strip()).not.toBeVisible()
+
+    act(() => toggleQuickNav())
+    expect(strip()).toBeVisible()
+
+    act(() => toggleQuickNav())
+    act(() => { vi.advanceTimersByTime(300) })
+    expect(strip()).toBeVisible()
+    act(() => { vi.advanceTimersByTime(400) })
+    expect(strip()).not.toBeVisible()
+  })
+})
+
 describe('_app — search param validation', () => {
   it('keeps sq only when it is a string', () => {
     const { validateSearch } = Route as unknown as {

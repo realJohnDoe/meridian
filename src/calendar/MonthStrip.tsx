@@ -59,9 +59,8 @@ interface Props {
    * The month currently shown — pass the same value the topbar label itself
    * shows (route month, or the swipe carousel's preview once one is set; see
    * `monthDisplayDate` in _app.tsx), so the active chip tracks a swipe of the
-   * grid below it rather than lagging until the gesture commits. Only its
-   * value at mount time seeds the strip's window and initial scroll position
-   * — see the module comment above.
+   * grid below it rather than lagging until the gesture commits. Its value
+   * at mount time seeds the strip's window — see the module comment above.
    */
   activeMonth: Date
   onNavigateMonth: (d: Date) => void
@@ -80,18 +79,20 @@ export default function MonthStrip({ activeMonth, onNavigateMonth }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const chipElsRef = useRef<Record<string, HTMLButtonElement | null>>({})
 
-  // Scrolls the active chip into view exactly once, so opening the strip
+  // Centers the active chip each time the strip is shown, so opening it
   // doesn't strand the user MONTHS_BACK months in the past — computed from
   // measured geometry rather than scrollIntoView, which would also scroll
   // any ancestor scroller (here, potentially the whole clipped _app shell)
-  // rather than just this strip. Empty deps: unlike the window above, this
-  // genuinely only runs once — a later activeMonth change (paging while the
-  // panel stays open) moves the highlight but must not also drag the strip
-  // along with it.
-  const mountKeyRef = useRef(activeKey)
+  // rather than just this strip. Empty deps: these run on mount and again
+  // whenever the <Activity> around the closed panel (see _app.tsx) shows it,
+  // which is also when the browser has dropped the old scroll offset. A later
+  // activeMonth change (paging while the panel stays open) moves the highlight
+  // but must not also drag the strip along with it — hence the ref.
+  const activeKeyRef = useRef(activeKey)
+  useLayoutEffect(() => { activeKeyRef.current = activeKey })
   useLayoutEffect(() => {
     const container = containerRef.current
-    const chip = chipElsRef.current[mountKeyRef.current]
+    const chip = chipElsRef.current[activeKeyRef.current]
     if (!container || !chip) return
     const target = chip.offsetLeft - container.clientWidth / 2 + chip.offsetWidth / 2
     const max = Math.max(0, container.scrollWidth - container.clientWidth)

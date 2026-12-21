@@ -1,8 +1,8 @@
-import { Profiler, useCallback, useEffect, useRef } from 'react'
+import { Activity, Profiler, useCallback, useEffect, useRef, useState } from 'react'
 import { recordRender } from '@/lib/perfJournal'
 import { createFileRoute, Outlet, useNavigate } from '@tanstack/react-router'
 import { CalendarCheck2 } from 'lucide-react'
-import { useMediaQuery } from '@/hooks'
+import { useMediaQuery, useResetOnChange } from '@/hooks'
 import { cn } from '@/lib/cn'
 import { Popover, PopoverContent } from '@/components/ui/popover'
 import { useQuickNavOpen, toggleQuickNav, closeQuickNav, useQuickNavSwipe } from '@/calendar'
@@ -16,6 +16,12 @@ import SearchBar from './-searchBar'
 import { TopbarShell } from './-topbarShell'
 import { PagedTopbar } from './-pagedTopbar'
 import { useViewChrome } from './-useViewChrome'
+
+// How long the inline quick-nav panel's content stays visible after a close.
+// Has to outlast both the panel's 200ms collapse and useCarousel's 500ms commit
+// fallback: hiding tears effects down, so hiding any sooner would drop the
+// commit of a month swipe that was still settling when the panel closed.
+const QUICK_NAV_HIDE_MS = 600
 
 export const Route = createFileRoute('/_app')({
   component: AppLayout,
@@ -107,6 +113,16 @@ function AppMain() {
   // card it's always been; at or above it, the panel opens as a Popover
   // anchored to the toggle button instead (see the two render sites below).
   const isDesktopQuickNav = useMediaQuery('(min-width: 768px)')
+  const inlineOpen = quickNavOpen && !isDesktopQuickNav
+  // True from the moment the inline panel closes until its content may be
+  // hidden — see the <Activity> below.
+  const [inlineClosing, setInlineClosing] = useState(false)
+  useResetOnChange([inlineOpen], () => setInlineClosing(!inlineOpen))
+  useEffect(() => {
+    if (!inlineClosing) return
+    const timer = setTimeout(() => setInlineClosing(false), QUICK_NAV_HIDE_MS)
+    return () => clearTimeout(timer)
+  }, [inlineClosing])
 
   // Vertical swipe on the topbar chrome as an alternate gesture for the quick-nav
   // panel's own disclosure button — see useQuickNavSwipe. Disabled on Unscheduled Tasks/Notes,
@@ -225,15 +241,19 @@ function AppMain() {
                 grid-rows fr trick below animates a real "auto" height by
                 interpolating against the row's own content, so that content has
                 to still be there through a close transition, not just an open
-                one. Staying mounted also means MonthStrip's centering effect has
-                already settled by the time the panel first opens, instead of
-                popping in mis-centered. `inert` drops it from focus and a11y
-                while collapsed, matching MonthGrid's off-screen carousel panes.
+                one. Once closed for good, <Activity> hides the content, so
+                React renders it at low priority instead of as part of every
+                navigation; it is still pre-rendered, so opening doesn't pay
+                for the mount. Hiding tears down effects: whatever measures in
+                there (MonthStrip's centering, useCarousel) has to be right
+                each time it is shown, not just on first mount. `inert` drops
+                it from focus and a11y while collapsed, matching MonthGrid's
+                off-screen carousel panes.
 
                 Below the `isDesktopQuickNav` breakpoint this is the only form
                 the panel takes, stretched edge-to-edge. At or above it, the
                 PopoverContent below takes over as the actual panel, so this
-                stays collapsed instead (`quickNavOpen && !isDesktopQuickNav`)
+                stays collapsed instead (`inlineOpen`)
                 — see isDesktopQuickNav's own comment above for why a floating
                 popover reads better once the topbar has room to spare instead
                 of stretching a full-width card under the label.
@@ -250,14 +270,16 @@ function AppMain() {
                 tabIndex={-1}
                 role="region"
                 aria-label="Quick date navigation"
-                inert={quickNavOpen && !isDesktopQuickNav ? undefined : true}
+                inert={inlineOpen ? undefined : true}
                 className={cn(
                   'grid transition-[grid-template-rows,opacity] duration-200 ease-linear motion-reduce:transition-none',
-                  quickNavOpen && !isDesktopQuickNav ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+                  inlineOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
                 )}
               >
                 <div className="overflow-hidden">
-                  {chrome.quickNav('strip')}
+                  <Activity mode={inlineOpen || inlineClosing ? 'visible' : 'hidden'}>
+                    {chrome.quickNav('strip')}
+                  </Activity>
                 </div>
               </div>
             )}
