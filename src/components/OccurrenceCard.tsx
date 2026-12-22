@@ -51,6 +51,12 @@ interface OccurrenceCardProps {
    * Defaults to true.
    */
   animate?: boolean
+  /**
+   * Suffix a multi-day title with "(Day 3/15)", counted from
+   * `metadata.jsTime`. Only for lists that show one row per covered day;
+   * elsewhere that date is just a representative's. Defaults to false.
+   */
+  showSpanDay?: boolean
 }
 
 const titleCls = (isDone: boolean) =>
@@ -138,7 +144,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
     setPrevStoreDone(storeDone)
     setIsDone(storeDone)
   }
-  const title    = (occ.metadata.jsTime
+  const title    = (props.showSpanDay && occ.metadata.jsTime
     ? multidayDisplayTitle(occ, occ.metadata.jsTime)
     : undefined) ?? occ.metadata.title
 

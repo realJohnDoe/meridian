@@ -130,6 +130,7 @@ function AgendaRow({ occ, now, onOpen, onToggleDone, onSwipeDelete, showDate, ba
             showDate={showDate}
             listedOn={listedOn}
             animate={false}
+            showSpanDay
           />
         </SwipeToDeleteRow>
       </div>
