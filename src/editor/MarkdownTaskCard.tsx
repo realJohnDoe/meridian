@@ -45,6 +45,7 @@ export default function MarkdownTaskCard({
       <span className="w-1 self-stretch rounded-full shrink-0 min-h-5 bg-muted-foreground-tint" />
       <div className={cn('relative z-20 flex flex-1 min-w-0 items-center gap-1.5 py-0.5', done && 'opacity-60')}>
         <Checkbox
+          aria-label={`Mark ${text || 'task'} done`}
           checked={done}
           onCheckedChange={onToggle}
           onPointerDown={e => e.stopPropagation()}

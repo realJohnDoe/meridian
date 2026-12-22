@@ -33,6 +33,11 @@ function Harness({ text }: { text: string }) {
 }
 
 describe('MarkdownTaskCard', () => {
+  it('names its checkbox after the item', () => {
+    render(<Harness text="buy milk" />)
+    expect(screen.getByRole('checkbox', { name: 'Mark buy milk done' })).toBeInTheDocument()
+  })
+
   it('places the caret where the text was tapped, not at the end', () => {
     const textNode = document.createTextNode('buy milk and eggs')
     const range = document.createRange()

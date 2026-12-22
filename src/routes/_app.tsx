@@ -58,6 +58,19 @@ function AppLayout() {
     // immune to that: it clamps the used main size *after* flex resolution,
     // whatever the basis did and however indefinite the ancestor is.
     <div data-app-shell className="flex w-full h-svh max-h-svh overflow-hidden">
+      {/* The agenda keeps loading days, so Tab alone never gets past it to
+          the search bar, which sits after it to match its place on screen. */}
+      <a
+        href="#filterInput"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:text-foreground focus:ring-2 focus:ring-ring"
+        onClick={e => {
+          // Focus by hand: following the fragment would add a history entry.
+          e.preventDefault()
+          document.getElementById('filterInput')?.focus()
+        }}
+      >
+        Skip to search
+      </a>
       {/* min-h-0 only neutralizes upstream's `min-h-svh`, so this element
           stretches to the shell rather than insisting on a screen of its own.
           Nothing here caps anything — that is the shell's job, above. */}
