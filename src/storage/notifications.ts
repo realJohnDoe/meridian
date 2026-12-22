@@ -18,7 +18,7 @@ export function warn(msg: string): void {
  */
 export function warnWithDetails(msg: string, details: () => string): void {
   toast.warning(msg, {
-    duration: 12000,
+    duration: 15_000,
     action: {
       label: 'Copy details',
       onClick: () => { copyDetails(details()) },
