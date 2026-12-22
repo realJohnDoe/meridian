@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { useState } from 'react'
+import { useState, type ComponentProps } from 'react'
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { act, render, screen, fireEvent, within } from '@testing-library/react'
 import ItemsList, { rowSortKey } from './ItemsList'
 import { parseItemEntry } from './items'
 import { setupStore, seedStore, installFakePersistence, makeOcc, makeSeries, makeRoots, testKey, makeRootMeta, TEST_VAULT } from '@/test-utils'
@@ -9,6 +9,19 @@ import { toggleOccDone } from '@/occurrenceActions'
 import { compareSortKeys } from '@/calendar'
 import { useStore } from '@/store'
 import type { Occurrence, Roots, StoreOcc } from '@/types'
+
+// Counts row renders by what each row shows. The compiler doesn't run under
+// vitest, so a card re-renders exactly when the ItemRow around it does.
+const rendered = vi.hoisted((): string[] => [])
+vi.mock(import('./MarkdownTaskCard'), async importActual => {
+  const { default: Actual } = await importActual()
+  return { default: (props: ComponentProps<typeof Actual>) => { rendered.push(props.text); return <Actual {...props} /> } }
+})
+vi.mock(import('@/components'), async importActual => {
+  const actual = await importActual()
+  const { OccurrenceCard } = actual
+  return { ...actual, OccurrenceCard: (props: ComponentProps<typeof OccurrenceCard>) => { rendered.push(props.occ.metadata.title); return <OccurrenceCard {...props} /> } }
+})
 
 setupStore()
 const persistence = installFakePersistence()
@@ -35,13 +48,13 @@ Element.prototype.animate ??= (() => ({ finished: new Promise(() => {/* never se
 
 type Row = Parameters<typeof rowSortKey>[0]
 
-function linkRow(idx: number, occ: Occurrence | undefined, ref = 'note.md'): Row {
-  return { entry: { ...parseItemEntry(`[[${ref}]]`), idx, key: `link:${ref}` }, occ }
+function linkRow(occ: Occurrence | undefined, ref = 'note.md'): Row {
+  return { entry: { ...parseItemEntry(`[[${ref}]]`), key: `link:${ref}` }, occ }
 }
 
 function taskRow(idx: number, raw: string): Row {
   const entry = parseItemEntry(raw)
-  return { entry: { ...entry, idx, key: `task:${idx}` }, occ: undefined }
+  return { entry: { ...entry, key: `task:${idx}` }, occ: undefined }
 }
 
 const FUTURE = new Date('2099-01-01T09:00:00')
@@ -53,19 +66,19 @@ const NOW    = new Date('2020-06-15T12:00:00')
 describe('rowSortKey', () => {
   it('groups an undone link to a note as active, typeKey -1, ahead of events and tasks', () => {
     const occ = makeOcc({ date: '', metadata: { fileSlug: 'note', title: 'My Note' } })
-    expect(rowSortKey(linkRow(0, occ), NOW)).toEqual({ bucket: 0, typeKey: -1, prioKey: 3, jsTimeMs: 0, title: 'My Note' })
+    expect(rowSortKey(linkRow(occ), NOW)).toEqual({ bucket: 0, typeKey: -1, prioKey: 3, jsTimeMs: 0, title: 'My Note' })
   })
 
   it('groups an undone link to a future timed event as active, typeKey 2, by time', () => {
     const occ = makeOcc({ date: '2099-01-01', time: '09:00', metadata: { fileSlug: 'note', title: 'Launch', jsTime: FUTURE } })
-    expect(rowSortKey(linkRow(0, occ), NOW)).toEqual({ bucket: 0, typeKey: 2, prioKey: 3, jsTimeMs: FUTURE.getTime(), title: 'Launch' })
+    expect(rowSortKey(linkRow(occ), NOW)).toEqual({ bucket: 0, typeKey: 2, prioKey: 3, jsTimeMs: FUTURE.getTime(), title: 'Launch' })
   })
 
   it.each([
     ['high', 0], ['medium', 1], ['low', 2], [undefined, 3],
   ] as const)('groups an undone link to a %s-priority task with prioKey %i', (priority, rank) => {
     const occ = makeOcc({ time: null, metadata: { fileSlug: 'note', title: 'Task', done: false, priority } })
-    expect(rowSortKey(linkRow(0, occ), NOW)).toEqual({ bucket: 0, typeKey: 3, prioKey: rank, jsTimeMs: 0, title: 'Task' })
+    expect(rowSortKey(linkRow(occ), NOW)).toEqual({ bucket: 0, typeKey: 3, prioKey: rank, jsTimeMs: 0, title: 'Task' })
   })
 
   it('groups an open string task as an active, task-typed row past no-priority links, sorted by its own text', () => {
@@ -74,12 +87,12 @@ describe('rowSortKey', () => {
 
   it('groups a done task-link into the dimmed bucket, same type/priority key as an open task', () => {
     const occ = makeOcc({ time: null, metadata: { fileSlug: 'note', title: 'Finished', done: true } })
-    expect(rowSortKey(linkRow(0, occ), NOW)).toEqual({ bucket: 1, typeKey: 3, prioKey: 3, jsTimeMs: 0, title: 'Finished' })
+    expect(rowSortKey(linkRow(occ), NOW)).toEqual({ bucket: 1, typeKey: 3, prioKey: 3, jsTimeMs: 0, title: 'Finished' })
   })
 
   it('groups a past event-link into the dimmed bucket, keeping its timed-event type key', () => {
     const occ = makeOcc({ date: '2000-01-01', time: '09:00', metadata: { fileSlug: 'note', title: 'Old Meeting', jsTime: PAST } })
-    expect(rowSortKey(linkRow(0, occ), NOW)).toEqual({ bucket: 1, typeKey: 2, prioKey: 3, jsTimeMs: PAST.getTime(), title: 'Old Meeting' })
+    expect(rowSortKey(linkRow(occ), NOW)).toEqual({ bucket: 1, typeKey: 2, prioKey: 3, jsTimeMs: PAST.getTime(), title: 'Old Meeting' })
   })
 
   it('groups a done string task into the dimmed bucket', () => {
@@ -87,7 +100,7 @@ describe('rowSortKey', () => {
   })
 
   it('groups a link with no resolvable occurrence into its own trailing bucket — broken link', () => {
-    expect(rowSortKey(linkRow(3, undefined), NOW)).toEqual({ bucket: 2, typeKey: 0, prioKey: 0, jsTimeMs: 0, title: 'note.md' })
+    expect(rowSortKey(linkRow(undefined), NOW)).toEqual({ bucket: 2, typeKey: 0, prioKey: 0, jsTimeMs: 0, title: 'note.md' })
   })
 })
 
@@ -109,16 +122,16 @@ describe('ItemsList sort order (end-to-end via rowSortKey)', () => {
     const doneTaskLink = makeOcc({ time: null, metadata: { fileSlug: 'note', title: 'Done link', done: true } })
 
     const rows: Row[] = [
-      linkRow(10, doneTaskLink),
-      linkRow(9, undefined),                      // broken link
+      linkRow(doneTaskLink),
+      linkRow(undefined),                           // broken link
       taskRow(1, '[ ] second stored task'),
-      linkRow(8, lowTask),
+      linkRow(lowTask),
       taskRow(0, '[ ] first stored task'),
-      linkRow(7, highTask),
+      linkRow(highTask),
       taskRow(2, '[x] done string task'),
-      linkRow(6, laterEvent),
-      linkRow(5, soonerEvent),
-      linkRow(4, note),
+      linkRow(laterEvent),
+      linkRow(soonerEvent),
+      linkRow(note),
     ]
 
     const titles = sortRows(rows, NOW).map(({ entry, occ }) =>
@@ -323,6 +336,74 @@ describe('ItemsList wikilink rows', () => {
 
     expect(onToggleDone).toHaveBeenCalledWith(expect.objectContaining({ entryKey: testKey('linked.md') }))
     expect(collapsingRows()).toHaveLength(0)
+  })
+})
+
+describe('ItemsList row callbacks', () => {
+  function Recorder({ initialItems, onItems, roots }: { initialItems: string[]; onItems: (items: string[]) => void; roots: Roots }) {
+    const [items, setItems] = useState(initialItems)
+    return (
+      <ItemsList
+        items={items}
+        onChange={next => { onItems(next); setItems(next) }}
+        roots={roots}
+        currentKey={testKey('current.md')}
+        vaultId={TEST_VAULT}
+        onPromote={() => null}
+        onToggleDone={toggleOccDone}
+      />
+    )
+  }
+  const tick = (text: string) => { fireEvent.click(within(screen.getByText(text).closest<HTMLElement>('[data-item-key]')!).getByRole('checkbox')) }
+  const remove = (text: string) => { fireEvent.click(within(screen.getByText(text).closest<HTMLElement>('[data-item-key]')!).getByLabelText('Remove')) }
+
+  // One `act` around both clicks holds the render back until after the second,
+  // so the second runs the callbacks that existed before the first.
+  it('keeps both ticks when the second lands before the first has rendered', () => {
+    const onItems = vi.fn()
+    render(<Recorder initialItems={['[ ] a', '[ ] b', '[ ] c']} onItems={onItems} roots={makeRoots('current.md')} />)
+
+    act(() => { tick('a'); tick('c') })
+
+    expect(onItems).toHaveBeenLastCalledWith(['[x] a', '[ ] b', '[x] c'])
+    expect(collapsingRows()).toHaveLength(2)
+  })
+
+  it('ticks the right row when an earlier one was removed before the render', () => {
+    const onItems = vi.fn()
+    render(<Recorder initialItems={['[ ] a', '[ ] b', '[ ] c']} onItems={onItems} roots={makeRoots('current.md')} />)
+
+    act(() => { remove('a'); tick('b') })
+
+    expect(onItems).toHaveBeenLastCalledWith(['[x] b', '[ ] c'])
+  })
+
+  it('writes an inline edit over the row it was made in', () => {
+    const onItems = vi.fn()
+    render(<Recorder initialItems={['[ ] a', '[x] b', '[ ] c']} onItems={onItems} roots={makeRoots('current.md')} />)
+
+    fireEvent.click(screen.getByText('c'))
+    const input = screen.getByDisplayValue('c')
+    fireEvent.change(input, { target: { value: ' d ' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+
+    expect(onItems).toHaveBeenLastCalledWith(['[ ] a', '[x] b', '[ ] d'])
+    expect(screen.queryByDisplayValue('d')).not.toBeInTheDocument()
+  })
+
+  it.each([['ticking', tick], ['removing', remove]])('re-renders no untouched row on %s one', (_, change) => {
+    const roots = makeRoots('current.md')
+    roots.set(testKey('linked.md'), makeRootMeta('linked.md', { title: 'Linked', tags: [], items: [] }))
+    seedStore([makeOcc({ entryKey: testKey('linked.md'), metadata: { vaultId: TEST_VAULT, fileSlug: 'linked.md', title: 'Linked', done: false } })], roots)
+    const tasks = Array.from({ length: 60 }, (_, i) => `ware ${i}`)
+    rendered.length = 0
+    render(<Recorder initialItems={['[[linked.md]]', ...tasks.map(t => `[ ] ${t}`)]} onItems={vi.fn()} roots={roots} />)
+    expect(new Set(rendered)).toEqual(new Set(['Linked', ...tasks]))
+
+    rendered.length = 0
+    change('ware 7')
+
+    expect(new Set(rendered)).toEqual(new Set(['ware 7']))
   })
 })
 
