@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { EditorState } from '@codemirror/state'
 import { EditorView, keymap, drawSelection } from '@codemirror/view'
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands'
@@ -101,11 +101,12 @@ export default function EntryBody({ body, roots, vaultId, items, viewRef, onOpen
   // below can read it during render without accessing the ref directly.
   const [view, setView] = useState<EditorView | null>(null)
 
-  // Stable refs so CM6 plugins always read the latest callbacks without remounting
-  const onOpenRef   = useRef<(ref: string) => void>(onOpenWikilink ?? (() => {}))
-  const onChangeRef = useRef<(body: string) => void>(onChange ?? (() => {}))
-  useEffect(() => { onOpenRef.current   = onOpenWikilink ?? (() => {}) }, [onOpenWikilink])
-  useEffect(() => { onChangeRef.current = onChange ?? (() => {}) }, [onChange])
+  // Both let CM6 call the latest callback without remounting. onOpenRef stays a
+  // ref because it is handed to createWikilinkExtension, and an effect event
+  // can't be passed on.
+  const onOpenRef = useRef<(ref: string) => void>(onOpenWikilink ?? (() => {}))
+  useEffect(() => { onOpenRef.current = onOpenWikilink ?? (() => {}) }, [onOpenWikilink])
+  const reportChange = useEffectEvent((next: string) => onChange?.(next))
 
   // Seed values for the CM6 mount effect below. These are only ever read to
   // build the initial EditorState, so capturing them at mount is the intended
@@ -158,7 +159,7 @@ export default function EntryBody({ body, roots, vaultId, items, viewRef, onOpen
         keymap.of([indentWithTab, { key: 'Mod-k', run: insertMarkdownLink }, ...defaultKeymap, ...historyKeymap]),
         // Drive the [[…]] autocomplete popup and report body changes
         EditorView.updateListener.of(update => {
-          if (update.docChanged) onChangeRef.current(update.state.doc.toString().trimEnd())
+          if (update.docChanged) reportChange(update.state.doc.toString().trimEnd())
           if (!update.docChanged && !update.selectionSet) return
           const sel = update.state.selection.main
           if (!sel.empty) { setWlPopup(null); return }

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { fmtMonth } from '@/model'
 import { useToday } from '@/hooks'
 import { cn } from '@/lib/cn'
@@ -87,18 +87,17 @@ export default function MonthStrip({ activeMonth, onNavigateMonth }: Props) {
   // whenever the <Activity> around the closed panel (see _app.tsx) shows it,
   // which is also when the browser has dropped the old scroll offset. A later
   // activeMonth change (paging while the panel stays open) moves the highlight
-  // but must not also drag the strip along with it — hence the ref.
-  const activeKeyRef = useRef(activeKey)
-  useLayoutEffect(() => { activeKeyRef.current = activeKey })
-  useLayoutEffect(() => {
+  // but must not also drag the strip along with it — hence the effect event.
+  const centerActiveChip = useEffectEvent(() => {
     const container = containerRef.current
-    const chip = chipElsRef.current[activeKeyRef.current]
+    const chip = chipElsRef.current[activeKey]
     if (!container || !chip) return
     const target = chip.offsetLeft - container.clientWidth / 2 + chip.offsetWidth / 2
     const max = Math.max(0, container.scrollWidth - container.clientWidth)
     const left = Math.min(Math.max(target, 0), max)
     container.scrollTo({ left, behavior: 'auto' })
-  }, [])
+  })
+  useLayoutEffect(() => { centerActiveChip() }, [])
 
   // Paging while the strip stays open (see the module comment) moves the
   // highlight without recentering — but if that carries the active chip
