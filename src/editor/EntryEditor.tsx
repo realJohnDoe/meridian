@@ -53,6 +53,8 @@ function PropChip({ icon: Icon, label, value, pressed, onClick, className }: {
 // bg-{color}-tint (occurrence-variants.ts), this reads well as-is: the
 // "on" segment is already shown by segmentedItemVariants' raised
 // bg-background pill, so the icon alone is enough of a color cue here.
+const ITEM_TYPES: ItemType[] = ['task', 'event', 'note']
+
 const TYPE_CHIP_ACTIVE_CLS: Record<string, string> = {
   task:  'data-[state=on]:[&>svg]:text-task',
   event: 'data-[state=on]:[&>svg]:text-event',
@@ -333,13 +335,20 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
               type="single"
               value={itemType}
               onValueChange={(v) => { if (v) handleTypeChange(v as ItemType) }}
-              className={cn(segmentedGroupVariants(), 'mb-4')}
+              // Equal columns, so the sliding pill below is plain CSS arithmetic.
+              className={cn(segmentedGroupVariants(), 'relative grid grid-flow-col auto-cols-fr mb-4')}
             >
-              {(['task', 'event', 'note'] as ItemType[]).map(t => (
+              <span
+                aria-hidden
+                className="absolute inset-y-0.75 left-0.75 w-[calc((100%-0.75rem)/3)] rounded-full bg-background shadow-(--shadow-card) transition-transform duration-200 ease-out motion-reduce:transition-none"
+                style={{ transform: `translateX(calc(${ITEM_TYPES.indexOf(itemType)} * (100% + 0.1875rem)))` }}
+              />
+              {ITEM_TYPES.map(t => (
                 <ToggleGroupItem
                   key={t}
                   value={t}
-                  className={cn(segmentedItemVariants(), 'capitalize', TYPE_CHIP_ACTIVE_CLS[t])}
+                  // `relative` paints the label above the pill, which replaces the item's own "on" fill.
+                  className={cn(segmentedItemVariants(), 'relative justify-center capitalize data-[state=on]:bg-transparent data-[state=on]:shadow-none', TYPE_CHIP_ACTIVE_CLS[t])}
                 >
                   {t === 'task' && <CheckSquare size={13} />}
                   {t === 'event' && <CalendarDays size={13} />}
