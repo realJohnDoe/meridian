@@ -6,10 +6,10 @@
  * history a conflict needs.
  */
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
-import { journal, hashContent, syncJournalEvents, syncJournalDump, clearSyncJournal } from '@/storage/syncJournal'
+import { journal, hashContent, syncJournalEvents, syncJournalDump, clearSyncJournal, flushSyncJournal } from '@/storage/syncJournal'
 
 beforeEach(() => { clearSyncJournal() })
-afterEach(() => { vi.useRealTimers() })
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals() })
 
 describe('hashContent', () => {
   it('is stable for the same bytes and different for a one-character change', () => {
@@ -103,5 +103,35 @@ describe('syncJournalDump', () => {
 
   it('reads as an empty report rather than throwing when nothing was recorded', () => {
     expect(syncJournalDump()).toBe('meridian sync journal — 0 event(s)')
+  })
+})
+
+describe('persisting before the page goes away', () => {
+  let stored: Map<string, string>
+  beforeEach(() => {
+    stored = new Map()
+    vi.useFakeTimers() // the debounce never fires: the page is frozen first
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => stored.get(k) ?? null,
+      setItem: (k: string, v: string) => { stored.set(k, v) },
+      removeItem: (k: string) => { stored.delete(k) },
+    })
+  })
+  const persisted = () => [...stored.values()].join()
+
+  it('writes held events out on flush', () => {
+    journal('push', 'v1', 'task.md')
+    expect(persisted()).toBe('')
+    flushSyncJournal()
+    expect(persisted()).toContain('task.md')
+  })
+
+  it('does not wait for the timer while the page is hidden', async () => {
+    vi.stubGlobal('document', { visibilityState: 'hidden' })
+    journal('push', 'v1', 'a.md')
+    journal('push', 'v1', 'b.md')
+    await Promise.resolve()
+    expect(persisted()).toContain('a.md')
+    expect(persisted()).toContain('b.md')
   })
 })

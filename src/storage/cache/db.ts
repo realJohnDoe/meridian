@@ -35,6 +35,14 @@ export interface DexieFileRow {
    */
   baseContent?: string
   /**
+   * The content of a push that went out and has not been answered yet. If the
+   * answer never comes, this is how the next push recognises its own content
+   * on the backend (see `recoverUnansweredPush` in sync.ts). Cleared by every
+   * transition that learns what the backend holds. Not indexed, like
+   * `baseContent`.
+   */
+  attempted?: string
+  /**
    * The retention sweep's age signal — see `RawFile.lastModified`, whose
    * value this carries forward into the cache. Same no-version-bump shape as
    * `baseContent` above, and the same rule for absence: a row written before

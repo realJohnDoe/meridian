@@ -44,6 +44,8 @@ export interface CacheRecord {
    * Dirty records and tombstones; see `DexieFileRow.baseContent`.
    */
   baseContent?: string
+  /** Content of a push still unanswered — see `DexieFileRow.attempted`. */
+  attempted?: string
   /** The retention sweep's age signal — see `DexieFileRow.lastModified`. */
   lastModified?: number
 }
@@ -52,13 +54,13 @@ function toCacheRecord(r: DexieFileRow): CacheRecord {
   return {
     vaultPath: r.vaultPath, vaultId: r.vaultId, path: r.path, content: r.content,
     status: toStatus(r.dirty), updatedAt: r.updatedAt, version: r.version,
-    baseContent: r.baseContent, lastModified: r.lastModified,
+    baseContent: r.baseContent, attempted: r.attempted, lastModified: r.lastModified,
   }
 }
 
 // ── Cache CRUD ─────────────────────────────────────────────────
 //
-// Seven transitions cover every way a record's status can legitimately change.
+// Eight transitions cover every way a record's status can legitimately change.
 // Each is a single transaction with its precondition built in, so "don't
 // clobber a locally-modified record" is not a rule call sites must remember —
 // there is no function that does an unconditional clean write except
@@ -68,7 +70,8 @@ function toCacheRecord(r: DexieFileRow): CacheRecord {
 //
 // Every one of them that changes a row's `content` also calls
 // publishCacheChange, so the other views of this vault hear about it — see
-// broadcast.ts. Three deliberate exceptions: markPushed, because neither of
+// broadcast.ts. Four deliberate exceptions: markPushing, which
+// only notes what is being sent; markPushed, because neither of
 // its branches changes content (it writes back either exactly what was
 // pushed — already announced when recordLocalEdit staged it — or the row it
 // found, untouched); cacheDeleteAll, whose caller is removing the vault from
@@ -95,6 +98,7 @@ function localChangeRow(
     dirty: content === null ? DIRTY_BY_STATUS.deleted : DIRTY_BY_STATUS.dirty, updatedAt,
     version: existing?.version,
     baseContent: baseFor(existing),
+    attempted: existing?.attempted,
   }
 }
 
@@ -170,6 +174,12 @@ export async function setResolvedClean(vaultId: string, path: string, content: s
   publishCacheChange(vaultId, [path])
 }
 
+/** Remember what a push is about to send, before it goes out — see `DexieFileRow.attempted`. */
+export async function markPushing(vaultId: string, path: string, content: string): Promise<void> {
+  const d = await cacheInit()
+  await d.files.update(vp(vaultId, path), { attempted: content })
+}
+
 /**
  * Mark a pushed record clean — but only if it still holds the content we
  * pushed. A local edit can land during the push's network round trip; an
@@ -191,7 +201,7 @@ export async function markPushed(
       // The record moved on mid-push, so it stays dirty — but the backend now
       // holds `pushedContent`, so that, not the older ancestor, is what its
       // next collision has to merge against.
-      await d.files.put({ ...existing, version, updatedAt: Date.now(), baseContent: pushedContent })
+      await d.files.put({ ...existing, version, updatedAt: Date.now(), baseContent: pushedContent, attempted: undefined })
       return
     }
     // Clean again: content is its own ancestor, so no separate base is kept.
@@ -223,7 +233,7 @@ export async function markMerged(
   const wrote = await d.transaction('rw', d.files, async () => {
     const existing = await d.files.get(key)
     if (existing && existing.content !== mergedFrom) {
-      await d.files.put({ ...existing, version, updatedAt: Date.now(), baseContent: mergedContent })
+      await d.files.put({ ...existing, version, updatedAt: Date.now(), baseContent: mergedContent, attempted: undefined })
       return false
     }
     await d.files.put({ vaultPath: key, vaultId, path, content: mergedContent, dirty: DIRTY_BY_STATUS.clean, updatedAt: Date.now(), version })
