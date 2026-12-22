@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { applyScope, entryFromOccurrence, saveNode, deleteNode, archiveEntry } from './save'
+import { applyScope, entryFromOccurrence, storeView, saveNode, deleteNode, archiveEntry } from './save'
 
 // This file runs in a plain node environment (no DOM), but deleteNode's
 // delete paths now arm an undo toast (occurrenceActions.ts's showDeleteToast)
@@ -18,6 +18,7 @@ import { useStore } from '@/store'
 import { entryKey } from '@/fileIO'
 import { setUnreadableFiles, setVaultListedKeys } from '@/storeBridge'
 import { ENTRY_DEFAULT, itemTypeOf } from './state'
+import { isSeries } from '@/types'
 import type { StoreItem } from '@/types'
 import { parseToStoreItems, expandRange } from '@/model'
 
@@ -369,6 +370,73 @@ instances:
     const movedItem = items.find(i => i.date === '2026-07-24')
     expect(movedItem?.metadata.done).toBe(true)
     expect(items.some(i => i.date === '2026-07-23' && !('excluded' in i && (i as { excluded?: boolean }).excluded))).toBe(false)
+  })
+})
+
+describe('an override without a time of its own', () => {
+  setupStore()
+  const persistence = installFakePersistence()
+
+  const STANDUP = `---
+title: Standup
+date: 2026-12-07
+time: "09:00"
+repeat:
+  type: schedule
+  freq: weekly
+instances:
+  - date: 2026-12-21
+    participants:
+      - ana
+---
+`
+
+  function open(scope: 'single' | 'future') {
+    const parsed = parseToStoreItems('standup.md', STANDUP, TEST_VAULT)
+    const roots = new Map([[parsed.key, parsed.root]])
+    seedStore(parsed.items, roots)
+    const occ = expandRange(parsed.items, roots, new Date(2026, 11, 21), new Date(2026, 11, 22))[0]!
+    return { occ, form: storeView(occ, scope, useStore.getState().items) }
+  }
+
+  /** The saved `time:` lines: the series' own, plus any an override gained. */
+  const savedTimes = () => persistence.contentByKey.get(testKey('standup'))!.match(/time: .*/g)
+
+  it('shows the series time', () => {
+    expect(open('single').form.scheduled).toEqual({ date: '2026-12-21', time: '09:00' })
+  })
+
+  it.each(['single', 'future'] as const)('%s: changing only the priority writes no time', scope => {
+    const { occ, form } = open(scope)
+
+    saveNode(occ, scope, { ...form, priority: 'high' }, { edits: { priority: 'high' } })
+
+    expect(persistence.contentByKey.get(testKey('standup'))).toContain('priority: high')
+    expect(savedTimes()!.every(t => t.includes('09:00'))).toBe(true)
+    const stored = useStore.getState().items.find(i => !isSeries(i) && i.date === '2026-12-21')
+    expect(stored?.time).toBeNull()
+  })
+
+  it('follows the series when it moves', () => {
+    const { occ } = open('single')
+    const form = storeView(occ, 'all', useStore.getState().items)
+    const scheduled = { date: form.scheduled!.date, time: '10:00' }
+
+    saveNode(occ, 'all', { ...form, scheduled }, { edits: { scheduled } })
+
+    const { items, roots } = useStore.getState()
+    const [moved] = expandRange(items, roots, new Date(2026, 11, 21), new Date(2026, 11, 22))
+    expect(moved!.time).toBe('10:00')
+    expect(storeView(moved!, 'single', items).scheduled?.time).toBe('10:00')
+  })
+
+  it('saves a changed time', () => {
+    const { occ, form } = open('single')
+    const scheduled = { date: '2026-12-21', time: '10:00' }
+
+    saveNode(occ, 'single', { ...form, scheduled }, { edits: { scheduled } })
+
+    expect(savedTimes()!.some(t => t.includes('10:00'))).toBe(true)
   })
 })
 

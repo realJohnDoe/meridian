@@ -79,18 +79,17 @@ export function applyScope(
   // the next repeat edit reported a conflict with nobody.
   const live = allItems.find((i): i is OccurrenceEntry<OccurrenceMetadata> => !isSeries(i) && i.id === item.id)
   const ownerId = live?.ownerId ?? item.ownerId
-  const parentSeries = ownerId
-    ? (allItems.find(i => isSeries(i) && i.id === ownerId) ?? null)
-    : null
-  const seriesRepeat = parentSeries && isSeries(parentSeries) ? parentSeries.repeat : null
+  const parentSeries = findSeries(allItems, { ...item, ownerId })
+  const seriesRepeat = parentSeries?.repeat
   const occDate  = item.date || null
-  const occTime  = item.time || null
-  const rootDate = (parentSeries && isSeries(parentSeries)) ? parentSeries.date : occDate
-  const rootTime = (parentSeries && isSeries(parentSeries)) ? parentSeries.time : occTime
+  // A record with no time of its own inherits the series', as in expansion.
+  const occTime  = item.time || parentSeries?.time || null
+  const rootDate = parentSeries ? parentSeries.date : occDate
+  const rootTime = parentSeries ? parentSeries.time : occTime
   if (scope === 'single') return { scheduled: occDate ? { date: occDate, time: occTime || '' } : null, repeat: null }
   if (scope === 'future') return { scheduled: occDate ? { date: occDate, time: occTime || '' } : null, repeat: seriesRepeat || null }
   if (scope === 'add')    { return { scheduled: { date: fmtISO(startOfToday()), time: occTime || '' }, repeat: null } }
-  return { scheduled: rootDate ? { date: rootDate, time: (rootTime as string) || '' } : null, repeat: seriesRepeat || null }
+  return { scheduled: rootDate ? { date: rootDate, time: rootTime || '' } : null, repeat: seriesRepeat || null }
 }
 
 export function entryFromOccurrence(

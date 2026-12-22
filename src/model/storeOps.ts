@@ -874,6 +874,10 @@ function applySingle(data: StoreData, occ: Occurrence, fields: EditFields, touch
   const base = baseSeries?.metadata ?? occFromAppMeta(occ.metadata)
   const newDate = scheduled?.date ?? ''
   const newTime = scheduled?.date ? scheduled.time || null : null
+  // The form shows a record without a time at the series' time. Writing that
+  // back would pin it there when the series later moves.
+  const stored = items.find(i => !isSeries(i) && i.id === occ.id)
+  const ownTime = stored && !stored.time && newTime === baseSeries?.time ? null : newTime
 
   if (repeat && !occ.ownerId) {
     const newSeries: RepeatPattern<OccurrenceMetadata> = {
@@ -896,7 +900,7 @@ function applySingle(data: StoreData, occ: Occurrence, fields: EditFields, touch
     // with the pre-move occurrence (a debounced autosave queued before the
     // move re-rendered), which patches the same row and finds the stub present.
     items = dropExclusionStub(items, occ.ownerId, newDate, newTime)
-    items = upsertOverride(items, occ, { date: newDate, time: newTime, metadata: occMeta(base, fields, touched) })
+    items = upsertOverride(items, occ, { date: newDate, time: ownTime, metadata: occMeta(base, fields, touched) })
     const stubId = stableOccId(`${occ.ownerId}|excluded|${occ.date}|${occ.time ?? ''}`)
     if (items.some(i => i.id === stubId)) return commit(items)
     return commit(addItem(items, {
@@ -915,7 +919,7 @@ function applySingle(data: StoreData, occ: Occurrence, fields: EditFields, touch
     items = dropExclusionStub(items, occ.ownerId, newDate, newTime)
   }
 
-  return commit(upsertOverride(items, occ, { date: newDate, time: newTime, metadata: occMeta(base, fields, touched) }))
+  return commit(upsertOverride(items, occ, { date: newDate, time: ownTime, metadata: occMeta(base, fields, touched) }))
 }
 
 /**
@@ -1010,7 +1014,8 @@ function applyFuture(data: StoreData, occ: Occurrence, fields: EditFields, touch
       // (#1230); otherwise it moves with it, onto the leg's own slot that day,
       // which the edited occurrence still replaces (#1496).
       if (!removing && i.date === occDate && i.id === occ.id) {
-        return [{ ...i, ownerId: newSeriesId, date: newDate, time: editedTime, metadata: inheritChanges(i.metadata, series.metadata, newMeta) }]
+        const time = !i.time && editedTime === series.time ? null : editedTime
+        return [{ ...i, ownerId: newSeriesId, date: newDate, time, metadata: inheritChanges(i.metadata, series.metadata, newMeta) }]
       }
       if (!removing && i.date === occDate && i.excluded && editedIsStored) {
         return editedTime === leg.time ? [] : [{ ...i, ownerId: newSeriesId, date: newDate, time: leg.time }]
