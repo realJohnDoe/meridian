@@ -12,6 +12,7 @@ import { keySlug } from '@/fileIO'
 import type { EntryKey } from '@/fileIO'
 import { toggleOccDone } from '@/occurrenceActions'
 import { getFom, getItems } from '@/storeBridge'
+import { lastWrite } from '@/persistencePort'
 import { liveDefaultLists, defaultParticipants } from './newEntryDefaults'
 import { type EntryState, type ItemType, ENTRY_DEFAULT } from './state'
 import { useEntryDialogs } from './useEntryDialogs'
@@ -23,7 +24,8 @@ import { foldEdits, applyEdits, editedFields, contestedFields, dropScopedEdits, 
 export type { DialogHandlers } from './useEntryDialogs'
 
 export interface NewEntrySeed {
-  date?: string
+  /** null for no date at all; absent for today. */
+  date?: string | null
   time?: string
   duration?: string
   itemType?: ItemType
@@ -38,7 +40,7 @@ function entryFromItem(item: Occurrence | null, editScope: EditScope, seed?: New
       ...ENTRY_DEFAULT,
       editScope,
       tracked: itemType === 'task',
-      scheduled: itemType === 'note' ? null : { date: seed?.date ?? fmtISO(startOfToday()), time: seed?.time ?? '' },
+      scheduled: itemType === 'note' || seed?.date === null ? null : { date: seed?.date ?? fmtISO(startOfToday()), time: seed?.time ?? '' },
       duration: seed?.duration ?? '',
     }
   }
@@ -249,6 +251,20 @@ export function useEntryEditor(
   const navigate = useNavigate()
   const router = useRouter()
 
+  // "Saved" is only shown for the latest change: anything newer than the write
+  // that just finished — a commit or a keystroke still waiting for one — bumps
+  // `changeSeqRef` and so voids that write's claim.
+  const [latestSaved, setLatestSaved] = useState(false)
+  const changeSeqRef = useRef(0)
+  const markUnsaved = () => {
+    setLatestSaved(false)
+    return ++changeSeqRef.current
+  }
+  const trackSave = (key: EntryKey) => {
+    const seq = markUnsaved()
+    void lastWrite(key).then(ok => { if (ok && seq === changeSeqRef.current) setLatestSaved(true) })
+  }
+
   // Persists an edit. For an existing item (or one already adopted via
   // createdItemRef) this upserts in place. For a brand-new item it creates the
   // file on first save and adopts the result, so any further commit in this
@@ -276,7 +292,7 @@ export function useEntryEditor(
       // immediately in that case) — but while item only lives in
       // createdItemRef, entry.item is still null, so pending "listed on" links
       // added after creation would otherwise never get flushed again.
-      if (key) { clearEdits(next); flushLinksRef.current(keySlug(key)) }
+      if (key) { trackSave(key); clearEdits(next); flushLinksRef.current(keySlug(key)) }
       return key
     }
     if (!next.title) return null
@@ -288,6 +304,7 @@ export function useEntryEditor(
     const key = saveNode(null, next.editScope, next, { draftId, targetVaultId })
     if (key === null) { setTitleMissing(true); return null }
     setTitleMissing(false)
+    trackSave(key)
     flushLinksRef.current(keySlug(key))
     setCreatedKey(key)
     createdItemRef.current = getFom().get(key) ?? null
@@ -571,7 +588,8 @@ export function useEntryEditor(
     handleOpenDlg: dialogs.handleOpenDlg,
     handleOpenRepeatDlg: dialogs.handleOpenRepeatDlg,
     dialogHandlers: dialogs.dialogHandlers,
-    scheduleAutoSave,
+    scheduleAutoSave: (body: string) => { markUnsaved(); scheduleAutoSave(body) },
+    saved: latestSaved && Object.keys(edits).length === 0,
     titleMissing,
     focusTitleTick,
   }

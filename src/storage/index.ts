@@ -3,7 +3,7 @@ import { setEntityPersistence } from '../persistencePort'
 import { writeEntityToCache, deleteFromBackend } from './entityWrites'
 import { moveEntityInCache } from './moveEntry'
 setEntityPersistence({
-  writeEntity: (key, content) => { void writeEntityToCache(key, content) },
+  writeEntity: writeEntityToCache,
   deleteEntity: key => { void deleteFromBackend(key) },
   moveEntity: (fromKey, toKey, content) => { void moveEntityInCache(fromKey, toKey, content) },
 })

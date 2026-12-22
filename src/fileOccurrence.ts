@@ -56,6 +56,10 @@ export function fileEntries(roots: Roots, vaultId?: string): FilePickerEntry[] {
   return entries
 }
 
+/** Whether typing `query` names the entry titled `title`: same text, ignoring case and outer spaces. */
+export function namesEntry(query: string, title: string): boolean {
+  return query.trim().toLowerCase() === title.trim().toLowerCase()
+}
 
 // ── fileOccurrenceMap ──────────────────────────────────────────────────────────
 

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { RouteSeed } from '@/entryRoute'
 
 /**
  * Which of the five app views is mounted. The one piece of the discriminant
@@ -54,6 +55,11 @@ export interface ViewChrome {
    * (see `renderQuickNavPanel`'s call sites in `_app.tsx`).
    */
   quickNav: ((monthNav: 'strip' | 'buttons') => ReactNode) | null
+  /**
+   * What an entry created from this view starts as, so that it shows up here.
+   * Absent for the dated views: a task on the view's current date.
+   */
+  newEntrySeed?: RouteSeed
 }
 
 /**

@@ -11,6 +11,7 @@ import type { VaultRef } from '@/vaultRef'
 import { entriesOf } from '@/test-utils'
 import { useStore } from '@/store'
 import { setupStore, seedStore, installFakePersistence, makeOcc, makeSeries, makeRoots, testKey, TEST_VAULT } from '@/test-utils'
+import { setEntityPersistence } from '@/persistencePort'
 import { useEntryEditor } from './useEntryEditor'
 
 const { navigateMock, backMock } = vi.hoisted(() => ({ navigateMock: vi.fn(), backMock: vi.fn() }))
@@ -900,5 +901,61 @@ describe('useEntryEditor — moving between vaults', () => {
     expect(result.current.pendingMove).toBeNull()
     expect(result.current.vaultId).toBe(OTHER)
     expect(persistence.moves).toEqual([])
+  })
+})
+
+describe('a seed with no date', () => {
+  it('null creates an undated task, where leaving the date out means today', () => {
+    const scheduled = (seed: { date?: null }) =>
+      renderHook(() => useEntryEditor(null, 'all', undefined, seed)).result.current.entry.scheduled
+    expect(scheduled({ date: null })).toBeNull()
+    expect(scheduled({})).not.toBeNull()
+  })
+})
+
+describe('saved', () => {
+  /** Writes whose outcome the test decides, oldest first. */
+  let settle: Array<(ok: boolean) => void>
+  beforeEach(() => {
+    settle = []
+    setEntityPersistence({
+      writeEntity: () => new Promise(resolve => { settle.push(resolve) }),
+      deleteEntity: () => {},
+      moveEntity: () => {},
+    })
+  })
+  const finish = (i: number, ok: boolean) => act(async () => { settle[i]!(ok); await Promise.resolve() })
+  const open = () => {
+    const occ = makeOcc({ metadata: { done: false } })
+    seedStore([occ], makeRoots('note.md'))
+    return renderHook(() => useEntryEditor(occ)).result
+  }
+
+  it('turns true when the write has succeeded, not when it was requested', async () => {
+    const result = open()
+    expect(result.current.saved).toBe(false)
+    act(() => { result.current.handleDoneToggle() })
+    expect(result.current.saved).toBe(false)
+    await finish(0, true)
+    expect(result.current.saved).toBe(true)
+  })
+
+  it('stays false when the write failed', async () => {
+    const result = open()
+    act(() => { result.current.handleDoneToggle() })
+    await finish(0, false)
+    expect(result.current.saved).toBe(false)
+  })
+
+  it('an earlier write finishing does not vouch for a later change', async () => {
+    const result = open()
+    act(() => { result.current.handleDoneToggle() })
+    act(() => { result.current.scheduleAutoSave('typing') })
+    await finish(0, true)
+    expect(result.current.saved).toBe(false)
+
+    act(() => { vi.advanceTimersByTime(1500) })
+    await finish(1, true)
+    expect(result.current.saved).toBe(true)
   })
 })

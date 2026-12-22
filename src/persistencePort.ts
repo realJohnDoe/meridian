@@ -18,8 +18,12 @@ import type { EntryKey } from './fileIO'
  * store state that answers it, rather than inferred downstream from an absence.
  */
 export interface EntityPersistence {
-  /** Make `content` durable as `key`'s file. */
-  writeEntity(key: EntryKey, content: string): void
+  /**
+   * Make `content` durable as `key`'s file. Resolves to whether it is now
+   * stored on this device — false for a failed write and for a sandbox vault,
+   * which keeps nothing. Never rejects.
+   */
+  writeEntity(key: EntryKey, content: string): Promise<boolean>
   deleteEntity(key: EntryKey): void
   /**
    * Cross-vault move. One call rather than a write plus a delete at the call
@@ -44,8 +48,15 @@ function requireImpl(): EntityPersistence {
   return _impl
 }
 
+const _lastWrites = new Map<EntryKey, Promise<boolean>>()
+
 export function writeEntity(key: EntryKey, content: string): void {
-  requireImpl().writeEntity(key, content)
+  _lastWrites.set(key, requireImpl().writeEntity(key, content))
+}
+
+/** Whether the latest write of `key` ended up stored on this device — see `writeEntity`. */
+export function lastWrite(key: EntryKey): Promise<boolean> {
+  return _lastWrites.get(key) ?? Promise.resolve(false)
 }
 
 export function deleteEntity(key: EntryKey): void {

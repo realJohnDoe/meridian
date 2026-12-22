@@ -2,6 +2,7 @@ import { useDeferredValue, useEffect, useMemo, useState, type RefObject } from '
 import { Plus } from 'lucide-react'
 import type { Occurrence } from '@/types'
 import FileResultsList, { type FileSearchResult } from './FileResultsList'
+import { namesEntry } from '@/fileOccurrence'
 import { cn } from '@/lib/cn'
 
 /** One keyboard-navigable row: the Create row (entryKey null) or a result row. */
@@ -33,7 +34,8 @@ interface Props {
  * (FilterOverlay) and the mobile full-screen layer (MobileSearchOverlay).
  */
 export default function SearchResults(props: Props) {
-  const { query, onOpen, onCreate, scrollRef, onRowsChange } = props
+  const { onOpen, onCreate, scrollRef, onRowsChange } = props
+  const query = props.query.trim()
   const highlightedIndex = props.highlightedIndex ?? -1
   const [results, setResults] = useState<FileSearchResult[]>([])
   // The input and the Create row follow `query` with each keystroke; the
@@ -55,7 +57,7 @@ export default function SearchResults(props: Props) {
   // when there's no exact match, since there's no arrow key to move off it.
   const defaultIndex = useMemo(() => {
     if (!query) return 0
-    const i = results.findIndex(r => r.entry.title.toLowerCase() === query.toLowerCase())
+    const i = results.findIndex(r => namesEntry(query, r.entry.title))
     return i >= 0 ? i + 1 : 0
   }, [query, results])
 

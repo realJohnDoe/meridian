@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest'
 import { renderHook } from '@testing-library/react'
 import { useStore } from '@/store'
 import { setupStore, makeOcc, TEST_VAULT } from '@/test-utils'
-import { useCalendarFilter, useFilteredOccs, useParticipantFilteredOccs, describeFilter, NO_PARTICIPANT } from './useCalendarFilter'
+import { useCalendarFilter, useFilteredOccs, useParticipantFilteredOccs, describeFilter, isHiddenByFilter, showHiddenOcc, NO_PARTICIPANT } from './useCalendarFilter'
 
 setupStore()
 
@@ -229,5 +229,37 @@ describe('describeFilter', () => {
     useStore.setState({ showTasks: false })
     rerender()
     expect(result.current).not.toBe(before)
+  })
+})
+
+describe('isHiddenByFilter / showHiddenOcc', () => {
+  const task = (over: Parameters<typeof makeOcc>[0] = {}) => makeOcc({ ...over, metadata: { done: false, ...over.metadata } })
+  const onlyAlice = () => { useStore.setState({ hiddenParticipants: { [TEST_VAULT]: [NO_PARTICIPANT] } }) }
+
+  it('is false with no filter', () => {
+    expect(isHiddenByFilter(task())).toBe(false)
+  })
+
+  it('a person filter hides an entry until it is shown again, leaving showTasks alone', () => {
+    onlyAlice()
+    useStore.setState({ showTasks: false })
+    const undated = task({ date: '' })
+    expect(isHiddenByFilter(undated)).toBe(true)
+    showHiddenOcc(undated)
+    expect(isHiddenByFilter(undated)).toBe(false)
+    expect(useStore.getState().showTasks).toBe(false)
+  })
+
+  it('hidden tasks hide a dated task but not an undated one, whose screen ignores that toggle', () => {
+    useStore.setState({ showTasks: false })
+    expect(isHiddenByFilter(task({ date: '' }))).toBe(false)
+    expect(isHiddenByFilter(task())).toBe(true)
+    showHiddenOcc(task())
+    expect(useStore.getState().showTasks).toBe(true)
+  })
+
+  it('does not blame the filter for an archived entry', () => {
+    onlyAlice()
+    expect(isHiddenByFilter(makeOcc({ metadata: { archived: true } }))).toBe(false)
   })
 })

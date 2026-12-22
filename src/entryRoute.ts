@@ -23,8 +23,9 @@ import type { EntryKey } from '@/fileIO'
  * Every real caller passes a `NewEntrySeed` object literal, which already
  * satisfies this narrower shape structurally — nothing else has to change.
  */
-interface RouteSeed {
-  date?:     string
+export interface RouteSeed {
+  /** null is "no date", which the editor must not fill in with today; absent leaves it to the editor. */
+  date?:     string | null
   time?:     string
   duration?: string
   itemType?: 'task' | 'event' | 'note'
@@ -36,7 +37,7 @@ export function newEntryRoute(title?: string, seed?: RouteSeed) {
     to: '/entry/new' as const,
     search: {
       title: title ?? undefined,
-      date: seed?.date ?? undefined,
+      date: seed?.date,
       time: seed?.time ?? undefined,
       duration: seed?.duration ?? undefined,
       itemType: seed?.itemType ?? undefined,

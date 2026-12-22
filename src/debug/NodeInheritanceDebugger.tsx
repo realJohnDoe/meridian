@@ -536,6 +536,8 @@ export default function NodeInheritanceDebugger() {
                 // not a no-op (see ListedOnRow's onNavigate truthiness check).
                 handleOpenWikilink: null,
                 handleToggleDoneBacklink: () => {},
+                createdKey: null,
+                saved: false,
                 titleMissing: false,
                 focusTitleTick: 0,
               } satisfies EntryEditorHooks}

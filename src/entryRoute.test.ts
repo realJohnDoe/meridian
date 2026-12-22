@@ -6,8 +6,7 @@ import { newEntryRoute, entryRoute, keyRoute } from './entryRoute'
 // These build the navigate() descriptors every caller of the entry routes
 // passes to TanStack Router. The `?? undefined` normalisation matters: a search
 // key set to undefined is dropped from the URL, whereas null or '' would be
-// serialised and then fail validateSearch's typeof checks on the way back in
-// (see _entry.entry.new.tsx / _entry.entry.$slug.tsx).
+// serialised. `date` is the one key where null means something ("no date").
 describe('newEntryRoute', () => {
   it('targets the new-entry route with every search key absent by default', () => {
     expect(newEntryRoute()).toEqual({
@@ -31,6 +30,10 @@ describe('newEntryRoute', () => {
     const { search } = newEntryRoute(undefined, { date: '2026-06-15', time: '14:00', duration: '1h', itemType: 'event' })
     expect(search.title).toBeUndefined()
     expect(search.date).toBe('2026-06-15')
+  })
+
+  it('keeps a null date, which says "no date" rather than "unspecified"', () => {
+    expect(newEntryRoute('Standup', { date: null }).search.date).toBeNull()
   })
 
   it('leaves unseeded keys undefined rather than partially populated', () => {

@@ -107,6 +107,18 @@ describe('SearchResults', () => {
     expect(rows[1]!.entryKey).toBe(testKey('note.md'))
   })
 
+  it('ignores spaces around the query, for the match and for the new title', () => {
+    const occ = makeOcc({ entryKey: testKey('note.md') })
+    seedStore([occ], makeRoots('note.md', { title: 'Morning Run' }))
+    const { type, onCreate, onRowsChange } = renderResults()
+
+    type(' morning run ')
+
+    expect(onRowsChange.mock.calls.at(-1)![1]).toBe(1)
+    fireEvent.click(screen.getByRole('option', { name: 'Create "morning run"' }))
+    expect(onCreate).toHaveBeenCalledWith('morning run')
+  })
+
   // Mobile hazard from the issue: with no exact match, Enter on a phone
   // keyboard must still create rather than landing on some fuzzy result.
   it('defaults to the Create row when there is no exact title match', () => {

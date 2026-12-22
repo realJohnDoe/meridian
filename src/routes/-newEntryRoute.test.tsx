@@ -2,7 +2,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type * as ReactRouter from '@tanstack/react-router'
 import { render, screen, waitFor } from '@testing-library/react'
-import { useStore } from '@/store'
+import { toast } from 'sonner'
+import { useStore, NO_PARTICIPANT } from '@/store'
+import { setEntityPersistence } from '@/persistencePort'
 import { setupStore, seedStore, installFakePersistence, makeOcc, makeRoots, testKey, TEST_VAULT } from '@/test-utils'
 
 const { navigateMock, searchMock, historyKeyMock } = vi.hoisted(() => ({
@@ -26,6 +28,8 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
   }
 })
 
+vi.mock('sonner', () => ({ toast: vi.fn() }))
+
 setupStore()
 installFakePersistence()
 
@@ -36,6 +40,7 @@ const DRAFT_ID = 'history-entry-1'
 
 beforeEach(() => {
   navigateMock.mockClear()
+  vi.mocked(toast).mockClear()
   searchMock.mockReturnValue({ title: 'Buy milk' })
   historyKeyMock.mockReturnValue(DRAFT_ID)
   useStore.setState({ vaultLoading: false })
@@ -95,5 +100,47 @@ describe('/entry/new', () => {
     searchMock.mockReturnValue({ title: 'Buy milk' })
     render(<NewEntryPage />)
     expect(document.activeElement).toBe(document.body)
+  })
+})
+
+describe('leaving a new entry the filter hides', () => {
+  const hideUnassigned = () => { useStore.setState({ hiddenParticipants: { [TEST_VAULT]: [NO_PARTICIPANT] } }) }
+  const createAndLeave = async () => {
+    const { unmount } = render(<NewEntryPage />)
+    await waitFor(() => { expect(useStore.getState().roots.size).toBe(1) })
+    unmount()
+    await Promise.resolve()
+  }
+  const failWrites = () => {
+    setEntityPersistence({ writeEntity: () => Promise.resolve(false), deleteEntity: () => {}, moveEntity: () => {} })
+  }
+
+  it('says so, and Show clears the filter', async () => {
+    hideUnassigned()
+    await createAndLeave()
+    expect(toast).toHaveBeenCalledExactlyOnceWith('Saved. Hidden by your filter', expect.anything())
+    const { action } = vi.mocked(toast).mock.calls[0]![1] as unknown as { action: { onClick: () => void } }
+    action.onClick()
+    expect(useStore.getState().hiddenParticipants).toEqual({})
+  })
+
+  it('says nothing when no filter hides it', async () => {
+    await createAndLeave()
+    expect(toast).not.toHaveBeenCalled()
+  })
+
+  it('does not say Saved in a sandbox vault, which stores nothing', async () => {
+    hideUnassigned()
+    failWrites()
+    useStore.getState().setVaultSync(TEST_VAULT, { readOnly: true })
+    await createAndLeave()
+    expect(toast).toHaveBeenCalledExactlyOnceWith('Hidden by your filter', expect.anything())
+  })
+
+  it('leaves a failed save to its own error message', async () => {
+    hideUnassigned()
+    failWrites()
+    await createAndLeave()
+    expect(toast).not.toHaveBeenCalled()
   })
 })

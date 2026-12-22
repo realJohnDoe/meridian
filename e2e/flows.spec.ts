@@ -38,6 +38,53 @@ test('create: a new entry is written to disk and survives a reload', async ({ pa
   await expect(body(page)).toHaveText('Written in a real browser.')
 })
 
+test('create: an entry shows on the list it was created from', async ({ page }) => {
+  await addLocalVault(page)
+  for (const [route, name] of [['/notes', 'New note'], ['/unscheduled', 'New task']] as const) {
+    await page.goto(route)
+    await card(page, 'New entry').click()
+    // The "no date" seed has to survive the URL being parsed again.
+    await page.reload()
+    await title(page).fill(name)
+    await expect(page.getByRole('status')).toHaveText('Saved')
+    await card(page, 'Back').click()
+    await expect(card(page, name)).toBeVisible()
+  }
+})
+
+test('create: Enter opens the entry the text names instead of duplicating it', async ({ page }) => {
+  await addLocalVault(page, { 'buy-milk.md': note('Buy milk', 'Oat.') })
+  for (const query of ['Buy milk', 'buy milk ']) {
+    await page.goto('/notes')
+    await expect(card(page, 'Buy milk')).toBeVisible()
+    const search = page.getByPlaceholder('Search or create…')
+    await search.fill(query)
+    await search.press('Enter')
+    await expect(body(page)).toHaveText('Oat.')
+  }
+  expect(await readVaultFile(page, 'buy-milk-2.md')).toBeNull()
+})
+
+test('create: leaving an entry the filter hides offers to show it', async ({ page }) => {
+  await addLocalVault(page, {
+    'plan.md': '---\ntitle: Plan\nparticipants: [Alice]\n---\n',
+    // The filter only offers "No participants" when an entry has none.
+    'other.md': note('Other', 'Nobody.'),
+  })
+  await page.goto('/notes')
+  await card(page, 'Filter calendars and people').click()
+  await page.getByLabel('No participants').click()
+  await page.keyboard.press('Escape')
+  await card(page, 'New entry').click()
+  await title(page).fill('Buy stamps')
+  await card(page, 'Back').click()
+
+  await expect(page.getByText('Saved. Hidden by your filter')).toBeVisible()
+  await expect(card(page, 'Buy stamps')).toHaveCount(0)
+  await card(page, 'Show').click()
+  await expect(card(page, 'Buy stamps')).toBeVisible()
+})
+
 /**
  * The clock is paused before typing, so the editor's debounced autosave can
  * never fire: only a flush on the way out can get the edit to disk. (Reload,

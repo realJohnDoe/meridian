@@ -27,6 +27,7 @@ import type { LucideIcon } from 'lucide-react'
 import { formatDurationChip, fmtDuration, fmtShort } from '@/format'
 import { fmtT, parseDateString, formatRepeatChip, weekStartsOn } from '@/model'
 import { useStore } from '@/store'
+import { keySlug, type EntryKey } from '@/fileIO'
 import type { PendingLinks } from './usePendingLinks'
 import { useAllParticipants } from '@/hooks'
 import { VaultChip } from '@/components'
@@ -115,6 +116,10 @@ export interface EntryEditorHooks {
   /** Null when the caller has nowhere to navigate a wikilink to (the debug page's scratch entry isn't part of a real vault). */
   handleOpenWikilink: ((ref: string) => void) | null
   handleToggleDoneBacklink: (occ: Occurrence) => void
+  /** The key a brand-new entry's first save landed on — `entry.item` stays null for those. */
+  createdKey: EntryKey | null
+  /** The latest change is stored on this device. Says nothing about syncing. */
+  saved: boolean
   titleMissing: boolean
   focusTitleTick: number
 }
@@ -137,6 +142,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
     setEntry, handleSave, handleOpenDlg, handleOpenRepeatDlg, handlePromoteTask,
     scheduleAutoSave, saveMeta, handleScopeChange, handleTypeChange, handleDoneToggle,
     handleUnarchive, handleOpenWikilink, handleToggleDoneBacklink, titleMissing, focusTitleTick,
+    createdKey, saved,
   } = hooks
   // ListedOnRow/EntryBody/ItemsList props are `?:`, not `| null` — coalesce once here.
   const openWikilink = handleOpenWikilink ?? undefined
@@ -189,6 +195,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
   const { isRecurring, isScheduled, isAfterCompletion } = series
   const hasSched = !!item?.date
 
+  const fileKey = item?.entryKey ?? createdKey
   const hasDate = !!scheduled
   const hasTime = !!(scheduled?.time)
   const isSingleScope = editScope === 'single'
@@ -290,9 +297,11 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
                   chip, but picking a vault opens the confirm dialog below
                   rather than silently re-targeting. */}
               <VaultChip vaultId={vaultId} onChange={onVaultChange} />
-              {item && (
-                <p className="font-mono text-2xs text-muted-foreground truncate">{item.metadata.fileSlug}.md</p>
+              {fileKey && (
+                <p className="font-mono text-2xs text-muted-foreground truncate">{keySlug(fileKey)}.md</p>
               )}
+              {/* Always mounted: a live region has to exist before its text changes to be announced. */}
+              <span role="status" className="text-2xs text-muted-foreground shrink-0">{saved && 'Saved'}</span>
             </div>
           </div>
         </div>
