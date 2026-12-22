@@ -76,7 +76,7 @@ const APP_ROUTES = [
  * so they live outside `_app` precisely so the browser can lift a focused
  * input above the on-screen keyboard. `[data-flow-screen]` is the one
  * selector every route on this chain renders (each shell's own `Outlet`
- * wrapper carries it), so unlike `APP_ROUTES` these don't need a per-route
+ * wrapper carries it; `/join` has no shell and sets it itself), so unlike `APP_ROUTES` these don't need a per-route
  * `ready` selector.
  *
  * `/auth/callback` is deliberately not here: it mounts under neither shell,
@@ -94,6 +94,7 @@ const FLOW_ROUTES = [
   '/settings/appearance',
   '/settings/vault/example',
   '/settings/vault/new',
+  '/join/octo/notes',
 ]
 
 /**

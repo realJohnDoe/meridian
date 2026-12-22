@@ -402,8 +402,8 @@ invite reads and writes the same files — no event belongs to whoever created i
 1. Set up a **GitHub repository** vault (see [[make-it-yours]]).
 2. Open the **menu** (☰), tap **Settings**, then **Vaults**, then that vault.
 3. Under **Invite someone**, tap **Add collaborator on GitHub** and add them there.
-4. Tap **Copy invite message** and send it. They open Meridian, sign in with
-   GitHub, and pick the repo — that's their whole setup.
+4. Tap **Copy invite message** and send it. They accept GitHub's invitation,
+   open the link in the message and sign in with GitHub — that's their whole setup.
 
 People you only *name* need nothing at all: \`participants\` are just names in a
 file (see [[lunch-with-sam]]), so a child or a partner can be on the calendar

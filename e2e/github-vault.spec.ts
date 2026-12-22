@@ -91,3 +91,41 @@ test('conflict: editing a file both sides changed keeps both versions', async ({
   expect(repo.read('plan.md')).toContain('Remote edit.')
   expect(repo.read(copy()!)).toContain('Local edit.')
 })
+
+/** Has github.com approve every sign-in at once, returning to the callback with the state it was sent. */
+async function approveSignIn(page: Page): Promise<void> {
+  await page.context().route('https://github.com/login/oauth/authorize**', route => {
+    const sent = new URL(route.request().url()).searchParams
+    return route.fulfill({
+      status: 302,
+      headers: { location: `${sent.get('redirect_uri')}?code=c&state=${sent.get('state')}` },
+    })
+  })
+}
+
+test('join: an invite link leads through sign-in to the shared calendar, with no tour and no picker', async ({ page, repo }) => {
+  repo.write('hello.md', note('Hello from GitHub', 'Stored on the remote.'))
+  await approveSignIn(page)
+  await page.goto('/join/octo/notes')
+  await expect(page.getByRole('heading', { name: 'Join octo/notes' })).toBeVisible()
+  const signIn = page.getByRole('button', { name: 'Sign in with GitHub' })
+  await expect(signIn).toBeEnabled() // restore is over, which is when the tour would start
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  await signIn.click()
+  await expect(page).toHaveURL('/')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.goto('/notes')
+  await expect(card(page, 'Hello from GitHub')).toBeVisible()
+
+  await page.goto('/join/octo/notes')
+  await page.getByRole('button', { name: 'Open calendar' }).click()
+  await expect(page).toHaveURL('/')
+})
+
+test('join: a repo the account cannot reach is explained', async ({ page }) => {
+  await approveSignIn(page)
+  await page.goto('/join/octo/other.notes')
+  await page.getByRole('button', { name: 'Sign in with GitHub' }).click()
+  await expect(page.getByRole('heading', { name: "Can't open octo/other.notes yet" })).toBeVisible()
+})

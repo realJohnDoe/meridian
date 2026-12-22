@@ -6,13 +6,15 @@ import { toast } from 'sonner'
 import { useStore } from '@/store'
 import { setupStore } from '@/test-utils'
 
-const { navigateMock, completeGitHubSignIn, fetchInstalledRepos, addGitHubVaultOAuth, reauthGitHubVault, searchMock, OAuthCallbackError } =
+const { navigateMock, completeGitHubSignIn, fetchInstalledRepos, addGitHubVaultOAuth, reauthGitHubVault, pendingJoinRepo, startGitHubSignIn, searchMock, OAuthCallbackError } =
   vi.hoisted(() => ({
     navigateMock: vi.fn(),
     completeGitHubSignIn: vi.fn(),
     fetchInstalledRepos: vi.fn(),
     addGitHubVaultOAuth: vi.fn(),
     reauthGitHubVault: vi.fn(),
+    pendingJoinRepo: vi.fn<() => { owner: string; repo: string } | undefined>(),
+    startGitHubSignIn: vi.fn(),
     // Typed so the createFileRoute mock's useSearch does not return `any`.
     searchMock: vi.fn<() => { code?: string; state?: string; error?: string }>(),
     // Must be the same class the component checks with `instanceof`, so it is
@@ -37,6 +39,8 @@ vi.mock('@/storage', () => ({
   fetchInstalledRepos,
   addGitHubVaultOAuth,
   reauthGitHubVault,
+  pendingJoinRepo,
+  startGitHubSignIn,
   OAuthCallbackError,
   GITHUB_APP_INSTALL_URL: 'https://github.com/apps/test-app/installations/new',
 }))
@@ -66,6 +70,7 @@ beforeEach(() => {
   searchMock.mockReturnValue({ code: 'abc', state: 'xyz' })
   addGitHubVaultOAuth.mockResolvedValue(undefined)
   reauthGitHubVault.mockResolvedValue(undefined)
+  pendingJoinRepo.mockReturnValue(undefined)
 })
 
 describe('auth.callback — validateSearch', () => {
@@ -432,5 +437,66 @@ describe('auth.callback — reconnect', () => {
 
     await waitFor(() => expect(addGitHubVaultOAuth).toHaveBeenCalledTimes(1))
     expect(reauthGitHubVault).not.toHaveBeenCalled()
+  })
+})
+
+describe('auth.callback — join', () => {
+  const invited = { owner: 'Acme', repo: 'Notes' }
+  const joinRoute = { to: '/join/$owner/$repo', params: invited }
+  const githubVault = {
+    id: 'v1', name: 'acme/notes', kind: 'github' as const,
+    github: { owner: 'acme', repo: 'notes', branch: 'main' },
+  }
+
+  beforeEach(() => {
+    pendingJoinRepo.mockReturnValue(invited)
+    completeGitHubSignIn.mockResolvedValue(TOKENS)
+    fetchInstalledRepos.mockResolvedValue([repo('journal'), repo('notes')])
+    useStore.setState({ vaultLoading: false, vaults: [] })
+  })
+
+  it("connects the account's own copy of the invited repo, with no picker and no invite prompt", async () => {
+    addGitHubVaultOAuth.mockImplementation(() => {
+      useStore.setState({ vaults: [githubVault] })
+      return Promise.resolve('v1')
+    })
+    render(<AuthCallbackPage />)
+
+    await waitFor(() => expect(navigateMock).toHaveBeenCalledWith({ to: '/' }))
+    expect(addGitHubVaultOAuth).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ owner: 'acme', repo: 'notes' }))
+    expect(toast).not.toHaveBeenCalled()
+  })
+
+  it('explains an unreachable repo and connects nothing', async () => {
+    fetchInstalledRepos.mockResolvedValue([repo('journal')])
+    render(<AuthCallbackPage />)
+
+    expect(await screen.findByText("Can't open Acme/Notes yet")).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'See the invitation on GitHub' }))
+      .toHaveAttribute('href', 'https://github.com/Acme/Notes/invitations')
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in again' }))
+    expect(startGitHubSignIn).toHaveBeenCalledWith({ joinRepo: invited })
+    expect(addGitHubVaultOAuth).not.toHaveBeenCalled()
+  })
+
+  it('opens the app instead of adding a repo that is already connected', async () => {
+    useStore.setState({ vaults: [githubVault] })
+    render(<AuthCallbackPage />)
+
+    await waitFor(() => expect(navigateMock).toHaveBeenCalledWith({ to: '/' }))
+    expect(addGitHubVaultOAuth).not.toHaveBeenCalled()
+  })
+
+  it('returns to the join screen when connecting failed', async () => {
+    render(<AuthCallbackPage />)
+    await waitFor(() => expect(navigateMock).toHaveBeenCalledExactlyOnceWith(joinRoute))
+  })
+
+  it('leads back to the join screen when sign-in failed', async () => {
+    completeGitHubSignIn.mockRejectedValue(new OAuthCallbackError('nope'))
+    render(<AuthCallbackPage />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
+    expect(navigateMock).toHaveBeenCalledWith(joinRoute)
   })
 })
