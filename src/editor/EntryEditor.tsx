@@ -255,6 +255,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
         <div className="flex items-start gap-2.5 mb-3">
           {tracked && (
             <Checkbox
+              aria-label={`Mark ${title || 'task'} done`}
               checked={done}
               onCheckedChange={() => handleDoneToggle()}
               className="mt-1"

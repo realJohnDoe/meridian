@@ -14,7 +14,7 @@ describe('OccurrenceCard', () => {
     it('leadingIcon="checkbox" shows a checkbox for a trackable occurrence', () => {
       const occ = makeOcc({ metadata: { fileSlug: 'note', title: 'Task', done: false } })
       render(<OccurrenceCard occ={occ} onOpen={vi.fn()} onToggleDone={vi.fn()} leadingIcon="checkbox" />)
-      expect(screen.getByRole('checkbox')).toBeInTheDocument()
+      expect(screen.getByRole('checkbox', { name: 'Mark Task done' })).toBeInTheDocument()
     })
 
     it('leadingIcon="checkbox" shows nothing for a non-trackable occurrence', () => {

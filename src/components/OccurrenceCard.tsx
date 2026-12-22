@@ -201,6 +201,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
             if (showKind) return <span className="shrink-0 w-5 flex items-center justify-center"><KindIcon item={occ} size={13} className="text-muted-foreground" /></span>
             if (hasTrack) return (
               <Checkbox
+                aria-label={`Mark ${title || 'task'} done`}
                 checked={isDone}
                 onCheckedChange={() => {
                   setIsDone(d => !d)
