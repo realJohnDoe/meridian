@@ -28,7 +28,7 @@ const { cacheStore, pendingMoves, storeState, notifyFns, roundTripLossMock } = v
   cacheStore: new Map<string, {
     vaultPath: string; vaultId: string; path: string; content: string
     status: 'clean' | 'dirty' | 'deleted'; updatedAt: number; version?: string
-    baseContent?: string; lastModified?: number
+    baseContent?: string; attempted?: string; lastModified?: number
   }>(),
   storeState: {
     /** Per-vault layers — the shape the real store holds: one `Entries` map per vault. */
@@ -87,17 +87,22 @@ vi.mock('@/storage/cache/files', () => {
         vaultPath: key, vaultId, path, content, status: 'dirty', updatedAt: Date.now(),
         version: existing?.version,
         baseContent: existing?.status === 'clean' ? existing.content : existing?.baseContent,
+        attempted: existing?.attempted,
       })
     }),
     setResolvedClean: vi.fn(async (vaultId: string, path: string, content: string, version?: string) => {
       const key = vp(vaultId, path)
       cacheStore.set(key, { vaultPath: key, vaultId, path, content, status: 'clean', updatedAt: Date.now(), version })
     }),
+    markPushing: vi.fn(async (vaultId: string, path: string, content: string) => {
+      const existing = cacheStore.get(vp(vaultId, path))
+      if (existing) cacheStore.set(existing.vaultPath, { ...existing, attempted: content })
+    }),
     markPushed: vi.fn(async (vaultId: string, path: string, pushedContent: string, version?: string) => {
       const key = vp(vaultId, path)
       const existing = cacheStore.get(key)
       if (existing && existing.content !== pushedContent) {
-        cacheStore.set(key, { ...existing, version, updatedAt: Date.now(), baseContent: pushedContent })
+        cacheStore.set(key, { ...existing, version, updatedAt: Date.now(), baseContent: pushedContent, attempted: undefined })
         return
       }
       cacheStore.set(key, { vaultPath: key, vaultId, path, content: pushedContent, status: 'clean', updatedAt: Date.now(), version })
@@ -106,7 +111,7 @@ vi.mock('@/storage/cache/files', () => {
       const key = vp(vaultId, path)
       const existing = cacheStore.get(key)
       if (existing && existing.content !== mergedFrom) {
-        cacheStore.set(key, { ...existing, version, updatedAt: Date.now(), baseContent: mergedContent })
+        cacheStore.set(key, { ...existing, version, updatedAt: Date.now(), baseContent: mergedContent, attempted: undefined })
         return
       }
       cacheStore.set(key, { vaultPath: key, vaultId, path, content: mergedContent, status: 'clean', updatedAt: Date.now(), version })

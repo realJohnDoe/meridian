@@ -48,6 +48,7 @@ export type SyncEventKind =
   // ── push ──────────────────────────────────────────────────────
   | 'push'                 // a CAS write went out
   | 'push-ok'              // …and was accepted
+  | 'push-recovered'       // an earlier push was never answered but had landed; its token was adopted
   | 'push-conflict'        // …and the backend refused the precondition
   | 'delete-push'          // a staged delete went out
   | 'delete-reread'        // no base version to CAS a delete against; read the path to see whether it is still ours
@@ -150,7 +151,8 @@ function readPersisted(): SyncEvent[] {
   } catch { return [] }  // missing storage, private-mode throw, or corrupt JSON
 }
 
-function flushPending(): void {
+/** Write out what the debounce is still holding. Called when the page is hidden, since it may never run again. */
+export function flushSyncJournal(): void {
   const events = _pending
   _pending = []
   if (events.length === 0) return
@@ -162,9 +164,15 @@ function flushPending(): void {
 
 function schedulePersist(event: SyncEvent): void {
   _pending.push(event)
+  // A hidden page can be frozen or killed before a timer fires. A microtask
+  // still coalesces a synchronous burst.
+  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+    if (_pending.length === 1) queueMicrotask(flushSyncJournal)
+    return
+  }
   if (_flushTimer !== undefined) return
   try {
-    _flushTimer = setTimeout(() => { _flushTimer = undefined; flushPending() }, PERSIST_DEBOUNCE_MS)
+    _flushTimer = setTimeout(() => { _flushTimer = undefined; flushSyncJournal() }, PERSIST_DEBOUNCE_MS)
   } catch { /* setTimeout unavailable — best-effort sink only */ }
 }
 

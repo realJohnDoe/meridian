@@ -313,3 +313,64 @@ describe('two-client concurrent edits', () => {
     expect(useStore.getState().syncByVault.get(A.vaultId)?.offline).toBe(false)
   })
 })
+
+describe('a push that landed but was never answered, on a file edited meanwhile', () => {
+  const first  = note('Review', 'stub')
+  const second = note('Review', 'the full text')
+
+  /** One device: `first`'s push commits, `second` is typed mid-flight, and the connection
+   *  is gone from the answer on, so every later attempt fails until `reconnect`. */
+  async function loseFirstAnswer(): Promise<Client> {
+    const phone = makeClient('phone')
+    registerVaults(phone)
+    const key = entryKey(phone.vaultId, 'review')
+    await settle(writeEntityToCache(key, first))
+    let offline = false
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      if (offline) throw new TypeError('Load failed')
+      const answer = await remote.handler(url, init)
+      if (init?.method !== 'PUT') return answer
+      offline = true
+      await writeEntityToCache(key, second)
+      throw new TypeError('Load failed')
+    })
+    await sync(phone)
+    expect(remote.get('review.md')?.content).toBe(first)
+    expect(await cacheGetRecord(phone.vaultId, 'review.md')).toMatchObject({ content: second, status: 'dirty' })
+    return phone
+  }
+  const reconnect = () => vi.stubGlobal('fetch', remote.handler)
+
+  it('does not conflict with itself', async () => {
+    const phone = await loseFirstAnswer()
+    reconnect()
+    await sync(phone)
+
+    expect(remote.paths()).toEqual(['review.md'])
+    expect(remote.get('review.md')?.content).toBe(second)
+    expect(await cacheGetRecord(phone.vaultId, 'review.md')).toMatchObject({ content: second, status: 'clean' })
+    expect(notifyFns.warnWithDetails).not.toHaveBeenCalled()
+  })
+
+  it('still recognises its own push after further attempts made offline', async () => {
+    const phone = await loseFirstAnswer()
+    await sync(phone)
+    reconnect()
+    await sync(phone)
+
+    expect(remote.paths()).toEqual(['review.md'])
+    expect(remote.get('review.md')?.content).toBe(second)
+  })
+
+  it('still keeps both sides when another device wrote over it', async () => {
+    const phone = await loseFirstAnswer()
+    const theirs = note('Review', 'written elsewhere')
+    remote.seed('review.md', theirs)
+    reconnect()
+    await sync(phone)
+
+    expect(remote.get('review.md')?.content).toBe(theirs)
+    const copy = remote.paths().find(p => p !== 'review.md')
+    expect(remote.get(copy ?? '')?.content).toBe(second)
+  })
+})

@@ -19,6 +19,7 @@ import { getBackend, getMountedBackends } from './backends'
 import { getVaults } from '@/storeBridge'
 import { notify } from './notifications'
 import { runSync } from './sync'
+import { flushSyncJournal } from './syncJournal'
 import { syncStateFor, clearBackoff, resetVaultBackoff } from './syncState'
 
 /**
@@ -94,8 +95,12 @@ export function scheduleAutoPush(backend: StorageBackend): void {
  * moment anything runs. A no-op per vault when nothing is dirty — pushDirty
  * returns immediately if the cache has no dirty/tombstoned records — so this
  * stays cheap.
+ *
+ * The sync journal is written out first, for the same reason: its own debounce
+ * may never fire.
  */
 export function flushPendingPush(): void {
+  flushSyncJournal()
   for (const backend of getMountedBackends()) {
     if (!backend.readOnly) attemptPush(backend)
   }

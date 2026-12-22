@@ -1,6 +1,6 @@
 import {
   applyRemoteBatch, confirmDeleted, cacheGetDirty,
-  setResolvedClean, markPushed, cacheLoadAll,
+  setResolvedClean, markPushing, markPushed, cacheLoadAll,
   cacheGetTombstones, markMerged, backfillLastModified,
 } from '@/storage/cache/files'
 import type { CacheRecord } from '@/storage/cache/files'
@@ -667,6 +667,25 @@ async function resolveUnversionedTombstone(
   return { kind: 'unacknowledged' }
 }
 
+/**
+ * A previous push of this record was never answered, and the record has been
+ * edited since. If that push landed, the backend holds our own earlier content
+ * at a version we never learned, and pushing against the old one would conflict
+ * with ourselves. So look first: finding exactly what we sent, adopt its token
+ * and base. Anything else is left to the CAS write as usual.
+ *
+ * Asked before the push rather than after a refusal because the push overwrites
+ * `attempted`. A failed read throws, which keeps it for the next cycle.
+ */
+async function recoverUnansweredPush(backend: StorageBackend, vaultId: string, f: CacheRecord): Promise<CacheRecord> {
+  if (f.attempted === undefined || f.attempted === f.content) return f
+  const [remote] = await backend.readFiles([f.path])
+  if (remote?.content !== f.attempted) return f
+  await markPushed(vaultId, f.path, f.attempted, remote.version)
+  journal('push-recovered', vaultId, f.path, { expected: f.version, actual: remote.version, remoteHash: hashContent(remote.content) }, backend.kind)
+  return { ...f, version: remote.version, baseContent: f.attempted }
+}
+
 async function pushDirty(
   backend: StorageBackend,
   vaultId: string,
@@ -690,7 +709,9 @@ async function pushDirty(
   // changed, or a full restart re-hydrates from cache.
   const collisionMerges: Array<{ path: string; content: string }> = []
 
-  for (const f of dirty) {
+  for (const record of dirty) {
+    const f = await recoverUnansweredPush(backend, vaultId, record)
+    await markPushing(vaultId, f.path, f.content)
     journal('push', vaultId, f.path, { expected: f.version, localHash: hashContent(f.content), bytes: f.content.length }, backend.kind)
     try {
       // CAS write: pass the base version as the precondition. The backend
