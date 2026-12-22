@@ -254,6 +254,10 @@ vi.mock('@/storage/syncUI', () => ({ updateSyncUI: syncFns.updateSyncUI }))
 vi.mock('@/storage/syncScheduler', () => ({ syncOnActivate: syncFns.syncOnActivate }))
 vi.mock('@/storage/syncState', () => ({ dropSyncState: syncFns.dropSyncState }))
 
+vi.mock('@/storage/writeStash', () => ({
+  replayStashedWrites: vi.fn(async () => { callOrder.push('replayStashedWrites') }),
+}))
+
 vi.mock('@/storage/parseReport', () => ({
   parseVaultFiles: syncFns.parseVaultFiles,
   reportParseFailures: syncFns.reportParseFailures,
@@ -575,6 +579,15 @@ describe('restoreVaults — cache-first paint', () => {
       expect(callOrder.indexOf(`setVaultLayer:${id}`)).toBeGreaterThan(-1)
       expect(callOrder.indexOf(`setVaultLayer:${id}`)).toBeLessThan(gate)
     }
+  })
+
+  it('replays writes a killed page left behind before the cache is painted', async () => {
+    cacheConfig.rows.set(GITHUB_REF.id, [{ path: 'a.md', content: '# A' }])
+
+    await restoreVaults()
+
+    expect(callOrder).toContain('replayStashedWrites')
+    expect(callOrder.indexOf('replayStashedWrites')).toBeLessThan(callOrder.indexOf('cacheLoadAll'))
   })
 
   // A layer landing after the paint gate opens inserts rows above the

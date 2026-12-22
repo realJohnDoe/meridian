@@ -41,8 +41,7 @@ test('create: a new entry is written to disk and survives a reload', async ({ pa
 /**
  * The clock is paused before typing, so the editor's debounced autosave can
  * never fire: only a flush on the way out can get the edit to disk. (Reload,
- * URL navigation and tab close within the debounce window are a known bug and
- * deliberately not covered.)
+ * URL navigation and tab close are covered by `leave-early.spec.ts`.)
  */
 for (const way of ['Back', 'hiding the page'] as const) {
   test(`edit: ${way} before the autosave fires still writes the edit`, async ({ page }) => {
