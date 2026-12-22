@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { Activity } from 'react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import MonthStrip from './MonthStrip'
@@ -211,6 +212,21 @@ describe('MonthStrip', () => {
 
       expect(scrollTo).toHaveBeenCalledWith({ left: 2008, behavior: 'smooth' })
       expect(screen.getByRole('button', { name: 'December 2027' })).toHaveAttribute('aria-current', 'date')
+    })
+
+    it('re-centers on the month active when it is shown again, not the one it mounted with', () => {
+      function Panel({ month, open }: { month: Date; open: boolean }) {
+        return <Activity mode={open ? 'visible' : 'hidden'}><Host month={month} /></Activity>
+      }
+      const { rerender } = render(<Panel month={new Date(2026, 7, 1)} open />)
+      const container = document.querySelector('[role="group"]')!
+      expect(container.scrollLeft).toBe(1222)
+
+      rerender(<Panel month={new Date(2026, 7, 1)} open={false} />)
+      rerender(<Panel month={new Date(2027, 11, 1)} open />)
+
+      // Index 40: 40 * 56 - 300 / 2 + 56 / 2.
+      expect(container.scrollLeft).toBe(2118)
     })
 
     it('scrolls backward past the first-chip target by the edge padding', () => {
