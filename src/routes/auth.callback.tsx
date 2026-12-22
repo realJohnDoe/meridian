@@ -1,14 +1,16 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import {
-  completeGitHubSignIn, fetchInstalledRepos, addGitHubVaultOAuth, reauthGitHubVault,
+  completeGitHubSignIn, pendingJoinRepo, startGitHubSignIn, fetchInstalledRepos, addGitHubVaultOAuth, reauthGitHubVault,
   OAuthCallbackError, GITHUB_APP_INSTALL_URL,
   type InstalledRepo, type OAuthTokens,
 } from '@/storage'
 import { Button } from '@/components/primitives/button'
 import { RepoPicker } from '@/settings'
 import { useStore } from '@/store'
+import { isSameRepo, type GitHubRepoName } from '@/vaultRef'
+import { CenteredMessage } from './-centeredMessage'
 
 /**
  * Resolves once `restoreVaults()` (kicked off by the root route on every page
@@ -41,17 +43,8 @@ type Phase =
   | { kind: 'connecting' }
   | { kind: 'picking'; tokens: OAuthTokens; repos: InstalledRepo[] }
   | { kind: 'reconnect-repo-missing'; owner: string; repo: string }
+  | { kind: 'join-repo-missing'; joinRepo: GitHubRepoName }
   | { kind: 'error'; message: string }
-
-function CenteredMessage({ title, description, children }: { title: string; description?: string; children?: ReactNode }) {
-  return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
-      <h1 className="text-lg font-medium">{title}</h1>
-      {description && <p className="max-w-sm text-sm text-muted-foreground">{description}</p>}
-      {children}
-    </div>
-  )
-}
 
 function AuthCallbackPage() {
   // Explicit annotation (matches validateSearch above) rather than relying on
@@ -61,17 +54,19 @@ function AuthCallbackPage() {
   const search: { code?: string; state?: string; error?: string } = Route.useSearch()
   const navigate = useNavigate()
   const [phase, setPhase] = useState<Phase>({ kind: 'exchanging' })
+  // Read during the first render, before the effect below clears it.
+  const [joinRepo] = useState(pendingJoinRepo)
   const loadProgress = useStore(s => s.vaultLoadProgress)
 
   // The OAuth exchange runs exactly once against the params this page was
-  // loaded with; `reconnect` is a hoisted declaration, so capturing it here
-  // picks up the same closure the effect would have seen anyway. Written as a
+  // loaded with; `reconnect` and `join` are hoisted declarations, so capturing them
+  // here picks up the same closure the effect would have seen anyway. Written as a
   // mount ref rather than an exhaustive-deps suppression because such a
   // suppression makes the React Compiler skip optimizing the whole component.
-  const startRef = useRef({ search, reconnect })
+  const startRef = useRef({ search, reconnect, joinRepo, join })
 
   useEffect(() => {
-    const { search: mountSearch, reconnect: mountReconnect } = startRef.current
+    const { search: mountSearch, reconnect: mountReconnect, joinRepo: mountJoinRepo, join: mountJoin } = startRef.current
     const params = new URLSearchParams()
     if (mountSearch.code) params.set('code', mountSearch.code)
     if (mountSearch.state) params.set('state', mountSearch.state)
@@ -86,7 +81,8 @@ function AuthCallbackPage() {
         }
         const repos = await fetchInstalledRepos(tokens.accessToken)
         if (cancelled) return
-        setPhase({ kind: 'picking', tokens, repos })
+        if (mountJoinRepo) await mountJoin(mountJoinRepo, tokens, repos)
+        else setPhase({ kind: 'picking', tokens, repos })
       })
       .catch((e: unknown) => {
         if (cancelled) return
@@ -128,6 +124,27 @@ function AuthCallbackPage() {
     void navigate({ to: '/' })
   }
 
+  /**
+   * Connects the repository an invite link named, with no picker: the person
+   * chose it by signing in from the join screen, which shows its name. The name
+   * came from a link anyone can write, so what gets connected is the matching
+   * entry of the account's own installed repos, never the link's copy.
+   */
+  async function join(invited: GitHubRepoName, tokens: OAuthTokens, repos: InstalledRepo[]) {
+    const repo = repos.find(r => isSameRepo(r, invited))
+    if (!repo) {
+      setPhase({ kind: 'join-repo-missing', joinRepo: invited })
+      return
+    }
+    await waitForVaultsLoaded()
+    // Connected since the join screen checked, e.g. in another tab.
+    if (useStore.getState().vaults.some(v => v.kind === 'github' && isSameRepo(v.github, repo))) {
+      void navigate({ to: '/' })
+      return
+    }
+    await connect(tokens, repo)
+  }
+
   async function connect(tokens: OAuthTokens, repo: InstalledRepo) {
     setPhase({ kind: 'connecting' })
     const vaultId = await addGitHubVaultOAuth({
@@ -138,6 +155,11 @@ function AuthCallbackPage() {
       refreshToken: tokens.refreshToken,
       expiresAt:    tokens.expiresAt,
     })
+    if (joinRepo) {
+      // A failure has already been toasted; the join screen is where to retry.
+      void navigate(vaultId ? { to: '/' } : { to: '/join/$owner/$repo', params: joinRepo })
+      return // the prompt below is for the calendar's owner, not for a guest
+    }
     void navigate({ to: '/' })
     if (!vaultId) return
     // Sharing is taught once the user has something to share: right after
@@ -167,7 +189,9 @@ function AuthCallbackPage() {
   if (phase.kind === 'error') {
     return (
       <CenteredMessage title="Sign-in failed" description={phase.message}>
-        <Button onClick={() => navigate({ to: '/' })}>Back to Meridian</Button>
+        {joinRepo
+          ? <Button onClick={() => navigate({ to: '/join/$owner/$repo', params: joinRepo })}>Try again</Button>
+          : <Button onClick={() => navigate({ to: '/' })}>Back to Meridian</Button>}
       </CenteredMessage>
     )
   }
@@ -181,6 +205,21 @@ function AuthCallbackPage() {
         <Button asChild>
           <a href={GITHUB_APP_INSTALL_URL}>Configure on GitHub</a>
         </Button>
+      </CenteredMessage>
+    )
+  }
+
+  if (phase.kind === 'join-repo-missing') {
+    const slug = `${phase.joinRepo.owner}/${phase.joinRepo.repo}`
+    return (
+      <CenteredMessage
+        title={`Can't open ${slug} yet`}
+        description="You're signed in, but this account can't reach it. Most likely you haven't accepted GitHub's invitation yet, or you were invited with a different GitHub account."
+      >
+        <Button asChild>
+          <a href={`https://github.com/${slug}/invitations`} target="_blank" rel="noreferrer">See the invitation on GitHub</a>
+        </Button>
+        <Button variant="outline" onClick={() => void startGitHubSignIn({ joinRepo: phase.joinRepo })}>Sign in again</Button>
       </CenteredMessage>
     )
   }

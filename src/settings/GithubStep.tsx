@@ -151,6 +151,10 @@ export default function GithubStep({ onBack, onDone }: { onBack: () => void; onD
         create one and install the app after signing in.{' '}
         {installAppLink}
       </p>
+      <p className="text-xs text-muted-foreground">
+        Invited to someone else&rsquo;s repository? You don&rsquo;t need any of that: accept
+        GitHub&rsquo;s invitation, then sign in.
+      </p>
 
       <div className="flex justify-between">
         <Button variant="ghost" onClick={onBack} disabled={signingIn}>Back</Button>

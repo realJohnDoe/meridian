@@ -48,6 +48,17 @@ interface ExampleVaultRef extends VaultRefBase {
   kind: 'example'
 }
 
+/** A GitHub repository as people name it: `owner/repo`. */
+export interface GitHubRepoName {
+  owner: string
+  repo:  string
+}
+
+/** GitHub treats owner and repo names case-insensitively, so this does too. */
+export function isSameRepo(a: GitHubRepoName, b: GitHubRepoName): boolean {
+  return `${a.owner}/${a.repo}`.toLowerCase() === `${b.owner}/${b.repo}`.toLowerCase()
+}
+
 export interface GitHubVaultRef extends VaultRefBase {
   kind:   'github'
   github: { owner: string; repo: string; branch: string }

@@ -13,7 +13,7 @@ const { notifyFns } = vi.hoisted(() => ({
 }))
 vi.mock('@/storage/notifications', () => notifyFns)
 
-import { startGitHubSignIn } from '@/storage/githubOAuth'
+import { startGitHubSignIn, completeGitHubSignIn, pendingJoinRepo } from '@/storage/githubOAuth'
 
 beforeEach(() => {
   notifyFns.notify.mockClear()
@@ -36,5 +36,20 @@ describe('startGitHubSignIn', () => {
 
     expect(notifyFns.notifyError).not.toHaveBeenCalled()
     expect(sessionStorage.getItem('meridian_oauth_verifier')).not.toBeNull()
+  })
+
+  it('carries the repo to join until the sign-in is completed', async () => {
+    const joinRepo = { owner: 'acme', repo: 'my.notes' }
+    await startGitHubSignIn({ joinRepo })
+    expect(pendingJoinRepo()).toEqual(joinRepo)
+
+    await expect(completeGitHubSignIn(new URLSearchParams({ error: 'access_denied' }))).rejects.toThrow()
+    expect(pendingJoinRepo()).toBeUndefined()
+  })
+
+  it('forgets the repo to join when a different sign-in starts', async () => {
+    await startGitHubSignIn({ joinRepo: { owner: 'acme', repo: 'notes' } })
+    await startGitHubSignIn({ reconnectVaultId: 'v1' })
+    expect(pendingJoinRepo()).toBeUndefined()
   })
 })

@@ -12,7 +12,7 @@ import { SettingsRow } from './SettingsSection'
  * install would send them somewhere confusing.
  */
 function inviteMessage(owner: string, repo: string): string {
-  return `I'm sharing a calendar with you in Meridian — tasks and events as plain Markdown files in a GitHub repo, no plugin needed. Once you're added as a collaborator on ${owner}/${repo}, open ${appUrl()}, sign in with GitHub, and pick that repo.`
+  return `I'm sharing a calendar with you in Meridian — tasks and events as plain Markdown files in a GitHub repo, no plugin needed. Accept GitHub's invitation to ${owner}/${repo} (check your email), then join here: ${appUrl()}join/${owner}/${repo}`
 }
 
 /** The "Invite someone" row of a GitHub vault. */

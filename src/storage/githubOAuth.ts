@@ -2,11 +2,12 @@ import { tokenLoad, refreshTokenLoad, tokenExpiryLoad, credentialsSave } from '.
 import { TransientSyncError } from './conflictError'
 import { journal } from './syncJournal'
 import { notifyError } from './notifications'
+import type { GitHubRepoName } from '@/vaultRef'
 
 const GITHUB_CLIENT_ID = 'Iv23liMpUq1CUQl4TcaT'
 export const GITHUB_APP_INSTALL_URL = 'https://github.com/apps/realjohndoe-meridian/installations/new'
 
-/** The deployed app's URL — also where an invite message sends a collaborator. */
+/** The deployed app's URL, which an invite message's join link starts with. */
 export const appUrl = () => `${window.location.origin}${import.meta.env.BASE_URL}`
 
 const redirectUri = () => `${appUrl()}auth/callback`
@@ -14,6 +15,7 @@ const redirectUri = () => `${appUrl()}auth/callback`
 const VERIFIER_KEY = 'meridian_oauth_verifier'
 const STATE_KEY = 'meridian_oauth_state'
 const RECONNECT_KEY = 'meridian_oauth_reconnect'
+const JOIN_KEY = 'meridian_oauth_join'
 
 function base64url(bytes: Uint8Array): string {
   let binary = ''
@@ -41,8 +43,11 @@ export class OAuthCallbackError extends Error {}
  * *existing* vault rather than adding a new one — `auth/callback` reads it
  * back (via `completeGitHubSignIn`) once it has validated the returned state
  * and verifier, never before and never as a substitute for that check.
+ *
+ * `joinRepo` marks it as accepting an invitation to that repository; see
+ * `pendingJoinRepo`.
  */
-export async function startGitHubSignIn(opts?: { reconnectVaultId?: string }): Promise<void> {
+export async function startGitHubSignIn(opts?: { reconnectVaultId?: string; joinRepo?: GitHubRepoName }): Promise<void> {
   try {
     const verifier = randomBase64url(32)
     const state = randomBase64url(16)
@@ -55,6 +60,8 @@ export async function startGitHubSignIn(opts?: { reconnectVaultId?: string }): P
     sessionStorage.setItem(STATE_KEY, state)
     if (opts?.reconnectVaultId) sessionStorage.setItem(RECONNECT_KEY, opts.reconnectVaultId)
     else sessionStorage.removeItem(RECONNECT_KEY)
+    if (opts?.joinRepo) sessionStorage.setItem(JOIN_KEY, `${opts.joinRepo.owner}/${opts.joinRepo.repo}`)
+    else sessionStorage.removeItem(JOIN_KEY)
 
     const url = new URL('https://github.com/login/oauth/authorize')
     url.searchParams.set('client_id', GITHUB_CLIENT_ID)
@@ -62,12 +69,27 @@ export async function startGitHubSignIn(opts?: { reconnectVaultId?: string }): P
     url.searchParams.set('code_challenge', challenge)
     url.searchParams.set('code_challenge_method', 'S256')
     url.searchParams.set('state', state)
+    // Someone who joined with the wrong account would otherwise be bounced
+    // straight back as that same account on every retry.
+    if (opts?.joinRepo) url.searchParams.set('prompt', 'select_account')
 
     window.location.href = url.toString()
   } catch (e) {
     console.error('[oauth] startGitHubSignIn failed:', e)
     notifyError('Could not start GitHub sign-in', e)
   }
+}
+
+/**
+ * The repository the sign-in in progress was started to join, if any. Read it
+ * before `completeGitHubSignIn`, which clears it on every path. Unlike
+ * `reconnectVaultId` it is not withheld until the state check passes, because
+ * a failed sign-in needs it too, to lead back to the join screen. Connect
+ * the repository only once `completeGitHubSignIn` has resolved.
+ */
+export function pendingJoinRepo(): GitHubRepoName | undefined {
+  const [owner, repo] = sessionStorage.getItem(JOIN_KEY)?.split('/') ?? []
+  return owner && repo ? { owner, repo } : undefined
 }
 
 export interface OAuthTokens {
@@ -234,6 +256,7 @@ export async function completeGitHubSignIn(searchParams: URLSearchParams): Promi
   sessionStorage.removeItem(VERIFIER_KEY)
   sessionStorage.removeItem(STATE_KEY)
   sessionStorage.removeItem(RECONNECT_KEY)
+  sessionStorage.removeItem(JOIN_KEY)
 
   if (error) throw new OAuthCallbackError(`GitHub sign-in was not completed (${error}).`)
   if (!code) throw new OAuthCallbackError('Missing authorization code from GitHub.')
