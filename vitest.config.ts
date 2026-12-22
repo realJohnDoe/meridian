@@ -199,7 +199,8 @@ export default defineConfig({
         'src/occurrenceActions.ts': { statements: 90, branches: 77, functions: 95, lines: 94 },
         // Re-measured 2026-09-24 (#1120): measured 85.07/65.13/82.5/89.37 — the
         // no-writable-vault fallback path added new branch coverage here.
-        'src/editor/useEntryEditor.ts': { statements: 80, branches: 60, functions: 77, lines: 84 },
+        // Branches re-measured 2026-12-22 (#1541): 70.86.
+        'src/editor/useEntryEditor.ts': { statements: 80, branches: 66, functions: 77, lines: 84 },
         // Re-measured 2026-09-12 (#1039): measured 90.9/75/90/95.65.
         'src/editor/useAutoSave.ts': { statements: 86, branches: 70, functions: 85, lines: 91 },
         // Re-measured 2026-09-12 (#1039): measured 93.75/80/100/100.
@@ -211,7 +212,8 @@ export default defineConfig({
         // Re-measured 2026-09-12 (#1039): was 68/55/58/68 against a measured
         // 84.64/76.06/74.5/85.64 — 21.1 points of slack, the widest drift in
         // the file. Floored a few points under the fresh measurement.
-        'src/store.ts': { statements: 79, branches: 71, functions: 69, lines: 80 },
+        // Functions re-measured 2026-12-22 (#1541): 79.59.
+        'src/store.ts': { statements: 79, branches: 71, functions: 75, lines: 80 },
         // The persistence commit path: every write, delete and cross-vault
         // move leaves through one of these five functions. Measured
         // 100/100/100/100 on 2026-09-06; floored just under that. The previous
@@ -296,7 +298,8 @@ export default defineConfig({
         // carrying none of the edits. Measured 95.12/48.48/88.23/92.59 on
         // 2026-09-06, its first measurement: the `_entry*.tsx` exclusion glob
         // had kept it out of the report entirely.
-        'src/routes/_entry.entry.new.tsx': { statements: 92, branches: 54, functions: 85, lines: 90 },
+        // Branches re-measured 2026-12-22 (#1541): 65.95.
+        'src/routes/_entry.entry.new.tsx': { statements: 92, branches: 61, functions: 85, lines: 90 },
         // Re-measured 2026-09-12 (#1039): all three measured 100/100/100/100
         // — floored at 97/97/97/97, not raised to 100 (see
         // responsive-modal.tsx above).

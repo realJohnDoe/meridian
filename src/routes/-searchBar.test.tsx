@@ -3,10 +3,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import type * as ReactRouter from '@tanstack/react-router'
 import { SidebarProvider } from '@/components/ui/sidebar'
-import { setMediaQuery, setupStore, makeOcc } from '@/test-utils'
+import { setMediaQuery, setupStore, seedStore, makeOcc, makeRoots, testKey } from '@/test-utils'
 import { setCurrentDate } from '@/calendar'
 import { fmtISO } from '@/model'
-import { entryRoute, newEntryRoute } from '@/entryRoute'
+import { entryRoute, newEntryRoute, type RouteSeed } from '@/entryRoute'
 import SearchBar from './-searchBar'
 
 const { navigateMock, searchMock } = vi.hoisted(() => ({
@@ -61,10 +61,10 @@ const FUTURE = '2999-06-15'
 setupStore()
 const setMobile = setMediaQuery(false)
 
-function renderSearchBar() {
+function renderSearchBar(newEntrySeed?: RouteSeed) {
   return render(
     <SidebarProvider>
-      <SearchBar />
+      <SearchBar newEntrySeed={newEntrySeed} />
     </SidebarProvider>,
   )
 }
@@ -229,6 +229,63 @@ describe('SearchBar — open state', () => {
     navigateMock.mockClear()
     fireEvent.keyDown(screen.getByPlaceholderText('Search or create…'), { key: 'Enter' })
     expect(navigateMock).toHaveBeenCalledWith({ ...entryRoute(makeOcc()), replace: true })
+  })
+
+  describe('Enter on the title of an existing entry', () => {
+    const occ = makeOcc({ entryKey: testKey('buy-groceries'), metadata: { title: 'Buy groceries', fileSlug: 'buy-groceries' } })
+    const input = () => screen.getByPlaceholderText('Search or create…')
+    const press = (key: string) => { fireEvent.keyDown(input(), { key }) }
+    const opened = () => {
+      const [call] = navigateMock.mock.calls.at(-1)! as [{ params?: { slug: string } }]
+      return call.params?.slug
+    }
+
+    beforeEach(() => { seedStore([occ], makeRoots('buy-groceries', { title: 'Buy groceries' })) })
+
+    it.each(['Buy groceries', 'buy groceries '])('opens it for "%s" before any results are in', query => {
+      renderSearchBar()
+      fireEvent.change(input(), { target: { value: query } })
+      press('Enter')
+      expect(opened()).toBe('buy-groceries')
+    })
+
+    it('still opens it when the rows shown are those of an earlier query', async () => {
+      searchMock.mockReturnValue({ sq: '' })
+      renderSearchBar()
+      await screen.findByTestId('search-overlay')
+      fireEvent.click(screen.getByRole('button', { name: 'overlay-report-rows' }))
+      fireEvent.change(input(), { target: { value: 'Buy groceries' } })
+      press('Enter')
+      expect(opened()).toBe('buy-groceries')
+    })
+
+    it('creates when the Create row was picked with the arrow keys', async () => {
+      searchMock.mockReturnValue({ sq: 'Buy groceries' })
+      renderSearchBar()
+      await screen.findByTestId('search-overlay')
+      fireEvent.click(screen.getByRole('button', { name: 'overlay-report-rows' }))
+      press('ArrowDown')
+      press('ArrowUp')
+      press('Enter')
+      expect(navigateMock).toHaveBeenLastCalledWith({ ...newEntryRoute('Buy groceries', { date: FUTURE }), replace: true })
+    })
+
+    it('forgets the picked row once the text changes', async () => {
+      searchMock.mockReturnValue({ sq: 'buy' })
+      renderSearchBar()
+      await screen.findByTestId('search-overlay')
+      fireEvent.click(screen.getByRole('button', { name: 'overlay-report-rows' }))
+      press('ArrowDown')
+      fireEvent.change(input(), { target: { value: 'Buy stamps ' } })
+      press('Enter')
+      expect(navigateMock).toHaveBeenLastCalledWith({ ...newEntryRoute('Buy stamps', { date: FUTURE }), replace: true })
+    })
+  })
+
+  it('starts new entries from the seed the current screen gives', () => {
+    renderSearchBar({ itemType: 'task', date: null })
+    fireEvent.click(screen.getByRole('button', { name: 'New entry' }))
+    expect(navigateMock).toHaveBeenCalledWith({ ...newEntryRoute(undefined, { itemType: 'task', date: null }), replace: false })
   })
 
   it('ArrowUp does not move past the first row', async () => {

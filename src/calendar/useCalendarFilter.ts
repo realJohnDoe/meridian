@@ -92,6 +92,35 @@ function hideEverywhere(
   return hideParticipants(hideArchived(hideVaults(occs, hiddenVaultIds)), hiddenParticipants)
 }
 
+/** The calendar's whole filter: `hideEverywhere` plus the calendar-only `showTasks`. */
+function filterCalendar(
+  occs: Occurrence[], hiddenVaultIds: string[], hiddenParticipants: Record<string, string[]>, showTasks: boolean,
+): Occurrence[] {
+  const byKind = showTasks ? occs : occs.filter(o => occKind(o) !== 'task')
+  return hideEverywhere(byKind, hiddenVaultIds, hiddenParticipants)
+}
+
+/**
+ * Whether the view filter is what keeps `occ` off the screen that would list
+ * it. Not a hook: asked once, when an editor closes.
+ *
+ * An undated entry's screen ignores `showTasks` (see
+ * `useParticipantFilteredOccs`), and an archived one is hidden by its own
+ * state rather than by the filter, so clearing the filter wouldn't show it.
+ */
+export function isHiddenByFilter(occ: Occurrence): boolean {
+  const { hiddenVaultIds, hiddenParticipants, showTasks } = useStore.getState()
+  return !isArchived(occ.metadata)
+    && filterCalendar([occ], hiddenVaultIds, hiddenParticipants, showTasks || !occ.date).length === 0
+}
+
+/** Clear as much of the view filter as it takes for `occ` to show again. */
+export function showHiddenOcc(occ: Occurrence): void {
+  const { clearViewFilter, toggleShowTasks } = useStore.getState()
+  clearViewFilter()
+  if (isHiddenByFilter(occ)) toggleShowTasks()
+}
+
 /**
  * A serializable description of the filter's *state* — equal strings mean two
  * `filterOccs` callbacks filter identically, whatever their identities.
@@ -136,10 +165,10 @@ export function useCalendarFilter() {
   const hiddenParticipants = useStore(s => s.hiddenParticipants)
   const showTasks          = useStore(s => s.showTasks)
 
-  const filterOccs = useCallback<FilterOccs>(occs => {
-    const byKind = showTasks ? occs : occs.filter(o => occKind(o) !== 'task')
-    return hideEverywhere(byKind, hiddenVaultIds, hiddenParticipants)
-  }, [hiddenVaultIds, hiddenParticipants, showTasks])
+  const filterOccs = useCallback<FilterOccs>(
+    occs => filterCalendar(occs, hiddenVaultIds, hiddenParticipants, showTasks),
+    [hiddenVaultIds, hiddenParticipants, showTasks],
+  )
 
   const filterKey = useMemo(
     () => describeFilter(hiddenVaultIds, hiddenParticipants, showTasks),

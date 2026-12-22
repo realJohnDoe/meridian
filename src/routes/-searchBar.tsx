@@ -15,7 +15,10 @@ import { Search, Plus, X } from 'lucide-react'
 import { Button } from '@/components/primitives/button'
 import { IconButton } from '@/components/primitives/icon-button'
 import { Input } from '@/components/ui/input'
-import { newEntryRoute } from '@/entryRoute'
+import { newEntryRoute, type RouteSeed } from '@/entryRoute'
+import { fileEntries, namesEntry } from '@/fileOccurrence'
+import { useStore } from '@/store'
+import { getFom } from '@/storeBridge'
 import { useOpenEntry } from '@/hooks'
 import { useCurrentDate } from '@/calendar'
 import { fmtISO } from '@/model'
@@ -36,7 +39,8 @@ function newEntryDate(currentDate: string) {
   return currentDate < today ? today : currentDate
 }
 
-export default function SearchBar() {
+/** `newEntrySeed`: see `ViewChrome`. */
+export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }) {
   // sq present (even as '') = search overlay open; sq value = current query.
   const { sq } = useSearch({ from: '/_app' })
   const navigate = useNavigate()
@@ -92,7 +96,12 @@ export default function SearchBar() {
     void navigate({ to: '.' as const, search: (prev: Record<string, unknown>) => ({ ...prev, sq: '' }) })
   }
 
+  // The row the arrow keys moved to. Null (typing resets it) leaves the
+  // highlight on the default row and Enter to the text itself.
+  const [pickedId, setPickedId] = useState<string | null>(null)
+
   function setQuery(value: string) {
+    setPickedId(null)
     setFilterState(prev => ({ query: value, syncedUrlQuery: prev.syncedUrlQuery }))
     // replace: true so typing doesn't spam the history stack
     void navigate({ to: '.' as const, search: (prev: Record<string, unknown>) => ({ ...prev, sq: value }), replace: true })
@@ -115,44 +124,47 @@ export default function SearchBar() {
     void openEntry(occ, undefined, { replace: true })
   }, [openEntry])
 
-  const handleCreate = useCallback((title: string) => {
-    void navigate({ ...newEntryRoute(title, { date: newEntryDate(currentDate) }), replace: true })
-  }, [navigate, currentDate])
+  const handleCreate = useCallback((title: string, replace = true) => {
+    void navigate({
+      ...newEntryRoute(title.trim() || undefined, newEntrySeed ?? { date: newEntryDate(currentDate) }),
+      replace,
+    })
+  }, [navigate, currentDate, newEntrySeed])
 
-  // Keyboard row nav: ArrowUp/Down move a highlighted row, Enter acts on it.
-  // Lives here (view-local, not store.ts — invariant 5) because it's the one
-  // state both this component's own input and SearchOverlay's mobile input
-  // need, as well as SearchResults for rendering the highlight — see
-  // SearchResults.tsx's SearchRow and the GitHub issue this closes.
-  const [rows, setRows] = useState<SearchRow[]>([])
-  const [highlightedIndex, setHighlightedIndex] = useState(0)
-  // Identifies the row *set* (not the array reference, which is rebuilt on
-  // every keystroke) so a result list that hasn't actually changed doesn't
-  // clobber an in-progress ArrowUp/ArrowDown selection.
-  const rowSetRef = useRef<string | null>(null)
+  // Keyboard row nav: ArrowUp/Down pick a row, Enter acts on it. Lives here
+  // (view-local, not store.ts — invariant 5) because it's the one state both
+  // this component's own input and SearchOverlay's mobile input need, as well
+  // as SearchResults for rendering the highlight.
+  const [{ rows, defaultIndex }, setRowState] = useState<{ rows: SearchRow[]; defaultIndex: number }>({ rows: [], defaultIndex: 0 })
+  const pickedIndex = rows.findIndex(r => r.id === pickedId)
+  const highlightedIndex = pickedIndex >= 0 ? pickedIndex : defaultIndex
 
-  const handleRowsChange = useCallback((newRows: SearchRow[], defaultIndex: number) => {
-    setRows(newRows)
-    const signature = newRows.map(r => r.id).join('|')
-    if (signature !== rowSetRef.current) {
-      rowSetRef.current = signature
-      setHighlightedIndex(defaultIndex)
-    }
+  const handleRowsChange = useCallback((newRows: SearchRow[], newDefaultIndex: number) => {
+    setRowState({ rows: newRows, defaultIndex: newDefaultIndex })
   }, [])
 
   function handleInputKeyDown(e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key === 'ArrowDown' && rows.length) {
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && rows.length) {
       e.preventDefault()
-      setHighlightedIndex(i => Math.min(i + 1, rows.length - 1))
-    } else if (e.key === 'ArrowUp' && rows.length) {
+      const next = rows[highlightedIndex + (e.key === 'ArrowDown' ? 1 : -1)]
+      if (next) setPickedId(next.id)
+    } else if (e.key === 'Enter' && e.currentTarget.value.trim()) {
       e.preventDefault()
-      setHighlightedIndex(i => Math.max(i - 1, 0))
-    } else if (e.key === 'Enter' && filterQuery) {
-      e.preventDefault()
-      const row = rows[highlightedIndex]
-      if (row) row.activate()
-      else handleCreate(filterQuery)
+      if (pickedIndex >= 0) rows[pickedIndex]!.activate()
+      else openOrCreate(e.currentTarget.value)
     }
+  }
+
+  /**
+   * Enter with no row picked: open the entry the text names, else create it.
+   * Asks the store rather than `rows`, which trail the typing (and are empty
+   * until the overlay has loaded) — a stale list would create a duplicate.
+   */
+  function openOrCreate(query: string) {
+    const entry = fileEntries(useStore.getState().roots).find(e => namesEntry(query, e.title))
+    const occ = entry && getFom().get(entry.entryKey)
+    if (occ) handleOpen(occ)
+    else handleCreate(query)
   }
 
   const activeDescendantId = rows[highlightedIndex]?.id
@@ -230,7 +242,7 @@ export default function SearchBar() {
             size="icon"
             className="w-9 h-9 rounded-full shrink-0 hover:scale-[1.08] active:scale-[.93] [&_svg]:size-4"
             aria-label="New entry"
-            onClick={() => navigate({ ...newEntryRoute(filterQuery || undefined, { date: newEntryDate(currentDate) }), replace: searchOpen })}
+            onClick={() => handleCreate(filterQuery, searchOpen)}
           ><Plus size={16} /></Button>
         </div>
       </div>

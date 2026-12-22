@@ -93,15 +93,17 @@ function reportUnregisteredVault(key: EntryKey, path: string): void {
  * incomplete, skip it" branch to silently drop a write. Whether a key is a
  * write or a delete is likewise the caller's call (`persistEntries`), made
  * against the data it is committing.
+ *
+ * Resolves to whether the content is now stored on this device.
  */
-export async function writeEntityToCache(entryKey: EntryKey, content: string): Promise<void> {
+export async function writeEntityToCache(entryKey: EntryKey, content: string): Promise<boolean> {
   const path    = keyToPath(entryKey)
   const vaultId = keyVaultId(entryKey)
   markInFlight(entryKey)
   try {
     const target = writeTarget(entryKey)
-    if (target.kind === 'refused') { reportUnregisteredVault(entryKey, path); return }
-    if (target.kind === 'mounted' && target.backend.readOnly) return
+    if (target.kind === 'refused') { reportUnregisteredVault(entryKey, path); return false }
+    if (target.kind === 'mounted' && target.backend.readOnly) return false
     const at = Date.now()
     const unstash = stashWrite(entryKey, content, at)
     await recordLocalEdit(vaultId, path, content, at)
@@ -109,12 +111,14 @@ export async function writeEntityToCache(entryKey: EntryKey, content: string): P
     // The first link in every chain a conflict investigation has to walk: when
     // the store handed this content to the write queue, and what it was.
     journal('edit', vaultId, path, { localHash: hashContent(content), bytes: content.length }, target.kind === 'mounted' ? target.backend.kind : undefined)
-    if (target.kind === 'deferred') { journal('write-deferred', vaultId, path, { note: 'unmounted' }); return }
+    if (target.kind === 'deferred') { journal('write-deferred', vaultId, path, { note: 'unmounted' }); return true }
     updateSyncUI(target.backend)
     scheduleAutoPush(target.backend)
+    return true
   } catch (e) {
     console.error('[vault] writeEntityToCache failed:', e)
     notifyError('Save failed', e)
+    return false
   } finally {
     clearInFlight(entryKey)
   }

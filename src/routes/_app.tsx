@@ -324,7 +324,7 @@ function AppMain() {
           <Profiler id="app-page" onRender={recordRender}><Outlet /></Profiler>
         </section>
 
-        <SearchBar />
+        <SearchBar newEntrySeed={chrome.newEntrySeed} />
       </div>
 
       <CoachTour

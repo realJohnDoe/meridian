@@ -6,7 +6,7 @@ export { default as UnscheduledView } from './UnscheduledView'
 export { default as NotesView } from './NotesView'
 export { sortOccs, isDimmed, priorityRank, typeKey, occSortKey, compareSortKeys } from './occSort'
 export type { SortKey } from './occSort'
-export { NO_PARTICIPANT, hideParticipants, hideVaults } from './useCalendarFilter'
+export { NO_PARTICIPANT, hideParticipants, hideVaults, isHiddenByFilter, showHiddenOcc } from './useCalendarFilter'
 export { weekStartFor, firstWeekStartInMonth } from './weekRange'
 export {
   resetCalendarOnVaultChange, useMonthPreview, useDayPreview, useWeekPreview, useAgendaTopDate, requestScrollToToday,

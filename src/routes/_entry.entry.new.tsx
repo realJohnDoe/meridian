@@ -1,10 +1,14 @@
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router'
+import { toast } from 'sonner'
 import { useStore } from '@/store'
+import { getFom } from '@/storeBridge'
+import { lastWrite } from '@/persistencePort'
+import { isHiddenByFilter, showHiddenOcc } from '@/calendar'
 import { useEntryEditor } from '@/editor'
 import { draftEntryKey } from '@/model'
 import { EntrySkeleton } from './-entrySkeleton'
-import { titleToSlug, entryKey as makeEntryKey } from '@/fileIO'
+import { titleToSlug, entryKey as makeEntryKey, keyVaultId } from '@/fileIO'
 import { keyRoute } from '@/entryRoute'
 import { EntryTopbar } from './-entryTopbar'
 import { lazyChunk } from './-lazyChunk'
@@ -16,7 +20,8 @@ const ITEM_TYPES: ItemTypeSearch[] = ['task', 'event', 'note']
 
 interface NewEntrySearch {
   title?: string
-  date?: string
+  /** null for no date at all — absent means today. */
+  date?: string | null
   time?: string
   duration?: string
   itemType?: ItemTypeSearch
@@ -28,7 +33,7 @@ export const Route = createFileRoute('/_entry/entry/new')({
   component: NewEntryPage,
   validateSearch: (s: Record<string, unknown>): NewEntrySearch => ({
     title: typeof s.title === 'string' ? s.title : undefined,
-    date: typeof s.date === 'string' ? s.date : undefined,
+    date: typeof s.date === 'string' || s.date === null ? s.date : undefined,
     time: typeof s.time === 'string' ? s.time : undefined,
     duration: typeof s.duration === 'string' ? s.duration : undefined,
     itemType: ITEM_TYPES.includes(s.itemType as ItemTypeSearch) ? (s.itemType as ItemTypeSearch) : undefined,
@@ -36,12 +41,37 @@ export const Route = createFileRoute('/_entry/entry/new')({
   }),
 })
 
+/**
+ * On leaving a new entry that the view filter hides, say so and offer to show
+ * it — otherwise it is simply missing from the screen the user returns to.
+ *
+ * Call it after `useEntryEditor`: cleanups run in order, and that hook's own
+ * flushes a pending autosave, which can be what creates the file.
+ */
+function useHiddenEntryNotice(draftId: string) {
+  useEffect(() => () => {
+    const key = draftEntryKey(useStore.getState().entries, draftId)
+    const occ = key && getFom().get(key)
+    if (!occ || !isHiddenByFilter(occ)) return
+    // A sandbox entry is never stored, so it isn't "saved", but it is hidden
+    // all the same. A write that failed has its own error toast.
+    const sandbox = useStore.getState().syncByVault.get(keyVaultId(key))?.readOnly
+    void lastWrite(key).then(saved => {
+      if (!saved && !sandbox) return
+      toast(saved ? 'Saved. Hidden by your filter' : 'Hidden by your filter', {
+        action: { label: 'Show', onClick: () => { showHiddenOcc(occ) } },
+      })
+    })
+  }, [draftId])
+}
+
 function NewEntryReady({ draftId, title, date, time, duration, itemType, vault }: NewEntrySearch & { draftId: string }) {
   const items          = useStore(s => s.items)
   const roots          = useStore(s => s.roots)
   const favorites      = useStore(s => s.favorites)
   const toggleFavorite = useStore(s => s.toggleFavorite)
   const hooks = useEntryEditor(null, 'all', title, { date, time, duration, itemType, vault }, draftId)
+  useHiddenEntryNotice(draftId)
 
   // A brand-new item has no file yet, but once it has a title its eventual key is
   // predictable, so favoriting can target it immediately rather than waiting for
