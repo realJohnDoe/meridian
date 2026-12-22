@@ -26,6 +26,8 @@ jobs:
       # writes worker/worker-configuration.d.ts (gitignored, from wrangler.toml) via
       # the worker's pretypecheck; without it Request/Response/Env resolve to `any`.
       - run: pnpm run build
+      # Fails when the entry chunk outgrows its limit (`size-limit` in package.json).
+      - run: pnpm run size
       # Also runs `lint:deps` (dependency-cruiser), which needs the same
       # generated routeTree.gen.ts the type-aware rules do — it is part of the
       # module graph. ESLint enforces the per-file import boundaries; this is
