@@ -26,6 +26,7 @@ import { updateSyncUI } from './syncUI'
 import { syncOnActivate } from './syncScheduler'
 import { dropSyncState } from './syncState'
 import { parseVaultFiles, reportParseFailures } from './parseReport'
+import { replayStashedWrites } from './writeStash'
 
 // ── VAULT-CHANGE NOTIFICATION ──────────────────────────────────
 
@@ -394,6 +395,10 @@ async function restoreVaultsInner(): Promise<void> {
     // user thinks of as theirs. Only consulted when no default has been chosen
     // under the new model.
     reconcileDefaultVault(allRefs, await activeVaultIdLoad())
+
+    // Before anything reads the cache, so the paint below and the first sync
+    // both see an edit the previous page was killed in the middle of saving.
+    await replayStashedWrites(savedRefs)
 
     // ── Phase 1: cache-first paint, every vault ─────────────────────
     // One indexed Dexie query per vault; no network, no credential, no

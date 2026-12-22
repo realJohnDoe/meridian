@@ -1,9 +1,10 @@
 import { defineConfig } from '@playwright/test'
 
 /**
- * Config for the two browser-driven checks in `e2e/` — layout geometry
- * (`layout-smoke.spec.ts`) and the WCAG contrast sweep (`contrast-sweep.spec.ts`).
- * Both need a real layout engine and real compositing, which is exactly what
+ * Config for the browser-driven checks in `e2e/` — layout geometry
+ * (`layout-smoke.spec.ts`), the WCAG contrast sweep (`contrast-sweep.spec.ts`)
+ * and leaving the page mid-save (`leave-early.spec.ts`). They need real layout,
+ * compositing and page teardown, which is exactly what
  * `src/`'s jsdom-based Vitest suite doesn't have — see each spec file's own
  * doc comment for what it checks and why.
  *

@@ -24,6 +24,7 @@ import { getBackend } from './backends'
 import { journal, hashContent } from './syncJournal'
 import { updateSyncUI } from './syncUI'
 import { scheduleAutoPush } from './syncScheduler'
+import { stashWrite } from './writeStash'
 
 /**
  * Where one write may go — decided by the vault half of the key, which is what
@@ -101,7 +102,10 @@ export async function writeEntityToCache(entryKey: EntryKey, content: string): P
     const target = writeTarget(entryKey)
     if (target.kind === 'refused') { reportUnregisteredVault(entryKey, path); return }
     if (target.kind === 'mounted' && target.backend.readOnly) return
-    await recordLocalEdit(vaultId, path, content)
+    const at = Date.now()
+    const unstash = stashWrite(entryKey, content, at)
+    await recordLocalEdit(vaultId, path, content, at)
+    unstash()
     // The first link in every chain a conflict investigation has to walk: when
     // the store handed this content to the write queue, and what it was.
     journal('edit', vaultId, path, { localHash: hashContent(content), bytes: content.length }, target.kind === 'mounted' ? target.backend.kind : undefined)
@@ -124,7 +128,10 @@ export async function deleteFromBackend(entryKey: EntryKey): Promise<void> {
     const target = writeTarget(entryKey)
     if (target.kind === 'refused') { reportUnregisteredVault(entryKey, path); return }
     if (target.kind === 'mounted' && target.backend.readOnly) return
-    await recordLocalDelete(vaultId, path)
+    const at = Date.now()
+    const unstash = stashWrite(entryKey, null, at)
+    await recordLocalDelete(vaultId, path, at)
+    unstash()
     journal('delete', vaultId, path, undefined, target.kind === 'mounted' ? target.backend.kind : undefined)
     if (target.kind === 'deferred') { journal('write-deferred', vaultId, path, { note: 'unmounted' }); return }
     updateSyncUI(target.backend)

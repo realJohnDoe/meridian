@@ -1,0 +1,50 @@
+import { test, expect, type Page } from '@playwright/test'
+import { connectVault, readVaultFile } from './vault'
+
+/**
+ * Leaving the page before a change has reached IndexedDB must not lose it.
+ * Only a real browser tears a page down mid-write, so jsdom can't see this;
+ * the replay rules are unit-tested in `src/storage/__tests__/writeStash.test.ts`.
+ */
+
+const ENTRY = '/entry/vault/note'
+
+/** Ways to leave. Each returns the page to look for the change on. */
+const LEAVE: Array<[name: string, leave: (page: Page) => Promise<Page>]> = [
+  ['reloading', async page => { await page.reload(); return page }],
+  ['opening another URL', async page => { await page.goto('/settings'); return page }],
+  ['closing the tab', async page => {
+    const next = await page.context().newPage()
+    // `runBeforeUnload` closes like a user does; a plain close() skips `pagehide`.
+    await Promise.all([page.waitForEvent('close'), page.close({ runBeforeUnload: true })])
+    await next.goto('/')
+    return next
+  }],
+]
+
+test.beforeEach(async ({ page }) => {
+  await connectVault(page, { 'note.md': '---\ntitle: Note\n---\n\nold body\n' })
+  // Opened from the list: after a `goto`, the app's own Back is a page load.
+  await page.goto('/notes')
+  await page.getByRole('button', { name: 'Note', exact: true }).click()
+  await expect(page.locator('.cm-content')).toContainText('old body')
+})
+
+for (const [name, leave] of LEAVE) {
+  test(`keeps a body edit when ${name} inside the autosave window`, async ({ page }) => {
+    await page.locator('.cm-content').click()
+    await page.keyboard.type('EDITED ')
+    const next = await leave(page)
+    await expect.poll(() => readVaultFile(next, 'note.md')).toContain('EDITED')
+    await next.goto(ENTRY)
+    await expect(next.locator('.cm-content')).toContainText('EDITED')
+  })
+
+  test(`keeps a delete when ${name} inside the undo window`, async ({ page }) => {
+    await page.getByRole('button', { name: 'Delete', exact: true }).click()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Delete', exact: true }).click()
+    await page.getByRole('button', { name: 'Undo' }).waitFor()
+    const next = await leave(page)
+    await expect.poll(() => readVaultFile(next, 'note.md')).toBeNull()
+  })
+}

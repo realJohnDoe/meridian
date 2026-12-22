@@ -58,7 +58,7 @@ function toCacheRecord(r: DexieFileRow): CacheRecord {
 
 // ── Cache CRUD ─────────────────────────────────────────────────
 //
-// Six transitions cover every way a record's status can legitimately change.
+// Seven transitions cover every way a record's status can legitimately change.
 // Each is a single transaction with its precondition built in, so "don't
 // clobber a locally-modified record" is not a rule call sites must remember —
 // there is no function that does an unconditional clean write except
@@ -82,26 +82,65 @@ function toCacheRecord(r: DexieFileRow): CacheRecord {
 // announcement if it gets there first.
 
 /**
+ * The row for a local change on top of `existing`: a dirty edit, or a
+ * tombstone when `content` is null. `updatedAt` is when the user made the
+ * change, not when it reached Dexie, so that a stashed change can be ordered
+ * against the row (see `replayLocalChange`).
+ */
+function localChangeRow(
+  existing: DexieFileRow | undefined, vaultId: string, path: string, content: string | null, updatedAt: number,
+): DexieFileRow {
+  return {
+    vaultPath: vp(vaultId, path), vaultId, path, content: content ?? '',
+    dirty: content === null ? DIRTY_BY_STATUS.deleted : DIRTY_BY_STATUS.dirty, updatedAt,
+    version: existing?.version,
+    baseContent: baseFor(existing),
+  }
+}
+
+/**
  * Records a local edit (status: dirty). Preserves the existing record's
  * `version` — the *base* backend token the edit derives from — so collision
  * detection can tell whether the backend has drifted since we last synced. A
  * brand-new file has no base version (undefined).
  */
-export async function recordLocalEdit(vaultId: string, path: string, content: string): Promise<void> {
+export async function recordLocalEdit(vaultId: string, path: string, content: string, at = Date.now()): Promise<void> {
   const d = await cacheInit()
   const key = vp(vaultId, path)
   const wrote = await d.transaction('rw', d.files, async () => {
     const existing = await d.files.get(key)
     if (existing && existing.content === content) return false
-    await d.files.put({
-      vaultPath: key, vaultId, path, content,
-      dirty: DIRTY_BY_STATUS.dirty, updatedAt: Date.now(),
-      version: existing?.version,
-      baseContent: baseFor(existing),
-    })
+    await d.files.put(localChangeRow(existing, vaultId, path, content, at))
     return true
   })
   if (wrote) publishCacheChange(vaultId, [path])
+}
+
+/**
+ * Apply a change stashed at `at` by a page that may have died before its own
+ * cache write landed (see `../writeStash.ts`), unless the row already holds it
+ * or has moved on since. `content` null is a delete.
+ *
+ * Resolves `'conflict'` when a stashed *edit* lost to a newer live row, i.e.
+ * its content is nowhere in the cache; the caller decides where it goes. A
+ * delete that lost to a newer edit, or an edit to a file deleted since, is
+ * simply out of date.
+ */
+export async function replayLocalChange(
+  vaultId: string, path: string, content: string | null, at: number,
+): Promise<'applied' | 'stale' | 'conflict'> {
+  const d = await cacheInit()
+  const key = vp(vaultId, path)
+  const outcome = await d.transaction('rw', d.files, async () => {
+    const existing = await d.files.get(key)
+    const live = existing && existing.dirty !== DIRTY_BY_STATUS.deleted
+    if (content === null ? !live : live && existing.content === content) return 'stale'
+    if (existing && existing.updatedAt > at) return live && content !== null ? 'conflict' : 'stale'
+    await d.files.put(localChangeRow(existing, vaultId, path, content, at))
+    return 'applied'
+  })
+  if (outcome === 'applied') publishCacheChange(vaultId, [path])
+  return outcome
 }
 
 /**
@@ -295,16 +334,11 @@ export async function cacheGetDirty(vaultId: string): Promise<CacheRecord[]> {
  * never been pulled or pushed answers `undefined`, which is exactly the "we
  * have never seen anything at this path" that must not delete.
  */
-export async function recordLocalDelete(vaultId: string, path: string): Promise<void> {
+export async function recordLocalDelete(vaultId: string, path: string, at = Date.now()): Promise<void> {
   const d = await cacheInit()
   const key = vp(vaultId, path)
   const existing = await d.files.get(key)
-  await d.files.put({
-    vaultPath: key, vaultId, path, content: '',
-    dirty: DIRTY_BY_STATUS.deleted, updatedAt: Date.now(),
-    version: existing?.version,
-    baseContent: baseFor(existing),
-  })
+  await d.files.put(localChangeRow(existing, vaultId, path, null, at))
   publishCacheChange(vaultId, [path])
 }
 
