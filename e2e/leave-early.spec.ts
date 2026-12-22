@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
-import { connectVault, readVaultFile } from './vault'
+import { addLocalVault, readVaultFile, VAULT_ID } from './localVault'
 
 /**
  * Leaving the page before a change has reached IndexedDB must not lose it.
@@ -7,7 +7,7 @@ import { connectVault, readVaultFile } from './vault'
  * the replay rules are unit-tested in `src/storage/__tests__/writeStash.test.ts`.
  */
 
-const ENTRY = '/entry/vault/note'
+const ENTRY = `/entry/${VAULT_ID}/note`
 
 /** Ways to leave. Each returns the page to look for the change on. */
 const LEAVE: Array<[name: string, leave: (page: Page) => Promise<Page>]> = [
@@ -23,7 +23,7 @@ const LEAVE: Array<[name: string, leave: (page: Page) => Promise<Page>]> = [
 ]
 
 test.beforeEach(async ({ page }) => {
-  await connectVault(page, { 'note.md': '---\ntitle: Note\n---\n\nold body\n' })
+  await addLocalVault(page, { 'note.md': '---\ntitle: Note\n---\n\nold body\n' })
   // Opened from the list: after a `goto`, the app's own Back is a page load.
   await page.goto('/notes')
   await page.getByRole('button', { name: 'Note', exact: true }).click()
