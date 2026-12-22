@@ -268,7 +268,7 @@ export function reportContested(contested: Array<keyof EditFields>): void {
   const named = labels.length === 1
     ? labels[0]
     : `${labels.slice(0, -1).join(', ')} and ${labels.at(-1)!}`
-  toast.warning(`${named} also changed somewhere else — your version was kept.`, { duration: 7000 })
+  toast.warning(`${named} also changed somewhere else — your version was kept.`)
 }
 
 /**

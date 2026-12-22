@@ -1,11 +1,11 @@
 import { toast } from 'sonner'
 
 export function notify(msg: string): void {
-  toast.error(msg, { duration: 5000 })
+  toast.error(msg)
 }
 
 export function warn(msg: string): void {
-  toast.warning(msg, { duration: 7000 })
+  toast.warning(msg)
 }
 
 /**

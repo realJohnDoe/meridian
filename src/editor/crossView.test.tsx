@@ -136,10 +136,7 @@ describe('useEntryEditor — a change arriving from another view', () => {
     act(() => { result.current.saveMeta(result.current.entry) })
 
     expect(persistence.contentByKey.get(KEY)).toContain('Standup (mine)')
-    expect(warnMock).toHaveBeenCalledWith(
-      expect.stringContaining('the title'),
-      expect.anything(),
-    )
+    expect(warnMock).toHaveBeenCalledWith(expect.stringContaining('the title'))
   })
 
   it('never re-reads the description under the cursor', () => {
@@ -167,10 +164,7 @@ describe('useEntryEditor — a change arriving from another view', () => {
     act(() => { vi.advanceTimersByTime(1500) })
 
     expect(persistence.contentByKey.get(KEY)).toContain('mine')
-    expect(warnMock).toHaveBeenCalledWith(
-      expect.stringContaining('the description'),
-      expect.anything(),
-    )
+    expect(warnMock).toHaveBeenCalledWith(expect.stringContaining('the description'))
   })
 
   // The survey's own repro, one layer up from the cache: the other view renames

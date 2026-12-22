@@ -320,7 +320,7 @@ function Root() {
       <div id="app" className="flex flex-col">
         <Outlet />
       </div>
-      <Toaster />
+      <Toaster duration={10_000} />
     </ThemeProvider>
   )
 }
