@@ -81,6 +81,18 @@ describe('OccurrenceCard', () => {
     })
   })
 
+  describe('multi-day title', () => {
+    it('suffixes the day of the span only when showSpanDay is set', () => {
+      const occ = makeOcc({ date: '2026-06-15', metadata: { fileSlug: 'note', title: 'Trip', duration: '3 days', jsTime: new Date('2026-06-16T00:00:00') } })
+      const card = (showSpanDay: boolean) =>
+        <OccurrenceCard occ={occ} onOpen={vi.fn()} onToggleDone={vi.fn()} leadingIcon="kind" showSpanDay={showSpanDay} />
+      const { rerender } = render(card(false))
+      expect(screen.getByText('Trip')).toBeInTheDocument()
+      rerender(card(true))
+      expect(screen.getByText('Trip (Day 2/3)')).toBeInTheDocument()
+    })
+  })
+
   describe('meta row', () => {
     it('renders no meta row when there is nothing to show', () => {
       const occ = makeOcc({ time: '', metadata: { fileSlug: 'note', title: 'Bare' } })
