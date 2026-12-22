@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef } from 'react'
 import type React from 'react'
 import { MOTION_MS, MOTION_EASE } from './motion'
 
@@ -67,12 +67,11 @@ export function CollapseRow(props: CollapseRowProps) {
   const elRef = useRef<HTMLElement | null>(null)
   const setEl = useCallback((el: HTMLElement | null) => { elRef.current = el }, [])
 
-  // Read through a ref so the effect below depends only on `collapsed`. An
+  // An effect event so the effect below depends only on `collapsed`. An
   // inline `onCollapsed` is a new function every render, and depending on it
   // would restart the safety timer on every unrelated re-render — the same
   // "a stray render resets the clock" failure the fold used to have.
-  const onCollapsedRef = useRef(onCollapsed)
-  useEffect(() => { onCollapsedRef.current = onCollapsed }, [onCollapsed])
+  const notifyCollapsed = useEffectEvent(() => onCollapsed?.())
 
   useEffect(() => {
     if (!collapsed) return
@@ -83,7 +82,7 @@ export function CollapseRow(props: CollapseRowProps) {
     const finish = () => {
       if (fired) return
       fired = true
-      onCollapsedRef.current?.()
+      notifyCollapsed()
     }
     // Only this row's own collapse counts: `transitionend` bubbles, so a
     // transition on anything rendered inside the row would otherwise unmount it

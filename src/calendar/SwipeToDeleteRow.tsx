@@ -1,4 +1,4 @@
-import { useRef, useEffect, type ReactNode } from 'react'
+import { useRef, useEffect, useEffectEvent, type ReactNode } from 'react'
 import { Trash2 } from 'lucide-react'
 import type { Occurrence } from '@/types'
 
@@ -24,11 +24,8 @@ export default function SwipeToDeleteRow({ occ, onSwipeDelete, disabled, childre
   const hintRef = useRef<HTMLDivElement>(null)
   const iconRef = useRef<SVGSVGElement>(null)
 
-  // Keep stable refs so the touch-listener closure (attached once, see below) never goes stale.
-  const onSwipeDeleteRef = useRef(onSwipeDelete)
-  useEffect(() => { onSwipeDeleteRef.current = onSwipeDelete }, [onSwipeDelete])
-  const occRef = useRef(occ)
-  useEffect(() => { occRef.current = occ }, [occ])
+  // Always the latest props, though the touch listeners below attach only once.
+  const beginDelete = useEffectEvent(() => onSwipeDelete(occ))
 
   // Swipe-to-delete: touchmove must call preventDefault() to block scroll while
   // the user is swiping horizontally. JSX onTouchMove cannot do that (passive by
@@ -106,7 +103,7 @@ export default function SwipeToDeleteRow({ occ, onSwipeDelete, disabled, childre
         // Phase 1: show toast immediately (before animation completes).
         // beginSwipeDelete() returns applyDelete — the function that actually
         // removes the item from the store once the exit animation is done.
-        const applyDelete = onSwipeDeleteRef.current(occRef.current)
+        const applyDelete = beginDelete()
         // Kick off slide + collapse simultaneously.
         wrap.style.height = wrap.offsetHeight + 'px'
         wrap.style.overflow = 'hidden'
@@ -133,7 +130,7 @@ export default function SwipeToDeleteRow({ occ, onSwipeDelete, disabled, childre
       row.removeEventListener('touchend', onTouchEnd)
       clearTimeout(deleteTimeout)
     }
-  }, [disabled]) // listeners are stable; callback accessed via ref
+  }, [disabled]) // listeners are stable; they delete through the effect event
 
   return (
     // overflow-hidden clips the delete panel to the row's rounded corners and

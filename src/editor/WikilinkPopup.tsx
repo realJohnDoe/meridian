@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { EditorView } from '@codemirror/view'
 import type { Roots } from '@/types'
@@ -55,14 +55,8 @@ export default function WikilinkPopup({ popup, roots, vaultId, view, onClose }: 
     onClose()
   }
 
-  // Latest-ref for the two callbacks the capture-phase listener invokes.
-  // insertWikilink is rebuilt every render (it closes over view/popup.from/
-  // onClose), so listing it in the dep array below would resubscribe on every
-  // render; naming it in a suppression instead is what previously opted this
-  // component out of React Compiler optimization altogether. The ref keeps
-  // both current without either cost.
-  const actionsRef = useRef({ insertWikilink, onClose })
-  useEffect(() => { actionsRef.current = { insertWikilink, onClose } })
+  const insertMatch = useEffectEvent(insertWikilink)
+  const close = useEffectEvent(onClose)
 
   // Intercept arrow/enter/escape in capture phase so CM6 doesn't consume them
   useEffect(() => {
@@ -75,9 +69,9 @@ export default function WikilinkPopup({ popup, roots, vaultId, view, onClose }: 
         setFocusIdx(i => Math.max(i - 1, 0))
       } else if (e.key === 'Enter') {
         const m = matches[focusIdx]
-        if (m) { e.preventDefault(); e.stopPropagation(); actionsRef.current.insertWikilink(m.fileSlug) }
+        if (m) { e.preventDefault(); e.stopPropagation(); insertMatch(m.fileSlug) }
       } else if (e.key === 'Escape') {
-        e.preventDefault(); e.stopPropagation(); actionsRef.current.onClose()
+        e.preventDefault(); e.stopPropagation(); close()
       }
     }
     view.contentDOM.addEventListener('keydown', handler, true)

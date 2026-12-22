@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect } from 'react'
 import useEmblaCarousel from 'embla-carousel-react'
 
 // Shared mechanics behind both calendar carousels (MonthView, DayView): a
@@ -61,16 +61,10 @@ export function useCarousel({
     duration: 18,           // snap animation speed (Embla units) — snappy but smooth
   })
 
-  // Callbacks are kept in refs and re-synced every render rather than required
-  // to be memoized by the caller — callers just pass fresh closures.
-  const unitAtRef = useRef(unitAt)
-  useEffect(() => { unitAtRef.current = unitAt })
-  const onCommitRef = useRef(onCommit)
-  useEffect(() => { onCommitRef.current = onCommit })
-  const onPreviewRef = useRef(onPreview)
-  useEffect(() => { onPreviewRef.current = onPreview })
-  const onRecenteredRef = useRef(onRecentered)
-  useEffect(() => { onRecenteredRef.current = onRecentered })
+  // Effect events, so callers can pass fresh closures without memoizing them.
+  const commitOffset = useEffectEvent((offset: number) => onCommit(unitAt(offset)))
+  const previewOffset = useEffectEvent((offset: number) => onPreview(unitAt(offset)))
+  const recentered = useEffectEvent(() => onRecentered?.())
 
   const paneKeys = Array.from({ length: paneCount }, (_, i) => unitAt(i - center))
 
@@ -85,13 +79,13 @@ export function useCarousel({
       clearTimeout(fallbackId)
       const offset = emblaApi.selectedScrollSnap() - center
       if (offset === 0) return
-      onCommitRef.current(unitAtRef.current(offset))
+      commitOffset(offset)
     }
 
     const onSelect = () => {
       const offset = emblaApi.selectedScrollSnap() - center
       if (offset === 0) return
-      onPreviewRef.current(unitAtRef.current(offset))
+      previewOffset(offset)
       // Commit when the snap settles; the timer is a fallback if `settle`
       // doesn't arrive. A follow-up swipe reschedules it, so during a rapid
       // burst the commit waits for the last swipe.
@@ -117,7 +111,7 @@ export function useCarousel({
     if (!emblaApi) return
     emblaApi.reInit()
     emblaApi.scrollTo(center, true)
-    onRecenteredRef.current?.()
+    recentered()
   }, [unitKey, emblaApi, center])
 
   return { emblaRef, paneKeys }
