@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn'
 
 // Prefills the name field on GitHub's own new-repository form — verified live
 // (2026-09-04): github.com/new honours ?name= across the sign-in redirect.
-const NEW_REPO_URL = 'https://github.com/new?name=meridian-vault'
+const NEW_REPO_URL = 'https://github.com/new?name=meridian-notes'
 
 /**
  * A settings row that leaves the app. `SettingsLinkRow` is a TanStack `Link`

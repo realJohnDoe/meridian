@@ -226,7 +226,7 @@ describe('auth.callback — repository fan-out', () => {
 
     expect(await screen.findByText("Meridian isn't installed on any repository yet")).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Create a new repository on GitHub/ }))
-      .toHaveAttribute('href', 'https://github.com/new?name=meridian-vault')
+      .toHaveAttribute('href', 'https://github.com/new?name=meridian-notes')
     expect(screen.getByRole('link', { name: /Add another repository/ }))
       .toHaveAttribute('href', 'https://github.com/apps/test-app/installations/new')
     expect(addGitHubVaultOAuth).not.toHaveBeenCalled()
