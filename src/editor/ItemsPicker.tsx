@@ -48,11 +48,6 @@ export function ItemsPicker({ roots, vaultId, linkedSlugs, doneItems, onAddTask,
                 placeholder="Add an item or link an entry…"
                 value={query}
                 onValueChange={setQuery}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' && query.trim() && filtered.length === 0) {
-                    done(() => onAddTask(query))
-                  }
-                }}
               />
             </div>
           ) : (

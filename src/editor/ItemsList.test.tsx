@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { useState, type ComponentProps } from 'react'
 import { describe, it, expect, vi } from 'vitest'
-import { act, render, screen, fireEvent, within } from '@testing-library/react'
+import { act, render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import ItemsList, { rowSortKey } from './ItemsList'
 import { parseItemEntry } from './items'
+import { ItemsPicker } from './ItemsPicker'
 import { setupStore, seedStore, installFakePersistence, makeOcc, makeSeries, makeRoots, testKey, makeRootMeta, TEST_VAULT } from '@/test-utils'
 import { toggleOccDone } from '@/occurrenceActions'
 import { compareSortKeys } from '@/calendar'
@@ -440,5 +441,25 @@ describe('ItemsList link picker', () => {
     const reopened = doneKeyItems.find(i => i.id !== 'occ-1')
     expect(reopened?.metadata.done).toBe(false)
     expect(persistence.writes).toContain(testKey('done.md'))
+  })
+
+  it('adds a new line exactly once on Enter', async () => {
+    Element.prototype.scrollIntoView = () => {}
+    const onAddTask = vi.fn()
+    render(
+      <ItemsPicker
+        roots={makeRoots('current.md')} vaultId={TEST_VAULT} linkedSlugs={new Set()} doneItems={[]}
+        onAddTask={onAddTask} onAddLink={vi.fn()} onRedo={vi.fn()}
+      />,
+    )
+    fireEvent.click(screen.getByText('Add item…'))
+    const input = screen.getByPlaceholderText('Add an item or link an entry…')
+    fireEvent.change(input, { target: { value: 'eggs' } })
+    // cmdk picks the item Enter acts on a tick after typing.
+    await waitFor(() => expect(document.querySelector('[cmdk-item][aria-selected="true"]')).not.toBeNull())
+
+    fireEvent.keyDown(input, { key: 'Enter' })
+
+    expect(onAddTask.mock.calls).toEqual([['eggs']])
   })
 })

@@ -55,6 +55,10 @@ export default function ListedOnRow({ linkedKeys, entryKey, vaultId, roots, onOp
   // again would put a second file by the same name in the vault.
   const canCreate = !!onCreate && !!newListTitle
     && !allFiles.some(e => e.title.toLowerCase() === newListTitle.toLowerCase())
+  // cmdk highlights the first item, so this decides what Enter does. Matches go
+  // first only on a literal hit: `rankByQuery` also matches scattered letters,
+  // and Enter must not put the entry on an unrelated list.
+  const matchesFirst = !!filtered[0]?.title.toLowerCase().includes(newListTitle.toLowerCase())
 
   function closePicker() {
     setPickerQuery('')
@@ -74,6 +78,13 @@ export default function ListedOnRow({ linkedKeys, entryKey, vaultId, roots, onOp
   }
 
   if (!linkedKeys.length && !canPick) return null
+
+  const createItem = canCreate && (
+    <CommandItem value={`__create__${newListTitle}`} onSelect={handleCreate}>
+      <Plus size={13} className="shrink-0 opacity-60" />
+      <span className="truncate">Create &quot;<strong>{newListTitle}</strong>&quot;</span>
+    </CommandItem>
+  )
 
   return (
     <div className={cn('flex flex-wrap gap-1.5 items-center', className ?? 'mb-4')}>
@@ -103,12 +114,9 @@ export default function ListedOnRow({ linkedKeys, entryKey, vaultId, roots, onOp
               <div className="flex items-center rounded-md border border-input bg-background">
                 <CommandInput
                   wrapperClassName="border-b-0"
-                  placeholder="Search files…"
+                  placeholder={onCreate ? 'Find or create a list…' : 'Find a list…'}
                   value={pickerQuery}
                   onValueChange={setPickerQuery}
-                  onKeyDown={e => {
-                    if (e.key === 'Enter' && canCreate && filtered.length === 0) handleCreate()
-                  }}
                 />
               </div>
             ) : (
@@ -116,12 +124,7 @@ export default function ListedOnRow({ linkedKeys, entryKey, vaultId, roots, onOp
             )}
             <FloatingComboboxList placement={placement} listRef={listRef} className="w-64">
               <CommandList>
-                {canCreate && (
-                  <CommandItem value={`__create__${newListTitle}`} onSelect={handleCreate}>
-                    <Plus size={13} className="shrink-0 opacity-60" />
-                    <span className="truncate">Create &quot;<strong>{newListTitle}</strong>&quot;</span>
-                  </CommandItem>
-                )}
+                {!matchesFirst && createItem}
                 {!canCreate && <CommandEmpty>No files found</CommandEmpty>}
                 <CommandGroup>
                   {filtered.slice(0, 8).map(e => (
@@ -134,6 +137,7 @@ export default function ListedOnRow({ linkedKeys, entryKey, vaultId, roots, onOp
                     </CommandItem>
                   ))}
                 </CommandGroup>
+                {matchesFirst && createItem}
               </CommandList>
             </FloatingComboboxList>
           </Command>
