@@ -7,7 +7,8 @@ import { isWritableVault } from '@/vaultRef'
 import { keyVaultId, keySlug } from '@/fileIO'
 import type { EntryKey } from '@/fileIO'
 import { moveEntryToVault } from '@/occurrenceActions'
-import { getSlugSnapshot, getSandboxVaultId } from '@/storeBridge'
+import { newEntryVault } from '@/newEntry'
+import { getSlugSnapshot } from '@/storeBridge'
 import type { PendingMove } from './dialogs/MoveVaultDialog'
 import type { EntryState } from './state'
 
@@ -42,22 +43,6 @@ export interface VaultTarget {
 }
 
 /**
- * Which vault a brand-new entry starts out targeting: the one the route named
- * (the new-entry vault chip), else the default, else — when there is no
- * writable vault registered at all — the Tutorial's own sandbox vault (see
- * `getSandboxVaultId`). Null for an existing entry — its vault is fixed, and
- * rides inside its own key.
- *
- * Exported because `useEntryEditor` needs the same answer one hook call
- * earlier, to seed a new entry's participants from the vault it will actually
- * land in. Both calls happen in the same mount render and read the same
- * store snapshot, so they cannot disagree.
- */
-export function initialTargetVault(isNewEntry: boolean, seedVault?: string): string | null {
-  return isNewEntry ? (seedVault ?? useStore.getState().defaultVaultId ?? getSandboxVaultId()) : null
-}
-
-/**
  * Where this editor's entry lives, and how that changes.
  *
  * The vault chip means two different things depending on whether the file
@@ -85,7 +70,7 @@ export function useVaultTarget(
   // in useEntryEditor) — so this asks exactly "was this editor opened on a
   // brand-new entry".
   const [targetVaultId, setTargetVaultId] = useState<string | null>(
-    () => initialTargetVault(!entry.item, seedVault),
+    () => entry.item ? null : newEntryVault(seedVault),
   )
 
   // An existing entry's vault is its own; a brand-new one lands in the default

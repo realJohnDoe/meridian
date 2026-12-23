@@ -307,7 +307,7 @@ interface MeridianStore {
    * EntryKey. Deliberately kept out of `roots` — an unparseable file has no
    * FileMetadata to offer, and giving it a placeholder root would make it
    * look like a normal (if empty) entry to wikilink resolution, search, and
-   * `applyNew`'s collision check. Consulted by `saveNode` (src/editor/save.ts)
+   * `applyNew`'s collision check. Consulted by `createEntry` (src/newEntry.ts)
    * so a new entry can never silently overwrite a file that couldn't be read.
    */
   unreadableFiles: Map<EntryKey, { path: string; message: string }>

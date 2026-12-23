@@ -13,7 +13,7 @@ export {
   resetCalendarOnVaultChange, useMonthPreview, useDayPreview, useWeekPreview, useAgendaTopDate, requestScrollToToday,
   requestScrollToDate, useCurrentDate, getCurrentDate, setCurrentDate, monthDayKeptDate,
   weekdayKeptDate, useQuickNavOpen, toggleQuickNav, closeQuickNav,
-  useQuickNavBrowsePreview, setQuickNavBrowsePreview,
+  useQuickNavBrowsePreview, setQuickNavBrowsePreview, flashEntry,
 } from './viewState'
 export { useQuickNavSwipe } from './useQuickNavSwipe'
 export { default as MonthStrip } from './MonthStrip'

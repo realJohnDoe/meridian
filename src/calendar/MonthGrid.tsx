@@ -89,6 +89,7 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
         {dayOccs.slice(0, shown).map(o => (
           <OccurrencePill
             key={`${o.entryKey}-${o.date}`}
+            entryKey={o.entryKey}
             hue={painter.hue(o)}
             dimmed={isDimmed(o)}
             title={o.metadata.title}
@@ -277,6 +278,7 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClic
                     <OccurrencePill
                       key={b.occ.id}
                       style={{ gridColumn: `${b.startCol + 1} / span ${b.endCol - b.startCol + 1}`, gridRow: b.lane + 1 }}
+                      entryKey={b.occ.entryKey}
                       hue={painter.hue(dayEndOcc)}
                       dimmed={isDimmed(dayEndOcc)}
                       title={b.occ.metadata.title}

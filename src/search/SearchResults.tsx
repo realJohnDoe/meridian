@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useState, type RefObject } from 'react'
 import { Plus } from 'lucide-react'
+import { EnterHint } from './EnterHint'
 import type { Occurrence } from '@/types'
 import FileResultsList, { type FileSearchResult } from './FileResultsList'
 import { namesEntry } from '@/fileOccurrence'
@@ -80,13 +81,14 @@ export default function SearchResults(props: Props) {
             id="search-option-create"
             className={cn(
               'flex w-full items-center gap-2.5 pl-3 pr-3.5 py-3.5 rounded-lg bg-state-subtle shadow-none cursor-pointer hover-layer active:opacity-70 transition-colors text-primary-text',
-              highlighted?.entryKey === null && 'pointer-fine:ring-2 pointer-fine:ring-ring',
+              highlighted?.entryKey === null && 'ring-2 ring-ring',
             )}
             onClick={() => onCreate(query)}
             aria-label={`Create "${query}"`}
           >
             <Plus size={16} className="shrink-0" />
             <span className="text-sm">Create "<strong>{query}</strong>"</span>
+            {highlighted?.entryKey === null && <EnterHint />}
           </button>
         </div>
       )}

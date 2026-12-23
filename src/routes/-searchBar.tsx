@@ -10,7 +10,7 @@
  * import, importing those features back.
  */
 import { Suspense, useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { useNavigate, useSearch } from '@tanstack/react-router'
+import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { Search, Plus, X } from 'lucide-react'
 import { Button } from '@/components/primitives/button'
 import { IconButton } from '@/components/primitives/icon-button'
@@ -26,6 +26,7 @@ import { useSidebar } from '@/components/ui/sidebar'
 import { cn } from '@/lib/cn'
 import type { SearchRow } from '@/search'
 import { lazyChunk } from './-lazyChunk'
+import { useQuickAdd } from './-quickAdd'
 
 // Lazy: SearchResults/FileResultsList pull in enough weight that they
 // shouldn't sit on the agenda's cold-start critical path — deferred until
@@ -45,7 +46,11 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
   const { sq } = useSearch({ from: '/_app' })
   const navigate = useNavigate()
   const openEntry = useOpenEntry()
-  const currentDate = useCurrentDate()
+  // Day, Week and Month own their date in the URL. The store's copy is reset to
+  // today when a vault loads, so after a reload it isn't the day on screen.
+  const { date: routeDate } = useParams({ strict: false })
+  const viewDate = useCurrentDate()
+  const currentDate = routeDate ?? viewDate
   const { isMobile, open: sidebarOpen } = useSidebar()
 
   const searchOpen = sq !== undefined
@@ -107,11 +112,11 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
     void navigate({ to: '.' as const, search: (prev: Record<string, unknown>) => ({ ...prev, sq: value }), replace: true })
   }
 
-  function closeSearch() {
+  const closeSearch = useCallback(() => {
     void navigate({ to: '.' as const, search: (prev: Record<string, unknown>) => ({ ...prev, sq: undefined }), replace: true })
-  }
+  }, [navigate])
 
-  // useCallback: these two are both relied on as *stable* identities by the
+  // useCallback: these are relied on as *stable* identities by the
   // row-reporting effect in SearchResults (its `rows` memo closes over them),
   // so a fresh function reference here on every render would make `rows`
   // "change" every render too, which would re-trigger handleRowsChange below
@@ -124,12 +129,24 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
     void openEntry(occ, undefined, { replace: true })
   }, [openEntry])
 
-  const handleCreate = useCallback((title: string, replace = true) => {
+  const openForm = useCallback((title: string, replace = true) => {
     void navigate({
       ...newEntryRoute(title.trim() || undefined, newEntrySeed ?? { date: newEntryDate(currentDate) }),
       replace,
     })
   }, [navigate, currentDate, newEntrySeed])
+
+  const quickAdd = useQuickAdd()
+  const handleCreate = useCallback((title: string) => {
+    if (!quickAdd(title.trim(), newEntrySeed ?? { date: newEntryDate(currentDate) })) {
+      openForm(title)
+      return
+    }
+    // Emptied now rather than when the navigation lands, so a second Enter
+    // finds nothing to act on.
+    setFilterState(prev => ({ ...prev, query: '' }))
+    closeSearch()
+  }, [quickAdd, openForm, closeSearch, currentDate, newEntrySeed])
 
   // Keyboard row nav: ArrowUp/Down pick a row, Enter acts on it. Lives here
   // (view-local, not store.ts — invariant 5) because it's the one state both
@@ -242,7 +259,7 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
             size="icon"
             className="w-9 h-9 rounded-full shrink-0 hover:scale-[1.08] active:scale-[.93] [&_svg]:size-4"
             aria-label="New entry"
-            onClick={() => handleCreate(filterQuery, searchOpen)}
+            onClick={() => openForm(filterQuery, searchOpen)}
           ><Plus size={16} /></Button>
         </div>
       </div>

@@ -65,6 +65,31 @@ test('create: Enter opens the entry the text names instead of duplicating it', a
   expect(await readVaultFile(page, 'buy-milk-2.md')).toBeNull()
 })
 
+test('create: Enter in the search bar adds the entry and stays, and Undo takes it back', async ({ page }) => {
+  const inbox = note('Inbox', 'Sort me.')
+  await addLocalVault(page, { 'inbox.md': inbox })
+  await page.evaluate(id => {
+    localStorage.setItem(`meridian_default_lists_${id}`, JSON.stringify([`${id}::inbox`]))
+  }, VAULT_ID)
+  await page.goto('/notes')
+  await expect(card(page, 'Inbox')).toBeVisible()
+  const search = page.getByPlaceholder('Search or create…')
+  await search.fill('Call mom')
+  await search.press('Enter')
+  await search.press('Enter')
+
+  await expect(page.getByText('Saved as call-mom.md')).toBeVisible()
+  await expect(page).toHaveURL(/\/notes$/)
+  await expect(card(page, 'Call mom')).toBeVisible()
+  await expect.poll(() => readVaultFile(page, 'call-mom.md')).toContain('title: Call mom')
+  await expect.poll(() => readVaultFile(page, 'inbox.md')).toContain('[[call-mom]]')
+
+  await card(page, 'Undo').click()
+  await expect(card(page, 'Call mom')).toHaveCount(0)
+  await expect.poll(() => readVaultFile(page, 'call-mom.md')).toBeNull()
+  await expect.poll(() => readVaultFile(page, 'inbox.md')).toBe(inbox)
+})
+
 test('create: leaving an entry the filter hides offers to show it', async ({ page }) => {
   await addLocalVault(page, {
     'plan.md': '---\ntitle: Plan\nparticipants: [Alice]\n---\n',

@@ -709,7 +709,7 @@ export function draftEntryKey(entries: Entries, draftId: string | undefined): En
  * this device has not pulled yet.
  *
  * Exported because callers need the resulting key to know which file to
- * persist — see `saveNode`.
+ * persist — see `createEntry`.
  */
 export function newEntryKey(data: StoreData, vaultId: string, title: string, draftId?: string): EntryKey {
   const draft = findDraft(data.entries, draftId)
