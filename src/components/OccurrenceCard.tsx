@@ -14,7 +14,6 @@ import { DimmableCard } from './DimmableCard'
 import { SurfaceButton } from './primitives/surface-button'
 import { cn } from '@/lib/cn'
 import { occBarVariants, HUE_CHIP } from './primitives/occurrence-variants'
-import TagChip from './TagChip'
 
 const EMPTY_LISTED_ON: string[] = []
 
@@ -97,6 +96,11 @@ function ParticipantAvatars({ participants, onOpen }: { participants: string[]; 
   )
 }
 
+
+// The card's meta line is 21px tall (ROW_H_META in agendaRowHeights.ts), the
+// height a chip has, so the plain-text "when" and list names pin it.
+const WHEN_CLS = 'inline-flex h-[21px] items-center text-xs text-foreground whitespace-nowrap'
+const LIST_CLS = 'inline-flex h-[21px] items-center text-xs text-secondary-foreground whitespace-nowrap'
 
 export default function OccurrenceCard(props: OccurrenceCardProps) {
   // Defaults are pulled out into `??` assignments below rather than written
@@ -237,12 +241,12 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
             the painter's chip are what get cut. */}
         {showMeta && (
           <div className="flex gap-1.5 overflow-hidden [mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)]">
-            {showDate && dateBadge && <Badge variant="tag">{dateBadge}</Badge>}
-            {showTime !== 'none' && timeRange && <Badge variant="tag">{timeRange}</Badge>}
-            {showTime !== 'none' && !timeRange && t && <Badge variant="tag">{t}</Badge>}
-            {showTime !== 'none' && !timeRange && durationLabel && <Badge variant="tag">{durationLabel}</Badge>}
+            {showDate && dateBadge && <span className={WHEN_CLS}>{dateBadge}</span>}
+            {showTime !== 'none' && timeRange && <span className={WHEN_CLS}>{timeRange}</span>}
+            {showTime !== 'none' && !timeRange && t && <span className={WHEN_CLS}>{t}</span>}
+            {showTime !== 'none' && !timeRange && durationLabel && <span className={WHEN_CLS}>{durationLabel}</span>}
             {showTagsParticipants && listedOn.map(label => (
-              <TagChip key={label} label={label} isTopic />
+              <span key={label} className={LIST_CLS}>{label}</span>
             ))}
             {chip && (
               <Badge variant="tag" data-chip={chip.kind} className={chip.hue ? HUE_CHIP[chip.hue] : undefined}>
