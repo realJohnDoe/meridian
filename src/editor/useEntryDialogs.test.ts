@@ -40,14 +40,14 @@ describe('useEntryDialogs', () => {
     expect(result.current.dialogHandlers.activeDialog).toBe('dlgDate')
   })
 
-  it('handleDateRemove clears both scheduled and duration, then closes the dialog', () => {
+  it('handleDateRemove clears scheduled but keeps the duration, then closes the dialog', () => {
     const entry: EntryState = { ...ENTRY_DEFAULT, scheduled: { date: '2026-06-15', time: '09:00' }, duration: '1h' }
     const { result, updateEntry } = setup(entry)
     act(() => result.current.handleOpenDlg('dlgDate'))
 
     act(() => result.current.dialogHandlers.onDateRemove())
 
-    expect(updateEntry).toHaveBeenCalledWith(expect.objectContaining({ scheduled: null, duration: '' }))
+    expect(updateEntry).toHaveBeenCalledWith(expect.objectContaining({ scheduled: null, duration: '1h' }))
     expect(result.current.dialogHandlers.activeDialog).toBeNull()
   })
 
