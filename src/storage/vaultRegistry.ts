@@ -320,12 +320,20 @@ async function mountVaultRef(
   return 'denied'
 }
 
-async function registerAndMount(ref: VaultRef, backend: StorageBackend): Promise<void> {
+/** A vault that was just connected, and whether connecting it removed the Tutorial vault. */
+export interface ConnectedVault {
+  id:             string
+  name:           string
+  tutorialHidden: boolean
+}
+
+async function registerAndMount(ref: VaultRef, backend: StorageBackend): Promise<ConnectedVault> {
   // Any real vault, not only a writable one: once a subscription is showing the
   // user their own calendar, the tutorial's sample entries are noise in that
   // same agenda.
   const wasFirstRealVault = (await vaultRefsLoad()).filter(isMountableKind).length === 0
   await updateVaultRefs(existing => [...existing, ref])
+  let tutorialHidden = false
   try {
     mountBackend(backend)
     const files = await backend.readAll((loaded, total) => setStoreState({ vaultLoadProgress: { loaded, total } }))
@@ -335,7 +343,11 @@ async function registerAndMount(ref: VaultRef, backend: StorageBackend): Promise
     // Tutorial's sample entries are noise in that same agenda — remove it by
     // default, the same as if the user had removed it themselves. A no-op if
     // it was already removed (e.g. the user removed it earlier this session).
-    if (wasFirstRealVault) await removeExampleVault().catch((e: unknown) => console.warn('[vault] removeExampleVault failed:', e))
+    if (wasFirstRealVault && getVaults().some(v => v.id === EXAMPLE_REF.id)) {
+      await removeExampleVault()
+        .then(() => { tutorialHidden = true })
+        .catch((e: unknown) => console.warn('[vault] removeExampleVault failed:', e))
+    }
     await loadVaultContent(backend)
     emitVaultChanged({ contentReplaced: true })
   } finally {
@@ -343,6 +355,7 @@ async function registerAndMount(ref: VaultRef, backend: StorageBackend): Promise
     // inherits a stale "N of M" from an aborted first connect.
     setStoreState({ vaultLoadProgress: null })
   }
+  return { id: ref.id, name: ref.name, tutorialHidden }
 }
 
 // ── VAULT LIFECYCLE ───────────────────────────────────────────
@@ -540,8 +553,8 @@ export async function setVaultRetentionDays(id: string, days: number | null): Pr
   await updateVaultRefs(current => current.map(r => (r.id === id ? { ...r, retentionDays: days ?? undefined } : r)))
 }
 
-/** Resolves `true` once the vault is added, `false` if the picker was cancelled or the add failed. */
-export async function addLocalVault(): Promise<boolean> {
+/** Resolves to the connected vault, or `undefined` if the picker was cancelled or the add failed. */
+export async function addLocalVault(): Promise<ConnectedVault | undefined> {
   try {
     await cacheInit()
     const handle = await diskPickDirectory()
@@ -551,14 +564,12 @@ export async function addLocalVault(): Promise<boolean> {
 
     const ref: VaultRef = { id, name: handle.name, kind: 'local' }
     const backend = new LocalBackend(id, handle.name, handle)
-    await registerAndMount(ref, backend)
-    return true
+    return await registerAndMount(ref, backend)
   } catch (e) {
     if ((e as Error).name !== 'AbortError') {
       console.error('[vault] addLocalVault failed:', e)
       notifyError('Could not connect vault', e)
     }
-    return false
   }
 }
 
@@ -591,8 +602,8 @@ export interface GitHubOAuthVaultConfig {
   expiresAt:    number
 }
 
-/** Resolves to the new vault's id, or `undefined` when connecting failed (already notified). */
-export async function addGitHubVaultOAuth(cfg: GitHubOAuthVaultConfig): Promise<string | undefined> {
+/** Resolves to the connected vault, or `undefined` when connecting failed (already notified). */
+export async function addGitHubVaultOAuth(cfg: GitHubOAuthVaultConfig): Promise<ConnectedVault | undefined> {
   try {
     await cacheInit()
     const id = newVaultId(`${cfg.owner}/${cfg.repo}`, await takenVaultIds())
@@ -619,8 +630,7 @@ export async function addGitHubVaultOAuth(cfg: GitHubOAuthVaultConfig): Promise<
       kind:   'github',
       github: { owner: cfg.owner, repo: cfg.repo, branch: cfg.branch },
     }
-    await registerAndMount(ref, backend)
-    return id
+    return await registerAndMount(ref, backend)
   } catch (e) {
     console.error('[vault] addGitHubVaultOAuth failed:', e)
     notifyError('Could not connect GitHub vault', e)
@@ -662,7 +672,7 @@ export async function reauthGitHubVault(vaultId: string, tokens: OAuthTokens): P
  * has usually already done this a moment earlier, and `IcalBackend` memoizes,
  * so the check normally costs nothing.
  */
-export async function addIcalVault(feedUrl: string, name: string): Promise<void> {
+export async function addIcalVault(feedUrl: string, name: string): Promise<ConnectedVault | undefined> {
   try {
     await cacheInit()
     const id = newVaultId(name, await takenVaultIds())
@@ -675,7 +685,7 @@ export async function addIcalVault(feedUrl: string, name: string): Promise<void>
     }
 
     const ref: IcalVaultRef = { id, name, kind: 'ical', ical: { url: feedUrl } }
-    await registerAndMount(ref, backend)
+    return await registerAndMount(ref, backend)
   } catch (e) {
     console.error('[vault] addIcalVault failed:', e)
     notifyError('Could not add calendar subscription', e)

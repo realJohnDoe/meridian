@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
+import { toast } from 'sonner'
 import { HardDrive, GitBranch, CalendarDays, BookOpen } from 'lucide-react'
 import { Button } from '@/components/primitives/button'
 import { cn } from '@/lib/cn'
 import { useStore } from '@/store'
-import { addLocalVault, addExampleVault, isFolderPickerSupported } from '@/storage'
+import { addLocalVault, addExampleVault, isFolderPickerSupported, type ConnectedVault } from '@/storage'
+import { connectedMessage } from './connectedMessage'
 import IcalStep from './IcalStep'
 import GithubStep from './GithubStep'
 
@@ -64,13 +66,17 @@ export default function AddVaultWizard() {
   const available = isFolderPickerSupported() ? SOURCE_CARDS : SOURCE_CARDS.filter(c => c.id !== 'local')
   const sourceCards = offerTutorial ? [...available, TUTORIAL_CARD] : available
 
-  const done = () => void navigate({ to: '/settings', replace: true })
+  const done = (vault: ConnectedVault) => {
+    void navigate({ to: '/', replace: true })
+    toast.success(connectedMessage(vault))
+  }
 
   async function handleNext() {
     if (source === 'local') {
-      if (await addLocalVault()) done()
+      const vault = await addLocalVault()
+      if (vault) done(vault)
     } else if (source === 'example') {
-      done()
+      void navigate({ to: '/settings', replace: true })
       await addExampleVault()
     } else if (source === 'ical') {
       setStep('ical')

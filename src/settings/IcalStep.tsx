@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button } from '@/components/primitives/button'
 import { Input } from '@/components/ui/input'
-import { addIcalVault, previewIcalFeed, type SkippedEvent } from '@/storage'
+import { addIcalVault, previewIcalFeed, type ConnectedVault, type SkippedEvent } from '@/storage'
 import { SkippedEvents } from './SkippedEvents'
 
 /** What the validate step learned about a pasted feed URL. */
@@ -12,12 +12,13 @@ interface FeedPreview {
 }
 
 /** The calendar-subscription step of the add-vault wizard. */
-export default function IcalStep({ onBack, onDone }: { onBack: () => void; onDone: () => void }) {
+export default function IcalStep({ onBack, onDone }: { onBack: () => void; onDone: (vault: ConnectedVault) => void }) {
   const [feedUrl,   setFeedUrl]   = useState('')
   const [feedName,  setFeedName]  = useState('')
   const [checking,  setChecking]  = useState(false)
   const [feedError, setFeedError] = useState<string | null>(null)
   const [preview,   setPreview]   = useState<FeedPreview | null>(null)
+  const [adding,    setAdding]    = useState(false)
 
   /**
    * Fetch the feed and show what it holds *before* the vault is created. A
@@ -42,8 +43,10 @@ export default function IcalStep({ onBack, onDone }: { onBack: () => void; onDon
   }
 
   async function handleAddFeed() {
-    onDone()
-    await addIcalVault(feedUrl.trim(), feedName.trim() || 'Calendar')
+    setAdding(true)
+    const vault = await addIcalVault(feedUrl.trim(), feedName.trim() || 'Calendar')
+    setAdding(false)
+    if (vault) onDone(vault)
   }
 
     return (
@@ -91,9 +94,9 @@ export default function IcalStep({ onBack, onDone }: { onBack: () => void; onDon
         )}
 
         <div className="flex justify-between">
-          <Button variant="ghost" onClick={onBack} disabled={checking}>Back</Button>
+          <Button variant="ghost" onClick={onBack} disabled={checking || adding}>Back</Button>
           {preview
-            ? <Button onClick={() => void handleAddFeed()}>Add calendar</Button>
+            ? <Button onClick={() => void handleAddFeed()} disabled={adding}>{adding ? 'Adding…' : 'Add calendar'}</Button>
             : (
               <Button onClick={() => void handleCheckFeed()} disabled={checking || feedUrl.trim().length === 0}>
                 {checking ? 'Checking…' : 'Check calendar'}

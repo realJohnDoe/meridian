@@ -4,7 +4,7 @@ import RepoPicker from './RepoPicker'
 import { useStore } from '@/store'
 import {
   addGitHubVaultOAuth, startGitHubSignIn, findReusableGitHubSession, fetchInstalledRepos,
-  GITHUB_APP_INSTALL_URL, type ReusableGitHubSession, type InstalledRepo,
+  GITHUB_APP_INSTALL_URL, type ReusableGitHubSession, type InstalledRepo, type ConnectedVault,
 } from '@/storage'
 
 /**
@@ -24,7 +24,7 @@ type GithubPhase =
   | { kind: 'connecting' }
 
 /** The GitHub step of the add-vault wizard. Mounts only on that step, so leaving it resets all state. */
-export default function GithubStep({ onBack, onDone }: { onBack: () => void; onDone: () => void }) {
+export default function GithubStep({ onBack, onDone }: { onBack: () => void; onDone: (vault: ConnectedVault) => void }) {
   const [signingIn, setSigningIn] = useState(false)
   const hasGithubVault = useStore(s => s.vaults.some(v => v.kind === 'github'))
   const [githubPhase, setGithubPhase] = useState<GithubPhase>({ kind: hasGithubVault ? 'checking' : 'idle' })
@@ -68,9 +68,9 @@ export default function GithubStep({ onBack, onDone }: { onBack: () => void; onD
   }
 
   async function handleConnectRepo(session: ReusableGitHubSession, repo: InstalledRepo) {
+    const picking = githubPhase
     setGithubPhase({ kind: 'connecting' })
-    onDone()
-    await addGitHubVaultOAuth({
+    const vault = await addGitHubVaultOAuth({
       owner:        repo.owner,
       repo:         repo.repo,
       branch:       repo.branch,
@@ -78,6 +78,8 @@ export default function GithubStep({ onBack, onDone }: { onBack: () => void; onD
       refreshToken: session.refreshToken,
       expiresAt:    session.expiresAt,
     })
+    if (vault) onDone(vault)
+    else setGithubPhase(picking) // already notified; back to the list to retry
   }
 
   const installAppLink = (

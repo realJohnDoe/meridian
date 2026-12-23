@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
+import { toast } from 'sonner'
 import { useStore } from '@/store'
 import { setupStore } from '@/test-utils'
 import type * as Storage from '@/storage'
@@ -9,6 +10,10 @@ import {
   findReusableGitHubSession, fetchInstalledRepos, previewIcalFeed,
 } from '@/storage'
 import AddVaultWizard from './AddVaultWizard'
+
+vi.mock('sonner', () => ({ toast: { success: vi.fn() } }))
+
+const connected = { id: 'notes', name: 'Notes', tutorialHidden: false }
 
 const navigate = vi.fn()
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigate }))
@@ -97,26 +102,28 @@ describe('AddVaultWizard — source step', () => {
     expect(screen.getByText('Subscribe to a calendar')).toBeInTheDocument()
   })
 
-  it('adds the local vault and navigates away once it is added', async () => {
+  it('goes to the agenda and confirms once the local vault is added, naming a hidden Tutorial', async () => {
     setFolderPickerSupported(true)
-    vi.mocked(addLocalVault).mockResolvedValue(true)
+    vi.mocked(addLocalVault).mockResolvedValue({ ...connected, tutorialHidden: true })
     render(<AddVaultWizard />)
     fireEvent.click(screen.getByRole('button', { name: /Local folder/ }))
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Choose folder' })); await Promise.resolve() })
 
-    expect(navigate).toHaveBeenCalledWith({ to: '/settings', replace: true })
+    expect(navigate).toHaveBeenCalledWith({ to: '/', replace: true })
+    expect(toast.success).toHaveBeenCalledWith('Notes connected. Tutorial hidden. You can restore it from Add vault.')
     expect(addLocalVault).toHaveBeenCalledTimes(1)
   })
 
   it('stays on the wizard when the folder picker is cancelled', async () => {
     setFolderPickerSupported(true)
-    vi.mocked(addLocalVault).mockResolvedValue(false)
+    vi.mocked(addLocalVault).mockResolvedValue(undefined)
     render(<AddVaultWizard />)
     fireEvent.click(screen.getByRole('button', { name: /Local folder/ }))
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Choose folder' })); await Promise.resolve() })
 
     expect(addLocalVault).toHaveBeenCalledTimes(1)
     expect(navigate).not.toHaveBeenCalled()
+    expect(toast.success).not.toHaveBeenCalled()
   })
 
   it('adds the example vault and navigates away immediately when Tutorial is chosen', async () => {
@@ -178,8 +185,9 @@ describe('AddVaultWizard — iCal step', () => {
     expect(screen.getByText(/Couldn't reach that address/)).toBeInTheDocument()
   })
 
-  it('adds the calendar with the (possibly edited) name and navigates away', async () => {
+  it('adds the calendar with the (possibly edited) name, then goes to the agenda', async () => {
     vi.mocked(previewIcalFeed).mockResolvedValue({ eventCount: 0, skipped: [] })
+    vi.mocked(addIcalVault).mockResolvedValue({ ...connected, name: 'Family' })
     goToIcalStep()
 
     fireEvent.change(screen.getByPlaceholderText(/calendar\.google\.com/), { target: { value: 'https://example.com/feed.ics' } })
@@ -188,8 +196,23 @@ describe('AddVaultWizard — iCal step', () => {
     fireEvent.change(screen.getByDisplayValue('Calendar'), { target: { value: 'Family' } })
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Add calendar' })); await Promise.resolve() })
 
-    expect(navigate).toHaveBeenCalledWith({ to: '/settings', replace: true })
+    expect(navigate).toHaveBeenCalledWith({ to: '/', replace: true })
+    expect(toast.success).toHaveBeenCalledWith('Family connected.')
     expect(addIcalVault).toHaveBeenCalledWith('https://example.com/feed.ics', 'Family')
+  })
+
+  it('stays on the calendar step, with no confirmation, when adding fails', async () => {
+    vi.mocked(addIcalVault).mockResolvedValue(undefined)
+    vi.mocked(previewIcalFeed).mockResolvedValue({ eventCount: 0, skipped: [] })
+    goToIcalStep()
+
+    fireEvent.change(screen.getByPlaceholderText(/calendar\.google\.com/), { target: { value: 'https://example.com/feed.ics' } })
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Check calendar' })); await Promise.resolve() })
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Add calendar' })); await Promise.resolve() })
+
+    expect(screen.getByRole('button', { name: 'Add calendar' })).toBeEnabled()
+    expect(navigate).not.toHaveBeenCalled()
+    expect(toast.success).not.toHaveBeenCalled()
   })
 
   it('goes back to the source step', () => {
@@ -294,18 +317,33 @@ describe('AddVaultWizard — GitHub step — reusing an existing sign-in', () =>
     vi.mocked(fetchInstalledRepos).mockResolvedValue([{ owner: 'acme', repo: 'journal', branch: 'main' }])
     goToGitHubStep()
     const repoButton = await screen.findByRole('button', { name: 'acme/journal' })
+    vi.mocked(addGitHubVaultOAuth).mockResolvedValue({ ...connected, name: 'acme/journal' })
 
     await act(async () => {
       fireEvent.click(repoButton)
       await Promise.resolve()
     })
 
-    expect(navigate).toHaveBeenCalledWith({ to: '/settings', replace: true })
+    expect(navigate).toHaveBeenCalledWith({ to: '/', replace: true })
+    expect(toast.success).toHaveBeenCalledWith('acme/journal connected.')
     expect(addGitHubVaultOAuth).toHaveBeenCalledWith({
       owner: 'acme', repo: 'journal', branch: 'main',
       accessToken: 'at', refreshToken: 'rt', expiresAt: session.expiresAt,
     })
     expect(startGitHubSignIn).not.toHaveBeenCalled()
+  })
+
+  it('returns to the repo list when connecting fails', async () => {
+    vi.mocked(addGitHubVaultOAuth).mockResolvedValue(undefined)
+    vi.mocked(findReusableGitHubSession).mockResolvedValue(session)
+    vi.mocked(fetchInstalledRepos).mockResolvedValue([{ owner: 'acme', repo: 'journal', branch: 'main' }])
+    goToGitHubStep()
+    const repoButton = await screen.findByRole('button', { name: 'acme/journal' })
+
+    await act(async () => { fireEvent.click(repoButton); await Promise.resolve() })
+
+    expect(screen.getByRole('button', { name: 'acme/journal' })).toBeInTheDocument()
+    expect(navigate).not.toHaveBeenCalled()
   })
 
   it('maps a network failure on the repo list to an actionable message', async () => {
