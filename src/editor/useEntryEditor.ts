@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { useNavigate, useRouter } from '@tanstack/react-router'
+import { toast } from 'sonner'
 import { useStore } from '@/store'
 import { storeView, saveNode, deleteNode, archiveEntry, reportContested } from './save'
 import type { Occurrence, EditScope } from '@/types'
@@ -10,7 +11,7 @@ import { resolveWikilink } from '@/wikilinks'
 import { keySlug } from '@/fileIO'
 import type { EntryKey } from '@/fileIO'
 import { toggleOccDone } from '@/occurrenceActions'
-import { getFom, getItems } from '@/storeBridge'
+import { getEntries, getFom, getItems } from '@/storeBridge'
 import { lastWrite } from '@/persistencePort'
 import { addItemLink, defaultParticipants, liveDefaultLists, newEntryFields, newEntryVault, removeItemLink } from '@/newEntry'
 import { type EntryState, type ItemType, ENTRY_DEFAULT } from './state'
@@ -18,6 +19,7 @@ import { useEntryDialogs } from './useEntryDialogs'
 import { usePendingLinks } from './usePendingLinks'
 import { useAutoSave } from './useAutoSave'
 import { useVaultTarget } from './useVaultTarget'
+import { titleFromBody } from './titleFromBody'
 import { foldEdits, applyEdits, editedFields, contestedFields, dropScopedEdits, type Edits } from './edits'
 
 export type { DialogHandlers } from './useEntryDialogs'
@@ -71,7 +73,6 @@ export function useEntryEditor(
     return target ? liveDefaultLists(target, useStore.getState().roots) : []
   })
 
-  const [titleMissing, setTitleMissing] = useState(false)
   const [focusTitleTick, setFocusTitleTick] = useState(0)
 
   // The key a brand-new entry actually landed on, once its first save created the
@@ -255,7 +256,6 @@ export function useEntryEditor(
       // store cannot have left `storeWas` behind the user's back.
       reportContested(contestedFields(pending, viewRef.current))
       const key = saveNode(item, next.editScope, next, { edits: editedFields(pending) })
-      setTitleMissing(key === null)
       // No-op once `next.item` itself is set (usePendingLinks already flushes
       // immediately in that case) — but while item only lives in
       // createdItemRef, entry.item is still null, so pending "listed on" links
@@ -265,13 +265,10 @@ export function useEntryEditor(
     }
     if (!next.title) return null
     // No writable vault to create the file in (e.g. only the read-only Tutorial
-    // vault is registered) — EntryEditor's "no vault to save to" banner already
-    // explains this, so falling through to the titleMissing branch below would
-    // tell the user their (present) title is the problem.
+    // vault is registered) — EntryEditor's "no vault to save to" banner explains this.
     if (!vaultId) return null
     const key = saveNode(null, next.editScope, next, { draftId, targetVaultId })
-    if (key === null) { setTitleMissing(true); return null }
-    setTitleMissing(false)
+    if (key === null) return null
     trackSave(key)
     flushLinksRef.current(keySlug(key))
     setCreatedKey(key)
@@ -306,7 +303,43 @@ export function useEntryEditor(
     setEdits({})
   }
 
-  const { scheduleAutoSave, flushAutoSave, cancelAutoSave, bodyRef } = useAutoSave(commitEntry, entryRef, entry.body)
+  /** Set when the user deletes the entry, so leaving afterwards saves nothing. */
+  const discardedRef = useRef(false)
+  /** The title `settleTitle` gave this draft, or '' if the user named it. */
+  const derivedTitleRef = useRef('')
+
+  /**
+   * Nothing saves without a title, so on leaving, a missing one is filled in:
+   * an existing entry keeps its old title, a draft takes the first line of its
+   * description. Never from the debounced autosave — the first save fixes the
+   * filename, and a pause mid-line would name the file after half of it.
+   *
+   * Hiding the page counts as leaving, since a phone may never bring it back.
+   * If the user does return and types on, the derived title is brought up to
+   * date on the next leave, as long as they haven't changed it themselves.
+   */
+  const settleTitle = (body: string) => {
+    const form = entryRef.current
+    if (discardedRef.current || form.editScope === 'add') return
+    if (form.title && form.title !== derivedTitleRef.current) return
+    const item = form.item ?? createdItemRef.current
+    const oldTitle = item && getEntries().get(item.entryKey)?.root.title
+    // The file never had a title, or is gone: moved to another vault, or deleted elsewhere.
+    if (item && !oldTitle) return
+    if (oldTitle && !form.title) {
+      setEntry({ ...form, title: oldTitle })
+      const edited = Object.keys(editedFields(editsRef.current)).length > 0 || body !== formViewRef.current.body
+      if (edited) commitEntry({ ...entryRef.current, body })
+      toast(`An entry needs a title, so “${oldTitle}” was kept`)
+      return
+    }
+    const title = titleFromBody(body)
+    if (!title || title === form.title) return
+    derivedTitleRef.current = title
+    commitEntry({ ...form, title, body })
+  }
+
+  const { scheduleAutoSave, flushAutoSave, cancelAutoSave, bodyRef } = useAutoSave(commitEntry, entryRef, entry.body, settleTitle)
   useEffect(() => { flushEditsRef.current = flushAutoSave })
 
   const saveMeta = (next: EntryState) => {
@@ -405,14 +438,12 @@ export function useEntryEditor(
     // for another new entry. draftIdRef covers the window before that adoption lands.
     const item = entry.item ?? createdItemRef.current
     // No vault to save a brand-new entry to — same case commitEntry guards
-    // above. There's nothing this save could do, and the (present) title isn't
-    // the problem, so just leave rather than flagging titleMissing.
+    // above. There's nothing this save could do, so just leave.
     if (!item && !vaultId) { goBack(); return }
     const pending = foldEdits(editsRef.current, entryRef.current, { ...entry, body }, formViewRef.current)
     reportContested(contestedFields(pending, viewRef.current))
     const key = saveNode(item, entry.editScope, { ...entry, body }, { draftId, targetVaultId, edits: editedFields(pending) })
-    if (key !== null) { setTitleMissing(false); goBack(); return }
-    setTitleMissing(true)
+    if (key !== null) { goBack(); return }
     setFocusTitleTick(t => t + 1)
   }
 
@@ -421,15 +452,16 @@ export function useEntryEditor(
 
   const handleDelete = () => {
     cancelAutoSave()
+    const leaveDeleted = () => { discardedRef.current = true; goBack() }
     // A new item's file may already exist (via createdItemRef) even though entry.item is
     // deliberately kept null — see the comment on createdItemRef above. Fall back to it so
     // delete works once autosave has created the file. If neither exists yet, there's nothing
     // to delete — just discard the draft and close.
     const target = entry.item ?? createdItemRef.current
-    if (!target) { goBack(); return }
+    if (!target) { leaveDeleted(); return }
     deleteNode(
       target,
-      goBack,
+      leaveDeleted,
       setSeriesSheetConfig,
       () => setSeriesSheetConfig(null),
       (title, onConfirm, onArchive) => setPendingDelete({ title, onConfirm, onArchive }),
@@ -558,7 +590,8 @@ export function useEntryEditor(
     dialogHandlers: dialogs.dialogHandlers,
     scheduleAutoSave: (body: string) => { markUnsaved(); scheduleAutoSave(body) },
     saved: latestSaved && Object.keys(edits).length === 0,
-    titleMissing,
+    /** The file exists, and nothing more is written to it until it has a title again. */
+    titleMissing: !entry.title && !!(entry.item ?? createdKey),
     focusTitleTick,
   }
 }

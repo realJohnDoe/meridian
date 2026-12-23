@@ -8,9 +8,15 @@ import { registerAutoSaveFlush } from '@/autoSaveFlushPort'
  * the unmount flush commit against current state rather than a stale render's
  * closure. `initialBody` seeds `bodyRef` — read from render-time state
  * (`entry.body`), not from `entryRef.current`: refs can't be read during
- * render.
+ * render. `onLeave` gets the final body once the editor is being left, by any
+ * way out: unmounting, or the page being hidden or closed.
  */
-export function useAutoSave(commitEntry: (next: EntryState) => void, entryRef: RefObject<EntryState>, initialBody: string) {
+export function useAutoSave(
+  commitEntry: (next: EntryState) => void,
+  entryRef: RefObject<EntryState>,
+  initialBody: string,
+  onLeave: (body: string) => void,
+) {
   const autosaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   // Always holds the latest body: initialized from entry.body, then kept current by
   // every scheduleAutoSave call (which fires synchronously on each CM6 doc change,
@@ -35,24 +41,29 @@ export function useAutoSave(commitEntry: (next: EntryState) => void, entryRef: R
     if (autosaveTimerRef.current) { clearTimeout(autosaveTimerRef.current); autosaveTimerRef.current = null }
   }
 
-  // The unmount flush must run the *latest* flushAutoSave, not the one from
+  const leave = () => {
+    flushAutoSave()
+    onLeave(bodyRef.current)
+  }
+
+  // The unmount flush must run the *latest* leave, not the one from
   // mount — it commits whatever edit is pending at teardown. Standard
   // latest-ref: a depless effect refreshes it after every commit, and the
   // cleanup below reads it. Replaces an exhaustive-deps suppression, which
   // would have opted this hook out of React Compiler optimization entirely.
-  const flushAutoSaveRef = useRef(flushAutoSave)
-  useEffect(() => { flushAutoSaveRef.current = flushAutoSave })
-  useEffect(() => () => { flushAutoSaveRef.current() }, [])
+  const leaveRef = useRef(leave)
+  useEffect(() => { leaveRef.current = leave })
+  useEffect(() => () => { leaveRef.current() }, [])
 
   // Registers this editor's flush with the app-root teardown port for as long
   // as it is mounted, so a pagehide/visibilitychange arriving before React
   // gets to run this hook's own unmount effect (there is no such guarantee —
   // see autoSaveFlushPort.ts) still reaches it. The wrapper delegates through
-  // the latest-ref above rather than closing over `flushAutoSave` directly, so
+  // the latest-ref above rather than closing over `leave` directly, so
   // it always commits against the current entry/body even though it is
   // registered once, on mount.
   useEffect(() => {
-    registerAutoSaveFlush(() => flushAutoSaveRef.current())
+    registerAutoSaveFlush(() => leaveRef.current())
     return () => registerAutoSaveFlush(null)
   }, [])
 

@@ -22,6 +22,25 @@ const LEAVE: Array<[name: string, leave: (page: Page) => Promise<Page>]> = [
   }],
 ]
 
+test.describe('an untitled new entry', () => {
+  const BODY = 'gate code is 4417'
+  const ways: typeof LEAVE = [
+    ...LEAVE,
+    ['tapping Back', async page => { await page.getByRole('button', { name: 'Back', exact: true }).click(); return page }],
+    ['using the browser Back', async page => { await page.goBack(); return page }],
+  ]
+  for (const [name, leave] of ways) {
+    test(`is saved under its first line when ${name}`, async ({ page }) => {
+      await page.getByRole('button', { name: 'Back', exact: true }).click()
+      await page.getByRole('button', { name: 'New entry', exact: true }).click()
+      await page.locator('.cm-content').click()
+      await page.keyboard.type(BODY)
+      const next = await leave(page)
+      await expect.poll(() => readVaultFile(next, 'gate-code-is-4417.md')).toContain(`title: ${BODY}`)
+    })
+  }
+})
+
 test.beforeEach(async ({ page }) => {
   await addLocalVault(page, { 'note.md': '---\ntitle: Note\n---\n\nold body\n' })
   // Opened from the list: after a `goto`, the app's own Back is a page load.

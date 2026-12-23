@@ -198,12 +198,10 @@ export default defineConfig({
         'src/storage/icalBackend.ts':        { statements: 93, branches: 85, functions: 95, lines: 95 },
         'src/editor/dialogs/RepeatDialog.tsx': { statements: 82, branches: 78, functions: 78, lines: 85 },
         'src/occurrenceActions.ts': { statements: 90, branches: 77, functions: 95, lines: 94 },
-        // Re-measured 2026-09-24 (#1120): measured 85.07/65.13/82.5/89.37 — the
-        // no-writable-vault fallback path added new branch coverage here.
-        // Branches re-measured 2026-12-22 (#1541): 70.86.
-        'src/editor/useEntryEditor.ts': { statements: 80, branches: 66, functions: 77, lines: 84 },
-        // Re-measured 2026-09-12 (#1039): measured 90.9/75/90/95.65.
-        'src/editor/useAutoSave.ts': { statements: 86, branches: 70, functions: 85, lines: 91 },
+        // Both re-measured 2026-12-23 (#1539): statements, branches and functions
+        // at 90.67/78.62/87.5 and 100/87.5/100.
+        'src/editor/useEntryEditor.ts': { statements: 86, branches: 74, functions: 83, lines: 88 },
+        'src/editor/useAutoSave.ts': { statements: 95, branches: 83, functions: 95, lines: 95 },
         // Re-measured 2026-09-12 (#1039): measured 93.75/80/100/100.
         'src/editor/useVaultTarget.ts': { statements: 89, branches: 75, functions: 95, lines: 95 },
         // The three one-way localStorage migrations (favorites, participant

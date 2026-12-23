@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { EditorView } from '@codemirror/view'
 import { Calendar, Clock, Timer, Flag, Repeat, CheckSquare, CalendarDays, FileText, Archive, ArchiveRestore } from 'lucide-react'
 import type { Occurrence, StoreItem, Roots, EditScope } from '@/types'
@@ -158,6 +158,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
   const readOnlyVault      = useStore(s =>
     s.vaults.find(v => v.id === vaultId && (s.syncByVault.get(v.id)?.readOnly ?? false)))
   const titleRef  = useRef<HTMLTextAreaElement>(null)
+  const titleHintId = useId()
   const viewRef   = useRef<EditorView | null>(null)
   const [showFile, setShowFile] = useState(false)
 
@@ -279,6 +280,8 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
                 titleMissing ? 'placeholder:text-destructive-text' : 'placeholder:text-muted-foreground',
               )}
               placeholder="Title"
+              aria-invalid={titleMissing}
+              aria-describedby={titleMissing ? titleHintId : undefined}
               rows={1}
               value={title}
               onKeyDown={e => {
@@ -293,6 +296,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
                 if (editScope !== 'add') scheduleAutoSave(viewRef.current?.state.doc.toString().trimEnd() ?? '')
               }}
             />
+            {titleMissing && <p id={titleHintId} className="text-xs text-destructive-text">Add a title to save changes</p>}
             <div className="flex items-center gap-2 mt-0.5 min-w-0">
               {/* On a brand-new entry this is a picker over where the file will
                   be created. On an existing one it is the move control — same

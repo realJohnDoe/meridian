@@ -1,8 +1,9 @@
 /**
- * The open entry editor's pending-autosave flush, if any editor is mounted —
+ * The open entry editor's save-on-leaving, if any editor is mounted —
  * registered by `useAutoSave` so `__root.tsx` can commit a still-pending
- * debounced body edit at page teardown, ahead of `flushPendingPush` pushing
- * the cache to the backend (data-integrity survey, finding #7).
+ * debounced body edit, and title an untitled draft, at page teardown — ahead of
+ * `flushPendingPush` pushing the cache to the backend (data-integrity survey,
+ * finding #7).
  *
  * Not a second `pagehide`/`visibilitychange` listener registered from the
  * editor: `__root`'s own listener is already registered first (it mounts with
