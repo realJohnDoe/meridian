@@ -52,7 +52,7 @@ The app is served at `/`. Before driving the dev server or a browser (preview to
 
 ## Build verification
 
-`pnpm run check` runs every step of CI's build job (build, size, lint, `test:coverage` incl. the coverage-floor ratchet, knip; e2e excluded). It takes ~4 minutes, longer than the Bash tool's 2-minute default timeout, so run it with `run_in_background` and redirect output to a file.
+`pnpm run check` runs every step of CI's build job (build, size, lint, `test:coverage` incl. the coverage floors, knip; e2e excluded). It takes ~4 minutes, longer than the Bash tool's 2-minute default timeout, so run it with `run_in_background` and redirect output to a file.
 
 `pnpm run size` fails when the entry chunk's gzip size exceeds the `size-limit` entry in `package.json`. Raise the limit on purpose, in the PR that needs it, with the reason.
 
