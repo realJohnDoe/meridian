@@ -104,16 +104,10 @@ export default function FileResultsList(props: Props) {
       renderRow={({ entry, occ, listedOn, snippet }) => {
         const highlighted = highlightedEntryKey === entry.entryKey
         return (
-          // Not role="option" itself — OccurrenceCard's own SurfaceButton
-          // already carries the meaningful accessible name and click target;
-          // this id is purely an aria-activedescendant anchor, same split
-          // WikilinkPopup uses for its OccurrenceCard-wrapped matches.
-          <div
-            id={`search-option-${entry.entryKey}`}
-            className={cn('rounded-lg', highlighted && 'ring-2 ring-ring')}
-          >
+          <div className={cn('rounded-lg', highlighted && 'ring-2 ring-ring')}>
             <OccurrenceCard
               occ={occ}
+              option={{ id: `search-option-${entry.entryKey}`, selected: highlighted }}
               leadingIcon="kind"
               showTime="badge"
               showDate
@@ -123,11 +117,11 @@ export default function FileResultsList(props: Props) {
               trailing={highlighted && <EnterHint />}
             />
             {snippet && (
-              <p className="truncate px-3 pt-0.5 text-xs text-muted-foreground">
+              <div className="truncate px-3 pt-0.5 text-xs text-muted-foreground">
                 {highlightParts(query, snippet).map((part, i) =>
                   // eslint-disable-next-line @eslint-react/no-array-index-key -- static text runs, position is identity
                   i % 2 ? <mark key={i} className="rounded-sm bg-primary-tint text-foreground">{part}</mark> : part)}
-              </p>
+              </div>
             )}
           </div>
         )

@@ -1,6 +1,9 @@
 import { cn } from '@/lib/cn'
 import { BADGE_CLASS } from './timelineGeometry'
 
+// Shared, like format.ts's: building one per mounted row is slow.
+const headingFmt = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
+
 interface Props {
   date: Date
   isToday: boolean
@@ -11,11 +14,15 @@ interface Props {
  * Weekday abbreviation over a day-of-month badge, highlighted when `date` is
  * today — the corner indicator originally built for DayPane's gutter, now
  * shared with WeekPane and the agenda's per-day rows so "which day is this"
- * reads the same way across every view.
+ * reads the same way across every view. A heading, so screen readers can jump
+ * from day to day.
  */
 export function DayBadge({ date, isToday, className }: Props) {
   return (
-    <div className={cn('flex flex-col items-center gap-0.5', className)}>
+    <h2
+      aria-label={headingFmt.format(date)}
+      className={cn('flex flex-col items-center gap-0.5', className)}
+    >
       <span className="text-2xs font-semibold tracking-[.06em] uppercase text-muted-foreground">
         {date.toLocaleDateString(undefined, { weekday: 'short' })}
       </span>
@@ -30,6 +37,6 @@ export function DayBadge({ date, isToday, className }: Props) {
       )}>
         {date.getDate()}
       </span>
-    </div>
+    </h2>
   )
 }

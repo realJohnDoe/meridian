@@ -3,7 +3,7 @@ import { defineConfig } from '@playwright/test'
 /**
  * Config for the browser-driven checks in `e2e/` — layout geometry
  * (`layout-smoke.spec.ts`), the WCAG contrast sweep (`contrast-sweep.spec.ts`),
- * the core entry flows (`flows.spec.ts`) and leaving the page mid-save
+ * axe-core (`a11y.spec.ts`), the core entry flows (`flows.spec.ts`) and leaving the page mid-save
  * (`leave-early.spec.ts`). All need a real browser, which is exactly what
  * `src/`'s jsdom-based Vitest suite doesn't have — see each spec file's own
  * doc comment for what it checks and why.

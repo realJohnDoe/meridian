@@ -73,7 +73,8 @@ function NewEntryReady({ draftId, title, date, time, duration, itemType, vault }
   const toggleFavorite = useStore(s => s.toggleFavorite)
   const hooks = useEntryEditor(null, 'all', title, { date, time, duration, itemType, vault }, draftId)
   useHiddenEntryNotice(draftId)
-  usePageTitle(hooks.entry.title || 'New entry')
+  const name = hooks.entry.title || 'New entry'
+  usePageTitle(name)
 
   // A brand-new item has no file yet, but once it has a title its eventual key is
   // predictable, so favoriting can target it immediately rather than waiting for
@@ -88,6 +89,7 @@ function NewEntryReady({ draftId, title, date, time, duration, itemType, vault }
 
   return (
     <>
+      <h1 className="sr-only">{name}</h1>
       <EntryTopbar
         isFavorited={isFavorited}
         onToggleFavorite={effectiveKey ? () => toggleFavorite(effectiveKey) : null}

@@ -177,16 +177,16 @@ const FLOOR: Record<string, Record<string, number>> = {
     '/entry/example/01-start-here': 0, '/entry/new': 0, '/settings': 0, '/settings/appearance': 0, '/settings/vault/example': 0,
   },
   'tokyo-night': {
-    '/': 13, '/unscheduled': 13, '/notes': 13, '/day/2026-09-04': 13, '/week/2026-09-04': 13, '/calendar/2026-09-01': 13,
-    '/entry/example/01-start-here': 8, '/entry/new': 6, '/settings': 10, '/settings/appearance': 2, '/settings/vault/example': 8, 'delete dialog': 1,
+    '/': 12, '/unscheduled': 12, '/notes': 12, '/day/2026-09-04': 12, '/week/2026-09-04': 12, '/calendar/2026-09-01': 12,
+    '/entry/example/01-start-here': 7, '/entry/new': 5, '/settings': 9, '/settings/appearance': 1, '/settings/vault/example': 7, 'delete dialog': 1,
   },
   'catppuccin-latte': {
     '/': 0, '/unscheduled': 0, '/notes': 0, '/day/2026-09-04': 0, '/week/2026-09-04': 0, '/calendar/2026-09-01': 0,
     '/entry/example/01-start-here': 0, '/entry/new': 0, '/settings': 0, '/settings/appearance': 0, '/settings/vault/example': 0,
   },
   'catppuccin-mocha': {
-    '/': 1, '/unscheduled': 1, '/notes': 1, '/day/2026-09-04': 1, '/week/2026-09-04': 1, '/calendar/2026-09-01': 1,
-    '/entry/example/01-start-here': 3, '/entry/new': 3, '/settings': 1, '/settings/appearance': 1, '/settings/vault/example': 1,
+    '/': 0, '/unscheduled': 0, '/notes': 0, '/day/2026-09-04': 0, '/week/2026-09-04': 0, '/calendar/2026-09-01': 0,
+    '/entry/example/01-start-here': 2, '/entry/new': 2, '/settings': 0, '/settings/appearance': 0, '/settings/vault/example': 0,
   },
   'rose-pine-dawn': {
     '/': 0, '/unscheduled': 0, '/notes': 0, '/day/2026-09-04': 0, '/week/2026-09-04': 0, '/calendar/2026-09-01': 0,
@@ -197,8 +197,8 @@ const FLOOR: Record<string, Record<string, number>> = {
     '/entry/example/01-start-here': 0, '/entry/new': 0, '/settings': 0, '/settings/appearance': 0, '/settings/vault/example': 0,
   },
   'solarized-dark': {
-    '/': 1, '/unscheduled': 1, '/notes': 1, '/day/2026-09-04': 1, '/week/2026-09-04': 1, '/calendar/2026-09-01': 1,
-    '/entry/example/01-start-here': 1, '/entry/new': 1, '/settings': 1, '/settings/appearance': 1, '/settings/vault/example': 2,
+    '/': 0, '/unscheduled': 0, '/notes': 0, '/day/2026-09-04': 0, '/week/2026-09-04': 0, '/calendar/2026-09-01': 0,
+    '/entry/example/01-start-here': 0, '/entry/new': 0, '/settings': 0, '/settings/appearance': 0, '/settings/vault/example': 1,
   },
   dracula: {
     '/': 0, '/unscheduled': 0, '/notes': 0, '/day/2026-09-04': 0, '/week/2026-09-04': 0, '/calendar/2026-09-01': 0,

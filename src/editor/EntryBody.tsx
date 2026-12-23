@@ -154,7 +154,7 @@ export default function EntryBody({ body, roots, vaultId, items, viewRef, onOpen
         // iOS Safari's autocorrect mangles these constantly and pops its "Undo" bubble
         // (German: "Widerrufen") after each correction. Disable autocorrect/autocapitalize
         // outright rather than fighting the popup.
-        EditorView.contentAttributes.of({ spellcheck: 'false', autocorrect: 'off', autocapitalize: 'off', 'aria-description': 'In lists, press Escape, then Tab to leave.' }),
+        EditorView.contentAttributes.of({ 'aria-label': 'Description', spellcheck: 'false', autocorrect: 'off', autocapitalize: 'off', 'aria-description': 'In lists, press Escape, then Tab to leave.' }),
         history(),
         keymap.of([{ key: 'Tab', run: tabIndent }, { key: 'Shift-Tab', run: shiftTabOutdent }, { key: 'Mod-k', run: insertMarkdownLink }, ...defaultKeymap, ...historyKeymap]),
         // Drive the [[…]] autocomplete popup and report body changes

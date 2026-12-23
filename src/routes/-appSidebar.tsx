@@ -91,163 +91,165 @@ export default function AppSidebar() {
   return (
     <>
       <Sidebar style={{ '--sidebar-width': '260px' } as React.CSSProperties}>
-        <SidebarHeader className="h-[var(--th)] flex-row items-center gap-2.5 px-4 border-b border-sidebar-border shrink-0 pt-[env(safe-area-inset-top)] pb-0">
-          <img
-            src={`${import.meta.env.BASE_URL}icon-192.png`}
-            width="26" height="26"
-            style={{ borderRadius: 5 }}
-            alt="Meridian"
-          />
-          <span className="text-lg text-sidebar-foreground">Meridian</span>
-        </SidebarHeader>
+        <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col">
+          <SidebarHeader className="h-[var(--th)] flex-row items-center gap-2.5 px-4 border-b border-sidebar-border shrink-0 pt-[env(safe-area-inset-top)] pb-0">
+            <img
+              src={`${import.meta.env.BASE_URL}icon-192.png`}
+              width="26" height="26"
+              style={{ borderRadius: 5 }}
+              alt="Meridian"
+            />
+            <span className="text-lg text-sidebar-foreground">Meridian</span>
+          </SidebarHeader>
 
-        <SidebarContent className="pb-[max(calc(var(--spacing)*2),env(safe-area-inset-bottom))]">
-          {/* Calendar — views and the tasks toggle bound as one region so the
-              toggle reads as scoped to all four views, not to the Day row it
-              happens to sit beneath. */}
-          <SidebarGroup className="p-0 pt-3">
-            <div className="mx-2 rounded-lg border border-sidebar-border bg-muted-subtle overflow-hidden">
-              <SidebarGroupLabel className="h-auto px-3 pt-2 pb-1 text-2xs font-semibold uppercase tracking-wider">Calendar</SidebarGroupLabel>
+          <SidebarContent className="pb-[max(calc(var(--spacing)*2),env(safe-area-inset-bottom))]">
+            {/* Calendar — views and the tasks toggle bound as one region so the
+                toggle reads as scoped to all four views, not to the Day row it
+                happens to sit beneath. */}
+            <SidebarGroup className="p-0 pt-3">
+              <div className="mx-2 rounded-lg border border-sidebar-border bg-muted-subtle overflow-hidden">
+                <SidebarGroupLabel className="h-auto px-3 pt-2 pb-1 text-2xs font-semibold uppercase tracking-wider text-sidebar-foreground">Calendar</SidebarGroupLabel>
+                <SidebarMenu>
+                  {navItems.map(({ Icon, label, active, onClick }) => (
+                    <SidebarMenuItem key={label}>
+                      <SidebarMenuButton
+                        isActive={active}
+                        onClick={onClick}
+                        className="gap-3.5 px-3 py-3 h-auto text-sm font-medium rounded-none"
+                      >
+                        <Icon className="size-5 stroke-[1.7] shrink-0" />
+                        {label}
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+
+                {/* Not a filter — a calendar composition option, which is why it
+                    stays here while the participant filter lives in the topbar.
+                    Label spelled out in full so it needs no group heading and
+                    can't be mistaken for scoping Unscheduled Tasks or Notes. */}
+                <SidebarSeparator className="mx-3 mt-2" />
+                <div className="px-3 py-1">
+                  <label className="flex items-center gap-2 cursor-pointer py-2.5">
+                    <Checkbox
+                      checked={showTasks}
+                      onCheckedChange={() => toggleShowTasks()}
+                      visualClassName="size-4.5 group-data-[state=checked]:bg-sidebar-foreground group-data-[state=checked]:border-sidebar-foreground"
+                    />
+                    <span className="text-sm">Show tasks on calendar</span>
+                  </label>
+                </div>
+              </div>
+            </SidebarGroup>
+
+            {favorites.length > 0 && (
+              <SidebarGroup className="p-0 pt-3">
+                <SidebarGroupLabel className="flex h-auto items-center px-5 py-1">
+                  <span className="flex-1 text-2xs font-semibold uppercase tracking-wider text-sidebar-foreground">Favorites</span>
+                  <IconButton
+                    label={editingFavorites ? 'Done editing favorites' : 'Reorder or remove favorites'}
+                    title={editingFavorites ? 'Done' : 'Reorder / remove'}
+                    className="hover:text-foreground p-0.5"
+                    onClick={() => setEditingFavorites(e => !e)}
+                  >
+                    {editingFavorites ? <Check size={13} /> : <Pencil size={13} />}
+                  </IconButton>
+                </SidebarGroupLabel>
+                {/* A removed favourite squeezes shut in place rather than
+                    vanishing, so the list shrinks by layout and the rows below it
+                    are carried along; the FlipList stands down for the duration
+                    (see its `suspended`). The rows are <li>s, so the collapsing
+                    box has to *be* the <li> — a wrapper between <ul> and <li>
+                    would not be a list item. */}
+                <FlipList items={favRows} itemAttr="data-fav-key" suspended={anyLeaving}>
+                  <SidebarMenu>
+                    {favRows.map(({ item: key, leaving }) => {
+                      const meta = roots.get(key)
+                      const title = meta?.title ?? meta?.fileSlug ?? key
+                      // Position in the stored order, not in the rendered one — a
+                      // row still collapsing is spliced into the latter and would
+                      // otherwise shift every index past it.
+                      const at = favorites.indexOf(key)
+                      return (
+                        <CollapseRow
+                          as="li"
+                          key={key}
+                          {...(leaving ? {} : { 'data-fav-key': key })}
+                          collapsed={leaving}
+                          onCollapsed={() => endLeave(key)}
+                          gap={FAV_GAP}
+                          className="group/menu-item relative"
+                        >
+                          {editingFavorites ? (
+                            <div className="flex items-center gap-1 px-5 py-3 text-sm font-medium text-muted-foreground">
+                              <span className="flex-1 truncate">{title}</span>
+                              <IconButton hit="pad" label="Move up" title="Move up" disabled={at === 0} onClick={() => reorderFavorites(at, at - 1)} className="disabled:opacity-30 hover:text-sidebar-foreground"><ChevronUp size={13} /></IconButton>
+                              <IconButton hit="pad" label="Move down" title="Move down" disabled={at === favorites.length - 1} onClick={() => reorderFavorites(at, at + 1)} className="disabled:opacity-30 hover:text-sidebar-foreground"><ChevronDown size={13} /></IconButton>
+                              <IconButton hit="pad" label="Remove from favorites" title="Remove from favorites" onClick={() => { beginLeave(key); toggleFavorite(key) }} className="hover:text-destructive-text"><X size={13} /></IconButton>
+                            </div>
+                          ) : (
+                            <SidebarMenuButton
+                              onClick={() => { close(); void navigate(keyRoute(key)) }}
+                              className="px-5 h-auto py-3 text-sm font-medium rounded-none focus-visible:ring-inset"
+                            >
+                              <span className="truncate">{title}</span>
+                            </SidebarMenuButton>
+                          )}
+                        </CollapseRow>
+                      )
+                    })}
+                  </SidebarMenu>
+                </FlipList>
+              </SidebarGroup>
+            )}
+
+            {favorites.length > 0 && <SidebarSeparator />}
+
+            {/* Unscheduled Tasks & Notes — content destinations. Full-weight rows; their
+                position below Favorites is enough to signal lower priority. */}
+            <SidebarGroup className="p-0">
               <SidebarMenu>
-                {navItems.map(({ Icon, label, active, onClick }) => (
+                {collectionItems.map(({ Icon, label, active, onClick }) => (
                   <SidebarMenuItem key={label}>
                     <SidebarMenuButton
                       isActive={active}
                       onClick={onClick}
-                      className="gap-3.5 px-3 py-3 h-auto text-sm font-medium rounded-none"
+                      className="gap-3.5 px-5 py-3 h-auto text-sm font-medium rounded-none"
                     >
-                      <Icon className="size-5 stroke-[1.7] shrink-0" />
+                      <Icon className="size-4.5 stroke-[1.7] shrink-0" />
                       {label}
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
               </SidebarMenu>
-
-              {/* Not a filter — a calendar composition option, which is why it
-                  stays here while the participant filter lives in the topbar.
-                  Label spelled out in full so it needs no group heading and
-                  can't be mistaken for scoping Unscheduled Tasks or Notes. */}
-              <SidebarSeparator className="mx-3 mt-2" />
-              <div className="px-3 py-1">
-                <label className="flex items-center gap-2 cursor-pointer py-2.5">
-                  <Checkbox
-                    checked={showTasks}
-                    onCheckedChange={() => toggleShowTasks()}
-                    visualClassName="size-4.5 group-data-[state=checked]:bg-sidebar-foreground group-data-[state=checked]:border-sidebar-foreground"
-                  />
-                  <span className="text-sm">Show tasks on calendar</span>
-                </label>
-              </div>
-            </div>
-          </SidebarGroup>
-
-          {favorites.length > 0 && (
-            <SidebarGroup className="p-0 pt-3">
-              <SidebarGroupLabel className="flex h-auto items-center px-5 py-1">
-                <span className="flex-1 text-2xs font-semibold uppercase tracking-wider">Favorites</span>
-                <IconButton
-                  label={editingFavorites ? 'Done editing favorites' : 'Reorder or remove favorites'}
-                  title={editingFavorites ? 'Done' : 'Reorder / remove'}
-                  className="hover:text-foreground p-0.5"
-                  onClick={() => setEditingFavorites(e => !e)}
-                >
-                  {editingFavorites ? <Check size={13} /> : <Pencil size={13} />}
-                </IconButton>
-              </SidebarGroupLabel>
-              {/* A removed favourite squeezes shut in place rather than
-                  vanishing, so the list shrinks by layout and the rows below it
-                  are carried along; the FlipList stands down for the duration
-                  (see its `suspended`). The rows are <li>s, so the collapsing
-                  box has to *be* the <li> — a wrapper between <ul> and <li>
-                  would not be a list item. */}
-              <FlipList items={favRows} itemAttr="data-fav-key" suspended={anyLeaving}>
-                <SidebarMenu>
-                  {favRows.map(({ item: key, leaving }) => {
-                    const meta = roots.get(key)
-                    const title = meta?.title ?? meta?.fileSlug ?? key
-                    // Position in the stored order, not in the rendered one — a
-                    // row still collapsing is spliced into the latter and would
-                    // otherwise shift every index past it.
-                    const at = favorites.indexOf(key)
-                    return (
-                      <CollapseRow
-                        as="li"
-                        key={key}
-                        {...(leaving ? {} : { 'data-fav-key': key })}
-                        collapsed={leaving}
-                        onCollapsed={() => endLeave(key)}
-                        gap={FAV_GAP}
-                        className="group/menu-item relative"
-                      >
-                        {editingFavorites ? (
-                          <div className="flex items-center gap-1 px-5 py-3 text-sm font-medium text-muted-foreground">
-                            <span className="flex-1 truncate">{title}</span>
-                            <IconButton hit="pad" label="Move up" title="Move up" disabled={at === 0} onClick={() => reorderFavorites(at, at - 1)} className="disabled:opacity-30 hover:text-sidebar-foreground"><ChevronUp size={13} /></IconButton>
-                            <IconButton hit="pad" label="Move down" title="Move down" disabled={at === favorites.length - 1} onClick={() => reorderFavorites(at, at + 1)} className="disabled:opacity-30 hover:text-sidebar-foreground"><ChevronDown size={13} /></IconButton>
-                            <IconButton hit="pad" label="Remove from favorites" title="Remove from favorites" onClick={() => { beginLeave(key); toggleFavorite(key) }} className="hover:text-destructive-text"><X size={13} /></IconButton>
-                          </div>
-                        ) : (
-                          <SidebarMenuButton
-                            onClick={() => { close(); void navigate(keyRoute(key)) }}
-                            className="px-5 h-auto py-3 text-sm font-medium rounded-none focus-visible:ring-inset"
-                          >
-                            <span className="truncate">{title}</span>
-                          </SidebarMenuButton>
-                        )}
-                      </CollapseRow>
-                    )
-                  })}
-                </SidebarMenu>
-              </FlipList>
             </SidebarGroup>
-          )}
 
-          {favorites.length > 0 && <SidebarSeparator />}
-
-          {/* Unscheduled Tasks & Notes — content destinations. Full-weight rows; their
-              position below Favorites is enough to signal lower priority. */}
-          <SidebarGroup className="p-0">
-            <SidebarMenu>
-              {collectionItems.map(({ Icon, label, active, onClick }) => (
-                <SidebarMenuItem key={label}>
+            {/* No per-vault list here. Once "registered", "visible" and "default"
+                are three separate concepts, a second list of vaults beside the
+                filter's would be the same radio-vs-checkbox confusion this
+                relocates rather than solves. Each concept has exactly one home:
+                Settings owns registration and the default vault, the topbar
+                filter owns visibility, and SyncButton's popover owns per-vault
+                status — including the "needs reconnect" affordance that used to
+                live on these rows. Settings is a route now, so this row is an
+                ordinary navigation item rather than the owner of a dialog. */}
+            <SidebarGroup className="p-0">
+              <SidebarSeparator className="mb-2" />
+              <SidebarMenu>
+                <SidebarMenuItem>
                   <SidebarMenuButton
-                    isActive={active}
-                    onClick={onClick}
-                    className="gap-3.5 px-5 py-3 h-auto text-sm font-medium rounded-none"
+                    isActive={pathname.startsWith('/settings')}
+                    onClick={() => { close(); void navigate({ to: '/settings' }) }}
+                    className="gap-3.5 px-5 h-auto py-3 text-sm font-medium rounded-none"
                   >
-                    <Icon className="size-4.5 stroke-[1.7] shrink-0" />
-                    {label}
+                    <Settings2 className="size-4.5 stroke-[1.7] shrink-0" />
+                    Settings
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroup>
-
-          {/* No per-vault list here. Once "registered", "visible" and "default"
-              are three separate concepts, a second list of vaults beside the
-              filter's would be the same radio-vs-checkbox confusion this
-              relocates rather than solves. Each concept has exactly one home:
-              Settings owns registration and the default vault, the topbar
-              filter owns visibility, and SyncButton's popover owns per-vault
-              status — including the "needs reconnect" affordance that used to
-              live on these rows. Settings is a route now, so this row is an
-              ordinary navigation item rather than the owner of a dialog. */}
-          <SidebarGroup className="p-0">
-            <SidebarSeparator className="mb-2" />
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  isActive={pathname.startsWith('/settings')}
-                  onClick={() => { close(); void navigate({ to: '/settings' }) }}
-                  className="gap-3.5 px-5 h-auto py-3 text-sm font-medium rounded-none"
-                >
-                  <Settings2 className="size-4.5 stroke-[1.7] shrink-0" />
-                  Settings
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroup>
-        </SidebarContent>
+              </SidebarMenu>
+            </SidebarGroup>
+          </SidebarContent>
+        </nav>
       </Sidebar>
     </>
   )

@@ -108,6 +108,8 @@ export default function SearchOverlay({ open, query, onQueryChange, onClose, onO
               className="flex-1 min-w-0"
               placeholder="Search or create…"
               role="combobox"
+              aria-expanded={!!query.trim()}
+              aria-controls="search-results"
               aria-activedescendant={activeDescendantId}
               value={query}
               onChange={e => onQueryChange(e.target.value)}

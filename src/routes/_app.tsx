@@ -337,9 +337,10 @@ function AppMain() {
             topbar and SearchBar below are `_app` furniture rendered on every
             view, not route content, and a shell-wide query would flag the
             search bar's own input on every route. */}
-        <section data-app-content aria-label={chrome.name} {...returnFocus} className="outline-none flex flex-1 flex-col overflow-hidden min-h-0">
+        <main data-app-content aria-label={chrome.name} {...returnFocus} className="outline-none flex flex-1 flex-col overflow-hidden min-h-0">
+          <h1 className="sr-only">{chrome.name}</h1>
           <Profiler id="app-page" onRender={recordRender}><Outlet /></Profiler>
-        </section>
+        </main>
 
         <SearchBar newEntrySeed={chrome.newEntrySeed} />
       </div>
