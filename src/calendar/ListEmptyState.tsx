@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useStore } from '@/store'
@@ -14,9 +15,11 @@ interface Props {
    * from the empty list, hence the inline clear button.
    */
   filtered: boolean
+  /** Actions under the hint; not shown in the filtered state. */
+  children?: ReactNode
 }
 
-export default function ListEmptyState({ Icon, title, hint, filtered }: Props) {
+export default function ListEmptyState({ Icon, title, hint, filtered, children }: Props) {
   const clearViewFilter = useStore(s => s.clearViewFilter)
 
   if (filtered) {
@@ -37,6 +40,7 @@ export default function ListEmptyState({ Icon, title, hint, filtered }: Props) {
       <Icon size={32} strokeWidth={1.5} className="opacity-60" />
       <p className="text-base text-foreground">{title}</p>
       <p className="text-sm">{hint}</p>
+      {children}
     </div>
   )
 }
