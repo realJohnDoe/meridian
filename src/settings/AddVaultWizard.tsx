@@ -86,6 +86,7 @@ export default function AddVaultWizard() {
       <div className="flex flex-col gap-5">
         <p className="px-1 text-xs text-muted-foreground">
           Pick where this vault&rsquo;s entries live. You can add more later.
+          Your entries are plain files. They stay yours, with or without Meridian.
         </p>
 
         <div className="flex flex-col gap-3">

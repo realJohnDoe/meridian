@@ -99,3 +99,22 @@ describe('SyncButton — attention rows', () => {
     expect(link).toHaveAttribute('href', `/settings/vault/${GITHUB_VAULT.id}`)
   })
 })
+
+describe('SyncButton — where the files are', () => {
+  it('names the repo and the file count for a GitHub vault', () => {
+    useStore.setState({
+      vaults: [GITHUB_VAULT],
+      syncByVault: new Map([[GITHUB_VAULT.id, { ...emptySyncStatus(), lastSyncedAt: Date.now() - 120_000 }]]),
+    })
+    render(<SyncButton />)
+    openPopover()
+    expect(screen.getByText('0 files in acme/notes · synced 2 minutes ago')).toBeInTheDocument()
+  })
+
+  it('says a local vault is a folder on this device', () => {
+    useStore.setState({ vaults: [LOCAL_VAULT], syncByVault: new Map() })
+    render(<SyncButton />)
+    openPopover()
+    expect(screen.getByText('0 files in a folder on this device · not synced yet')).toBeInTheDocument()
+  })
+})

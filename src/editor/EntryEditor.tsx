@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { EditorView } from '@codemirror/view'
 import { Calendar, Clock, Timer, Flag, Repeat, CheckSquare, CalendarDays, FileText, Archive, ArchiveRestore } from 'lucide-react'
 import type { Occurrence, StoreItem, Roots, EditScope } from '@/types'
@@ -18,6 +18,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Card, CardContent } from '@/components/ui/card'
 import ListedOnRow from './ListedOnRow'
+import FileSourceDialog from './FileSourceDialog'
 import ItemsList from './ItemsList'
 import ParticipantsRow from './ParticipantsRow'
 import EntryBody from './EntryBody'
@@ -158,6 +159,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
     s.vaults.find(v => v.id === vaultId && (s.syncByVault.get(v.id)?.readOnly ?? false)))
   const titleRef  = useRef<HTMLTextAreaElement>(null)
   const viewRef   = useRef<EditorView | null>(null)
+  const [showFile, setShowFile] = useState(false)
 
   useEffect(() => {
     if (titleRef.current) autoResize(titleRef.current)
@@ -298,7 +300,12 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
                   rather than silently re-targeting. */}
               <VaultChip vaultId={vaultId} onChange={onVaultChange} />
               {fileKey && (
-                <p className="font-mono text-2xs text-muted-foreground truncate">{keySlug(fileKey)}.md</p>
+                <button
+                  type="button"
+                  aria-label={`Show file ${keySlug(fileKey)}.md`}
+                  className="-my-2.5 py-2.5 min-w-0 font-mono text-2xs text-muted-foreground truncate hover:text-foreground hover:underline"
+                  onClick={() => { setShowFile(true) }}
+                >{keySlug(fileKey)}.md</button>
               )}
               {/* Always mounted: a live region has to exist before its text changes to be announced. */}
               <span role="status" className="text-2xs text-muted-foreground shrink-0">{saved && 'Saved'}</span>
@@ -432,6 +439,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
       {/* The dialogs the property chips above open — same controller, so they
           live with the chips rather than behind another wrapper component. */}
       <DialogStack entry={entry} handlers={dialogHandlers} />
+      {fileKey && showFile && <FileSourceDialog fileKey={fileKey} vaultId={vaultId} open onOpenChange={setShowFile} />}
 
       {/* The vault chip's own dialog. Outside DialogStack, which is the
           entry-fields stack: a move edits no field, it relocates the file. */}

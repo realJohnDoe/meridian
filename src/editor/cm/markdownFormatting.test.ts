@@ -1,13 +1,15 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { EditorState } from '@codemirror/state'
-import { EditorView, runScopeHandlers, type DecorationSet, type WidgetType } from '@codemirror/view'
+import { EditorView, keymap, runScopeHandlers, type DecorationSet, type WidgetType } from '@codemirror/view'
 import { forceParsing } from '@codemirror/language'
 import {
   markdownLanguage,
   markdownLivePreview,
   markdownListDecos,
   insertMarkdownLink,
+  tabIndent,
+  shiftTabOutdent,
 } from './markdownFormatting'
 
 const views: EditorView[] = []
@@ -350,5 +352,25 @@ describe('markdownLanguage keymap', () => {
     )
     expect(handled).toBe(true)
     expect(view.state.doc.toString()).toBe('- [ ] a\n- [ ] ')
+  })
+})
+
+describe('tab keys', () => {
+  const press = (doc: string, pos: number, key: string, shiftKey = false) => {
+    const view = new EditorView({ state: EditorState.create({ doc, selection: { anchor: pos }, extensions: [markdownLanguage, keymap.of([{ key: 'Tab', run: tabIndent }, { key: 'Shift-Tab', run: shiftTabOutdent }])] }), parent: document.body })
+    views.push(view)
+    forceParsing(view, view.state.doc.length, 1000)
+    const handled = runScopeHandlers(view, new KeyboardEvent('keydown', { key, shiftKey }), 'editor')
+    return { handled, text: view.state.doc.toString() }
+  }
+  it('leaves a paragraph alone', () => {
+    expect(press('hello', 2, 'Tab')).toEqual({ handled: false, text: 'hello' })
+    expect(press('hello', 2, 'Tab', true)).toEqual({ handled: false, text: 'hello' })
+  })
+  it('indents and outdents a list item', () => {
+    const r = press('- a\n- b', 7, 'Tab')
+    expect(r.handled).toBe(true)
+    expect(r.text).not.toBe('- a\n- b')
+    expect(press('- a\n  - b', 9, 'Tab', true).text).toBe('- a\n- b')
   })
 })

@@ -1,6 +1,6 @@
 import { RefreshCw, AlertCircle } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
-import { useStore, emptySyncStatus } from '@/store'
+import { useStore, emptySyncStatus, vaultLayer } from '@/store'
 import type { VaultSyncStatus } from '@/store'
 import { syncToBackend, reconnectVault, startGitHubSignIn, GITHUB_APP_INSTALL_URL } from '@/storage'
 import type { VaultRef } from '@/vaultRef'
@@ -25,9 +25,18 @@ function severityOf(status: VaultSyncStatus): Severity {
 }
 
 function VaultRow({ vault, status }: { vault: VaultRef; status: VaultSyncStatus }) {
-  const lastSynced = status.lastSyncedAt
-    ? `Synced ${formatDistanceToNow(status.lastSyncedAt, { addSuffix: true })}`
-    : status.readOnly ? null : 'Not synced yet'
+  const fileCount = useStore(s => vaultLayer(s.entries, vault.id).size)
+  const synced = status.lastSyncedAt
+    ? `synced ${formatDistanceToNow(status.lastSyncedAt, { addSuffix: true })}`
+    : status.readOnly ? null : 'not synced yet'
+  // Where the plain files are, so the popover says so. Only the vault kinds
+  // that are backed by files; the file count is the same one Settings shows.
+  const where = vault.kind === 'github' ? `${vault.github.owner}/${vault.github.repo}`
+    : vault.kind === 'local' ? 'a folder on this device'
+    : null
+  const files = where ? `${fileCount} ${fileCount === 1 ? 'file' : 'files'} in ${where}` : null
+  const lastSynced = [files, synced].filter(Boolean).join(' · ')
+  const capitalised = lastSynced.charAt(0).toUpperCase() + lastSynced.slice(1)
 
   return (
     <div className="flex flex-col gap-0.5 py-1.5 border-t border-border first:border-t-0">
@@ -37,7 +46,7 @@ function VaultRow({ vault, status }: { vault: VaultRef; status: VaultSyncStatus 
         {status.inProgress && <RefreshCw size={11} className="animate-spin text-muted-foreground shrink-0" />}
       </div>
 
-      {lastSynced && <p className="text-2xs text-muted-foreground pl-5">{lastSynced}</p>}
+      {lastSynced && <p className="text-2xs text-muted-foreground pl-5">{files ? lastSynced : capitalised}</p>}
 
       {/* Generalized from the two hardcoded "Tutorial vault — changes aren't
           saved." strings: any read-only vault says so in its own name. A

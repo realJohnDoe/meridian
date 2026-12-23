@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { AgendaView } from '@/calendar'
+import AgendaOrEmptyState from './-agendaOrEmptyState'
 import { useOpenEntry, useReadyAfterMount } from '@/hooks'
 import { useStore } from '@/store'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -62,5 +62,5 @@ function AgendaPage() {
     )
   }
 
-  return <AgendaView onOpen={onOpen} />
+  return <AgendaOrEmptyState onOpen={onOpen} />
 }
