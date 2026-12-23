@@ -185,49 +185,13 @@ These rules are enforced by the import-boundary lint rules (`pnpm run lint`):
 
 3. **Core persistence goes through the port.** `storeCommit.ts` and `occurrenceActions.ts` call the `persistencePort` abstraction rather than `@/storage` functions directly. The storage adapter registers the implementation at startup.
 
-4. **No import cycles. There are no accepted ones, and `import type` counts.**
-   Enforced by `pnpm run lint:deps` (dependency-cruiser, config in
-   `.dependency-cruiser.mjs`), which `pnpm run lint` chains and CI therefore
-   runs.
-
-   This is a hard rule and not a stylistic one, for two separate reasons.
-   A *runtime* cycle means some module in the loop necessarily executes
-   against a half-initialised copy of the next, so whether it works at all
-   depends on the order the bundler happens to emit — the failure is silent
-   until it isn't, and it lands at load time, where there is no stack to read.
-   A *type-only* cycle has no such bug and is still forbidden: two modules
-   that name each other's types cannot be read, moved, tested or extracted
-   independently, which is most of what the boundary was for. Treating the two
-   differently would also make the rule one keystroke wide — deleting `type`
-   from an import would turn a tolerated loop into a real one with nothing to
-   catch it. So the checked graph counts type edges (`tsPreCompilationDeps`),
-   and a shared type gets the same fix as shared code: put it where neither
-   consumer has to import the other. Usually that is the module that *produces*
-   values of it — `FilterOccs` sits in `calendar/useCalendarFilter.ts`, which
-   builds the live filter, not in either of the two builders that take one.
-
-   A cycle is a **placement bug**, not something inherent to feature-sliced
-   React. Every one this codebase has had turned out to be a file sitting in
-   the wrong directory, and the two shapes it takes both have a standard fix:
-
-   - **A leaf layer importing a feature back.** `components/` is imported by
-     the features; nothing in it may import `@/calendar`, `@/search`,
-     `@/editor` or any other feature module. When a component genuinely needs
-     one, it is not a shared component — it is a composite that belongs beside
-     whatever mounts it. `SearchBar`/`AppSidebar` were exactly this, and moved
-     to `routes/-searchBar.tsx`/`routes/-appSidebar.tsx`.
-   - **A downstream module calling back upstream.** Return the request as data
-     and let the caller act on it, rather than importing the caller. See
-     `storage/sync.ts`'s `SyncCycleResult`: the sync core reports "these vaults
-     want a push" and `syncScheduler.ts` — which is upstream of it — does the
-     pushing. The type-level form of this is a low layer enumerating its own
-     consumers: `storage/cache/db.ts`'s `meta` row is `value: unknown` rather
-     than a union naming `VaultRef[]` and `PendingMove[]`, because every reader
-     validates what came out of IndexedDB anyway.
-
-   Both are ordinary dependency inversion; reach for them before considering
-   anything more exotic. A cycle is never fixed by adding an exception to
-   `.dependency-cruiser.mjs`.
+4. **No import cycles, and `import type` counts.** `pnpm run lint:deps` fails on
+   any cycle; `.dependency-cruiser.mjs` says why. A cycle is a placement bug, so
+   fix the placement: put a shared type or helper in the module that produces it;
+   put a component that needs a feature module beside whatever mounts it
+   (`components/` is a leaf layer); or return the request as data and let the
+   upstream caller act on it, as `storage/sync.ts` does with `SyncCycleResult`.
+   Never add an exception to `.dependency-cruiser.mjs`.
 
 5. **View-ephemeral state lives with its view.** `store.ts` holds durable vault/sync/prefs state only. `calendar/viewState.ts` owns calendar view ephemera (agenda scroll position, carousel swipe previews, scroll-to-today) in its own Zustand store, reached through the `@/calendar` barrel like any other feature-internal state — not through `store.ts`/`storeBridge`. `zustand` is otherwise restricted to `store.ts`; `calendar/viewState.ts` is the one named exception in `eslint.config.js`.
 
