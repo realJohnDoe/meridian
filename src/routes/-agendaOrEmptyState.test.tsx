@@ -10,7 +10,7 @@ import AgendaOrEmptyState from './-agendaOrEmptyState'
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
   ...await importOriginal<typeof ReactRouter>(),
   useNavigate: () => vi.fn(),
-  Link: ({ children }: { children: ReactNode }) => <a href="/">{children}</a>,
+  Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
 }))
 vi.mock('@/calendar/AgendaView', () => ({ default: () => <div>agenda rows</div> }))
 
@@ -40,6 +40,13 @@ describe('agenda empty state', () => {
     expect(screen.getByText('Your calendar is empty')).toBeInTheDocument()
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('offers to connect a folder when no vault is left', () => {
+    renderPage({ vaults: [], defaultVaultId: null })
+    expect(screen.getByText('Connect a folder to start')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Connect a folder' })).toHaveAttribute('href', '/settings/vault/new')
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
   it('keeps the agenda until a newly connected vault has synced', () => {
