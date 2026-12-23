@@ -1,22 +1,26 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, act } from '@testing-library/react'
 import type * as ReactRouter from '@tanstack/react-router'
 import { SidebarProvider } from '@/components/ui/sidebar'
-import { setMediaQuery, setupStore, seedStore, makeOcc, makeRoots, testKey } from '@/test-utils'
+import { setMediaQuery, setupStore, seedStore, makeOcc, makeRoots, testKey, installFakePersistence, TEST_VAULT } from '@/test-utils'
+import { Toaster } from '@/components/ui/sonner'
+import { useStore } from '@/store'
+import { saveDefaultLists, saveDefaultParticipants } from '@/newEntry'
 import { setCurrentDate } from '@/calendar'
 import { fmtISO } from '@/model'
 import { entryRoute, newEntryRoute, type RouteSeed } from '@/entryRoute'
 import SearchBar from './-searchBar'
 
-const { navigateMock, searchMock } = vi.hoisted(() => ({
+const { navigateMock, searchMock, paramsMock } = vi.hoisted(() => ({
   navigateMock: vi.fn(),
   searchMock: vi.fn<() => { sq?: string }>(),
+  paramsMock: vi.fn<() => { date?: string }>(() => ({})),
 }))
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof ReactRouter>()
-  return { ...actual, useNavigate: () => navigateMock, useSearch: () => searchMock() }
+  return { ...actual, useNavigate: () => navigateMock, useSearch: () => searchMock(), useParams: () => paramsMock() }
 })
 
 // The results list and its data flow are covered by SearchOverlay.test.tsx and
@@ -59,12 +63,14 @@ vi.mock('@/search', () => ({
 const FUTURE = '2999-06-15'
 
 setupStore()
+const persistence = installFakePersistence()
 const setMobile = setMediaQuery(false)
 
 function renderSearchBar(newEntrySeed?: RouteSeed) {
   return render(
     <SidebarProvider>
       <SearchBar newEntrySeed={newEntrySeed} />
+      <Toaster />
     </SidebarProvider>,
   )
 }
@@ -78,8 +84,15 @@ function searchResultOf(call: unknown, prev: Record<string, unknown> = {}) {
 beforeEach(() => {
   navigateMock.mockClear()
   searchMock.mockReturnValue({})
+  paramsMock.mockReturnValue({})
   setCurrentDate(FUTURE)
+  localStorage.clear()
+  useStore.setState({ vaultLoading: false })
 })
+
+const entry = (slug: string) => useStore.getState().entries.get(testKey(slug))
+const created = () => [...useStore.getState().entries.keys()]
+const pressEnter = () => { fireEvent.keyDown(screen.getByPlaceholderText('Search or create…'), { key: 'Enter' }) }
 
 describe('SearchBar — closed state', () => {
   it('renders no overlay when sq is absent, with the New entry button always available', () => {
@@ -166,11 +179,41 @@ describe('SearchBar — open state', () => {
     expect(searchResultOf(call, { sq: 'groceries' })).toEqual({ sq: undefined })
   })
 
-  it('creates a new entry from Enter when the query is non-empty', () => {
+  it('adds an entry from Enter when the query is non-empty, closing search and staying put', () => {
     searchMock.mockReturnValue({ sq: 'groceries' })
     renderSearchBar()
+    pressEnter()
 
-    fireEvent.keyDown(screen.getByPlaceholderText('Search or create…'), { key: 'Enter' })
+    expect(entry('groceries')?.items).toMatchObject([{ date: FUTURE, metadata: { done: false } }])
+    expect(navigateMock).toHaveBeenCalledTimes(1)
+    expect(searchResultOf(navigateMock.mock.calls[0]![0], { sq: 'groceries' })).toEqual({ sq: undefined })
+  })
+
+  it('dates the entry to the day in the URL, whatever the store says', () => {
+    paramsMock.mockReturnValue({ date: '2999-07-01' })
+    searchMock.mockReturnValue({ sq: 'groceries' })
+    renderSearchBar()
+    pressEnter()
+    expect(entry('groceries')?.items).toMatchObject([{ date: '2999-07-01' }])
+  })
+
+  it('adds one entry when Enter is pressed twice', () => {
+    searchMock.mockReturnValue({ sq: 'groceries' })
+    renderSearchBar()
+    pressEnter()
+    pressEnter()
+
+    expect(created()).toEqual([testKey('groceries')])
+    expect(navigateMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('opens the form instead while the vaults are still loading', () => {
+    useStore.setState({ vaultLoading: true })
+    searchMock.mockReturnValue({ sq: 'groceries' })
+    renderSearchBar()
+    pressEnter()
+
+    expect(created()).toEqual([])
     expect(navigateMock).toHaveBeenCalledWith({ ...newEntryRoute('groceries', { date: FUTURE }), replace: true })
   })
 
@@ -196,7 +239,7 @@ describe('SearchBar — open state', () => {
     await screen.findByTestId('search-overlay')
 
     fireEvent.click(screen.getByRole('button', { name: 'overlay-create' }))
-    expect(navigateMock).toHaveBeenCalledWith({ ...newEntryRoute('typed title', { date: FUTURE }), replace: true })
+    expect(created()).toEqual([testKey('typed-title')])
 
     fireEvent.click(screen.getByRole('button', { name: 'overlay-close' }))
     const call = navigateMock.mock.calls.at(-1)![0] as { to: string; replace: boolean }
@@ -267,7 +310,7 @@ describe('SearchBar — open state', () => {
       press('ArrowDown')
       press('ArrowUp')
       press('Enter')
-      expect(navigateMock).toHaveBeenLastCalledWith({ ...newEntryRoute('Buy groceries', { date: FUTURE }), replace: true })
+      expect(created()).toEqual([testKey('buy-groceries'), testKey('buy-groceries-2')])
     })
 
     it('forgets the picked row once the text changes', async () => {
@@ -278,7 +321,7 @@ describe('SearchBar — open state', () => {
       press('ArrowDown')
       fireEvent.change(input(), { target: { value: 'Buy stamps ' } })
       press('Enter')
-      expect(navigateMock).toHaveBeenLastCalledWith({ ...newEntryRoute('Buy stamps', { date: FUTURE }), replace: true })
+      expect(entry('buy-stamps')?.root.title).toBe('Buy stamps')
     })
   })
 
@@ -305,9 +348,9 @@ describe('SearchBar — open state', () => {
     await screen.findByTestId('search-overlay')
 
     fireEvent.click(screen.getByRole('button', { name: 'overlay-report-rows' }))
-    fireEvent.keyDown(screen.getByPlaceholderText('Search or create…'), { key: 'Enter' })
+    pressEnter()
 
-    expect(navigateMock).toHaveBeenCalledWith({ ...newEntryRoute('groceries', { date: FUTURE }), replace: true })
+    expect(created()).toEqual([testKey('groceries')])
   })
 
   it('docks to the top edge only on desktop with a non-empty query', () => {
@@ -332,5 +375,51 @@ describe('SearchBar — open state', () => {
     const { container } = renderSearchBar()
 
     expect(container.querySelector('.z-30')).not.toHaveClass('fixed')
+  })
+})
+
+describe('SearchBar — the toast after adding', () => {
+  const inbox = testKey('inbox')
+
+  beforeEach(() => {
+    searchMock.mockReturnValue({ sq: 'Call mom' })
+    seedStore([makeOcc({ entryKey: inbox, date: '', time: null })], makeRoots('inbox', { title: 'Inbox', items: ['[[other]]'] }))
+  })
+
+  it('names the file, and Undo removes it and its link on the default list, keeping later ones', async () => {
+    saveDefaultLists(TEST_VAULT, [inbox])
+    saveDefaultParticipants(TEST_VAULT, ['Alice'])
+    renderSearchBar({ itemType: 'task', date: null })
+    pressEnter()
+
+    expect(entry('call-mom')?.items).toMatchObject([{ date: '', metadata: { participants: ['Alice'] } }])
+    expect(entry('inbox')?.root.items).toEqual(['[[other]]', '[[call-mom]]'])
+    expect(await screen.findByText('Saved as call-mom.md')).toBeInTheDocument()
+
+    const now = useStore.getState().entries
+    const list = now.get(inbox)!
+    act(() => {
+      useStore.getState().setData(new Map(now).set(inbox, { ...list, root: { ...list.root, items: [...list.root.items, '[[later]]'] } }))
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(entry('call-mom')).toBeUndefined()
+    expect(persistence.deletes).toEqual([testKey('call-mom')])
+    expect(entry('inbox')?.root.items).toEqual(['[[other]]', '[[later]]'])
+  })
+
+  it('opens the entry from Open', async () => {
+    renderSearchBar()
+    pressEnter()
+    fireEvent.click(await screen.findByRole('button', { name: 'Open' }))
+    expect(navigateMock).toHaveBeenLastCalledWith(expect.objectContaining({ params: { vault: TEST_VAULT, slug: 'call-mom' } }))
+  })
+
+  it('says when the filter hides the entry, and offers to show it', async () => {
+    useStore.setState({ showTasks: false })
+    renderSearchBar()
+    pressEnter()
+    expect(await screen.findByText('Saved as call-mom.md. Hidden by your filter')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Show' }))
+    expect(useStore.getState().showTasks).toBe(true)
   })
 })

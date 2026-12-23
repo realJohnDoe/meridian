@@ -148,9 +148,10 @@ export default defineConfig({
         // Re-measured 2026-09-12 (#1039): was 68/62/59/70 against a measured
         // 83.08/76.75/78.75/85.25 — 15-20 points of slack that would have let
         // a sizeable untested module through. Floored a few points under.
+        // Functions re-measured 2026-12-23 (#1557): 83.18.
         statements: 78,
         branches: 71,
-        functions: 73,
+        functions: 78,
         lines: 80,
         // Re-measured 2026-09-12 (#1039): measured 98.33/95.95/100/100.
         'src/model/collapse.ts': { statements: 93, branches: 91, functions: 95, lines: 95 },

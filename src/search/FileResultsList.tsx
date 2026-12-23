@@ -6,6 +6,7 @@ import { OccurrenceCard } from '@/components'
 import { VirtualRows } from '@/components/primitives/virtual-rows'
 import { useStore } from '@/store'
 import { useFileOccurrenceMap } from '@/hooks'
+import { EnterHint } from './EnterHint'
 import { searchEntries, highlightParts } from './searchMatch'
 import { cn } from '@/lib/cn'
 
@@ -109,7 +110,7 @@ export default function FileResultsList(props: Props) {
           // WikilinkPopup uses for its OccurrenceCard-wrapped matches.
           <div
             id={`search-option-${entry.entryKey}`}
-            className={cn('rounded-lg', highlighted && 'pointer-fine:ring-2 pointer-fine:ring-ring')}
+            className={cn('rounded-lg', highlighted && 'ring-2 ring-ring')}
           >
             <OccurrenceCard
               occ={occ}
@@ -119,6 +120,7 @@ export default function FileResultsList(props: Props) {
               listedOn={listedOn}
               onOpen={() => onOpen(occ)}
               onToggleDone={() => {}}
+              trailing={highlighted && <EnterHint />}
             />
             {snippet && (
               <p className="truncate px-3 pt-0.5 text-xs text-muted-foreground">

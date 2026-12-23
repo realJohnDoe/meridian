@@ -180,7 +180,7 @@ describe('EntryEditor — no vault to save to', () => {
 
 // #1120's product question: with only the read-only Tutorial vault registered,
 // a brand-new entry now falls back to the Tutorial's own sandbox vault (see
-// useVaultTarget.ts's initialTargetVault) instead of the "no vault" case above
+// newEntry.ts's newEntryVault) instead of the "no vault" case above
 // — so it shows the same sandbox banner an existing
 // Tutorial entry already gets, not the "add a vault" one.
 describe('EntryEditor — new entry in the Tutorial sandbox', () => {

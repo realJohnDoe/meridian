@@ -187,6 +187,7 @@ function LiveWeekAllDayStrip({ weekStart, days, clockValue, onOpen, allDayExpand
       <OccurrencePill
         key={b.occ.id}
         style={{ gridColumn: `${b.startCol + 1} / span ${b.endCol - b.startCol + 1}`, gridRow: b.row + 1 }}
+        entryKey={b.occ.entryKey}
         hue={painter.hue(dayEndOcc)}
         dimmed={isDimmed(dayEndOcc)}
         title={b.occ.metadata.title}
@@ -202,6 +203,7 @@ function LiveWeekAllDayStrip({ weekStart, days, clockValue, onOpen, allDayExpand
     <OccurrencePill
       key={`${o.entryKey}-${o.date}`}
       style={{ gridColumn: col + 1, gridRow: row + 1 }}
+      entryKey={o.entryKey}
       hue={painter.hue(o)}
       dimmed={isDimmed(o)}
       title={o.metadata.title}

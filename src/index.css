@@ -1109,6 +1109,9 @@
 .now-line{position:absolute;height:2px;background:var(--destructive);z-index:5;border-radius:1px}
 .now-dot{position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--destructive)}
 
+/* ── A NEWLY ADDED ENTRY'S CARD (calendar/viewState.ts's flashEntry) ── */
+@keyframes flash{from{box-shadow:0 0 0 2px var(--ring)}to{box-shadow:0 0 0 2px transparent}}
+
 /* ── OCCURRENCE CARD ENTRANCE ANIMATION ── */
 @keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 /* Hide number input spinners globally for a cleaner, premium design */
