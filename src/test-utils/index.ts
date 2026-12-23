@@ -155,6 +155,7 @@ export function installFakePersistence(): FakePersistence {
       writeEntity: (key, content) => { calls.writes.push(key); calls.contentByKey.set(key, content); return Promise.resolve(true) },
       deleteEntity: (key) => { calls.deletes.push(key) },
       moveEntity: (fromKey, toKey, content) => { calls.moves.push([fromKey, toKey, content]) },
+      readFile: () => Promise.resolve(null),
     })
   })
   return calls

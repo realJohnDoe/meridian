@@ -93,3 +93,15 @@ export type VaultRef = LocalVaultRef | ExampleVaultRef | GitHubVaultRef | IcalVa
 export function isWritableVault(ref: VaultRef | undefined): boolean {
   return ref?.kind === 'local' || ref?.kind === 'github'
 }
+
+/**
+ * The github.com page of one file: `https://github.com/<owner>/<repo>/blob/<branch>/<path>`.
+ * Each segment is encoded on its own, so a folder in the path keeps its `/`
+ * while a non-ASCII or reserved character in a slug or branch name cannot
+ * break the URL. (Branch names may contain `/` too; GitHub resolves those.)
+ */
+export function githubFileUrl(vault: GitHubVaultRef, path: string): string {
+  const { owner, repo, branch } = vault.github
+  const seg = (s: string) => s.split('/').map(encodeURIComponent).join('/')
+  return `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/blob/${seg(branch)}/${seg(path)}`
+}

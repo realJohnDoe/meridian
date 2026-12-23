@@ -33,6 +33,13 @@ export interface EntityPersistence {
    * entry as it will exist at `toKey`.
    */
   moveEntity(fromKey: EntryKey, toKey: EntryKey, content: string): void
+  /**
+   * The file as stored on this device, after any write still in flight for it
+   * has landed — for the "show file" view. `synced` is whether it has reached
+   * (or come from) the remote at least once. Null when nothing is stored: a
+   * new entry before its first save, or a vault that keeps no files (Tutorial).
+   */
+  readFile(key: EntryKey): Promise<{ content: string; synced: boolean } | null>
 }
 
 let _impl: EntityPersistence | null = null
@@ -65,4 +72,8 @@ export function deleteEntity(key: EntryKey): void {
 
 export function moveEntity(fromKey: EntryKey, toKey: EntryKey, content: string): void {
   requireImpl().moveEntity(fromKey, toKey, content)
+}
+
+export function readEntityFile(key: EntryKey): Promise<{ content: string; synced: boolean } | null> {
+  return requireImpl().readFile(key)
 }
