@@ -14,6 +14,7 @@ export {
   restoreVaults, setDefaultVault, reconnectVault,
   addLocalVault, addGitHubVaultOAuth, reauthGitHubVault, addIcalVault, addExampleVault, removeVault, renameVault,
   setVaultColor, setVaultRetentionDays, onVaultChanged, sortVaults,
+  type ConnectedVault,
 } from './vaultRegistry'
 
 export { previewIcalFeed } from './icalBackend'

@@ -984,11 +984,21 @@ describe('adding the first real vault', () => {
       { name: 'My Vault' } as unknown as FileSystemDirectoryHandle,
     )
 
-    await addLocalVault()
+    expect(await addLocalVault()).toEqual({ id: 'my-vault', name: 'My Vault', tutorialHidden: true })
 
     expect(getMountedVaultIds()).toEqual(['my-vault'])
     expect(storeState.vaults.some(v => v.id === 'example')).toBe(false)
     expect(metaStore.get('exampleVaultRemoved')).toBe(true)
+  })
+
+  it('does not report the Tutorial hidden when it was removed earlier', async () => {
+    metaStore.set('exampleVaultRemoved', true)
+    await restoreVaults()
+    vi.mocked(diskPickDirectory).mockResolvedValue(
+      { name: 'My Vault' } as unknown as FileSystemDirectoryHandle,
+    )
+
+    expect((await addLocalVault())?.tutorialHidden).toBe(false)
   })
 
   it('leaves a second real vault add alone — the Tutorial vault is already gone', async () => {
@@ -999,10 +1009,11 @@ describe('adding the first real vault', () => {
     expect(getMountedVaultIds()).toContain('example')
     vi.mocked(ensureFreshAccessToken).mockResolvedValue({ status: 'ok', token: 'access-token' })
 
-    await addGitHubVaultOAuth({
+    const added = await addGitHubVaultOAuth({
       owner: 'me', repo: 'repo', branch: 'main',
       accessToken: 'a', refreshToken: 'r', expiresAt: 1,
     })
+    expect(added?.tutorialHidden).toBe(false)
 
     // Not the first real vault, so the explicit choice to keep the Tutorial
     // vault around is left alone.

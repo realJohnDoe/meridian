@@ -48,7 +48,7 @@ vi.mock('@/storage', () => ({
 // The createFileRoute mock hands back the plain options object at runtime, but
 // the static type still describes the real Route, which exposes neither
 // `component` nor `validateSearch`. Re-describe it for the type checker.
-vi.mock('sonner', () => ({ toast: vi.fn() }))
+vi.mock('sonner', () => ({ toast: Object.assign(vi.fn(), { success: vi.fn() }) }))
 
 const { Route } = await import('./auth.callback')
 const routeOptions = Route as unknown as {
@@ -187,29 +187,31 @@ describe('auth.callback — repository fan-out', () => {
     it('offers to invite someone after the first GitHub vault, leading to its settings', async () => {
       addGitHubVaultOAuth.mockImplementation(() => {
         useStore.setState({ vaultLoading: false, vaults: [ghVault('notes')] })
-        return Promise.resolve('notes')
+        return Promise.resolve({ id: 'notes', name: 'acme/notes', tutorialHidden: false })
       })
       await connectNotes()
 
-      await waitFor(() => expect(toast).toHaveBeenCalledWith('Invite someone to this calendar?', expect.anything()))
-      const { action } = vi.mocked(toast).mock.calls[0]![1]!
+      await waitFor(() => expect(toast.success).toHaveBeenCalledWith('acme/notes connected.', expect.anything()))
+      expect(toast.success).toHaveBeenCalledTimes(1)
+      const { action, description } = vi.mocked(toast.success).mock.calls[0]![1]!
+      expect(description).toContain('Invite someone to this calendar?')
       if (action && typeof action === 'object' && 'onClick' in action) action.onClick({} as React.MouseEvent<HTMLButtonElement>)
       expect(navigateMock).toHaveBeenCalledWith({ to: '/settings/vault/$vaultId', params: { vaultId: 'notes' } })
     })
 
-    it('stays quiet when a GitHub vault already existed', async () => {
+    it('only confirms the connection when a GitHub vault already existed', async () => {
       addGitHubVaultOAuth.mockImplementation(() => {
         useStore.setState({ vaultLoading: false, vaults: [ghVault('journal'), ghVault('notes')] })
-        return Promise.resolve('notes')
+        return Promise.resolve({ id: 'notes', name: 'acme/notes', tutorialHidden: false })
       })
       await connectNotes()
-      expect(toast).not.toHaveBeenCalled()
+      await waitFor(() => expect(toast.success).toHaveBeenCalledWith('acme/notes connected.'))
     })
 
     it('stays quiet when connecting failed', async () => {
       useStore.setState({ vaultLoading: false, vaults: [] })
       await connectNotes()
-      expect(toast).not.toHaveBeenCalled()
+      expect(toast.success).not.toHaveBeenCalled()
     })
   })
 
@@ -458,13 +460,13 @@ describe('auth.callback — join', () => {
   it("connects the account's own copy of the invited repo, with no picker and no invite prompt", async () => {
     addGitHubVaultOAuth.mockImplementation(() => {
       useStore.setState({ vaults: [githubVault] })
-      return Promise.resolve('v1')
+      return Promise.resolve({ id: 'v1', name: 'acme/notes', tutorialHidden: false })
     })
     render(<AuthCallbackPage />)
 
     await waitFor(() => expect(navigateMock).toHaveBeenCalledWith({ to: '/' }))
     expect(addGitHubVaultOAuth).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ owner: 'acme', repo: 'notes' }))
-    expect(toast).not.toHaveBeenCalled()
+    expect(toast.success).toHaveBeenCalledExactlyOnceWith('acme/notes connected.')
   })
 
   it('explains an unreachable repo and connects nothing', async () => {

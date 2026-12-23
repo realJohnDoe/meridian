@@ -7,7 +7,7 @@ import {
   type InstalledRepo, type OAuthTokens,
 } from '@/storage'
 import { Button } from '@/components/primitives/button'
-import { RepoPicker } from '@/settings'
+import { RepoPicker, connectedMessage } from '@/settings'
 import { useStore } from '@/store'
 import { isSameRepo, type GitHubRepoName } from '@/vaultRef'
 import { CenteredMessage } from './-centeredMessage'
@@ -147,7 +147,7 @@ function AuthCallbackPage() {
 
   async function connect(tokens: OAuthTokens, repo: InstalledRepo) {
     setPhase({ kind: 'connecting' })
-    const vaultId = await addGitHubVaultOAuth({
+    const vault = await addGitHubVaultOAuth({
       owner:        repo.owner,
       repo:         repo.repo,
       branch:       repo.branch,
@@ -157,22 +157,26 @@ function AuthCallbackPage() {
     })
     if (joinRepo) {
       // A failure has already been toasted; the join screen is where to retry.
-      void navigate(vaultId ? { to: '/' } : { to: '/join/$owner/$repo', params: joinRepo })
+      void navigate(vault ? { to: '/' } : { to: '/join/$owner/$repo', params: joinRepo })
+      if (vault) toast.success(connectedMessage(vault))
       return // the prompt below is for the calendar's owner, not for a guest
     }
     void navigate({ to: '/' })
-    if (!vaultId) return
+    if (!vault) return
     // Sharing is taught once the user has something to share: right after
     // their first GitHub vault, the only kind another person can join. "Once"
     // falls out of the condition — any later GitHub vault isn't the only one.
     await waitForVaultsLoaded()
     if (useStore.getState().vaults.filter(v => v.kind === 'github').length === 1) {
-      toast('Invite someone to this calendar?', {
-        description: 'Add a collaborator on GitHub and send them an invite message.',
+      // One toast carrying both the confirmation and the prompt, not two stacked.
+      toast.success(connectedMessage(vault), {
+        description: 'Invite someone to this calendar? Add a collaborator on GitHub and send them an invite message.',
         duration: 15000,
-        action: { label: 'Invite', onClick: () => void navigate({ to: '/settings/vault/$vaultId', params: { vaultId } }) },
+        action: { label: 'Invite', onClick: () => void navigate({ to: '/settings/vault/$vaultId', params: { vaultId: vault.id } }) },
         cancel: { label: 'Not now', onClick: () => {} },
       })
+    } else {
+      toast.success(connectedMessage(vault))
     }
   }
 
