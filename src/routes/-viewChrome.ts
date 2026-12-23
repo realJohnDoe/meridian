@@ -15,7 +15,7 @@ type ViewKind = 'day' | 'week' | 'month' | 'list' | 'agenda'
  * to know about whichever view is currently mounted, as data.
  *
  * This is the seam that keeps the shell out of the per-view business. The
- * shell reads these five fields and never asks which view it is looking at;
+ * shell reads these fields and never asks which view it is looking at;
  * each view answers for itself in its own `use*Chrome` hook
  * (`-dayChrome.tsx`, `-weekChrome.tsx`, `-monthChrome.tsx`, `-listChrome.ts`,
  * `-agendaChrome.tsx`), and `-useViewChrome.ts` picks the one that matched.
@@ -30,6 +30,8 @@ type ViewKind = 'day' | 'week' | 'month' | 'list' | 'agenda'
  */
 export interface ViewChrome {
   kind: ViewKind
+  /** The view's own name, as the sidebar gives it — the page title, unlike `label`, which may be a month. */
+  name: string
   /** The topbar's label. Already preview-aware where the view has a carousel. */
   label: string
   /**

@@ -16,6 +16,8 @@ import SearchBar from './-searchBar'
 import { TopbarShell } from './-topbarShell'
 import { PagedTopbar } from './-pagedTopbar'
 import { useViewChrome } from './-useViewChrome'
+import { usePageTitle } from './-usePageTitle'
+import { useReturnFocus } from './-useReturnFocus'
 
 // How long the inline quick-nav panel's content stays visible after a close.
 // Has to outlast both the panel's 200ms collapse and useCarousel's 500ms commit
@@ -113,6 +115,8 @@ function AppMain() {
   const navigate = useNavigate()
 
   const chrome = useViewChrome()
+  usePageTitle(chrome.name)
+  const returnFocus = useReturnFocus()
   // Whether this view has a quick-nav panel at all — the single gate on the
   // swipe gesture, the label's disclosure button, the mobile inline card and
   // the desktop popover below. Unscheduled Tasks/Notes are the views without one.
@@ -333,7 +337,7 @@ function AppMain() {
             topbar and SearchBar below are `_app` furniture rendered on every
             view, not route content, and a shell-wide query would flag the
             search bar's own input on every route. */}
-        <section data-app-content className="flex flex-1 flex-col overflow-hidden min-h-0">
+        <section data-app-content aria-label={chrome.name} {...returnFocus} className="outline-none flex flex-1 flex-col overflow-hidden min-h-0">
           <Profiler id="app-page" onRender={recordRender}><Outlet /></Profiler>
         </section>
 

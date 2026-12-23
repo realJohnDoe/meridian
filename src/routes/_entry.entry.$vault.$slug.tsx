@@ -10,6 +10,7 @@ import { entryKey as makeEntryKey } from '@/fileIO'
 import { entryRoute } from '@/entryRoute'
 import { IconButton } from '@/components/primitives/icon-button'
 import { EntrySkeleton } from './-entrySkeleton'
+import { EntryHeading } from './-entryHeading'
 import { EntryTopbar } from './-entryTopbar'
 import type { Occurrence, EditScope, StoreItem, Roots } from '@/types'
 import type { EntryKey } from '@/fileIO'
@@ -43,6 +44,7 @@ function EditableEntry({ occ, scope }: { occ: Occurrence; scope?: EditScope }) {
 
   return (
     <>
+      <EntryHeading title={hooks.entry.title} />
       <EntryTopbar
         isFavorited={isFavorited}
         onToggleFavorite={() => toggleFavorite(occ.entryKey)}
@@ -78,6 +80,7 @@ function ViewOnlyEntry({ occ, vault }: { occ: Occurrence; vault: VaultRef }) {
 
   return (
     <>
+      <EntryHeading title={occ.metadata.title} />
       <EntryTopbar
         isFavorited={isFavorited}
         onToggleFavorite={() => toggleFavorite(occ.entryKey)}

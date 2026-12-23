@@ -101,6 +101,7 @@ export function TimedBlock({ o, dh, colIndex, totalCols, hour12, onOpen, compact
       style={{ top, height, left, width }}
       onClick={() => onOpen(o)}
       aria-label={ariaLabel}
+      data-occ-key={o.id}
     >
       <div
         className={cn(

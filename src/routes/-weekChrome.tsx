@@ -40,6 +40,7 @@ export function useWeekChrome(): ViewChrome | null {
 
   return {
     kind: 'week',
+    name: 'Week',
     label: fmtTopBarMonth(weekDisplayStart, today),
     paging: {
       unit: 'week',

@@ -11,6 +11,7 @@ import { EntrySkeleton } from './-entrySkeleton'
 import { titleToSlug, entryKey as makeEntryKey, keyVaultId } from '@/fileIO'
 import { keyRoute } from '@/entryRoute'
 import { EntryTopbar } from './-entryTopbar'
+import { usePageTitle } from './-usePageTitle'
 import { lazyChunk } from './-lazyChunk'
 
 const EntryEditor = lazyChunk(() => import('@/editor').then(m => m.EntryEditor))
@@ -72,6 +73,7 @@ function NewEntryReady({ draftId, title, date, time, duration, itemType, vault }
   const toggleFavorite = useStore(s => s.toggleFavorite)
   const hooks = useEntryEditor(null, 'all', title, { date, time, duration, itemType, vault }, draftId)
   useHiddenEntryNotice(draftId)
+  usePageTitle(hooks.entry.title || 'New entry')
 
   // A brand-new item has no file yet, but once it has a title its eventual key is
   // predictable, so favoriting can target it immediately rather than waiting for

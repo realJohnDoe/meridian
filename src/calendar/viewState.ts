@@ -19,6 +19,8 @@ interface CalendarViewState {
    */
   agendaScrollOffset: number
   agendaScrollMeasurements: VirtualItem[]
+  /** The same for the undated lists (Unscheduled Tasks, Notes), plus whether their Done group was open. */
+  undatedLists: Partial<Record<'task' | 'note', { offset: number; measurements: VirtualItem[]; doneOpen: boolean }>>
   /**
    * `YYYY-MM` of the month the swipe carousel is settling toward, set on
    * touchend so the topbar label updates immediately instead of waiting for
@@ -153,6 +155,7 @@ interface CalendarViewState {
 export const calendarView = createStore<CalendarViewState>(() => ({
   agendaScrollOffset: 0,
   agendaScrollMeasurements: [],
+  undatedLists: {},
   monthPreview: null,
   dayPreview: null,
   weekPreview: null,

@@ -190,6 +190,7 @@ function LiveWeekAllDayStrip({ weekStart, days, clockValue, onOpen, allDayExpand
         hue={painter.hue(dayEndOcc)}
         dimmed={isDimmed(dayEndOcc)}
         title={b.occ.metadata.title}
+        occId={b.occ.id}
         onClick={() => onOpen(b.occ)}
         continuesLeft={b.continuesLeft}
         continuesRight={b.continuesRight}
@@ -205,6 +206,7 @@ function LiveWeekAllDayStrip({ weekStart, days, clockValue, onOpen, allDayExpand
       hue={painter.hue(o)}
       dimmed={isDimmed(o)}
       title={o.metadata.title}
+      occId={o.id}
       onClick={() => onOpen(o)}
       className="px-0.5 sm:px-1.5 text-3xs sm:text-xs w-full"
     />

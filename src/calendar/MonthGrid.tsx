@@ -92,6 +92,7 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
             hue={painter.hue(o)}
             dimmed={isDimmed(o)}
             title={o.metadata.title}
+            occId={o.id}
             onClick={onOpenEntry && (() => onOpenEntry(o))}
             className={cn('px-0.5 sm:px-1.5 py-px text-3xs sm:text-xs w-full', onOpenEntry && 'pointer-events-auto')}
           />
