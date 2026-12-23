@@ -7,11 +7,11 @@ export { default as NotesView } from './NotesView'
 export { sortOccs, isDimmed, priorityRank, typeKey, occSortKey, compareSortKeys } from './occSort'
 export type { SortKey } from './occSort'
 export { NO_PARTICIPANT, hideParticipants, hideVaults, isHiddenByFilter, showHiddenOcc } from './useCalendarFilter'
-export { weekStartFor, firstWeekStartInMonth } from './weekRange'
+export { useWeekSpan } from './useWeekSpan'
 export {
   resetCalendarOnVaultChange, useMonthPreview, useDayPreview, useWeekPreview, useAgendaTopDate, requestScrollToToday,
   requestScrollToDate, useCurrentDate, getCurrentDate, setCurrentDate, monthDayKeptDate,
-  weekdayKeptDate, useQuickNavOpen, toggleQuickNav, closeQuickNav,
+  useQuickNavOpen, toggleQuickNav, closeQuickNav,
   useQuickNavBrowsePreview, setQuickNavBrowsePreview,
 } from './viewState'
 export { useQuickNavSwipe } from './useQuickNavSwipe'

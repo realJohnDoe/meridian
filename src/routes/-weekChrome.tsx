@@ -1,11 +1,9 @@
 import { useMatch, useNavigate } from '@tanstack/react-router'
 import { addDays, fmtTopBarMonth } from '@/format'
-import { fmtISO, parseDateString, weekStartsOn } from '@/model'
+import { fmtISO, parseDateString } from '@/model'
 import { useToday } from '@/hooks'
-import { useStore } from '@/store'
 import {
-  useWeekPreview, useQuickNavOpen, closeQuickNav, MiniMonth, weekStartFor,
-  firstWeekStartInMonth, weekdayKeptDate,
+  useWeekPreview, useQuickNavOpen, closeQuickNav, MiniMonth, useWeekSpan,
   setQuickNavBrowsePreview,
 } from '@/calendar'
 import { previewAware, type ViewChrome } from './-viewChrome'
@@ -20,31 +18,31 @@ export function useWeekChrome(): ViewChrome | null {
   const today = useToday()
   const weekPreview = useWeekPreview()
   const quickNavOpen = useQuickNavOpen()
-  const ws = weekStartsOn(useStore(s => s.localePrefs))
+  const { dayCount, startFor, selectedOn, landingInMonth } = useWeekSpan()
   const match = useMatch({ from: '/_app/week/$date', shouldThrow: false })
 
   if (!match) return null
-  // The route param is the selected day, not the week start (see WeekView).
+  // The route param is the selected day, not the first one shown (see useWeekSpan).
   const routeDate = match.params.date
   const selectedDate = new Date(routeDate + 'T00:00:00')
   // weekPreview (set by the swipe carousel on touchend / crossing the halfway
   // point) shows the label the gesture is heading toward immediately, ahead
   // of the route committing — chevron navigation and Today still key off the
   // route's own selected day.
-  const weekDisplayStart = previewAware(weekStartFor(selectedDate, ws), weekPreview, parseDateString)
-  // The selected day carried forward into the previewed week, same weekday
-  // kept — the quick-nav panel's anchor month and highlighted day both key
-  // off this (see below) rather than the route param directly, so they track
-  // a swipe in progress instead of only jumping once it commits.
-  const currentDisplayDate = new Date(previewAware(routeDate, weekPreview, key => weekdayKeptDate(key, routeDate, ws)) + 'T00:00:00')
+  const weekDisplayStart = previewAware(startFor(selectedDate), weekPreview, parseDateString)
+  // The selected day carried forward onto the previewed page — the quick-nav
+  // panel's anchor month and highlighted day both key off this (see below)
+  // rather than the route param directly, so they track a swipe in progress
+  // instead of only jumping once it commits.
+  const currentDisplayDate = new Date(previewAware(routeDate, weekPreview, key => selectedOn(key, routeDate)) + 'T00:00:00')
 
   return {
     kind: 'week',
     label: fmtTopBarMonth(weekDisplayStart, today),
     paging: {
-      unit: 'week',
-      onPrev: () => void navigate({ to: '/week/$date', params: { date: fmtISO(addDays(selectedDate, -7)) }, replace: true }),
-      onNext: () => void navigate({ to: '/week/$date', params: { date: fmtISO(addDays(selectedDate, 7)) }, replace: true }),
+      unit: dayCount === 7 ? 'week' : `${dayCount} days`,
+      onPrev: () => void navigate({ to: '/week/$date', params: { date: fmtISO(addDays(selectedDate, -dayCount)) }, replace: true }),
+      onNext: () => void navigate({ to: '/week/$date', params: { date: fmtISO(addDays(selectedDate, dayCount)) }, replace: true }),
     },
     onToday: () => void navigate({ to: '/week/$date', params: { date: fmtISO(today) } }),
     quickNav: monthNav => (
@@ -67,7 +65,7 @@ export function useWeekChrome(): ViewChrome | null {
           closeQuickNav()
         }}
         onBrowseMonth={d => {
-          // `d` is the 1st of the browsed month, which routinely
+          // In a full week, `d` — the 1st of the browsed month — routinely
           // isn't itself the locale's week-start weekday — landing
           // there literally would show (and label, via
           // weekDisplayStart above) whichever week contains it,
@@ -76,13 +74,13 @@ export function useWeekChrome(): ViewChrome | null {
           // label from the month strip highlighting the month
           // just tapped. Land on that month's first proper week
           // instead, so both agree.
-          void navigate({ to: '/week/$date', params: { date: fmtISO(firstWeekStartInMonth(d, ws)) }, replace: true })
+          void navigate({ to: '/week/$date', params: { date: landingInMonth(d) }, replace: true })
         }}
-        // Same firstWeekStartInMonth landing as the commit above, computed
+        // Same landingInMonth landing as the commit above, computed
         // here rather than by the route file so day and week never have to
         // agree on one shared interpretation of the raw browsed date — see
         // quickNavBrowsePreview's own doc comment in viewState.ts.
-        onBrowseMonthPreview={d => setQuickNavBrowsePreview(fmtISO(firstWeekStartInMonth(d, ws)))}
+        onBrowseMonthPreview={d => setQuickNavBrowsePreview(landingInMonth(d))}
       />
     ),
   }

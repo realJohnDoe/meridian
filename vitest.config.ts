@@ -282,11 +282,12 @@ export default defineConfig({
         // raised to 100 (see responsive-modal.tsx above). -weekChrome.tsx and
         // -agendaChrome.tsx are untouched: neither drifted ≥10 points.
         // -weekChrome.tsx branches re-measured 100 after #1204 dropped its
-        // parse fallbacks, so floored at 97 like the others.
+        // parse fallbacks, so floored at 97 like the others; its functions re-measured
+        // 88.88 after #1561 covered browsing a month on a phone.
         'src/routes/-viewChrome.ts': { statements: 97, branches: 97, functions: 97, lines: 97 },
         'src/routes/-useViewChrome.ts': { statements: 97, branches: 97, functions: 97, lines: 97 },
         'src/routes/-dayChrome.tsx': { statements: 97, branches: 97, functions: 97, lines: 97 },
-        'src/routes/-weekChrome.tsx': { statements: 88, branches: 97, functions: 75, lines: 90 },
+        'src/routes/-weekChrome.tsx': { statements: 88, branches: 97, functions: 84, lines: 90 },
         'src/routes/-monthChrome.tsx': { statements: 97, branches: 97, functions: 97, lines: 97 },
         'src/routes/-listChrome.ts': { statements: 97, branches: 97, functions: 97, lines: 97 },
         'src/routes/-agendaChrome.tsx': { statements: 92, branches: 82, functions: 95, lines: 95 },

@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import type * as ReactRouter from '@tanstack/react-router'
 import type * as CalendarModule from '@/calendar'
 import { renderHook, act } from '@testing-library/react'
-import { setupStore, seedStore, makeRoots } from '@/test-utils'
+import { setupStore, seedStore, makeRoots, setMediaQuery } from '@/test-utils'
 import { useStore } from '@/store'
 import { fmtISO, parseDateString, weekStartsOn } from '@/model'
 
@@ -206,6 +206,37 @@ describe('useWeekChrome', () => {
     const landed = parseDateString(call.params.date)
     expect(landed?.getDay()).toBe(ws)
     expect(landed?.getMonth()).toBe(10)
+  })
+})
+
+describe('useWeekChrome on a phone', () => {
+  setMediaQuery(true)
+
+  it('pages by the three days shown, and says so', () => {
+    matches = { '/_app/week/$date': { params: { date: '2026-09-17' } } }
+    const { result } = renderHook(() => useWeekChrome())
+
+    expect(result.current?.paging?.unit).toBe('3 days')
+    result.current?.paging?.onNext()
+    expect(navigateSpy).toHaveBeenCalledWith({ to: '/week/$date', params: { date: '2026-09-20' }, replace: true })
+  })
+
+  it('labels and highlights by the first day shown', () => {
+    // Thu Oct 1's calendar week starts in September; the three days shown don't.
+    matches = { '/_app/week/$date': { params: { date: '2026-09-28' } } }
+    weekPreview = '2026-10-01'
+    const { result } = renderHook(() => useWeekChrome())
+
+    expect(result.current?.label).toBe('October')
+    expect((panelProps(result.current?.quickNav?.('strip')) as MiniMonthProps).highlightDates.map(fmtISO)).toEqual(['2026-10-01'])
+  })
+
+  it('quick-nav: browsing a month lands on its 1st', () => {
+    matches = { '/_app/week/$date': { params: { date: '2026-09-14' } } }
+    const { result } = renderHook(() => useWeekChrome())
+
+    ;(panelProps(result.current?.quickNav?.('strip')) as MiniMonthProps).onBrowseMonth(new Date(2026, 10, 1))
+    expect(navigateSpy).toHaveBeenCalledWith({ to: '/week/$date', params: { date: '2026-11-01' }, replace: true })
   })
 })
 

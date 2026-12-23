@@ -18,7 +18,8 @@ function renderWeek(items: StoreOcc[], overrides: Partial<Parameters<typeof Week
   seedStore(items, makeRoots('note.md'))
   return render(
     <WeekPane
-      weekStartKey={WEEK_START}
+      startKey={WEEK_START}
+      dayCount={7}
       onOpen={() => {}}
       onDayClick={() => {}}
       registerScroller={() => {}}
@@ -64,6 +65,22 @@ describe('WeekPane continuation chevrons', () => {
   it('leaves a bar contained in the week without chevrons', () => {
     renderWeek([multiday('inside', '2026-06-09', '2 days')])
     expect(chevronOf('Note')).toBeNull()
+  })
+})
+
+// A phone's page (see useWeekSpan) shows three days and may start on any weekday.
+describe('WeekPane with three days', () => {
+  it('renders three columns and the first day\'s week number, even when running into the next week', () => {
+    renderWeek([], { startKey: '2026-06-13', dayCount: 3 }) // Sat, Sun, Mon
+    expect(screen.getAllByRole('button', { name: /^Create event on .* at 12:00/ })).toHaveLength(3)
+    expect(screen.getByLabelText('Week 24')).toBeInTheDocument()
+  })
+
+  it('clips a bar to the visible days and marks both ends as continuing', () => {
+    renderWeek([multiday('wide', '2026-06-08', '5 days')], { startKey: '2026-06-09', dayCount: 3 })
+    const bar = screen.getByRole('button', { name: 'Note' })
+    expect(bar.style.gridColumn).toBe('1 / span 3')
+    expect(bar.querySelectorAll('svg')).toHaveLength(2)
   })
 })
 

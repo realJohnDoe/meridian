@@ -28,7 +28,7 @@ interface CalendarViewState {
   monthPreview: string | null
   /** `YYYY-MM-DD` of the date the day-view swipe carousel is settling toward — same shape as monthPreview. */
   dayPreview: string | null
-  /** `YYYY-MM-DD` of the week-start the week-view swipe carousel is settling toward — same shape as monthPreview/dayPreview. */
+  /** `YYYY-MM-DD` of the first day the week-view swipe carousel is settling toward — same shape as monthPreview/dayPreview. */
   weekPreview: string | null
   /**
    * ISO date (`YYYY-MM-DD`) AgendaView's expansion window is centered on —
@@ -139,7 +139,7 @@ interface CalendarViewState {
    * genuinely commits.
    *
    * Already the final value each route wants — the day route uses it as-is,
-   * the week route's own view-specific transform (`firstWeekStartInMonth`)
+   * the week route's own view-specific transform (`WeekSpan.landingInMonth`)
    * is applied by whoever writes this (see `_app.tsx`'s `onBrowseMonthPreview`
    * wiring), not by the reader, so day and week never have to agree on one
    * shared interpretation of "the browsed date."

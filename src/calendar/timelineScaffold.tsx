@@ -21,12 +21,12 @@ import {
 //     own container.
 //
 // The split is by *arity*, which is what actually differs between the panes: a
-// day view is one timeline column, a week view is seven. Passing an `isWeek`
+// day view is one timeline column, a week view is several. Passing an `isWeek`
 // flag to a single component would be the wrong seam — the week view needs the
 // column contents repeated inside its own flex row, not a variant of them.
 //
 // What is NOT here, on purpose: the two all-day strips. They are genuinely
-// different components (WeekPane packs multiday bars into lanes across seven
+// different components (WeekPane packs multiday bars into lanes across several
 // columns; DayPane keeps a fixed two-row Google-Calendar-style strip that
 // doubles as the view's header) and share only the AllDayOverflowToggle they
 // already both import.

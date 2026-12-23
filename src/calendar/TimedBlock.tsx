@@ -106,7 +106,9 @@ export function TimedBlock({ o, dh, colIndex, totalCols, hour12, onOpen, compact
         className={cn(
           'w-full shrink-0 font-semibold overflow-hidden',
           compact
-            ? cn('whitespace-normal line-clamp-2', titleLines > 1 && 'break-words')
+            // On a phone a one-line title fills its line instead of stopping at a
+            // word: "Weekly plan…", not "Weekly…".
+            ? cn('whitespace-normal line-clamp-2', titleLines > 1 ? 'break-words' : 'max-sm:break-all')
             : 'text-ellipsis whitespace-nowrap',
         )}
         style={compact ? { WebkitLineClamp: Math.min(titleLines, 2) } : undefined}

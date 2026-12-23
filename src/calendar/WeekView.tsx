@@ -1,6 +1,5 @@
-import { useStore } from '@/store'
 import type { Occurrence, EditScope } from '@/types'
-import { fmtISO, weekStartsOn } from '@/model'
+import { fmtISO } from '@/model'
 import { addDays } from '@/format'
 import WeekPane from './WeekPane'
 import { useCarousel } from './useCarousel'
@@ -8,29 +7,30 @@ import { useCarouselPreview } from './useCarouselPreview'
 import { PANE_COUNT } from './snapCarousel'
 import { calendarView, setWeekPreview } from './viewState'
 import { useTimelineScrollSync } from './useTimelineScrollSync'
-import { weekStartFor } from './weekRange'
+import { useWeekSpan } from './useWeekSpan'
 
 const CENTER_PANE = Math.floor(PANE_COUNT / 2)
 
 interface Props {
-  /** The selected day — the week shown is the one containing it. */
+  /** The selected day — see useWeekSpan for which days are shown around it. */
   date: Date
   onOpen: (occ: Occurrence, scope?: EditScope) => void
-  onNavigateWeek?: (weekStart: Date) => void
+  /** Called with the first day of the page swiped to. */
+  onNavigateWeek?: (startKey: string) => void
   onDayClick: (date: Date) => void
   /** Called when the user clicks empty timeline space to start a new event at that time. */
   onCreate?: (date: Date, time: string, duration: string) => void
 }
 
 // ── WeekView ──────────────────────────────────────────────────
-// A horizontal carousel of PANE_COUNT weeks centered on the current one — see
+// A horizontal carousel of PANE_COUNT pages — a week each, or three days on a
+// phone (see useWeekSpan) — centered on the current one. See
 // DayView's header comment for the full seam explanation (Embla mechanics,
 // vertical scroll-sync via useTimelineScrollSync). `date` may be any day
-// within the week; the carousel keys off its normalized week start.
+// on the page; the carousel keys off the page's first day.
 export default function WeekView({ date, onOpen, onNavigateWeek, onDayClick, onCreate }: Props) {
-  const localePrefs = useStore(s => s.localePrefs)
-  const ws = weekStartsOn(localePrefs)
-  const weekStart = weekStartFor(date, ws)
+  const { dayCount, startFor } = useWeekSpan()
+  const start = startFor(date)
 
   const { onPreview, onRecentered } = useCarouselPreview({
     get: () => calendarView.getState().weekPreview,
@@ -38,10 +38,10 @@ export default function WeekView({ date, onOpen, onNavigateWeek, onDayClick, onC
   })
 
   const { emblaRef, paneKeys } = useCarousel({
-    unitKey: fmtISO(weekStart),
+    unitKey: fmtISO(start),
     paneCount: PANE_COUNT,
-    unitAt: offset => fmtISO(addDays(weekStart, offset * 7)),
-    onCommit: key => onNavigateWeek?.(parseDateKey(key)),
+    unitAt: offset => fmtISO(addDays(start, offset * dayCount)),
+    onCommit: key => onNavigateWeek?.(key),
     onPreview,
     onRecentered,
   })
@@ -60,7 +60,8 @@ export default function WeekView({ date, onOpen, onNavigateWeek, onDayClick, onC
             inert={i === CENTER_PANE ? undefined : true}
           >
             <WeekPane
-              weekStartKey={key}
+              startKey={key}
+              dayCount={dayCount}
               onOpen={onOpen}
               onCreate={onCreate}
               onDayClick={onDayClick}
@@ -74,9 +75,4 @@ export default function WeekView({ date, onOpen, onNavigateWeek, onDayClick, onC
       </div>
     </div>
   )
-}
-
-function parseDateKey(key: string): Date {
-  const [y = NaN, m = NaN, d = NaN] = key.split('-').map(Number)
-  return new Date(y, m - 1, d)
 }
