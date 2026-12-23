@@ -148,7 +148,7 @@ export default defineConfig({
         // Re-measured 2026-09-12 (#1039): was 68/62/59/70 against a measured
         // 83.08/76.75/78.75/85.25 — 15-20 points of slack that would have let
         // a sizeable untested module through. Floored a few points under.
-        // Functions re-measured 2026-12-23 (#1557): 83.18.
+        // functions re-measured 2026-12-23 (#1555): 83.01, floor was 73.
         statements: 78,
         branches: 71,
         functions: 78,
