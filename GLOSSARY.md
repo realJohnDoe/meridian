@@ -469,6 +469,11 @@ between them.
 → `calendar/DayPane.tsx` · `DayPane`
 → `calendar/MonthGrid.tsx` · `MonthGrid`
 
+### week span
+The days one page of the week view shows, and the step it pages by: the
+calendar week from `sm` up, three days starting at the selected one on a phone.
+→ `calendar/useWeekSpan.ts` · `useWeekSpan`, `WeekSpan`
+
 ### MonthStrip
 Not a fourth term in the View/Pane/Grid family above, despite sitting beside
 `MonthView`/`MonthGrid` in the same directory: it's the topbar's quick-nav

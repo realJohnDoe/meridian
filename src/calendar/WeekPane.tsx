@@ -15,7 +15,8 @@ import { useNow } from './useNow'
 import { computeColumns } from './computeColumns'
 import { computeMultidayLanes, compactRowLanes } from './computeMultidayLanes'
 import { TimedBlock } from './TimedBlock'
-import { weekDays, weekContains, weekNumberFor } from './weekRange'
+import { useCalendarWeekStartsOn } from './calendarLocale'
+import { daysFrom, weekNumberFor, weekStartFor } from './weekRange'
 import { GUTTER, COL_RIGHT_PAD, BADGE_CLASS, BADGE_H } from './timelineGeometry'
 import { TimelineScroller, HourCells, HourStripes, NowLine } from './timelineScaffold'
 
@@ -27,7 +28,6 @@ import { TimelineScroller, HourCells, HourStripes, NowLine } from './timelineSca
 const ALLDAY_ROW_H = BADGE_H // same height as the day-number badge
 
 interface LiveWeekAllDayStripProps {
-  weekStart: Date
   days: Date[]
   clockValue: Date
   onOpen: (occ: Occurrence, scope?: EditScope) => void
@@ -42,11 +42,11 @@ interface LiveWeekAllDayStripProps {
 // a live pane that happens to have no all-day content this week — the one
 // case this doesn't cover, a skeleton pane for a week that *does* have
 // all-day content, briefly shows a shorter header until it goes live.
-function LiveWeekAllDayStrip({ weekStart, days, clockValue, onOpen, allDayExpanded, setAllDayExpanded }: LiveWeekAllDayStripProps) {
+function LiveWeekAllDayStrip({ days, clockValue, onOpen, allDayExpanded, setAllDayExpanded }: LiveWeekAllDayStripProps) {
   const painter = useOccPainter()
   const items = useStore(s => s.items)
   const roots = useStore(s => s.roots)
-  const { from, to } = dayRange(weekStart, days[6]!)
+  const { from, to } = dayRange(days[0]!, days.at(-1)!)
   const wOccs = useFilteredOccs(useExpandWithMultiday(items, roots, from, to))
 
   // Multiday roots (deduped, earliest occurrence kept) — independent of the
@@ -84,19 +84,19 @@ function LiveWeekAllDayStrip({ weekStart, days, clockValue, onOpen, allDayExpand
     return untimedByDay
   }, [wOccs, clockValue])
 
-  // All-day strip bar layout — one row spanning the whole week (unlike
+  // All-day strip bar layout — one row spanning the whole page (unlike
   // MonthGrid, which repeats this per week-row of a month). No lane cap: see
   // the file header comment for why multiday events are never hidden here.
   const bars = useMemo(() => {
     const rowStart = days[0]!
-    const rowEnd = days[6]!
+    const rowEnd = days.at(-1)!
     const rawLanes = computeMultidayLanes(multidayRoots).filter(l => l.startD <= rowEnd && l.endD >= rowStart)
     const laneMap = compactRowLanes(rawLanes.map(l => l.lane))
     return rawLanes.map(l => ({
       ...l,
       lane: laneMap.get(l.lane)!,
       startCol: Math.max(0, differenceInCalendarDays(l.startD, rowStart)),
-      endCol: Math.min(6, differenceInCalendarDays(l.endD, rowStart)),
+      endCol: Math.min(days.length - 1, differenceInCalendarDays(l.endD, rowStart)),
       continuesLeft: l.startD < rowStart,
       continuesRight: l.endD > rowEnd,
     }))
@@ -170,6 +170,8 @@ function LiveWeekAllDayStrip({ weekStart, days, clockValue, onOpen, allDayExpand
 
   if (!hasAllDayContent) return null
 
+  const gridStyle = { gridAutoRows: ALLDAY_ROW_H, gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }
+
   // Chevrons show at every viewport width here, unlike MonthGrid's bars
   // (which hide them below `sm:`). A month cell is a fixed 1/7 width no
   // matter the span, and its bar competes with the day's own chips for a few
@@ -177,7 +179,7 @@ function LiveWeekAllDayStrip({ weekStart, days, clockValue, onOpen, allDayExpand
   // spans several columns. Even the narrowest case — a bar clipped to a
   // single column, e.g. a Sun→Fri event seen from the week it starts in —
   // carries at most one chevron (a bar continuing past *both* edges by
-  // definition covers all 7 columns), so the reserve costs 16px on one side
+  // definition covers every column), so the reserve costs 16px on one side
   // of that column. That title truncates at this width regardless, and
   // dropping the cue was the whole complaint: the same event shows its
   // chevron in the day view, so a week bar going bare looked like a bug.
@@ -194,7 +196,7 @@ function LiveWeekAllDayStrip({ weekStart, days, clockValue, onOpen, allDayExpand
         onClick={() => onOpen(b.occ)}
         continuesLeft={b.continuesLeft}
         continuesRight={b.continuesRight}
-        className="px-0.5 sm:px-1.5 text-3xs sm:text-xs"
+        className="px-1.5 text-xs"
       />
     )
   }
@@ -208,15 +210,15 @@ function LiveWeekAllDayStrip({ weekStart, days, clockValue, onOpen, allDayExpand
       dimmed={isDimmed(o)}
       title={o.metadata.title}
       onClick={() => onOpen(o)}
-      className="px-0.5 sm:px-1.5 text-3xs sm:text-xs w-full"
+      className="px-1.5 text-xs w-full"
     />
   )
 
   return (
     // All-day / multiday strip — gutter (expand/collapse chevron,
     // bottom-aligned so it sits right above the border into the hourly
-    // grid, matching the hour-label gutter's width) + a grid-cols-7 grid
-    // holding both the spanning bars and each day's own untimed pills. A
+    // grid, matching the hour-label gutter's width) + a grid of
+    // one column per day holding both the spanning bars and each day's own untimed pills. A
     // day's pills start right after the lanes its own bars occupy (see
     // the visiblePillsByDay/overflowPillsByDay memo above), so the two
     // never share a cell regardless of container overflow — no
@@ -239,7 +241,7 @@ function LiveWeekAllDayStrip({ weekStart, days, clockValue, onOpen, allDayExpand
           grid's own columns, so its day columns share a right edge with
           the header above and the hourly grid below. */}
       <div className="flex-1 py-1 min-w-0 pr-0.5">
-        <div className="grid grid-cols-7 gap-0.5" style={{ gridAutoRows: ALLDAY_ROW_H }}>
+        <div className="grid gap-0.5" style={gridStyle}>
           {visibleBars.map(renderBar)}
           {days.map((d, col) =>
             (visiblePillsByDay.get(fmtISO(d)) ?? []).map(p => renderPill(p.o, col, p.row)),
@@ -265,7 +267,7 @@ function LiveWeekAllDayStrip({ weekStart, days, clockValue, onOpen, allDayExpand
                 type="button"
                 onClick={() => setAllDayExpanded(true)}
                 style={{ gridColumn: col + 1, gridRow: label.row + 1 }}
-                className="text-3xs sm:text-2xs text-muted-foreground hover:text-secondary-foreground active:opacity-70 text-left px-0.5 sm:px-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                className="text-2xs text-muted-foreground hover:text-secondary-foreground active:opacity-70 text-left px-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
               >
                 +{label.hidden}
               </button>
@@ -275,7 +277,7 @@ function LiveWeekAllDayStrip({ weekStart, days, clockValue, onOpen, allDayExpand
 
         {hiddenCount > 0 && (
           <div className={cn('dv-adoverflow', allDayExpanded && 'open')}>
-            <div className="grid grid-cols-7 gap-0.5 mt-0.5" style={{ gridAutoRows: ALLDAY_ROW_H }}>
+            <div className="grid gap-0.5 mt-0.5" style={gridStyle}>
               {overflowBars.map(renderBar)}
               {days.map((d, col) => {
                 const key = fmtISO(d)
@@ -316,7 +318,7 @@ interface LiveWeekDayColumnsProps {
 function LiveWeekDayColumns({ days, clockValue, today, now, onCreate, onOpen, hour12 }: LiveWeekDayColumnsProps) {
   const items = useStore(s => s.items)
   const roots = useStore(s => s.roots)
-  const { from, to } = dayRange(days[0]!, days[6]!)
+  const { from, to } = dayRange(days[0]!, days.at(-1)!)
   const wOccs = useFilteredOccs(useExpandWithMultiday(items, roots, from, to))
 
   // Timed single-day occurrences, bucketed per day and column-packed — the
@@ -342,8 +344,8 @@ function LiveWeekDayColumns({ days, clockValue, today, now, onCreate, onOpen, ho
     // cells and event blocks, so TimedBlock's column-relative geometry needs
     // no shared gutter-inset wrapper the way DayPane's does (there,
     // "columns" are overlapping events within one day; here they're the days
-    // themselves). That's also why HourCells and NowLine are repeated seven
-    // times here and rendered once there.
+    // themselves). That's also why HourCells and NowLine are repeated per
+    // day here and rendered once there.
     <div className="absolute inset-y-0 flex gap-0.5 divide-x divide-border" style={{ left: GUTTER, right: COL_RIGHT_PAD }}>
       {days.map(d => {
         const dKey = fmtISO(d)
@@ -391,7 +393,7 @@ function LiveWeekDayColumns({ days, clockValue, today, now, onCreate, onOpen, ho
 
 // ── WeekPane ──────────────────────────────────────────────────
 // One pane of the week carousel — self-contained so React can key panes by
-// week-start string and preserve/discard instances independently as the
+// first-day string and preserve/discard instances independently as the
 // carousel scrolls, mirroring DayPane. Owns its own store subscriptions and
 // its own vertical scroller — see WeekView for how scroll position is
 // mirrored across panes so it carries over a swipe.
@@ -405,7 +407,8 @@ function LiveWeekDayColumns({ days, clockValue, today, now, onCreate, onOpen, ho
 //   - timed single-day occurrences -> positioned on the hour timeline, one
 //     independently-packed column-group per day (computeColumns per day)
 interface Props {
-  weekStartKey: string // YYYY-MM-DD, already normalized to the week start
+  startKey: string // YYYY-MM-DD, the first day shown
+  dayCount: number
   onOpen: (occ: Occurrence, scope?: EditScope) => void
   /** Called when the user clicks empty timeline space to start a new event at that time. */
   onCreate?: (date: Date, time: string, duration: string) => void
@@ -425,15 +428,16 @@ interface Props {
 }
 
 export default function WeekPane(props: Props) {
-  const { weekStartKey, onOpen, onCreate, onDayClick, registerScroller, onVerticalScroll, getInitialScrollTop } = props
+  const { startKey, dayCount, onOpen, onCreate, onDayClick, registerScroller, onVerticalScroll, getInitialScrollTop } = props
   const live = props.live ?? true
 
-  const weekStart = useMemo(() => {
-    const [y = NaN, m = NaN, d = NaN] = weekStartKey.split('-').map(Number)
-    return new Date(y, m - 1, d)
-  }, [weekStartKey])
-  const days = useMemo(() => weekDays(weekStart), [weekStart])
-  const weekNum = weekNumberFor(weekStart)
+  const days = useMemo(() => {
+    const [y = NaN, m = NaN, d = NaN] = startKey.split('-').map(Number)
+    return daysFrom(new Date(y, m - 1, d), dayCount)
+  }, [startKey, dayCount])
+  const ws = useCalendarWeekStartsOn()
+  // The first day's week: a three-day page can start midweek and run into the next.
+  const weekNum = weekNumberFor(weekStartFor(days[0]!, ws))
 
   const today  = useToday()
   const hour12 = useStore(s => s.localePrefs.hour12)
@@ -441,7 +445,7 @@ export default function WeekPane(props: Props) {
   // Only ticks for the pane showing today — other panes don't need a live
   // clock for the current-time indicator below, and keep whatever value they
   // mounted with for clockValue's sake. Mirrors DayPane's own guard.
-  const showsToday = weekContains(weekStart, today)
+  const showsToday = days.some(d => sameDay(d, today))
   const now = useNow(60_000, showsToday)
   const clockValue = showsToday ? now : today
 
@@ -449,7 +453,7 @@ export default function WeekPane(props: Props) {
 
   return (
     <>
-      {/* Day headers — gutter (week-number badge) + 7 day columns, aligned
+      {/* Day headers — gutter (week-number badge) + day columns, aligned
           with the grid below. No occurrence dependency, so this stays
           unconditional regardless of `live`. */}
       <div className="flex shrink-0 border-b border-input">
@@ -484,7 +488,6 @@ export default function WeekPane(props: Props) {
 
       {live && (
         <LiveWeekAllDayStrip
-          weekStart={weekStart}
           days={days}
           clockValue={clockValue}
           onOpen={onOpen}
@@ -497,7 +500,7 @@ export default function WeekPane(props: Props) {
           scaffold DayPane shares; what differs is only what's positioned
           against the canvas below. */}
       <TimelineScroller
-        paneKey={weekStartKey}
+        paneKey={startKey}
         registerScroller={registerScroller}
         onVerticalScroll={onVerticalScroll}
         getInitialScrollTop={getInitialScrollTop}

@@ -32,7 +32,7 @@ function renderDay(overrides: Partial<Parameters<typeof DayPane>[0]> = {}) {
 function renderWeek(overrides: Partial<Parameters<typeof WeekPane>[0]> = {}) {
   seedStore([], makeRoots('note.md'))
   return render(
-    <WeekPane weekStartKey={WEEK_KEY} onOpen={() => {}} onDayClick={() => {}} {...scrollerProps} {...overrides} />,
+    <WeekPane startKey={WEEK_KEY} dayCount={7} onOpen={() => {}} onDayClick={() => {}} {...scrollerProps} {...overrides} />,
   )
 }
 

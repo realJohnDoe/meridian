@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { weekStartFor, weekDays, weekContains, weekNumberFor, firstWeekStartInMonth } from './weekRange'
+import { weekStartFor, daysFrom, weekNumberFor, firstWeekStartInMonth } from './weekRange'
 
 // 2026-08-12 is a Wednesday.
 const WED = new Date(2026, 7, 12)
@@ -28,10 +28,10 @@ describe('weekStartFor', () => {
   })
 })
 
-describe('weekDays', () => {
-  it('returns 7 consecutive calendar days starting at weekStart', () => {
+describe('daysFrom', () => {
+  it('returns consecutive calendar days starting at the given one', () => {
     const start = new Date(2026, 7, 10)
-    const days = weekDays(start)
+    const days = daysFrom(start, 7)
     expect(days).toHaveLength(7)
     expect(days.map(d => d.getDate())).toEqual([10, 11, 12, 13, 14, 15, 16])
   })
@@ -39,7 +39,7 @@ describe('weekDays', () => {
   it('rolls correctly across a month boundary', () => {
     // Monday-start week containing Jan 29 2026 (Thu) runs Jan 26 - Feb 1.
     const start = weekStartFor(new Date(2026, 0, 29), 1)
-    const days = weekDays(start)
+    const days = daysFrom(start, 7)
     expect(days.map(d => `${d.getMonth() + 1}-${d.getDate()}`)).toEqual([
       '1-26', '1-27', '1-28', '1-29', '1-30', '1-31', '2-1',
     ])
@@ -48,7 +48,7 @@ describe('weekDays', () => {
   it('rolls correctly across a year boundary', () => {
     // Dec 29 2025 is already a Monday, so the Monday-start week runs Dec 29 - Jan 4.
     const start = weekStartFor(new Date(2025, 11, 29), 1)
-    const days = weekDays(start)
+    const days = daysFrom(start, 7)
     expect(days.map(d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`)).toEqual([
       '2025-12-29', '2025-12-30', '2025-12-31', '2026-1-1', '2026-1-2', '2026-1-3', '2026-1-4',
     ])
@@ -103,28 +103,5 @@ describe('firstWeekStartInMonth', () => {
       expect(result.getFullYear()).toBe(2026)
       expect(weekStartFor(result, ws)).toEqual(result)
     }
-  })
-})
-
-describe('weekContains', () => {
-  const weekStart = new Date(2026, 7, 10) // Monday
-
-  it('is true for the start and end days (inclusive boundaries)', () => {
-    expect(weekContains(weekStart, weekStart)).toBe(true)
-    expect(weekContains(weekStart, new Date(2026, 7, 16))).toBe(true)
-  })
-
-  it('is true for a day in the middle of the week', () => {
-    expect(weekContains(weekStart, new Date(2026, 7, 13))).toBe(true)
-  })
-
-  it('is false for the day just before or just after the week', () => {
-    expect(weekContains(weekStart, new Date(2026, 7, 9))).toBe(false)
-    expect(weekContains(weekStart, new Date(2026, 7, 17))).toBe(false)
-  })
-
-  it('ignores time-of-day on either argument', () => {
-    const lateInWeek = new Date(2026, 7, 16, 23, 59)
-    expect(weekContains(weekStart, lateInWeek)).toBe(true)
   })
 })
