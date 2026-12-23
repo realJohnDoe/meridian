@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { Repeat2 } from 'lucide-react'
 import { isTracked } from '@/types'
 import type { Occurrence } from '@/types'
@@ -56,6 +56,8 @@ interface OccurrenceCardProps {
    * elsewhere that date is just a representative's. Defaults to false.
    */
   showSpanDay?: boolean
+  /** Rendered at the card's right edge, e.g. search's hint that Enter opens this one. */
+  trailing?: ReactNode
 }
 
 const titleCls = (isDone: boolean) =>
@@ -263,6 +265,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
           <ParticipantAvatars participants={participants} onOpen={onOpen} />
         </div>
       )}
+      {props.trailing}
     </DimmableCard>
   )
 }

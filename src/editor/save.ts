@@ -1,46 +1,17 @@
 import { startOfToday } from 'date-fns'
 import { toast } from 'sonner'
-import { fmtISO, applyEdit, joinFileMeta, newEntryKey, setArchived, deletionEndsAfterCompletionSeries, entryKeyItems, findSeries } from '@/model'
+import { fmtISO, applyEdit, joinFileMeta, setArchived, deletionEndsAfterCompletionSeries, entryKeyItems, findSeries } from '@/model'
 import { isSeries, isTracked } from '@/types'
 import type { Occurrence, OccurrenceEntry, OccurrenceMetadata, Repeat, Scheduled, StoreItem, EditScope } from '@/types'
 import type { EditFields } from '@/model'
-import { getSnapshot, getSlugSnapshot, getEntries, getItems, getDefaultVaultId, getSandboxVaultId } from '@/storeBridge'
+import { getSnapshot, getEntries, getItems } from '@/storeBridge'
 import { keyVaultId } from '@/fileIO'
 import type { EntryKey } from '@/fileIO'
 import { commitNext } from '@/storeCommit'
+import { createEntry, newEntryVault } from '@/newEntry'
 import { deleteOccurrenceWithUndo, deleteFutureWithUndo, deleteSeriesWithUndo, deleteWholeFileWithUndo } from '@/occurrenceActions'
 import type { EntryState } from './state'
 import { editFieldsOf } from './edits'
-
-// ── BACKLINK HELPERS ──────────────────────────────────────────
-
-// `target` is an EntryKey (which file's `items:` list is edited) but `sourceSlug`
-// is a BARE slug — it is written into that file as `[[sourceSlug]]`, and a file
-// never carries a vault id. The two halves are deliberately different types here;
-// before `EntryKey` was branded, passing one where the other belonged compiled.
-
-/** Add `[[sourceSlug]]` to `target`'s items list if not already present. */
-export function addItemLink(target: EntryKey, sourceSlug: string): void {
-  const entries = getEntries()
-  const entry = entries.get(target)
-  if (!entry) return
-  const stored = `[[${sourceSlug}]]`
-  if (entry.root.items.includes(stored)) return
-  const next = new Map(entries)
-  next.set(target, { ...entry, root: { ...entry.root, items: [...entry.root.items, stored] } })
-  commitNext({ entries: next }, [target])
-}
-
-/** Remove `[[sourceSlug]]` from `target`'s items list. */
-export function removeItemLink(target: EntryKey, sourceSlug: string): void {
-  const entries = getEntries()
-  const entry = entries.get(target)
-  if (!entry) return
-  const stored = `[[${sourceSlug}]]`
-  const next = new Map(entries)
-  next.set(target, { ...entry, root: { ...entry.root, items: entry.root.items.filter(i => i !== stored) } })
-  commitNext({ entries: next }, [target])
-}
 
 // ── SERIES-DELETE SHEET CONFIG ────────────────────────────────
 
@@ -328,29 +299,16 @@ export function saveNode(item: Occurrence | null, editScope: EditScope, fields: 
   if (!title) return null
   const { draftId, targetVaultId } = opts
 
-  const vaultId = item ? keyVaultId(item.entryKey) : (targetVaultId ?? getDefaultVaultId() ?? getSandboxVaultId())
-  // No vault loaded at all — there is nowhere to put a new entry, and inventing
-  // a target would create an unreachable root under a vault id nothing owns.
-  if (!vaultId) return null
+  if (!item) {
+    const vaultId = newEntryVault(targetVaultId)
+    // No vault loaded at all — there is nowhere to put a new entry, and inventing
+    // a target would create an unreachable root under a vault id nothing owns.
+    return vaultId ? createEntry(editFieldsOf(fields), vaultId, draftId) : null
+  }
 
-  // Not `getSnapshot()`: allocation has to see every slug this vault already
-  // owns, including the two kinds that are absent from `entries` — a file that
-  // failed to parse (no root, so it looks free) and one the backend has listed
-  // but this device has not pulled yet. See `getSlugSnapshot`.
-  const snapshot = getSlugSnapshot()
-  const edited = editFieldsOf(fields)
-  const { fields: toWrite, touchedKeys } = item
-    ? widenEdits(item, editScope, edited, opts.edits)
-    : { fields: edited, touchedKeys: undefined }
-  const nextData = applyEdit(
-    snapshot, item, editScope, toWrite,
-    { vaultId, draftId },
-    touchedKeys,
-  )
-  // Same snapshot, vault and draftId as the applyEdit above, so this is exactly
-  // the key applyNew allocated for it.
-  const entryKey = item?.entryKey ?? newEntryKey(snapshot, vaultId, title, draftId)
-  commitNext(nextData, [entryKey])
+  const { entryKey } = item
+  const { fields: toWrite, touchedKeys } = widenEdits(item, editScope, editFieldsOf(fields), opts.edits)
+  commitNext(applyEdit(getSnapshot(), item, editScope, toWrite, { vaultId: keyVaultId(entryKey) }, touchedKeys), [entryKey])
   return entryKey
 }
 

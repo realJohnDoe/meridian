@@ -7,6 +7,7 @@ import { useStore } from '@/store'
 import { useEntryAccess } from '@/hooks'
 import { DayBadge } from './DayBadge'
 import SwipeToDeleteRow from './SwipeToDeleteRow'
+import { useFlashClass } from './viewState'
 
 interface Props {
   occ: Occurrence
@@ -71,6 +72,8 @@ function AgendaRow({ occ, now, onOpen, onToggleDone, onSwipeDelete, showDate, ba
   // 'sandbox', not 'view-only', so it keeps the gesture like a normal vault.
   const isViewOnly = useEntryAccess(occ).mode === 'view-only'
 
+  const flashClass = useFlashClass(occ.entryKey)
+
   return (
     // items-start, and no min-height: this row must size to the card alone.
     // Anything that makes the row taller than the card — a min-height, or the
@@ -119,7 +122,7 @@ function AgendaRow({ occ, now, onOpen, onToggleDone, onSwipeDelete, showDate, ba
           it since the card fills this box exactly. So the shadow lives on this
           outer, unclipped box instead, wrapping the actual clip boundary
           (SwipeToDeleteRow owns the inner, clipped one). */}
-      <div className={cn('relative rounded-lg flex-1 min-w-0', !dimmed && 'shadow-(--shadow-card)')} data-occ-key={occ.id}>
+      <div className={cn('relative rounded-lg flex-1 min-w-0', !dimmed && 'shadow-(--shadow-card)', flashClass)} data-occ-key={occ.id}>
         <SwipeToDeleteRow occ={occ} onSwipeDelete={onSwipeDelete} disabled={isViewOnly}>
           <OccurrenceCard
             occ={occ}

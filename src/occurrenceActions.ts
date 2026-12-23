@@ -106,7 +106,7 @@ function showDeleteToast(
     ? `Deleted: ${title} — this series only repeats after completion, so it ends here.`
     : opts?.label ?? `Deleted: ${title}`
   const toastFn = opts?.endsSeries ? toast.warning : toast
-  const show = (duration: number) => toastFn(message, {
+  const show = (duration: number) => { _toastId = toastFn(message, {
     id: _toastId ?? undefined,
     duration,
     action: {
@@ -121,19 +121,27 @@ function showDeleteToast(
     // commit (or unwatch) its successor.
     onDismiss: () => { if (_pendingCommit === commitFn) settleDelete() },
     onAutoClose: () => { if (_pendingCommit === commitFn) settleDelete() },
-  })
-  _toastId = show(TOAST_MS)
+  }) }
+  const release = holdWhileFocused(show)
+  _stopWatching = () => { clearTimeout(graceTimer); release() }
+}
 
-  // Sonner pauses on hover and a hidden page but not on keyboard focus, so a
-  // screen-reader user who reached the toast (alt+T) would still lose it.
+/**
+ * Shows a toast with a button in it, and keeps it up while it has focus: Sonner
+ * pauses on hover and a hidden page but not on keyboard focus, so a
+ * screen-reader user who reached the toast (alt+T) would still lose it.
+ * `show` is called again on each focus change and must reuse its toast's id.
+ * Call the returned function once the toast closes, or it would come back.
+ */
+export function holdWhileFocused(show: (duration: number) => void): () => void {
+  show(TOAST_MS)
   const inToast = (e: FocusEvent) => e.target instanceof Element && !!e.target.closest('[data-sonner-toaster]')
   const onFocusIn = (e: FocusEvent) => { if (inToast(e)) show(Infinity) }
   const onFocusOut = (e: FocusEvent) => { if (inToast(e)) show(TOAST_MS) }
   const doc = typeof document === 'undefined' ? null : document
   doc?.addEventListener('focusin', onFocusIn)
   doc?.addEventListener('focusout', onFocusOut)
-  _stopWatching = () => {
-    clearTimeout(graceTimer)
+  return () => {
     doc?.removeEventListener('focusin', onFocusIn)
     doc?.removeEventListener('focusout', onFocusOut)
   }

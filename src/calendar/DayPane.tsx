@@ -45,6 +45,7 @@ function renderAllDayItem(
   return (
     <OccurrencePill
       key={`${o.entryKey}-${o.date}-${i}`}
+      entryKey={o.entryKey}
       hue={painter.hue(o)}
       dimmed={isDimmed(o)}
       title={multidayDisplayTitle(o, dvMidnight) ?? o.metadata.title}

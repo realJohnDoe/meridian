@@ -4,8 +4,11 @@ import { cn } from '@/lib/cn'
 import type { OccHue } from '@/occView'
 import { dvBlockVariants, occRadius } from '@/components/primitives/occurrence-variants'
 import { ContinuationChevron } from './ContinuationChevron'
+import type { EntryKey } from '@/fileIO'
+import { useFlashClass } from './viewState'
 
 interface OccurrencePillProps {
+  entryKey: EntryKey
   /** The occurrence's own colour, from `OccPainter.hue` — unlike `.tone`,
    *  this outlives completion, so a done/past pill still paints with it
    *  (see `dimmed`) instead of losing its colour to a flat neutral fill. */
@@ -55,7 +58,7 @@ interface OccurrencePillProps {
  * width so `truncate` still applies once the title itself is the long side.
  */
 export function OccurrencePill({
-  hue, dimmed, title, occId, onClick, continuesLeft, continuesRight,
+  entryKey, hue, dimmed, title, occId, onClick, continuesLeft, continuesRight,
   chevronHiddenOnMobile, style, className,
 }: OccurrencePillProps) {
   const chevronCls = chevronHiddenOnMobile ? 'hidden sm:block' : undefined
@@ -76,6 +79,7 @@ export function OccurrencePill({
     // classes carry gap-2 — without this the two forms would space their
     // chevrons differently.
     'flex items-center gap-1 font-medium overflow-hidden',
+    useFlashClass(entryKey),
     className,
   )
 

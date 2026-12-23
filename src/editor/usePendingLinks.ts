@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Occurrence } from '../types'
 import { titleToSlug, entryKey as makeEntryKey } from '../fileIO'
 import type { EntryKey } from '../fileIO'
-import { addItemLink, removeItemLink } from './save'
+import { addItemLink, removeItemLink } from '../newEntry'
 
 /**
  * `createdKey` is the key a brand-new entry's first save actually landed on —
