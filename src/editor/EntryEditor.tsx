@@ -254,9 +254,9 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
           <Notice
             tone="info"
             className="mb-3"
-            action={<Link to="/settings/vault/new" className="text-primary-text hover:underline">Add a vault</Link>}
+            action={<Link to="/settings/vault/new" className="text-primary-text hover:underline">Add a folder</Link>}
           >
-            No vault to save to yet.
+            No folder to save to yet.
           </Notice>
         )}
 

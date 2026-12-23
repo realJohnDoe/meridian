@@ -30,15 +30,15 @@ const SOURCE_CARDS: { id: Source; Icon: typeof HardDrive; title: string; desc: s
     id:    'ical',
     Icon:  CalendarDays,
     title: 'Calendar subscription',
-    desc:  'Paste an iCal address from Google, Outlook, Apple or anywhere else. Read-only — its events appear alongside your own, and you can move them into a vault later to edit them.',
+    desc:  'Paste an iCal address from Google, Outlook, Apple or anywhere else. Read-only — its events appear alongside your own, and you can move them into a folder later to edit them.',
   },
 ]
 
 const TUTORIAL_CARD: { id: Source; Icon: typeof HardDrive; title: string; desc: string } = {
   id:    'example',
   Icon:  BookOpen,
-  title: 'Tutorial vault',
-  desc:  'Sample notes that show how Meridian works. Safe to remove once you have a vault of your own.',
+  title: 'Tutorial',
+  desc:  'Sample notes that show how Meridian works. Safe to remove once you have a folder of your own.',
 }
 
 /**
@@ -91,7 +91,7 @@ export default function AddVaultWizard() {
     return (
       <div className="flex flex-col gap-5">
         <p className="px-1 text-xs text-muted-foreground">
-          Pick where this vault&rsquo;s entries live. You can add more later.
+          Pick where your entries live. You can add more later.
           Your entries are plain files. They stay yours, with or without Meridian.
         </p>
 

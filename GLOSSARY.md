@@ -65,7 +65,8 @@ above `storage/` an entry is identified by its `EntryKey`.
 
 ### Vault
 One registered source of entries. Registered *is* mounted: every vault syncs
-and contributes a layer. There is deliberately no "active vault".
+and contributes a layer. There is deliberately no "active vault". The UI never
+says "vault": it says "folder", or "calendar" for a subscription.
 → `vaultRef.ts` · `VaultRef`, `VaultKind`
 
 ### VaultLayer

@@ -38,7 +38,7 @@ describe('VaultList', () => {
     useStore.setState({ vaults: [] })
     render(<VaultList />)
 
-    expect(screen.getByRole('link', { name: /Add vault/ })).toHaveAttribute('href', '/settings/vault/new')
+    expect(screen.getByRole('link', { name: /Add folder or calendar/ })).toHaveAttribute('href', '/settings/vault/new')
   })
 
   it('says which vault new entries go to, so the list agrees with the picker above it', () => {
@@ -80,7 +80,7 @@ describe('VaultList', () => {
     expect(links.map(l => l.textContent)).toEqual([
       expect.stringContaining('Team calendar'),
       expect.stringContaining('Work'),
-      expect.stringContaining('Add vault'),
+      expect.stringContaining('Add folder or calendar'),
     ])
   })
 

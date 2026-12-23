@@ -87,7 +87,7 @@ Welcome! Meridian keeps your tasks, events, and notes as plain Markdown files in
 folder you own — no database, no lock-in.
 
 The one idea behind all of it: **everything is a list with items.** This very note is a
-list — its items, listed under **Items** at the bottom, link to everything below. Start here:
+list — its items, listed under **In this list** at the bottom, link to everything below. Start here:
 
 - [[everything-is-a-list]] — the core idea
 - [[tasks-and-events]] — how tasks, events, and notes differ
@@ -97,7 +97,7 @@ list — its items, listed under **Items** at the bottom, link to everything bel
 - [[frontmatter-reference]] — every field, in one place
 - [[share-a-calendar]] — one calendar for your household or team
 - [[install-as-an-app]] — add Meridian to your home screen or desktop
-- [[make-it-yours]] — start your own vault
+- [[make-it-yours]] — start your own folder
 
 This is a sandbox — poke around freely. When you're ready, [[make-it-yours]].`,
     },
@@ -113,7 +113,7 @@ items:
   - "[[buy-groceries]]"
   - "[ ] Tick a box to see a subtask"
   - "[ ] Notice it doesn't stick here — this sandbox resets on reload"
-  - "[x] Add your own vault to make it real"
+  - "[x] Add your own folder to make it real"
 ---
 
 The single idea Meridian is built on: **everything is a list, and the things inside it
@@ -125,7 +125,7 @@ are items.** The more abstract concept is the list; the more concrete ones are i
 - **Tag** — a list of everything tagged with it
 - **Note** — a list with no special fields; its items are related entries
 
-This note is itself a list. Its **Items** section below mixes both kinds of item: links to
+This note is itself a list. Its **In this list** section below mixes both kinds of item: links to
 other entries — [[tasks-and-events]], [[recurring-events]], and a real task,
 [[buy-groceries]] — alongside a few checkbox subtasks of its own.`,
     },
@@ -169,7 +169,7 @@ items:
 
 A plain **task** — it has a checkbox, so it shows one in the Agenda too.
 
-Because a task is a list, its subtasks live in the **Items** section below — tick them
+Because a task is a list, its subtasks live in the **In this list** section below — tick them
 off as you shop.
 
 (Read-only here — ticking won't stick. See [[tasks-and-events]].)`,
@@ -305,11 +305,11 @@ items:
 
 Connect entries two ways:
 
-- **Items** — wikilinks listed under **Items**, at the bottom. They're the entry's list members (see [[everything-is-a-list]]).
+- **In this list** — wikilinks listed under **In this list**, at the bottom. They're the entry's list members (see [[everything-is-a-list]]).
 - **Body wikilinks** — type \`[[\` anywhere in the body for autocomplete. Link by slug or title.
 
-Only **Items** links show up as a reverse link: open [[dev-notes]] and you'll find this
-note under **Listed on**, at the top of the entry. Body wikilinks don't appear there.
+Only **In this list** links show up as a reverse link: open [[dev-notes]] and you'll find this
+note under **Lists**, at the top of the entry. Body wikilinks don't appear there.
 
 > Tip: typing \`[[\` in the body opens link suggestions as you go.`,
     },
@@ -331,7 +331,7 @@ Key endpoints:
 - \`GET  /api/items\` — list with filters
 - \`PUT  /api/items/:id\` — update
 
-Find [[links-and-backlinks]] pointing here under **Listed on**, at the top of this entry.`,
+Find [[links-and-backlinks]] pointing here under **Lists**, at the top of this entry.`,
     },
 
     // ── favorites ──
@@ -349,7 +349,7 @@ Pin the entries you open most so they sit at the top of the menu for one-tap acc
 - Open any entry and tap the **heart** in its top bar to favorite it.
 - Favorites show up under **Favorites** in the menu (☰, top-left).
 - Tap the pencil there to **reorder** them or **remove** one.
-- They're per-vault and stay on this device.
+- They're kept per folder or calendar and stay on this device.
 
 Try favoriting [[team-standup]] or [[dev-notes]].`,
     },
@@ -396,11 +396,11 @@ items:
   - "[[lunch-with-sam]]"
 ---
 
-A GitHub vault is just a repo, so sharing it is sharing the repo. Everyone you
+A GitHub folder is just a repo, so sharing it is sharing the repo. Everyone you
 invite reads and writes the same files — no event belongs to whoever created it.
 
-1. Set up a **GitHub repository** vault (see [[make-it-yours]]).
-2. Open the **menu** (☰), tap **Settings**, then **Vaults**, then that vault.
+1. Set up a **GitHub repository** folder (see [[make-it-yours]]).
+2. Open the **menu** (☰), tap **Settings**, then that folder under **Folders and calendars**.
 3. Under **Invite someone**, tap **Add collaborator on GitHub** and add them there.
 4. Tap **Copy invite message** and send it. They accept GitHub's invitation,
    open the link in the message and sign in with GitHub — that's their whole setup.
@@ -408,7 +408,7 @@ invite reads and writes the same files — no event belongs to whoever created i
 People you only *name* need nothing at all: \`participants\` are just names in a
 file (see [[lunch-with-sam]]), so a child or a partner can be on the calendar
 without an account. Use **Filter by person** in the top bar to see one person's
-entries, and **Settings → Color entries by → Vault** to tell a shared calendar
+entries, and **Settings → Color entries by → Folder or calendar** to tell a shared calendar
 from your own.`,
     },
 
@@ -432,7 +432,7 @@ Use the install icon in the address bar, or the menu → **Install app** /
 **Add to Home screen**.
 
 ### Safari — iOS / iPadOS
-Tap **Share**, then **Add to Home Screen**. (Use a GitHub vault — local folders aren't
+Tap **Share**, then **Add to Home Screen**. (Use a GitHub repository — local folders aren't
 available on iOS.)
 
 ### Safari — Mac
@@ -452,20 +452,20 @@ items:
   - "[[install-as-an-app]]"
 ---
 
-This Tutorial vault is a **sandbox** — edits and new entries last only until you reload.
+This Tutorial is a **sandbox** — edits and new entries last only until you reload.
 
 To use Meridian for real:
 
-1. Open the **menu** (☰, top-left), tap **Settings**, then **Vaults**.
-2. Tap **Add vault**, then **GitHub repository** — sync your notes to a repository;
+1. Open the **menu** (☰, top-left), tap **Settings**, then find **Folders and calendars**.
+2. Tap **Add folder or calendar**, then **GitHub repository** — sync your notes to a repository;
    works on any device, including iOS.
 3. Or **Local folder** — pick a folder; Meridian reads and writes plain \`.md\` files
    there, with no lock-in (Chrome or Edge, desktop or Android; not available in
    Safari or Firefox).
 4. Coming from another calendar? Export it as \`.ics\` and use **Import calendar** on
-   your new vault — your events come in as ordinary entries, no retyping.
+   your new folder — your events come in as ordinary entries, no retyping.
 
-Once you've selected a writable vault, everything works: create entries, tick tasks done,
+Once you've selected a writable folder, everything works: create entries, tick tasks done,
 set up recurring events, and link files with wikilinks.
 
 Then [[install-as-an-app]] for the full experience. Your files stay yours — just a folder

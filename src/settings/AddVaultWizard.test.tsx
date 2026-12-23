@@ -54,7 +54,7 @@ describe('AddVaultWizard — source step', () => {
 
     expect(screen.getByRole('button', { name: /GitHub repository/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Calendar subscription/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Tutorial vault/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Tutorial/ })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Local folder/ })).not.toBeInTheDocument()
   })
 
@@ -69,7 +69,7 @@ describe('AddVaultWizard — source step', () => {
     useStore.setState({ vaults: [{ id: 'example', name: 'Tutorial', kind: 'example' }] })
     render(<AddVaultWizard />)
 
-    expect(screen.queryByRole('button', { name: /Tutorial vault/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Tutorial/ })).not.toBeInTheDocument()
   })
 
   it('defaults to GitHub selected', () => {
@@ -110,7 +110,7 @@ describe('AddVaultWizard — source step', () => {
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Choose folder' })); await Promise.resolve() })
 
     expect(navigate).toHaveBeenCalledWith({ to: '/', replace: true })
-    expect(toast.success).toHaveBeenCalledWith('Notes connected. Tutorial hidden. You can restore it from Add vault.')
+    expect(toast.success).toHaveBeenCalledWith('Notes connected. Tutorial hidden. You can restore it from Add folder or calendar.')
     expect(addLocalVault).toHaveBeenCalledTimes(1)
   })
 
@@ -128,7 +128,7 @@ describe('AddVaultWizard — source step', () => {
 
   it('adds the example vault and navigates away immediately when Tutorial is chosen', async () => {
     render(<AddVaultWizard />)
-    fireEvent.click(screen.getByRole('button', { name: /Tutorial vault/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Tutorial/ }))
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Add' })); await Promise.resolve() })
 
     expect(navigate).toHaveBeenCalledWith({ to: '/settings', replace: true })

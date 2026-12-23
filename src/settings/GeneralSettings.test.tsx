@@ -74,7 +74,7 @@ describe('GeneralSettings — occurrence coloring', () => {
   it('writes the chosen color source through to the store', () => {
     render(<GeneralSettings />)
 
-    fireEvent.click(screen.getByRole('radio', { name: 'Vault' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Folder or calendar' }))
     expect(useStore.getState().colorBy).toBe('vault')
 
     fireEvent.click(screen.getByRole('radio', { name: 'Type' }))
@@ -85,7 +85,7 @@ describe('GeneralSettings — occurrence coloring', () => {
     useStore.setState({ colorBy: 'vault' })
     render(<GeneralSettings />)
 
-    fireEvent.click(screen.getByRole('radio', { name: 'Vault' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Folder or calendar' }))
 
     expect(useStore.getState().colorBy).toBe('vault')
   })

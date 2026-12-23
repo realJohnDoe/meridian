@@ -28,7 +28,7 @@ describe('settingsTopbar', () => {
   })
 
   it('titles the add-vault screen', () => {
-    expect(settingsTopbar('/settings/vault/new', vaultName)).toEqual({ title: 'Add vault', backTo: '/settings' })
+    expect(settingsTopbar('/settings/vault/new', vaultName)).toEqual({ title: 'Add folder or calendar', backTo: '/settings' })
   })
 
   it('titles a vault screen with the vault name', () => {
@@ -36,7 +36,7 @@ describe('settingsTopbar', () => {
   })
 
   it('falls back to a generic title while the vault is not loaded yet', () => {
-    expect(settingsTopbar('/settings/vault/unknown', vaultName)).toEqual({ title: 'Vault', backTo: '/settings' })
+    expect(settingsTopbar('/settings/vault/unknown', vaultName)).toEqual({ title: 'Folder or calendar', backTo: '/settings' })
   })
 
   it('keeps an unrecognised settings sub-path navigable', () => {

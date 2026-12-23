@@ -33,10 +33,10 @@ export function NewEntryDefaultsSection({ vault }: { vault: VaultRef }) {
   }
 
   return (
-    <SettingsSection title="New entries" description="Applies to entries created in this vault.">
+    <SettingsSection title="New entries" description="Applies to entries created in this folder.">
       <SettingsRow
         label="Default participants"
-        description="Added to new entries in this vault automatically. Stored on this device only, so each device (and each person sharing the vault) can set its own."
+        description="Added to new entries in this folder automatically. Stored on this device only, so each device (and each person sharing the folder) can set its own."
       >
         <ParticipantsRow
           participants={participants}
@@ -46,7 +46,7 @@ export function NewEntryDefaultsSection({ vault }: { vault: VaultRef }) {
       </SettingsRow>
       <SettingsRow
         label="Default lists"
-        description="New entries in this vault start out listed on these. Not applied when you turn a checklist item into an entry. Stored on this device only."
+        description="New entries in this folder start out on these lists. Not applied when you turn a checklist item into an entry. Stored on this device only."
       >
         <ListedOnRow
           standalone

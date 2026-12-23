@@ -101,8 +101,8 @@ export function useVaultTarget(
     setPendingMove({
       toVaultId,
       title:     entry.title,
-      fromVault: vaults.find(v => v.id === vaultId)?.name ?? 'this vault',
-      toVault:   vaults.find(v => v.id === toVaultId)?.name ?? 'the other vault',
+      fromVault: vaults.find(v => v.id === vaultId)?.name ?? 'this folder',
+      toVault:   vaults.find(v => v.id === toVaultId)?.name ?? 'the other folder',
       toSlug:    keySlug(toKey),
       slugTaken: keySlug(toKey) !== keySlug(savedKey),
       inbound:   inbound.length,

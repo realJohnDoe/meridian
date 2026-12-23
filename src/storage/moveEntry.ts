@@ -75,7 +75,7 @@ export async function moveEntityInCache(fromKey: EntryKey, toKey: EntryKey, cont
   const from = writableBackend(fromKey)
   const to   = writableBackend(toKey)
   if (!from || !to) {
-    notify('Move failed: both vaults must be registered and writable.')
+    notify('Move failed: both folders must be connected and writable.')
     return
   }
 

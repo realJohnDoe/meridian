@@ -62,7 +62,7 @@ export default function VaultChip({ vaultId, onChange, className }: Props) {
     <Select value={vault.id} onValueChange={onChange}>
       <SelectTrigger
         className={cn(base, 'h-auto hover:bg-muted [&>svg]:hidden')}
-        aria-label={`Vault: ${vault.name}. Change which vault this entry is in`}
+        aria-label={`Folder: ${vault.name}. Change which folder this entry is in`}
       >
         <VaultIcon kind={vault.kind} className="size-3 stroke-[1.7] shrink-0" />
         <span className="truncate">{vault.name}</span>

@@ -77,8 +77,8 @@ export default function ListedOnRow({ linkedKeys, entryKey, vaultId, roots, onOp
 
   return (
     <div className={cn('flex flex-wrap gap-1.5 items-center', className ?? 'mb-4')}>
-      {(label ?? 'Listed on') && (
-        <span className="text-2xs text-muted-foreground font-medium tracking-[.05em] uppercase shrink-0">{label ?? 'Listed on'}</span>
+      {(label ?? 'Lists') && (
+        <span className="text-2xs text-muted-foreground font-medium tracking-[.05em] uppercase shrink-0">{label ?? 'Lists'}</span>
       )}
       {linkedKeys.map(key => {
         const meta = roots.get(key)

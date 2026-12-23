@@ -249,7 +249,7 @@ export async function syncToBackend(vaultId?: string): Promise<void> {
       const name = getVaults().find(v => v.id === vaultId)?.name ?? vaultId
       notify(`"${name}" isn't connected — it may still be restoring, or failed to mount.`)
     } else {
-      notify('No writable vault connected. Add a local folder first.')
+      notify('No writable folder connected. Add a local folder first.')
     }
     return
   }

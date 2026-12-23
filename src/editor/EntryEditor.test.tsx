@@ -163,8 +163,8 @@ describe('EntryEditor — no vault to save to', () => {
     useStore.setState({ defaultVaultId: null, vaults: [] })
     render(<NewEntryHarness title="Call the plumber" />)
 
-    expect(screen.getByText(/no vault to save to yet/i)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /add a vault/i })).toHaveAttribute('href', '/settings/vault/new')
+    expect(screen.getByText(/no folder to save to yet/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /add a folder/i })).toHaveAttribute('href', '/settings/vault/new')
     expect(persistence.writes).toEqual([])
 
     fireEvent.change(screen.getByPlaceholderText('Title'), { target: { value: 'Call the plumber tomorrow' } })
@@ -196,7 +196,7 @@ describe('EntryEditor — new entry in the Tutorial sandbox', () => {
     render(<NewEntryHarness title="Call the plumber" />)
 
     expect(screen.getByText(/tutorial is a sandbox/i)).toBeInTheDocument()
-    expect(screen.queryByText(/no vault to save to yet/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/no folder to save to yet/i)).not.toBeInTheDocument()
     expect(screen.getByPlaceholderText('Title').className).not.toMatch(/text-destructive-text/)
   })
 })

@@ -43,7 +43,7 @@ interface VaultKindOps<R extends VaultRef> {
 }
 
 const NO_CREDENTIAL_NOTICES: VaultKindOps<VaultRef>['notices'] = {
-  noCredentialOnRestore:   name => `Vault "${name}" isn't signed in to GitHub — sign in again.`,
+  noCredentialOnRestore:   name => `Folder "${name}" isn't signed in to GitHub — sign in again.`,
   noCredentialOnReconnect: name => `"${name}" isn't signed in to GitHub — sign in again.`,
   denied:                  name => `Could not connect to "${name}" — sign in to GitHub again.`,
 }
@@ -58,9 +58,9 @@ const VAULT_KINDS: { [K in VaultKind]: VaultKindOps<Extract<VaultRef, { kind: K 
     probesOnRestore: true,
     cleanup: id => handleClear(id),
     notices: {
-      noCredentialOnRestore:   name => `Vault "${name}" is missing its folder permission — remove and re-add it.`,
-      noCredentialOnReconnect: () => 'Vault handle not found — try removing and re-adding it.',
-      denied:                  name => `Permission denied for vault "${name}".`,
+      noCredentialOnRestore:   name => `Folder "${name}" is missing its access permission — remove and re-add it.`,
+      noCredentialOnReconnect: () => 'Folder handle not found — try removing and re-adding it.',
+      denied:                  name => `Permission denied for folder "${name}".`,
     },
   },
   github: {

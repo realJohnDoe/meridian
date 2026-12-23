@@ -47,7 +47,7 @@ export default function CoachTour({ setSidebarOpen, navigateHome }: Props) {
   const steps = useMemo<Step[]>(() => [
     {
       title: 'Welcome to Meridian',
-      body: 'Meridian keeps your tasks, events, and notes as plain Markdown files in a folder — called a vault — that you own. Here\'s a quick look at where things live.',
+      body: 'Meridian keeps your tasks, events, and notes as plain Markdown files in a folder that you own. Here\'s a quick look at where things live.',
       before: async () => {
         setSidebarOpen(false)
         navigateHome()
@@ -73,7 +73,7 @@ export default function CoachTour({ setSidebarOpen, navigateHome }: Props) {
     },
     {
       title: 'The menu',
-      body: 'Open the menu to switch between Agenda, Month, Week, and Day, and manage or share vaults in Settings. That\'s it — explore freely.',
+      body: 'Open the menu to switch between Agenda, Month, Week, and Day, and manage or share folders and calendars in Settings. That\'s it — explore freely.',
       before: async () => {
         navigateHome()
         setSidebarOpen(true)

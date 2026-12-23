@@ -504,7 +504,7 @@ export async function reconnectVault(id: string): Promise<void> {
   } catch (e) {
     if ((e as Error).name === 'AbortError') return
     console.error('[vault] reconnectVault failed:', e)
-    notifyError('Could not reconnect vault', e)
+    notifyError('Could not reconnect folder', e)
   }
 }
 
@@ -568,7 +568,7 @@ export async function addLocalVault(): Promise<ConnectedVault | undefined> {
   } catch (e) {
     if ((e as Error).name !== 'AbortError') {
       console.error('[vault] addLocalVault failed:', e)
-      notifyError('Could not connect vault', e)
+      notifyError('Could not connect folder', e)
     }
   }
 }
@@ -589,7 +589,7 @@ export async function addExampleVault(): Promise<void> {
     emitVaultChanged({ contentReplaced: true })
   } catch (e) {
     console.error('[vault] addExampleVault failed:', e)
-    notifyError('Could not add Tutorial vault', e)
+    notifyError('Could not add the Tutorial', e)
   }
 }
 
@@ -614,7 +614,7 @@ export async function addGitHubVaultOAuth(cfg: GitHubOAuthVaultConfig): Promise<
     })
     const perm = await backend.ensurePermission(true)
     if (perm === 'unreachable') {
-      notify("You're offline — connecting a GitHub vault needs a network connection.")
+      notify("You're offline — connecting a GitHub repository needs a network connection.")
       return
     }
     if (perm !== 'granted') {
@@ -633,7 +633,7 @@ export async function addGitHubVaultOAuth(cfg: GitHubOAuthVaultConfig): Promise<
     return await registerAndMount(ref, backend)
   } catch (e) {
     console.error('[vault] addGitHubVaultOAuth failed:', e)
-    notifyError('Could not connect GitHub vault', e)
+    notifyError('Could not connect GitHub repository', e)
   }
 }
 
@@ -731,7 +731,7 @@ export async function removeVault(id: string): Promise<void> {
     emitVaultChanged({ contentReplaced: true })
   } catch (e) {
     console.error('[vault] removeVault failed:', e)
-    notifyError('Could not remove vault', e)
+    notifyError('Could not remove folder or calendar', e)
   }
 }
 

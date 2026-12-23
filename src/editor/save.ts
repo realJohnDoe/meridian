@@ -1,11 +1,12 @@
 import { startOfToday } from 'date-fns'
 import { toast } from 'sonner'
-import { fmtISO, applyEdit, joinFileMeta, setArchived, deletionEndsAfterCompletionSeries, entryKeyItems, findSeries } from '@/model'
+import { fmtISO, parseDateString, applyEdit, joinFileMeta, setArchived, deletionEndsAfterCompletionSeries, entryKeyItems, findSeries } from '@/model'
 import { isSeries, isTracked } from '@/types'
 import type { Occurrence, OccurrenceEntry, OccurrenceMetadata, Repeat, Scheduled, StoreItem, EditScope } from '@/types'
 import type { EditFields } from '@/model'
 import { getSnapshot, getEntries, getItems } from '@/storeBridge'
 import { keyVaultId } from '@/fileIO'
+import { fmtShort } from '@/format'
 import type { EntryKey } from '@/fileIO'
 import { commitNext } from '@/storeCommit'
 import { createEntry, newEntryVault } from '@/newEntry'
@@ -350,6 +351,8 @@ export function deleteNode(
   const isRecurring = !!item.ownerId
   const isScheduled = series?.repeat.type === 'schedule'
   const title       = item.metadata.title
+  const date        = parseDateString(item.date)
+  const day         = date && fmtShort(date)
 
   function hideSheet() { onHideSeries?.() }
 
@@ -402,15 +405,15 @@ export function deleteNode(
 
   const options: SeriesSheetOption[] = [
     {
-      label: 'Delete this occurrence', onClick: excludeThis,
+      label: day ? `Delete only ${day}` : 'Delete this occurrence', onClick: excludeThis,
       ...(endsSeries ? { warning: 'This series only creates its next occurrence when you complete the current one. Deleting this occurrence leaves nothing to complete, so the series ends here.' } : {}),
     },
   ]
   if (isRecurring) {
     if (isScheduled) {
-      options.push({ label: 'Delete this and following', onClick: deleteFuture })
+      options.push({ label: day ? `Delete from ${day} on` : 'Delete this and following', onClick: deleteFuture })
     }
-    options.push({ label: 'Delete all occurrences', onClick: deleteAllOfSeries })
+    options.push({ label: 'Delete all', onClick: deleteAllOfSeries })
   }
   // Wider than the scopes above — it reaches past this occurrence's own
   // series into every other series/occurrence the file holds — so it only

@@ -67,7 +67,7 @@ export default function MoveVaultDialog({ move, onConfirm, onClose }: Props) {
               </p>
               {breaks.length > 0 ? (
                 <p>
-                  Wikilinks only resolve inside their own vault, so the move breaks
+                  Wikilinks only resolve inside their own folder, so the move breaks
                   them: {breaks.join(', and ')}. They stay visible in the text, marked
                   broken, so you can repair them by hand.
                 </p>
