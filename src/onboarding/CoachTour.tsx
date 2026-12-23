@@ -152,7 +152,8 @@ export default function CoachTour({ setSidebarOpen, navigateHome }: Props) {
         tabIndex={-1}
         className="pointer-events-auto fixed z-tour outline-none flex max-h-[70dvh] flex-col gap-3 overflow-y-auto rounded-xl border border-border bg-card p-4 shadow-2xl
           inset-x-4 bottom-[calc(6rem_+_env(safe-area-inset-bottom,0px))]
-          sm:inset-x-auto sm:left-1/2 sm:w-80 sm:-translate-x-1/2"
+          sm:inset-x-auto sm:left-1/2 sm:w-80 sm:-translate-x-1/2
+          max-lg:[:root:has([data-sonner-toast])_&]:bottom-[calc(var(--toast-bottom)_+_6rem)]"
       >
         {/* Header row */}
         <div className="flex items-center justify-between">

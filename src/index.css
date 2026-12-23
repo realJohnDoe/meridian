@@ -300,6 +300,14 @@
      rather than sitting at the screen's bottom edge. */
   --search-top-inset: max(16px, env(safe-area-inset-top, 0px));
   --search-bottom-inset: max(16px, env(safe-area-inset-bottom, 0px));
+  /* Where bottom-docked toasts sit: above the safe area, and above the iOS
+     keyboard (--kb-inset is 0 where the keyboard resizes the page itself). */
+  --toast-bottom: calc(var(--kb-inset, 0px) + var(--search-bottom-inset));
+}
+
+/* The app shell docks the search bar there: clear its 52px and an 8px gap. */
+:root:has([data-app-shell]) {
+  --toast-bottom: calc(var(--kb-inset, 0px) + var(--search-bottom-inset) + 60px);
 }
 
 /* Destructive / warning — aliased to priority-1/priority-3 so the
