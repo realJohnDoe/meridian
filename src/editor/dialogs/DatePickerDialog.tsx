@@ -46,12 +46,6 @@ export default function DatePickerDialog({ open, initialDate, onConfirm, onRemov
     }
   })
 
-  // Selecting Today / Tomorrow highlights in the grid without closing
-  function selectDate(date: Date) {
-    setSelected(date)
-    setMonth(date)
-  }
-
   function handleSet() {
     if (selected) onConfirm(fmtISO(selected))
     onClose()
@@ -60,6 +54,12 @@ export default function DatePickerDialog({ open, initialDate, onConfirm, onRemov
   const outOfRange = (d: Date) => (!!min && fmtISO(d) < min) || (!!max && fmtISO(d) > max)
   const isToday    = !!selected && fmtISO(selected) === fmtISO(today)
   const isTomorrow = !!selected && fmtISO(selected) === fmtISO(tomorrow)
+
+  // Today / Tomorrow confirm at once, like Set: no second tap needed.
+  function confirmShortcut(date: Date) {
+    onConfirm(fmtISO(date))
+    onClose()
+  }
 
   // ── Spacing contract ────────────────────────────────────────────
   // DrawerTitle  owns: text-to-separator gap (pb-2)
@@ -101,7 +101,7 @@ export default function DatePickerDialog({ open, initialDate, onConfirm, onRemov
               size="sm"
               className="flex-1"
               disabled={outOfRange(today)}
-              onClick={() => selectDate(today)}
+              onClick={() => confirmShortcut(today)}
             >
               Today
             </Button>
@@ -110,7 +110,7 @@ export default function DatePickerDialog({ open, initialDate, onConfirm, onRemov
               size="sm"
               className="flex-1"
               disabled={outOfRange(tomorrow)}
-              onClick={() => selectDate(tomorrow)}
+              onClick={() => confirmShortcut(tomorrow)}
             >
               Tomorrow
             </Button>
