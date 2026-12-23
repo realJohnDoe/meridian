@@ -20,6 +20,9 @@ export default function AgendaOrEmptyState({ onOpen }: { onOpen: (occ: Occurrenc
   )
   // Only ever a writable vault, so null means there is nowhere to add to.
   const vaultId = useStore(s => s.defaultVaultId)
+  // Nothing connected at all, which a null default alone doesn't say: that is
+  // also the case with only a subscription.
+  const noVaults = useStore(s => s.vaults.length === 0)
 
   if (!empty) return <AgendaView onOpen={onOpen} />
 
@@ -28,10 +31,19 @@ export default function AgendaOrEmptyState({ onOpen }: { onOpen: (occ: Occurrenc
       <div className="pb-24 lg:max-w-3xl lg:mx-auto">
         <ListEmptyState
           Icon={CalendarDays}
-          title="Your calendar is empty"
-          hint={vaultId ? 'Add a task, or import events from a calendar file.' : 'There are no entries in your connected calendars.'}
+          title={noVaults ? 'Connect a folder to start' : 'Your calendar is empty'}
+          hint={
+            noVaults ? 'Your entries are plain files, kept in a folder or GitHub repository you own.'
+              : vaultId ? 'Add a task, or import events from a calendar file.'
+                : 'There are no entries in your connected calendars.'
+          }
           filtered={false}
         >
+          {noVaults && (
+            <Button size="sm" className="mt-1" asChild>
+              <Link to="/settings/vault/new">Connect a folder</Link>
+            </Button>
+          )}
           {vaultId && (
             <div className="mt-1 flex flex-wrap justify-center gap-2">
               <Button
