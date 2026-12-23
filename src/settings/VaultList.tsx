@@ -25,8 +25,8 @@ export default function VaultList() {
 
   return (
     <SettingsSection
-      title="Vaults"
-      description="Where your entries live. Every vault stays connected and syncing."
+      title="Folders and calendars"
+      description="Where your entries live. All of them stay connected and syncing."
     >
       {sortVaults(vaults).map(vault => {
         const attention = syncByVault.get(vault.id)?.needsAttention ?? null
@@ -59,7 +59,7 @@ export default function VaultList() {
       <SettingsLinkRow
         to="/settings/vault/new"
         icon={<Plus className="size-4.5 shrink-0 stroke-[1.7] text-muted-foreground" />}
-        label="Add vault"
+        label="Add folder or calendar"
         description="A GitHub repository, a local folder, or a calendar subscription."
       />
     </SettingsSection>

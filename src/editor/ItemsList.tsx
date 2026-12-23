@@ -223,7 +223,7 @@ export default function ItemsList({ items, onChange, roots, currentKey, vaultId,
 
   return (
     <div className="mt-6 pt-5 border-t border-border">
-      <div className="text-2xs font-semibold text-muted-foreground tracking-[.05em] uppercase mb-2.5">Items</div>
+      <div className="text-2xs font-semibold text-muted-foreground tracking-[.05em] uppercase mb-2.5">In this list</div>
       <div className="flex flex-col gap-1.5">
         {/* A leaving row squeezes shut in flow (CollapseRow), which is what
             shrinks the section — no height is measured or pinned. The FlipList

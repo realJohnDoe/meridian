@@ -16,11 +16,12 @@ import type { SeriesSheetConfig } from './save'
 import { makeOcc, makeSeries, setupStore, installFakePersistence, seedStore, makeRoots, testKey, TEST_VAULT } from '@/test-utils'
 import { useStore } from '@/store'
 import { entryKey } from '@/fileIO'
+import { fmtShort } from '@/format'
 import { setUnreadableFiles, setVaultListedKeys } from '@/storeBridge'
 import { ENTRY_DEFAULT, itemTypeOf } from './state'
 import { isSeries } from '@/types'
 import type { StoreItem } from '@/types'
-import { parseToStoreItems, expandRange } from '@/model'
+import { parseToStoreItems, expandRange, parseDateString } from '@/model'
 
 describe('entryFromOccurrence', () => {
   it('derives a note when the item is untracked and unscheduled', () => {
@@ -522,13 +523,27 @@ describe('deleteNode — archiving instead of deleting', () => {
 // covered in occurrenceActions.test.tsx; these tests are about deleteNode's
 // own job — which option calls which of those, scoped to which content.
 
+const only = (date: string) => `Delete only ${fmtShort(parseDateString(date)!)}`
+const from = (date: string) => `Delete from ${fmtShort(parseDateString(date)!)} on`
+
 describe('deleteNode — scope options for multi-occurrence files', () => {
   setupStore()
   const persistence = installFakePersistence()
 
-  it('a standalone sharing its file with another standalone offers "Delete this occurrence" and "Delete whole file", not "Delete all occurrences"', () => {
+  it('a standalone sharing its file with another standalone offers "Delete only <day>" and "Delete whole file", not "Delete all"', () => {
     const occA = makeOcc({ entryKey: testKey('multi'), id: 'multi-a', metadata: { vaultId: TEST_VAULT, fileSlug: 'multi', title: 'Task A' } })
     const occB = makeOcc({ entryKey: testKey('multi'), id: 'multi-b', date: '2026-06-16', metadata: { vaultId: TEST_VAULT, fileSlug: 'multi', title: 'Task A' } })
+    seedStore([occA, occB], makeRoots('multi', { title: 'Task A' }))
+
+    let config: SeriesSheetConfig | undefined
+    deleteNode(occA, vi.fn(), c => { config = c }, vi.fn())
+
+    expect(config?.options.map(o => o.label)).toEqual([only(occA.date), 'Delete whole file'])
+  })
+
+  it('an undated occurrence has no day to name, so keeps "Delete this occurrence"', () => {
+    const occA = makeOcc({ entryKey: testKey('multi'), id: 'multi-a', date: '', metadata: { vaultId: TEST_VAULT, fileSlug: 'multi', title: 'Task A' } })
+    const occB = makeOcc({ entryKey: testKey('multi'), id: 'multi-b', metadata: { vaultId: TEST_VAULT, fileSlug: 'multi', title: 'Task A' } })
     seedStore([occA, occB], makeRoots('multi', { title: 'Task A' }))
 
     let config: SeriesSheetConfig | undefined
@@ -537,14 +552,14 @@ describe('deleteNode — scope options for multi-occurrence files', () => {
     expect(config?.options.map(o => o.label)).toEqual(['Delete this occurrence', 'Delete whole file'])
   })
 
-  it('"Delete this occurrence" removes just the selected occurrence, leaving its sibling', () => {
+  it('"Delete only <day>" removes just the selected occurrence, leaving its sibling', () => {
     const occA = makeOcc({ entryKey: testKey('multi'), id: 'multi-a', metadata: { vaultId: TEST_VAULT, fileSlug: 'multi', title: 'Task A' } })
     const occB = makeOcc({ entryKey: testKey('multi'), id: 'multi-b', date: '2026-06-16', metadata: { vaultId: TEST_VAULT, fileSlug: 'multi', title: 'Task A' } })
     seedStore([occA, occB], makeRoots('multi', { title: 'Task A' }))
 
     let config: SeriesSheetConfig | undefined
     deleteNode(occA, vi.fn(), c => { config = c }, vi.fn())
-    config!.options.find(o => o.label === 'Delete this occurrence')!.onClick()
+    config!.options.find(o => o.label === only(occA.date))!.onClick()
 
     expect(useStore.getState().items.map(i => i.id)).toEqual(['multi-b'])
   })
@@ -562,7 +577,7 @@ describe('deleteNode — scope options for multi-occurrence files', () => {
     expect(useStore.getState().roots.has(testKey('multi'))).toBe(false)
   })
 
-  it('a recurring occurrence sharing its file with another series offers a scoped "Delete all occurrences" AND a separate "Delete whole file"', () => {
+  it('a recurring occurrence sharing its file with another series offers a scoped "Delete all" AND a separate "Delete whole file"', () => {
     const series1 = makeSeries({ id: 'series-1', entryKey: testKey('multi'), repeat: { type: 'schedule', freq: 'daily' } })
     const series2 = makeSeries({ id: 'series-2', entryKey: testKey('multi'), repeat: { type: 'schedule', freq: 'weekly' } })
     const occ = makeOcc({ id: 'occ-1', entryKey: testKey('multi'), ownerId: 'series-1' })
@@ -571,10 +586,10 @@ describe('deleteNode — scope options for multi-occurrence files', () => {
     let config: SeriesSheetConfig | undefined
     deleteNode(occ, vi.fn(), c => { config = c }, vi.fn())
 
-    expect(config?.options.map(o => o.label)).toEqual(['Delete this occurrence', 'Delete this and following', 'Delete all occurrences', 'Delete whole file'])
+    expect(config?.options.map(o => o.label)).toEqual([only(occ.date), from(occ.date), 'Delete all', 'Delete whole file'])
   })
 
-  it('"Delete all occurrences" on that file only removes the targeted series, leaving its sibling series', () => {
+  it('"Delete all" on that file only removes the targeted series, leaving its sibling series', () => {
     const series1 = makeSeries({ id: 'series-1', entryKey: testKey('multi'), repeat: { type: 'schedule', freq: 'daily' } })
     const series2 = makeSeries({ id: 'series-2', entryKey: testKey('multi'), repeat: { type: 'schedule', freq: 'weekly' } })
     const occ = makeOcc({ id: 'occ-1', entryKey: testKey('multi'), ownerId: 'series-1' })
@@ -582,7 +597,7 @@ describe('deleteNode — scope options for multi-occurrence files', () => {
 
     let config: SeriesSheetConfig | undefined
     deleteNode(occ, vi.fn(), c => { config = c }, vi.fn())
-    config!.options.find(o => o.label === 'Delete all occurrences')!.onClick()
+    config!.options.find(o => o.label === 'Delete all')!.onClick()
 
     expect(useStore.getState().items.map(i => i.id)).toEqual(['series-2'])
   })
@@ -600,16 +615,16 @@ describe('deleteNode — scope options for multi-occurrence files', () => {
     expect(useStore.getState().items).toEqual([])
   })
 
-  it('a lone recurring series (nothing else in the file) only offers "Delete all occurrences", which deletes the whole file', () => {
+  it('a lone recurring series (nothing else in the file) only offers "Delete all", which deletes the whole file', () => {
     const series = makeSeries({ id: 'series-1', entryKey: testKey('solo'), repeat: { type: 'schedule', freq: 'daily' } })
     const occ = makeOcc({ id: 'occ-1', entryKey: testKey('solo'), ownerId: 'series-1' })
     seedStore([series], makeRoots('solo'))
 
     let config: SeriesSheetConfig | undefined
     deleteNode(occ, vi.fn(), c => { config = c }, vi.fn())
-    expect(config?.options.map(o => o.label)).toEqual(['Delete this occurrence', 'Delete this and following', 'Delete all occurrences'])
+    expect(config?.options.map(o => o.label)).toEqual([only(occ.date), from(occ.date), 'Delete all'])
 
-    config!.options.find(o => o.label === 'Delete all occurrences')!.onClick()
+    config!.options.find(o => o.label === 'Delete all')!.onClick()
 
     expect(useStore.getState().roots.has(testKey('solo'))).toBe(false)
   })

@@ -46,7 +46,7 @@ function moveInSummary({ added, updated }: IcsImportSummary): string {
   return `${becomes} ${replaced} imported from this calendar before, losing any edits made here.`
 }
 
-/** The "Move into a vault" row of a subscription, and the dialog that confirms it. */
+/** The "Move into a folder" row of a subscription, and the dialog that confirms it. */
 export function VaultMoveInRow({ vault }: { vault: VaultRef }) {
   const [moveInOpen, setMoveInOpen] = useState(false)
   const [moveInTarget, setMoveInTarget] = useState<string | null>(null)
@@ -72,7 +72,7 @@ export function VaultMoveInRow({ vault }: { vault: VaultRef }) {
   function handleMoveIn() {
     if (!moveInTo) return
     const result = copyVaultInto(vault.id, moveInTo)
-    const name = vaults.find(v => v.id === moveInTo)?.name ?? 'the vault'
+    const name = vaults.find(v => v.id === moveInTo)?.name ?? 'the folder'
     setMoveInOpen(false)
     // After the vault disappears this screen redirects itself (see VaultDetail),
     // so the toast is what carries the outcome to wherever the user lands.
@@ -83,11 +83,11 @@ export function VaultMoveInRow({ vault }: { vault: VaultRef }) {
   return (
     <>
       <SettingsRow
-        label="Move into a vault"
+        label="Move into a folder"
         description={
           moveInTargets.length === 0
-            ? 'Copies these events into a vault you own, as entries you can edit. You need a vault Meridian can write to first — add one from Settings.'
-            : 'Copy these events into a vault you own, as ordinary entries you can edit. Unlike this subscription, they stay when the calendar changes — and stop following it.'
+            ? 'Copies these events into a folder you own, as entries you can edit. You need a folder Meridian can write to first — add one from Settings.'
+            : 'Copy these events into a folder you own, as ordinary entries you can edit. Unlike this subscription, they stay when the calendar changes — and stop following it.'
         }
         control={
           <Button
@@ -105,7 +105,7 @@ export function VaultMoveInRow({ vault }: { vault: VaultRef }) {
       <AlertDialog open={moveInOpen} onOpenChange={setMoveInOpen}>
         <ConfirmDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Move &ldquo;{vault.name}&rdquo; into a vault</AlertDialogTitle>
+            <AlertDialogTitle>Move &ldquo;{vault.name}&rdquo; into a folder</AlertDialogTitle>
             <AlertDialogDescription>
               {moveInSummary(moveInPlan ?? { added: 0, updated: 0, skipped: [] })}
             </AlertDialogDescription>

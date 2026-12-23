@@ -8,9 +8,9 @@
 
 <img src="public/screenshots/capture-narrow.webp" width="340" alt="Meridian on a phone: the agenda, then tapping the bottom bar, typing 'Call mom' and pressing Enter creates a task dated today." />
 
-**And whoever you share with doesn't have to be you.** Point Meridian at a repo and everyone you share it with reads and writes the same repo — no vault to configure, no plugins, and no event owned by whoever happened to create it. Write access is a GitHub collaborator invite, so the people you share *with* need a (free) GitHub account. The people you *name* on entries need nothing at all: participants are just names in a file, so a child or a partner can be on the calendar without being a user of anything.
+**And whoever you share with doesn't have to be you.** Point Meridian at a repo and everyone you share it with reads and writes the same repo — nothing to configure, no plugins, and no event owned by whoever happened to create it. Write access is a GitHub collaborator invite, so the people you share *with* need a (free) GitHub account. The people you *name* on entries need nothing at all: participants are just names in a file, so a child or a partner can be on the calendar without being a user of anything.
 
-**[Open the app →](https://meridian.realjohndoe.workers.dev/)** — try the Tutorial vault first, nothing to sign up for.
+**[Open the app →](https://meridian.realjohndoe.workers.dev/)** — try the Tutorial first, nothing to sign up for.
 
 *Meridian does tasks and calendar. It doesn't try to out-note Obsidian, and doesn't want to.*
 
@@ -25,7 +25,7 @@ That's what I used, and TaskNotes is good. The limit isn't the plugin — it's t
 | Plain Markdown files you own | ✅ | ✅ | ❌ |
 | Tasks + calendar first-class, no plugin | ✅ | Plugin-mediated | ✅ |
 | Built phone-first | ✅ | Desktop-first | ✅ |
-| Second person needs no vault, no plugin, no install | ✅ | ❌ | ✅ |
+| Second person needs no setup, no plugin, no install | ✅ | ❌ | ✅ |
 
 Only one column has all four.
 
@@ -35,7 +35,7 @@ The first row is the one that can't be added later. Google Calendar and Todoist 
 
 ## ✨ What it does
 
-**Why switch depends on where you're coming from.** From Obsidian, it's the phone: tasks and dates are first-class rather than plugin-mediated, and built for one-handed capture. From Google Calendar or Todoist, it's the files, not our database: every entry is a plain `.md` file with YAML frontmatter, in a GitHub repo or a folder you picked. Meridian is a static web app with no backend of its own — no Meridian account, no server of ours holding your calendar, no telemetry. Leaving isn't an export feature you have to trust: the storage format **is** the interchange format, so you can grep it, diff it, keep it in git, open it in Obsidian, or hand the folder to whatever you use next — and if that next thing is a calendar rather than a Markdown tool, a vault exports as a single `.ics`. Google Calendar and Todoist can match nearly every bullet below, but not this one. [Why files, and not an account →](#why-files-and-not-an-account)
+**Why switch depends on where you're coming from.** From Obsidian, it's the phone: tasks and dates are first-class rather than plugin-mediated, and built for one-handed capture. From Google Calendar or Todoist, it's the files, not our database: every entry is a plain `.md` file with YAML frontmatter, in a GitHub repo or a folder you picked. Meridian is a static web app with no backend of its own — no Meridian account, no server of ours holding your calendar, no telemetry. Leaving isn't an export feature you have to trust: the storage format **is** the interchange format, so you can grep it, diff it, keep it in git, open it in Obsidian, or hand the folder to whatever you use next — and if that next thing is a calendar rather than a Markdown tool, a folder exports as a single `.ics`. Google Calendar and Todoist can match nearly every bullet below, but not this one. [Why files, and not an account →](#why-files-and-not-an-account)
 
 Everything else:
 
@@ -45,7 +45,7 @@ Everything else:
 - **Agenda, day, and month views** — tasks and events together, in whatever layout suits the moment.
 - **Wikilinks** — connect entries with `[[Note Title]]` links that render as inline chips with a preview popover.
 - **Participants** — tag people on entries and filter the whole calendar to show only their items.
-- **Calendar subscriptions, import and export** — subscribe to an iCal feed (Google, Outlook, Apple, or anywhere else) and see its events alongside your own, read-only; or *import* an `.ics` export into a vault, which turns each event into an ordinary Markdown entry you own and can edit, so moving in doesn't mean retyping your calendar. A subscription you already have can be moved in the same way, so you can watch a calendar first and keep it second. A vault exports back out as a single `.ics` file to plug into another calendar.
+- **Calendar subscriptions, import and export** — subscribe to an iCal feed (Google, Outlook, Apple, or anywhere else) and see its events alongside your own, read-only; or *import* an `.ics` export into a folder, which turns each event into an ordinary Markdown entry you own and can edit, so moving in doesn't mean retyping your calendar. A subscription you already have can be moved in the same way, so you can watch a calendar first and keep it second. A folder exports back out as a single `.ics` file to plug into another calendar.
 - **Offline-first, and held to it** — the app works without a network connection and syncs when you're back online. Table stakes for anything multi-device, so it's treated that way: [six written invariants](plans/reports/sync-invariants.md) and a generated two-device suite that re-checks them after every operation.
 - Plus what you'd expect of any of these apps: **search** across every entry's title and content, and **priority and duration** as first-class fields on any task or event.
 
@@ -60,7 +60,7 @@ Meridian doesn't run a server that holds your notes. You choose where your files
 | **GitHub repository** ⭐ | Reads and writes directly to a repo of your choice via the GitHub API. Instant cloud sync, full git history, and works on any device including iOS. This is the recommended backend for most users. |
 | **Local folder** | Opens a folder on your device via the browser's File System API. Files stay on your device. Supported in Chrome or Edge, desktop or Android — not available in Safari or Firefox. |
 | **Calendar subscription** | Paste an iCal feed URL — Google, Outlook, Apple, or anywhere else — and its events show up read-only alongside your own. A feed the browser can't fetch directly is relayed through Meridian's own Worker, which doesn't hold your notes any more than the app does. |
-| **Tutorial vault** | A built-in demo you can explore before connecting anything — no account needed. |
+| **Tutorial** | A built-in demo you can explore before connecting anything — no account needed. |
 
 Files are plain `.md` files. Open them in any text editor, check them into git, sync them with any tool you already use.
 
@@ -70,7 +70,7 @@ Two things you can't get from a calendar that lives in someone else's account:
 
 **Privacy.** Meridian is a static web app: it runs in your browser and talks to your storage, and that's the whole of it. There's no Meridian account, no server of ours holding your calendar, and no analytics or telemetry anywhere in the app — a private repo stays exactly as private as that repo is. (The one piece of backend is a stateless Worker that trades a GitHub OAuth code for a token and relays iCal feeds a browser can't fetch directly. Your notes never pass through it.)
 
-**Portability.** The usual question for an app like this is whether its export is any good. Here the export isn't the escape route — there's nothing to export *from*, because the storage format is the interchange format. A vault is a directory of `.md` files with YAML frontmatter that a text editor, `grep`, `git`, Obsidian, or the next app you try can all read today, with your edit history in the repo rather than in someone's database. If Meridian stops being what you want, your data is already out.
+**Portability.** The usual question for an app like this is whether its export is any good. Here the export isn't the escape route — there's nothing to export *from*, because the storage format is the interchange format. A folder is a directory of `.md` files with YAML frontmatter that a text editor, `grep`, `git`, Obsidian, or the next app you try can all read today, with your edit history in the repo rather than in someone's database. If Meridian stops being what you want, your data is already out.
 
 Neither privacy nor portability can be retrofitted onto a hosted calendar — which is why they lead the comparison at the top of this file, and are the last things here we'd trade away.
 
@@ -83,11 +83,11 @@ Files you own only stay yours if your edits actually arrive. That plumbing is ta
 ## 🚀 Getting started
 
 1. **Open the app** at [meridian.realjohndoe.workers.dev](https://meridian.realjohndoe.workers.dev/).
-2. Try the **Tutorial vault** to get a feel for the interface — click through the onboarding tour.
+2. Try the **Tutorial** to get a feel for the interface — click through the onboarding tour.
 3. When you're ready, connect your own storage:
-   - **GitHub** (recommended) — Menu → **Settings** → **Add vault** → **GitHub repository**, sign in, then pick a repository that has Meridian's GitHub App installed (the picker links to creating a new empty repo and to installing the app) — no token to create by hand. Meridian reads and writes files directly, so you can reach your vault from any device.
-   - **Local folder** — Menu → **Settings** → **Add vault** → **Local folder**, then pick a directory. Chrome or Edge, desktop or Android; not available in Safari or Firefox.
-   - **Coming from another calendar?** Export it as `.ics` and use **Import calendar** on your new vault (or subscribe first and **Move into a vault** later) — no retyping.
+   - **GitHub** (recommended) — Menu → **Settings** → **Add folder or calendar** → **GitHub repository**, sign in, then pick a repository that has Meridian's GitHub App installed (the picker links to creating a new empty repo and to installing the app) — no token to create by hand. Meridian reads and writes files directly, so you can reach your files from any device.
+   - **Local folder** — Menu → **Settings** → **Add folder or calendar** → **Local folder**, then pick a directory. Chrome or Edge, desktop or Android; not available in Safari or Firefox.
+   - **Coming from another calendar?** Export it as `.ics` and use **Import calendar** on your new folder (or subscribe first and **Move into a folder** later) — no retyping.
 4. Create your first entry with the **+** button and start building your calendar.
 
 ---

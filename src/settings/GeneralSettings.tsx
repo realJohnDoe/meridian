@@ -16,7 +16,7 @@ import { themeLabel } from './themes'
 /** The two occurrence color sources, in the order the toggle shows them. */
 const COLOR_SOURCES: { value: OccColorBy; label: string }[] = [
   { value: 'type',  label: 'Type' },
-  { value: 'vault', label: 'Vault' },
+  { value: 'vault', label: 'Folder or calendar' },
 ]
 
 /** Intl `getWeekInfo` values, in the order the toggle shows them. */
@@ -64,11 +64,11 @@ export default function GeneralSettings() {
       {writableVaults.length > 0 && (
         <SettingsRow
           label="New entries go to"
-          description="The vault a new entry lands in unless you pick another one on the entry itself."
+          description="The folder a new entry lands in unless you pick another one on the entry itself."
           control={
             <Select value={defaultVaultId ?? ''} onValueChange={id => setDefaultVault(id)}>
               <SelectTrigger className="w-auto min-w-36 max-w-56">
-                <SelectValue placeholder="Select vault…" />
+                <SelectValue placeholder="Select folder…" />
               </SelectTrigger>
               <SelectContent>
                 {writableVaults.map(v => (
@@ -106,7 +106,7 @@ export default function GeneralSettings() {
 
       <SettingsRow
         label="Color entries by"
-        description="Type colors by event/task and priority. Vault colors by the vault an entry came from — vaults with no color set stay neutral, and tasks show a priority chip instead of a vault one."
+        description="Type colors by event/task and priority. Folder or calendar colors by where an entry came from — folders and calendars with no color set stay neutral, and tasks show a priority chip instead."
       >
         <ToggleGroup
           type="single"

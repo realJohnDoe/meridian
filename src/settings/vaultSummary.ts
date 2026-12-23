@@ -1,6 +1,10 @@
 import type { VaultRef } from '@/vaultRef'
 import type { AttentionKind } from '@/store'
 
+/** What the UI calls one registered vault. */
+export const vaultNoun = (vault: VaultRef): 'calendar' | 'folder' | 'tutorial' =>
+  vault.kind === 'ical' ? 'calendar' : vault.kind === 'example' ? 'tutorial' : 'folder'
+
 /**
  * The one-line subtitle under a vault's name in the settings list.
  *

@@ -16,8 +16,9 @@ import { ConfirmDialogContent } from '@/components/primitives/confirm-dialog-con
 import { removeVault, cacheDirtyCount } from '@/storage'
 import type { VaultRef } from '@/vaultRef'
 import { SettingsRow } from './SettingsSection'
+import { vaultNoun } from './vaultSummary'
 
-/** The "Remove vault" row and its confirm dialog, which warns about unsynced changes. */
+/** The "Remove folder/calendar/tutorial" row and its confirm dialog, which warns about unsynced changes. */
 export function RemoveVaultRow({ vault }: { vault: VaultRef }) {
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [dirtyCount, setDirtyCount] = useState(0)
@@ -30,11 +31,13 @@ export function RemoveVaultRow({ vault }: { vault: VaultRef }) {
   return (
     <>
       <SettingsRow
-        label="Remove vault"
+        label={`Remove ${vaultNoun(vault)}`}
         description={
           vault.kind === 'example'
-            ? 'Removes the Tutorial vault from this device. You can add it back anytime.'
-            : 'Removes this vault from this device. The original files are not affected.'
+            ? 'Removes the Tutorial from this device. You can add it back anytime.'
+            : vault.kind === 'ical'
+              ? 'Removes this calendar from this device. The calendar itself is not affected.'
+              : 'Removes this folder from this device. The original files are not affected.'
         }
         control={
           <Button
@@ -51,7 +54,7 @@ export function RemoveVaultRow({ vault }: { vault: VaultRef }) {
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <ConfirmDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove vault</AlertDialogTitle>
+            <AlertDialogTitle>Remove {vaultNoun(vault)}</AlertDialogTitle>
             <AlertDialogDescription>
               Remove &ldquo;{vault.name}&rdquo;? This deletes it from this device.
               {vault.kind === 'github' && ' The GitHub repository itself is not affected.'}

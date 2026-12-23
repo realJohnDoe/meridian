@@ -14,7 +14,7 @@ const CONFIG: SeriesSheetConfig = {
   title: 'Delete "Standup"',
   options: [
     { label: 'Delete this occurrence', warning: 'The series ends here.', onClick: OPTION_CLICK },
-    { label: 'Delete all occurrences', onClick: vi.fn() },
+    { label: 'Delete all', onClick: vi.fn() },
   ],
 }
 

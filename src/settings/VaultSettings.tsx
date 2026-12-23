@@ -27,7 +27,7 @@ import { VaultInviteRow } from './VaultInviteRow'
 import { SkippedEvents } from './SkippedEvents'
 import { RemoveVaultRow } from './RemoveVaultRow'
 import { NewEntryDefaultsSection } from './NewEntryDefaultsSection'
-import { vaultSummary } from './vaultSummary'
+import { vaultNoun, vaultSummary } from './vaultSummary'
 import { archivedEntriesFor } from './archivedEntries'
 import type { ArchivedEntry } from './archivedEntries'
 
@@ -133,7 +133,7 @@ export function VaultSettings({ vault }: Props) {
         {vault.kind !== 'example' && (
           <SettingsRow
             label="Name"
-            description="Renaming doesn’t change this vault’s URL — bookmarks and links keep working."
+            description={`Renaming doesn’t change this ${vaultNoun(vault)}’s URL — bookmarks and links keep working.`}
           >
             <Input value={name} onChange={e => { setName(e.target.value) }} onBlur={handleNameBlur} />
           </SettingsRow>
@@ -142,7 +142,7 @@ export function VaultSettings({ vault }: Props) {
         {vault.kind !== 'example' && (
           <SettingsRow
             label="Color"
-            description="Shown on this vault's chip on occurrence cards."
+            description={`Shown on this ${vaultNoun(vault)}'s chip on occurrence cards.`}
           >
             <div className="flex flex-wrap gap-2">
               <button
@@ -312,7 +312,7 @@ export function VaultSettings({ vault }: Props) {
         {vault.kind === 'ical' && <VaultMoveInRow vault={vault} />}
         <SettingsRow
           label="Export calendar"
-          description="Download every entry in this vault as a single .ics file."
+          description={`Download every entry in this ${vaultNoun(vault)} as a single .ics file.`}
           control={
             <Button variant="outline" size="sm" onClick={handleExport} className="gap-1.5">
               <Download className="size-3.5 stroke-[1.7]" />

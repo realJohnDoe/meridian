@@ -40,10 +40,10 @@ export function settingsTopbar(
   if (rest[0] === 'appearance') return { title: 'Appearance', backTo: '/settings' }
 
   if (rest[0] === 'vault') {
-    if (rest[1] === 'new') return { title: 'Add vault', backTo: '/settings' }
+    if (rest[1] === 'new') return { title: 'Add folder or calendar', backTo: '/settings' }
     // Falls back to a generic title while the vault registry is still
     // mounting; VaultDetail redirects out once it is loaded and still absent.
-    if (rest[1]) return { title: vaultName(rest[1]) ?? 'Vault', backTo: '/settings' }
+    if (rest[1]) return { title: vaultName(rest[1]) ?? 'Folder or calendar', backTo: '/settings' }
   }
 
   return { title: 'Settings', backTo: '/settings' }

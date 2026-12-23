@@ -491,6 +491,6 @@ describe('VaultSettings — moving a subscription in', () => {
     render(<VaultSettings vault={FEED} />)
 
     expect(screen.getByRole('button', { name: /Move in/ })).toBeDisabled()
-    expect(screen.getByText(/You need a vault Meridian can write to first/)).toBeInTheDocument()
+    expect(screen.getByText(/You need a folder Meridian can write to first/)).toBeInTheDocument()
   })
 })
