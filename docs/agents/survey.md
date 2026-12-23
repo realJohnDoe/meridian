@@ -4,7 +4,7 @@ Read by the workshop's `surveys` skill and `survey-retro`.
 
 ## Gates
 
-`pnpm run check` runs every CI step (build, lint, `test:coverage` with its coverage-floor ratchet, knip; e2e excluded). The configuration lives in `package.json` scripts, `.github/workflows/build.yml`, `eslint.config.js`, `.dependency-cruiser.mjs` and `.github/pull_request_template.md`.
+`pnpm run check` runs every CI step (build, lint, `test:coverage` with its coverage floors, knip; e2e excluded). The configuration lives in `package.json` scripts, `.github/workflows/build.yml`, `eslint.config.js`, `.dependency-cruiser.mjs` and `.github/pull_request_template.md`.
 
 ## Environment limits
 
@@ -29,7 +29,7 @@ Alternate between runs; the run names its corpus in the first line of its covera
 
 Meridian specifics for the shared Budget and Process.
 
-- **Coverage floors are machine-checked.** `src/coverageConfig.test.ts` (run by `pnpm run test:coverage`) fails when a per-file or global floor sits more than 10 points under measured coverage, when a threshold key names a missing file, or when a `src/routes/` coverage exclusion exceeds 100 lines. Report its pass/fail in the gate matrix and spend the budget on what it can't see:
+- **Coverage floors are machine-checked.** `src/coverageConfig.test.ts` (run by `pnpm run test:coverage`) fails when a threshold key names a missing file or a `src/routes/` coverage exclusion exceeds 100 lines. The weekly `coverage-drift.yml` workflow files an issue for floors more than 10 points under measured coverage (`node scripts/coverage-drift.mjs` after a coverage run lists them). Report the test's pass/fail in the gate matrix and spend the budget on what it can't see:
   - a file with no threshold key at all (an unguarded integrity-critical file such as `src/storeCommit.ts`);
   - an `exclude` glob outside `src/routes/`, which isn't size-checked (`src/components/ui/**` is excluded on authorship, deliberately);
   - whether the guard's own constants (10-point tolerance, 100-line bound) still fit.

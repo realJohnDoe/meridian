@@ -1,0 +1,68 @@
+name: Coverage drift
+
+# Reports, never blocks. As a test in `test:coverage` this failed PRs for
+# raising coverage, so they edited floors unrelated to their change.
+#
+# Caveat: GitHub disables scheduled workflows after 60 days without repository
+# activity (see audit.yml).
+
+on:
+  schedule:
+    - cron: "41 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Generates the gitignored src/routeTree.gen.ts, as in build.yml.
+      - run: pnpm exec vite build
+      - run: pnpm exec vitest run --coverage
+      - run: node scripts/coverage-drift.mjs > "$RUNNER_TEMP/drift.txt"
+      - run: cat "$RUNNER_TEMP/drift.txt"
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const fs = require('fs');
+            const TITLE = 'Coverage drift: floors far below measured';
+            const rows = fs.readFileSync(`${process.env.RUNNER_TEMP}/drift.txt`, 'utf8').split('\n').filter(Boolean);
+            const { owner, repo } = context.repo;
+            const issues = await github.paginate(github.rest.issues.listForRepo, {
+              owner, repo, state: 'open', labels: 'testing', per_page: 100,
+            });
+            const existing = issues.find((i) => i.title === TITLE && !i.pull_request);
+
+            if (rows.length === 0) {
+              if (existing) {
+                await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body: 'No floor has drifted any more — closing.' });
+                await github.rest.issues.update({ owner, repo, issue_number: existing.number, state: 'closed', state_reason: 'completed' });
+              }
+              return;
+            }
+            const body = [
+              'Found by the weekly `Coverage drift` workflow. Not a PR blocker.',
+              '',
+              'Each floor below sits more than 10 points under measured coverage. Re-measure (`pnpm run test:coverage`) and tighten it to a few points under, per the thresholds comment in `vitest.config.ts`.',
+              '',
+              ...rows.map((r) => `- \`${r}\``),
+              '',
+              `_Updated ${new Date().toISOString().slice(0, 10)}._`,
+            ].join('\n');
+            if (existing) {
+              await github.rest.issues.update({ owner, repo, issue_number: existing.number, body });
+            } else {
+              await github.rest.issues.create({ owner, repo, title: TITLE, body, labels: ['testing', 'sonnet'] });
+            }

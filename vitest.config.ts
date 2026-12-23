@@ -137,8 +137,8 @@ export default defineConfig({
       // toward it, so a floor left alone drifts into guarding nothing.
       // storeCommit.ts sat at 30/95/45/35 against a measured 100/100/100/100
       // until 2026-09-06 for exactly that reason. Re-measure the floors
-      // (`pnpm run test:coverage`); src/coverageConfig.test.ts's third guard
-      // fails CI once any floor drifts more than ~10 points below measured.
+      // (`pnpm run test:coverage`); the weekly coverage-drift.yml workflow files
+      // an issue listing each floor more than 10 points below measured.
       thresholds: {
         // Global floor. Per-file thresholds only guard the files they name, so
         // a brand-new untested logic module used to slip through the gate
