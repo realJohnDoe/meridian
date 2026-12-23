@@ -189,7 +189,7 @@ function AppMain() {
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [quickNavOpen, isDesktopQuickNav])
 
-  const navigateHome   = useCallback(() => void navigate({ to: '/' }), [navigate])
+  const goTo           = useCallback((to: '/' | '/settings/vault/new') => void navigate({ to }), [navigate])
   const openSidebar    = () => setSidebarOpen(true)
 
   return (
@@ -345,8 +345,9 @@ function AppMain() {
       </div>
 
       <CoachTour
+        isMobile={isMobile}
         setSidebarOpen={setSidebarOpen}
-        navigateHome={navigateHome}
+        goTo={goTo}
       />
     </>
   )
