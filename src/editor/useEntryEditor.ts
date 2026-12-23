@@ -1,57 +1,32 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
-import { startOfToday } from 'date-fns'
 import { useNavigate, useRouter } from '@tanstack/react-router'
 import { useStore } from '@/store'
-import { storeView, entryFromOccurrence, saveNode, deleteNode, addItemLink, removeItemLink, archiveEntry, reportContested } from './save'
+import { storeView, saveNode, deleteNode, archiveEntry, reportContested } from './save'
 import type { Occurrence, EditScope } from '@/types'
 import { fmtISO, seriesContext } from '@/model'
 import { useToday } from '@/hooks'
-import { newEntryRoute, keyRoute } from '@/entryRoute'
+import { newEntryRoute, keyRoute, type RouteSeed } from '@/entryRoute'
 import { resolveWikilink } from '@/wikilinks'
 import { keySlug } from '@/fileIO'
 import type { EntryKey } from '@/fileIO'
 import { toggleOccDone } from '@/occurrenceActions'
 import { getFom, getItems } from '@/storeBridge'
 import { lastWrite } from '@/persistencePort'
-import { liveDefaultLists, defaultParticipants } from './newEntryDefaults'
+import { addItemLink, defaultParticipants, liveDefaultLists, newEntryFields, newEntryVault, removeItemLink } from '@/newEntry'
 import { type EntryState, type ItemType, ENTRY_DEFAULT } from './state'
 import { useEntryDialogs } from './useEntryDialogs'
 import { usePendingLinks } from './usePendingLinks'
 import { useAutoSave } from './useAutoSave'
-import { useVaultTarget, initialTargetVault } from './useVaultTarget'
+import { useVaultTarget } from './useVaultTarget'
 import { foldEdits, applyEdits, editedFields, contestedFields, dropScopedEdits, type Edits } from './edits'
 
 export type { DialogHandlers } from './useEntryDialogs'
-
-export interface NewEntrySeed {
-  /** null for no date at all; absent for today. */
-  date?: string | null
-  time?: string
-  duration?: string
-  itemType?: ItemType
-  /** Which vault to create in, overriding `defaultVaultId`. From the `vault` search param. */
-  vault?: string
-}
-
-function entryFromItem(item: Occurrence | null, editScope: EditScope, seed?: NewEntrySeed): EntryState {
-  if (!item) {
-    const itemType = seed?.itemType ?? 'task'
-    return {
-      ...ENTRY_DEFAULT,
-      editScope,
-      tracked: itemType === 'task',
-      scheduled: itemType === 'note' || seed?.date === null ? null : { date: seed?.date ?? fmtISO(startOfToday()), time: seed?.time ?? '' },
-      duration: seed?.duration ?? '',
-    }
-  }
-  return entryFromOccurrence(item, editScope)
-}
 
 export function useEntryEditor(
   initialOcc: Occurrence | null,
   initialScope: EditScope = 'single',
   initialTitle?: string,
-  seed?: NewEntrySeed,
+  seed?: RouteSeed,
   /**
    * The identity of the draft this editor is a session of, supplied by the
    * new-entry route so it survives a remount of the same history entry — see
@@ -83,24 +58,17 @@ export function useEntryEditor(
    * every other view this one is a constant: seeded once from the route's
    * params and this vault's default participants, then only moved by `edits`.
    */
-  const [newEntryView] = useState<EntryState>(() => {
-    const target = initialTargetVault(!initialOcc, seed?.vault)
-    const seedParticipants = target
-      ? defaultParticipants(target)
-      : []
-    const base = entryFromItem(null, initialScope, seed)
-    const seeded = seedParticipants.length > 0
-      ? { ...base, participants: [...seedParticipants] }
-      : base
-    return initialTitle ? { ...seeded, title: initialTitle } : seeded
-  })
+  const [newEntryView] = useState<EntryState>(() => ({
+    ...ENTRY_DEFAULT,
+    editScope: initialScope,
+    ...newEntryFields(initialOcc ? null : newEntryVault(seed?.vault), initialTitle ?? '', seed),
+  }))
 
   // The lists a brand-new entry starts out on, from the target vault's default
   // lists (see `liveDefaultLists` for why a deleted one is not among them).
   const [defaultListKeys] = useState<EntryKey[]>(() => {
-    const target = initialTargetVault(!initialOcc, seed?.vault)
-    if (!target) return []
-    return liveDefaultLists(target, useStore.getState().roots)
+    const target = initialOcc ? null : newEntryVault(seed?.vault)
+    return target ? liveDefaultLists(target, useStore.getState().roots) : []
   })
 
   const [titleMissing, setTitleMissing] = useState(false)

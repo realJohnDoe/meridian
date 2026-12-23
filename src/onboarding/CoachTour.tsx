@@ -65,7 +65,7 @@ export default function CoachTour({ setSidebarOpen, navigateHome }: Props) {
     },
     {
       title: 'Search & create',
-      body: 'Type in the search bar to find any note, event, or task — including undated ones. Tap + to create something new.',
+      body: 'Type in the search bar to find any note, event, or task — including undated ones. Press Enter to add what you typed as a new entry, or tap + to fill in its details first.',
       before: async () => {
         navigateHome()
         await sleep(150)

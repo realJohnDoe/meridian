@@ -40,7 +40,7 @@ export const setVaultListedKeys = (vaultId: string, keys: ReadonlySet<EntryKey>)
  * The store as **slug allocation** must see it: every key that is occupied,
  * not merely every key that has been read.
  *
- * Three call sites place a file on a slug — a new entry (`saveNode`), a
+ * Three call sites place a file on a slug — a new entry (`createEntry`), a
  * cross-vault move and the move it previews (`moveEntryToVault`,
  * `useVaultTarget`) — and each used to assemble this by hand. They agreed by
  * coincidence rather than by construction, so a fourth source of occupancy had

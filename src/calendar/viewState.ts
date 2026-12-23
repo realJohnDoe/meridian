@@ -4,6 +4,7 @@ import { startOfToday, addDays, differenceInCalendarDays } from 'date-fns'
 import type { VirtualItem } from '@tanstack/react-virtual'
 import { fmtISO, parseDateString, weekStartsOn } from '@/model'
 import { useStore } from '@/store'
+import type { EntryKey } from '@/fileIO'
 import { resetAll as resetExpansionCaches } from './expansionCaches'
 import { weekStartFor } from './weekRange'
 import { chunkIndexFor } from './agendaChunks'
@@ -145,6 +146,8 @@ interface CalendarViewState {
    * shared interpretation of "the browsed date."
    */
   quickNavBrowsePreview: string | null
+  /** The entry whose cards light up for a moment — see `flashEntry`. */
+  flashKey: EntryKey | null
 }
 
 /** Calendar-view-local ephemeral state — scroll position, carousel previews.
@@ -164,6 +167,7 @@ export const calendarView = createStore<CalendarViewState>(() => ({
   currentDate: fmtISO(startOfToday()),
   quickNavOpen: false,
   quickNavBrowsePreview: null,
+  flashKey: null,
 }))
 
 export function resetCalendarViewState(): void {
@@ -453,4 +457,20 @@ export function weekdayKeptDate(dateKey: string, reference: string, ws: 0 | 1 | 
  * scroll (requestScrollToDate/requestScrollToToday). */
 export function markAgendaScrolled(topDate: string): void {
   calendarView.setState({ agendaScrollTarget: null, agendaTopDate: topDate, currentDate: topDate })
+}
+
+const FLASH_MS = 2000
+let _flashTimer: ReturnType<typeof setTimeout> | undefined
+
+/** Light up an entry's cards for a moment, so one that just appeared is easy to spot. */
+export function flashEntry(key: EntryKey): void {
+  clearTimeout(_flashTimer)
+  calendarView.setState({ flashKey: key })
+  _flashTimer = setTimeout(() => { calendarView.setState({ flashKey: null }) }, FLASH_MS)
+}
+
+/** The class that lights up a card of `key` while `flashEntry` asks for it. */
+export function useFlashClass(key: EntryKey): string | undefined {
+  // Lasts FLASH_MS; `flash` is in index.css.
+  return useZustandStore(calendarView, s => s.flashKey === key) ? 'animate-[flash_2s_ease-in]' : undefined
 }

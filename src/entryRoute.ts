@@ -11,24 +11,14 @@ import type { Occurrence, EditScope } from '@/types'
 import { parseEntryKey } from '@/fileIO'
 import type { EntryKey } from '@/fileIO'
 
-/**
- * The fields `newEntryRoute` reads off `editor/useEntryEditor.ts`'s
- * `NewEntrySeed` — deliberately a narrower, LOCAL structural type rather than
- * importing that one: `NewEntrySeed` is genuinely editor-owned (its `seed`
- * threads through `useEntryEditor`'s own state init, not just this URL), and
- * importing it back would recreate the very cycle this file exists to avoid
- * — `import type` is erased at runtime, but tools that build the *file*
- * graph rather than the *runtime* graph (this codebase's own audit used
- * `madge`, see plans/import-cycles.md) don't know that, and count it anyway.
- * Every real caller passes a `NewEntrySeed` object literal, which already
- * satisfies this narrower shape structurally — nothing else has to change.
- */
+/** What a new entry starts as, beyond its vault's defaults (see `newEntryFields`). */
 export interface RouteSeed {
-  /** null is "no date", which the editor must not fill in with today; absent leaves it to the editor. */
+  /** null is "no date", which the editor must not fill in with today; absent means today. */
   date?:     string | null
   time?:     string
   duration?: string
   itemType?: 'task' | 'event' | 'note'
+  /** Which vault to create in, overriding `defaultVaultId`. */
   vault?:    string
 }
 
