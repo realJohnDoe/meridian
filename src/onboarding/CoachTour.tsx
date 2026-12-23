@@ -14,12 +14,14 @@ interface Step {
 }
 
 interface Props {
+  /** The sidebar is a sheet behind the topbar's menu button (below `lg`). */
+  isMobile: boolean
   setSidebarOpen: (open: boolean) => void
-  /** Navigate to the Agenda root (closes editor, clears search params). */
-  navigateHome: () => void
+  /** The Agenda root (closes editor, clears search params) or the add-vault wizard. */
+  goTo: (to: '/' | '/settings/vault/new') => void
 }
 
-export default function CoachTour({ setSidebarOpen, navigateHome }: Props) {
+export default function CoachTour({ isMobile, setSidebarOpen, goTo }: Props) {
   // The tour is for someone who has not connected anything yet — which is now
   // "no writable vault is registered", not "the Tutorial vault is active".
   // Under multi-vault the Tutorial vault is always registered, so keying off
@@ -32,11 +34,12 @@ export default function CoachTour({ setSidebarOpen, navigateHome }: Props) {
   const cardRef = useRef<HTMLDivElement>(null)
 
   // The card sits at z-tour over an app that stays visible and clickable on
-  // purpose — the tour points at the agenda, the search bar and the sidebar it
-  // opens for the last step — so it can't be a ResponsiveModal: radix's
-  // backdrop would black out the very thing each step is pointing at. That
-  // sidebar sheet is modal though, and sets `pointer-events: none` on <body>,
-  // so the card opts back in with `pointer-events-auto`. It still
+  // purpose — the tour points at the agenda, the search bar and the menu — so
+  // it can't be a ResponsiveModal: radix's backdrop would black out the very
+  // thing each step is pointing at. The tour never opens the phone's sidebar
+  // sheet, which is modal and would hide the card from assistive tech, but a
+  // tap on the menu button still can. The sheet sets `pointer-events: none` on
+  // <body>, so the card opts back in with `pointer-events-auto`. It still
   // owes a keyboard user the other half of `role="dialog" aria-modal`, so the
   // trap is explicit. Skip/Done (and Escape, below) are the ways out.
   useFocusTrap(cardRef, active)
@@ -50,7 +53,7 @@ export default function CoachTour({ setSidebarOpen, navigateHome }: Props) {
       body: 'Meridian keeps your tasks, events, and notes as plain Markdown files in a folder that you own. Here\'s a quick look at where things live.',
       before: async () => {
         setSidebarOpen(false)
-        navigateHome()
+        goTo('/')
         await sleep(100)
       },
     },
@@ -59,7 +62,7 @@ export default function CoachTour({ setSidebarOpen, navigateHome }: Props) {
       body: 'Dated tasks and events appear here, by day. Tap any card to open it — start with “Welcome to Meridian” to learn the ideas at your own pace.',
       before: async () => {
         setSidebarOpen(false)
-        navigateHome()
+        goTo('/')
         await sleep(200)
       },
     },
@@ -67,20 +70,19 @@ export default function CoachTour({ setSidebarOpen, navigateHome }: Props) {
       title: 'Search & create',
       body: 'Type in the search bar to find any note, event, or task — including undated ones. Press Enter to add what you typed as a new entry, or tap + to fill in its details first.',
       before: async () => {
-        navigateHome()
+        goTo('/')
         await sleep(150)
       },
     },
     {
       title: 'The menu',
-      body: 'Open the menu to switch between Agenda, Month, Week, and Day, and manage or share folders and calendars in Settings. That\'s it — explore freely.',
-      before: async () => {
-        navigateHome()
-        setSidebarOpen(true)
-        await sleep(350)
-      },
+      body: `${isMobile
+        ? 'Tap the menu button at the top left to switch between Agenda, Month, Week, and Day.'
+        : 'Open the menu to switch between Agenda, Month, Week, and Day, and manage or share folders and calendars in Settings.'
+      } The Tutorial is only a sample. Connect a folder to keep your entries as files you own.`,
+      before: () => goTo('/'),
     },
-  ], [setSidebarOpen, navigateHome])
+  ], [isMobile, setSidebarOpen, goTo])
 
   // Auto-start once, before any real vault exists (never again after
   // Skip/Done). Gated on `vaultLoading` rather than `hasRealVault` alone:
@@ -101,15 +103,27 @@ export default function CoachTour({ setSidebarOpen, navigateHome }: Props) {
   }, [])
 
   const back = useCallback(() => {
+    // Back is disabled on step 1, which would drop its focus to <body>, out of
+    // reach of Escape.
+    if (stepIndex === 1) cardRef.current?.focus()
     setStepIndex(i => Math.max(0, i - 1))
-  }, [])
+  }, [stepIndex])
 
-  const dismiss = useCallback(() => {
+  const finish = useCallback(() => {
     markTourDone()
     setActive(false)
     setSidebarOpen(false)
-    navigateHome()
-  }, [setSidebarOpen, navigateHome])
+  }, [setSidebarOpen])
+
+  const dismiss = useCallback(() => {
+    finish()
+    goTo('/')
+  }, [finish, goTo])
+
+  const connectFolder = useCallback(() => {
+    finish()
+    goTo('/settings/vault/new')
+  }, [finish, goTo])
 
   // Escape dismisses, like Skip. Bound to the card rather than the document
   // because the app behind stays interactive: an Escape aimed at something the
@@ -160,14 +174,15 @@ export default function CoachTour({ setSidebarOpen, navigateHome }: Props) {
           <span className="text-2xs font-semibold text-muted-foreground uppercase tracking-wide">
             {stepIndex + 1} / {steps.length}
           </span>
-          <button
-            type="button"
-            className="text-2xs text-muted-foreground hover:text-foreground transition-colors"
+          <Button
+            variant="ghost"
+            size="sm"
+            className="-my-1.5 -mr-2 h-7 px-2 text-2xs text-muted-foreground"
             onClick={dismiss}
             aria-label="Skip tour"
           >
             Skip
-          </button>
+          </Button>
         </div>
 
         {/* Content */}
@@ -187,14 +202,21 @@ export default function CoachTour({ setSidebarOpen, navigateHome }: Props) {
           >
             ← Back
           </Button>
-          <Button
-            variant="brand"
-            size="sm"
-            className="h-8 px-4 text-sm"
-            onClick={isLast ? dismiss : advance}
-          >
-            {isLast ? 'Done' : 'Next →'}
-          </Button>
+          <div className="flex gap-2">
+            {isLast && (
+              <Button variant="outline" size="sm" className="h-8 px-3 text-sm" onClick={connectFolder}>
+                Connect a folder
+              </Button>
+            )}
+            <Button
+              variant="brand"
+              size="sm"
+              className="h-8 px-4 text-sm"
+              onClick={isLast ? dismiss : advance}
+            >
+              {isLast ? 'Done' : 'Next →'}
+            </Button>
+          </div>
         </div>
       </div>
     </>
