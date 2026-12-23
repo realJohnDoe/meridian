@@ -66,6 +66,20 @@ describe('EntryEditor', () => {
   })
 })
 
+it('says a cleared title holds up saving, tied to the field', () => {
+  const occ = makeOcc({ id: 'occ-1', entryKey: testKey('note.md') })
+  seedStore([occ], makeRoots('note.md', { title: 'Lunch' }))
+  render(<Harness occ={occ} />)
+  const title = screen.getByPlaceholderText('Title')
+  expect(title).not.toHaveAccessibleDescription()
+
+  fireEvent.change(title, { target: { value: '' } })
+  expect(title).toHaveAccessibleDescription('Add a title to save changes')
+
+  fireEvent.change(title, { target: { value: 'Dinner' } })
+  expect(title).not.toHaveAccessibleDescription()
+})
+
 // Reproduces the reported bug: adding a brand-new, never-saved entry straight to
 // a list showed that list's chip twice. `handleAddLink` writes the link directly
 // (since Save/Back flush nothing when no autosave is pending — see

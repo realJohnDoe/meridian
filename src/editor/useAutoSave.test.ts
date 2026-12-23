@@ -9,8 +9,9 @@ import type { EntryState } from './state'
 function useTestAutoSave(editScope: EntryState['editScope'] = 'all') {
   const commit = vi.fn()
   const entryRef = useRef({ editScope, body: '' } as unknown as EntryState)
-  const hook = useAutoSave(commit, entryRef, '')
-  return { commit, ...hook }
+  const onLeave = vi.fn()
+  const hook = useAutoSave(commit, entryRef, '', onLeave)
+  return { commit, onLeave, ...hook }
 }
 
 describe('autosave durability at teardown', () => {

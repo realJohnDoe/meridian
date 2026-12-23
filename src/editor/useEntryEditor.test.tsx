@@ -11,6 +11,7 @@ import type { VaultRef } from '@/vaultRef'
 import { entriesOf } from '@/test-utils'
 import { useStore } from '@/store'
 import { setupStore, seedStore, installFakePersistence, makeOcc, makeSeries, makeRoots, testKey, TEST_VAULT } from '@/test-utils'
+import { flushActiveAutoSave } from '@/autoSaveFlushPort'
 import { setEntityPersistence } from '@/persistencePort'
 import { useEntryEditor } from './useEntryEditor'
 
@@ -910,6 +911,97 @@ describe('a seed with no date', () => {
       renderHook(() => useEntryEditor(null, 'all', undefined, seed)).result.current.entry.scheduled
     expect(scheduled({ date: null })).toBeNull()
     expect(scheduled({})).not.toBeNull()
+  })
+})
+
+describe('leaving without a title', () => {
+  const titles = () => [...useStore.getState().roots.values()].map(r => r.title)
+
+  describe('a new entry', () => {
+    const open = (body: string) => {
+      const hook = renderHook(() => useEntryEditor(null, 'all'))
+      act(() => { hook.result.current.scheduleAutoSave(body) })
+      return hook
+    }
+
+    it('is saved under the first line of its description, not the part typed before a pause', () => {
+      const { result, unmount } = open('gate code')
+      act(() => { vi.advanceTimersByTime(3000) })
+      expect(persistence.writes).toEqual([])
+      act(() => { result.current.scheduleAutoSave('gate code is 4417\nring twice') })
+      act(() => { vi.advanceTimersByTime(3000) })
+      expect(persistence.writes).toEqual([])
+
+      unmount()
+
+      expect(persistence.writes).toEqual([testKey('gate-code-is-4417')])
+      expect(useStore.getState().roots.get(testKey('gate-code-is-4417')))
+        .toMatchObject({ title: 'gate code is 4417', body: 'gate code is 4417\nring twice' })
+    })
+
+    it('is saved when the page goes away, and keeps its title up to date if the user returns', () => {
+      const { result, unmount } = open('gate code is')
+      act(() => { flushActiveAutoSave() })
+      expect(titles()).toEqual(['gate code is'])
+
+      act(() => { result.current.scheduleAutoSave('gate code is 4417') })
+      unmount()
+      expect(titles()).toEqual(['gate code is 4417'])
+    })
+
+    it('keeps a title the user gave it after returning', () => {
+      const { result, unmount } = open('gate code is')
+      act(() => { flushActiveAutoSave() })
+      act(() => { result.current.setEntry(prev => ({ ...prev, title: 'Gate' })) })
+      act(() => { result.current.scheduleAutoSave('gate code is 4417') })
+      unmount()
+      expect(titles()).toEqual(['Gate'])
+    })
+
+    it('leaves nothing behind when empty or deleted', () => {
+      renderHook(() => useEntryEditor(null, 'all')).unmount()
+      open('- ').unmount()
+
+      const deleted = open('gate code is 4417')
+      act(() => { deleted.result.current.handleDelete() })
+      deleted.unmount()
+
+      expect(persistence.writes).toEqual([])
+    })
+  })
+
+  describe('an existing entry', () => {
+    const open = () => {
+      const occ = makeOcc({ id: 'occ-1', entryKey: testKey('note.md'), metadata: { vaultId: TEST_VAULT, fileSlug: 'note.md', title: 'Lunch with Sam' } })
+      seedStore([occ], makeRoots('note.md', { title: 'Lunch with Sam' }))
+      const hook = renderHook(() => useEntryEditor(occ))
+      act(() => { hook.result.current.setEntry(prev => ({ ...prev, title: '' })) })
+      return hook
+    }
+
+    it('keeps its old title, says so, and writes nothing if nothing else changed', () => {
+      const { result, unmount } = open()
+      expect(result.current.titleMissing).toBe(true)
+      unmount()
+      expect(titles()).toEqual(['Lunch with Sam'])
+      expect(persistence.writes).toEqual([])
+      expect(toast.getToasts().map(t => 'title' in t && t.title)).toContain('An entry needs a title, so “Lunch with Sam” was kept')
+    })
+
+    it('still saves the other changes made meanwhile', () => {
+      const { result, unmount } = open()
+      act(() => { result.current.scheduleAutoSave('at noon') })
+      unmount()
+      expect(useStore.getState().roots.get(testKey('note.md'))).toMatchObject({ title: 'Lunch with Sam', body: 'at noon' })
+    })
+
+    it('is not brought back when it is gone from the store', () => {
+      const { result, unmount } = open()
+      act(() => { result.current.scheduleAutoSave('at noon') })
+      act(() => { useStore.setState({ entries: new Map() }) })
+      unmount()
+      expect(persistence.writes).toEqual([])
+    })
   })
 })
 
