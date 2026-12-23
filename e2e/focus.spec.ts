@@ -21,8 +21,14 @@ const focusedCard = (page: Page) => page.evaluate(() => {
 
 /** Opens the focused card with Enter, leaves with Enter on Back, and expects to be back on that card, in place. */
 async function openAndLeave(page: Page, name: string) {
-  const before = await focusedCard(page)
-  expect(before.name).toBe(name)
+  // Focusing may scroll the list to its top, where "Load earlier" then appears and pushes the cards down.
+  let before: Awaited<ReturnType<typeof focusedCard>> | undefined
+  await expect.poll(async () => {
+    const last = before
+    before = await focusedCard(page)
+    return last?.top === before.top
+  }, { intervals: [100] }).toBe(true)
+  expect(before?.name).toBe(name)
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name, level: 1 })).toBeFocused()
   await page.keyboard.press('Tab')
