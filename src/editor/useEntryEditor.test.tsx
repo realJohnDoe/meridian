@@ -921,6 +921,7 @@ describe('saved', () => {
     setEntityPersistence({
       writeEntity: () => new Promise(resolve => { settle.push(resolve) }),
       deleteEntity: () => {},
+      readFile: () => Promise.resolve(null),
       moveEntity: () => {},
     })
   })

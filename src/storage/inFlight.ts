@@ -49,3 +49,8 @@ export function getInFlightPaths(vaultId: string): ReadonlySet<string> {
   }
   return paths
 }
+
+/** True while a cache write or delete for `key` is outstanding. */
+export function isInFlight(key: EntryKey): boolean {
+  return _inFlight.has(key)
+}

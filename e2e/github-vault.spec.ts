@@ -129,3 +129,16 @@ test('join: a repo the account cannot reach is explained', async ({ page }) => {
   await page.getByRole('button', { name: 'Sign in with GitHub' }).click()
   await expect(page.getByRole('heading', { name: "Can't open octo/other.notes yet" })).toBeVisible()
 })
+
+test('file view: shows the stored text and links to the file once it has synced', async ({ page, repo }) => {
+  // Unusual frontmatter order, which a re-serialisation would normalise.
+  const text = '---\ntitle: Odd order\nid: 7\n---\n\nUntouched.\n'
+  repo.write('lists/odd order.md', text)
+  await connectGitHubVault(page)
+  await page.goto('/notes')
+  await card(page, 'Odd order').click()
+  await page.getByRole('button', { name: 'Show file lists/odd order.md' }).click()
+  await expect(page.getByLabel('File contents')).toHaveValue(text)
+  await expect(page.getByRole('link', { name: 'Open on GitHub' }))
+    .toHaveAttribute('href', 'https://github.com/octo/notes/blob/main/lists/odd%20order.md')
+})
