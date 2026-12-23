@@ -12,7 +12,8 @@ import {
   type Command,
   keymap,
 } from '@codemirror/view'
-import { RangeSetBuilder, EditorSelection, Prec } from '@codemirror/state'
+import { RangeSetBuilder, EditorSelection, Prec, type EditorState } from '@codemirror/state'
+import { indentMore, indentLess } from '@codemirror/commands'
 import { focusedCursorLines } from './viewUtils'
 import { buildTaskLineMap } from './taskLines'
 import { isSafeUrl } from '../urlSafety'
@@ -117,6 +118,24 @@ function enclosingHeadingLevel(parent: { name: string } | null): 1 | 2 | 3 | und
 // becomes the href instead of the label — pasting/typing a bare link and
 // hitting Mod-k shouldn't produce `[https://x](https://x)`. Either way the
 // caret lands in whichever slot is still empty, ready to type into.
+
+// ── Tab ───────────────────────────────────────────────────────────
+
+const INDENT_NODES = new Set(['ListItem', 'FencedCode', 'CodeBlock'])
+
+function inIndentable(state: EditorState): boolean {
+  const tree = syntaxTree(state)
+  return state.selection.ranges.some(r => {
+    for (let n: ReturnType<typeof tree.resolveInner> | null = tree.resolveInner(r.head, -1); n; n = n.parent) {
+      if (INDENT_NODES.has(n.name)) return true
+    }
+    return false
+  })
+}
+
+/** Tab / Shift+Tab indent only in a list item or code block; elsewhere they return false so focus moves on. */
+export const tabIndent: Command = view => inIndentable(view.state) && indentMore(view)
+export const shiftTabOutdent: Command = view => inIndentable(view.state) && indentLess(view)
 
 export const insertMarkdownLink: Command = view => {
   const { state } = view
