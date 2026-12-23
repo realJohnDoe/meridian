@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import ListedOnRow from './ListedOnRow'
 import { setupStore, makeRoots, testKey, TEST_VAULT } from '@/test-utils'
 import type { Roots } from '@/types'
@@ -16,6 +16,15 @@ setupStore()
 Element.prototype.getBoundingClientRect = () =>
   ({ x: 0, y: 100, top: 100, left: 0, right: 200, bottom: 130, width: 200, height: 30, toJSON: () => ({}) })
 
+// jsdom has no scrollIntoView, which cmdk calls on the item it highlights.
+Element.prototype.scrollIntoView = () => {}
+
+// Enter acts on the highlighted item, which cmdk picks a tick after typing.
+async function pressEnter(input: HTMLElement) {
+  await waitFor(() => expect(document.querySelector('[cmdk-item][aria-selected="true"]')).not.toBeNull())
+  fireEvent.keyDown(input, { key: 'Enter' })
+}
+
 function renderRow(roots: Roots, onCreate?: (title: string) => void) {
   const onAdd = vi.fn()
   render(
@@ -29,8 +38,12 @@ function renderRow(roots: Roots, onCreate?: (title: string) => void) {
     />,
   )
   fireEvent.click(screen.getByRole('button', { name: /add to list/i }))
-  const input = screen.getByPlaceholderText('Search files…')
-  return { onAdd, type: (q: string) => fireEvent.change(input, { target: { value: q } }) }
+  const input = screen.getByPlaceholderText(onCreate ? 'Find or create a list…' : 'Find a list…')
+  return {
+    onAdd,
+    type: (q: string) => fireEvent.change(input, { target: { value: q } }),
+    enter: () => pressEnter(input),
+  }
 }
 
 describe('ListedOnRow picker', () => {
@@ -66,7 +79,7 @@ describe('ListedOnRow picker', () => {
       />,
     )
     fireEvent.click(screen.getByRole('button', { name: /add to list/i }))
-    fireEvent.change(screen.getByPlaceholderText('Search files…'), { target: { value: 'Groceries' } })
+    fireEvent.change(screen.getByPlaceholderText('Find or create a list…'), { target: { value: 'Groceries' } })
 
     // The list is filtered out of the candidates because this entry is already
     // on it — that must not read as "no such list, offer to make one".
@@ -79,5 +92,20 @@ describe('ListedOnRow picker', () => {
     type('Shopping')
 
     expect(screen.getByText('No files found')).toBeInTheDocument()
+  })
+
+  it.each([
+    { query: 'Zzshopping', title: 'Groceries',     creates: true },
+    { query: 'Run',        title: 'Grocery unit',  creates: true },
+    { query: 'Groc',       title: 'Buy groceries', creates: false },
+  ])('Enter on "$query" beside "$title" acts exactly once', async ({ query, title, creates }) => {
+    const onCreate = vi.fn()
+    const { onAdd, type, enter } = renderRow(makeRoots('list', { title }), onCreate)
+
+    type(query)
+    await enter()
+
+    expect(onCreate.mock.calls).toEqual(creates ? [[query]] : [])
+    expect(onAdd.mock.calls).toEqual(creates ? [] : [[testKey('list')]])
   })
 })

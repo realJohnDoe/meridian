@@ -97,7 +97,7 @@ describe('EntryEditor — listed on', () => {
     render(<NewEntryHarness />)
 
     fireEvent.click(screen.getByRole('button', { name: /add to list/i }))
-    fireEvent.change(screen.getByPlaceholderText('Search files…'), { target: { value: 'Groceries' } })
+    fireEvent.change(screen.getByPlaceholderText('Find or create a list…'), { target: { value: 'Groceries' } })
     fireEvent.click(screen.getByText('Groceries').closest('[cmdk-item]')!)
 
     expect(useStore.getState().roots.get(testKey('groceries'))?.items).toEqual(['[[buy-milk]]'])
