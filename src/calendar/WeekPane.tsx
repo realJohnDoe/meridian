@@ -474,7 +474,6 @@ export default function WeekPane(props: Props) {
                 type="button"
                 onClick={() => onDayClick(d)}
                 className="flex-1 min-w-0 flex flex-col items-center gap-0.5 py-1.5 hover:bg-muted-subtle active:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-                aria-label={fmtShort(d)}
               >
                 <span className="text-2xs font-semibold tracking-[.06em] uppercase text-muted-foreground">
                   {d.toLocaleDateString(undefined, { weekday: 'short' })}

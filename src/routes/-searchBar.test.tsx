@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, act } from '@testing-library/react'
+import { cleanup, render, screen, fireEvent, act } from '@testing-library/react'
 import type * as ReactRouter from '@tanstack/react-router'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { setMediaQuery, setupStore, seedStore, makeOcc, makeRoots, testKey, installFakePersistence, TEST_VAULT } from '@/test-utils'
@@ -101,6 +101,15 @@ describe('SearchBar — closed state', () => {
     expect(screen.queryByTestId('search-overlay')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'New entry' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeInTheDocument()
+  })
+
+  it('says whether its results list is open', () => {
+    renderSearchBar()
+    expect(screen.getByRole('combobox')).toHaveAttribute('aria-expanded', 'false')
+    cleanup()
+    searchMock.mockReturnValue({ sq: 'groceries' })
+    renderSearchBar()
+    expect(screen.getByRole('combobox')).toHaveAttribute('aria-expanded', 'true')
   })
 
   it('opens the overlay via a replace-free navigation when the field is clicked', () => {

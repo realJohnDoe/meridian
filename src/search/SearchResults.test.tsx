@@ -86,7 +86,7 @@ describe('SearchResults', () => {
     const { type, onOpen } = renderResults()
 
     type('stand')
-    fireEvent.click(screen.getByRole('button', { name: 'Standup' }))
+    fireEvent.click(screen.getByRole('option', { name: 'Standup' }))
 
     expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ entryKey: testKey('note.md') }))
   })

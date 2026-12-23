@@ -34,9 +34,9 @@ function EntryLayout() {
           flex item, filling whatever width the docked sidebar (`lg`+) doesn't
           claim — see the sidebar's own "sidebar-gap" placeholder in
           components/ui/sidebar.tsx. */}
-      <div data-flow-screen className="mx-auto w-full min-w-0 flex-1 bg-background">
+      <main data-flow-screen className="mx-auto w-full min-w-0 flex-1 bg-background">
         <Profiler id="entry-page" onRender={recordRender}><Outlet /></Profiler>
-      </div>
+      </main>
     </SidebarProvider>
   )
 }

@@ -123,7 +123,7 @@ describe('_app — per-view topbar label and paging', () => {
     matches = { '/_app/unscheduled': { params: {} } }
     render(<AppLayout />)
 
-    expect(screen.getByText('Unscheduled Tasks')).toBeInTheDocument()
+    expect(screen.getByText('Unscheduled Tasks', { ignore: 'h1' })).toBeInTheDocument()
     expect(screen.queryByLabelText(/^Previous /)).not.toBeInTheDocument()
     expect(screen.queryByLabelText(/^Next /)).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Today')).not.toBeInTheDocument()
@@ -133,7 +133,7 @@ describe('_app — per-view topbar label and paging', () => {
     matches = { '/_app/notes': { params: {} } }
     render(<AppLayout />)
 
-    expect(screen.getByText('Notes')).toBeInTheDocument()
+    expect(screen.getByText('Notes', { ignore: 'h1' })).toBeInTheDocument()
     expect(screen.queryByLabelText(/^Previous /)).not.toBeInTheDocument()
     expect(screen.queryByLabelText(/^Next /)).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Today')).not.toBeInTheDocument()

@@ -56,6 +56,8 @@ interface OccurrenceCardProps {
    * elsewhere that date is just a representative's. Defaults to false.
    */
   showSpanDay?: boolean
+  /** Makes the card's button an option of the listbox it sits in (search results). */
+  option?: { id: string; selected: boolean }
   /** Rendered at the card's right edge, e.g. search's hint that Enter opens this one. */
   trailing?: ReactNode
 }
@@ -192,6 +194,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
       <SurfaceButton
         className="absolute inset-0 z-0 rounded-lg"
         aria-label={title}
+        {...(props.option && { role: 'option', id: props.option.id, 'aria-selected': props.option.selected })}
         onClick={onOpen}
         aria-describedby={describeParticipants ? participantsId : undefined}
       />

@@ -71,7 +71,7 @@ export default function SearchResults(props: Props) {
   const highlighted = rows[highlightedIndex]
 
   return (
-    <div className="lg:max-w-3xl lg:mx-auto" role="listbox" aria-label="Search results">
+    <div className="lg:max-w-3xl lg:mx-auto" id="search-results" role="listbox" aria-label="Search results">
       {query && (
         <div className="px-3.5 pt-2">
           <button

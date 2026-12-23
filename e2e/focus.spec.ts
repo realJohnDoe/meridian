@@ -109,7 +109,7 @@ test('a card that is gone leaves focus on the view', async ({ page }) => {
   await card(page, 'Delete').click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete', exact: true }).click()
   await expect(card(page, 'Two')).toHaveCount(0)
-  await expect(page.getByRole('region', { name: 'Notes' })).toBeFocused()
+  await expect(page.getByRole('main', { name: 'Notes' })).toBeFocused()
 })
 
 test('touch: opening an entry focuses no text field', async ({ browser }) => {

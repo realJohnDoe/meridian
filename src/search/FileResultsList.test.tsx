@@ -180,7 +180,7 @@ describe('FileResultsList', () => {
     const { type, onOpen } = renderList()
 
     type('stand')
-    fireEvent.click(screen.getByRole('button', { name: 'Standup' }))
+    fireEvent.click(screen.getByRole('option', { name: 'Standup' }))
 
     expect(onOpen).toHaveBeenCalledTimes(1)
     expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ entryKey: testKey('note.md') }))
@@ -245,6 +245,8 @@ describe('FileResultsList', () => {
 
     type('stand')
 
-    expect(document.getElementById(`search-option-${testKey('note.md')}`)?.className).toMatch(/ring-2/)
+    const option = screen.getByRole('option', { name: 'Standup', selected: true })
+    expect(option).toHaveAttribute('id', `search-option-${testKey('note.md')}`)
+    expect(option.closest('.ring-2')).not.toBeNull()
   })
 })

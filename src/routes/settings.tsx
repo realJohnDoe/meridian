@@ -117,12 +117,13 @@ function SettingsLayout() {
         {/* `data-flow-screen` marks this as a document-flow route's content root
             — what scripts/layout-smoke.mjs waits on and anchors its growth probe
             to, the same as the entry routes. */}
-        <div
+        <main
           data-flow-screen
           className="mx-auto flex w-full max-w-2xl flex-col px-4 pt-5 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-6"
         >
+          <h1 className="sr-only">{title}</h1>
           <Profiler id="settings-page" onRender={recordRender}><Outlet /></Profiler>
-        </div>
+        </main>
       </div>
     </SidebarProvider>
   )

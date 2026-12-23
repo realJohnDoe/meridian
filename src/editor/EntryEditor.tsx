@@ -335,6 +335,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
             {showScopeRow && (
               <Select value={editScope} onValueChange={v => changeScope(v as EditScope)}>
                 <SelectTrigger
+                  aria-label="What to edit"
                   className={cn(
                     'w-fit gap-1 !h-11 -mt-3.5 -mb-0.5 px-0 text-xs font-medium text-muted-foreground',
                     'border-0 shadow-none bg-transparent rounded-none',

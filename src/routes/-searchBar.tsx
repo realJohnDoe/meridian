@@ -188,6 +188,7 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
 
   return (
     <div
+      role="search"
       className={cn(
         'z-30 pointer-events-none',
         dockTop
@@ -243,6 +244,8 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
             className="flex-1 min-w-0 placeholder:text-card-foreground"
             placeholder="Search or create…"
             role="combobox"
+            aria-expanded={searchOpen && !!filterQuery.trim()}
+            aria-controls="search-results"
             aria-activedescendant={activeDescendantId}
             value={filterQuery}
             onClick={openSearch}
@@ -257,7 +260,7 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
           <Button
             variant="brand"
             size="icon"
-            className="w-9 h-9 rounded-full shrink-0 hover:scale-[1.08] active:scale-[.93] [&_svg]:size-4"
+            className="relative before:absolute before:-inset-1 before:content-[''] w-9 h-9 rounded-full shrink-0 hover:scale-[1.08] active:scale-[.93] [&_svg]:size-4"
             aria-label="New entry"
             onClick={() => openForm(filterQuery, searchOpen)}
           ><Plus size={16} /></Button>
