@@ -150,7 +150,7 @@ export default defineConfig({
         // a sizeable untested module through. Floored a few points under.
         statements: 78,
         branches: 71,
-        functions: 73,
+        functions: 80,
         lines: 80,
         // Re-measured 2026-09-12 (#1039): measured 98.33/95.95/100/100.
         'src/model/collapse.ts': { statements: 93, branches: 91, functions: 95, lines: 95 },
