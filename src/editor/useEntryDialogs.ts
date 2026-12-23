@@ -70,7 +70,7 @@ export function useEntryDialogs(entry: EntryState, updateEntry: (next: EntryStat
   }
 
   const handleDateRemove = () => {
-    updateEntry({ ...entry, scheduled: null, duration: '' })
+    updateEntry({ ...entry, scheduled: null })
     setActiveDialog(null)
   }
 

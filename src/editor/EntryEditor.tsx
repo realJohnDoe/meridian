@@ -206,6 +206,8 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
   const isNote = itemType === 'note'
 
   const showDateChip = !isNote
+  // A duration means something without a date too, so one that's set stays editable on a note.
+  const showDurationChip = showDateChip || !!duration
   const showRepeat = !isNote && (hasDate || tracked) && (!isSingleScope || !isRecurring)
   const bodyKey = item ? `${item.entryKey || 'item'}-${item.date || ''}-${editScope}` : 'new'
 
@@ -380,7 +382,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
               ))}
             </ToggleGroup>
 
-            {(showDateChip || tracked || showRepeat) && (
+            {(showDurationChip || tracked || showRepeat) && (
               <div className="flex gap-1.5 flex-wrap mb-4">
                 {showDateChip && (
                   <PropChip icon={Calendar} label="Date" pressed={!!scheduled} onClick={() => handleOpenDlg('dlgSched')}
@@ -390,7 +392,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
                   <PropChip icon={Clock} label="Time" pressed={hasTime} onClick={() => handleOpenDlg('dlgTime')}
                     value={hasTime ? (fmtT(scheduled.time, hour12) ?? undefined) : undefined} />
                 )}
-                {showDateChip && (
+                {showDurationChip && (
                   <PropChip icon={Timer} label="Duration" pressed={!!duration} onClick={() => handleOpenDlg('dlgDur')}
                     value={duration ? (scheduled ? formatDurationChip(duration, scheduled, hour12) : fmtDuration(duration)) : undefined} />
                 )}

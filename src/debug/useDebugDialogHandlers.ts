@@ -21,7 +21,7 @@ export function useDebugDialogHandlers(
     seriesSheetConfig: null,
     onClose:       () => setActiveDialog(null),
     onDateConfirm: date => { setEntry(e => e ? { ...e, scheduled: { date, time: e.scheduled?.time || '' } } : e); setActiveDialog(null) },
-    onDateRemove:  ()   => { setEntry(e => e ? { ...e, scheduled: null, duration: '' } : e); setActiveDialog(null) },
+    onDateRemove:  ()   => { setEntry(e => e ? { ...e, scheduled: null } : e); setActiveDialog(null) },
     onPriority:    p    => { setEntry(e => e ? { ...e, priority: p } : e); setActiveDialog(null) },
     onTimeConfirm: time => { setEntry(e => e?.scheduled ? { ...e, scheduled: { ...e.scheduled, time } } : e) },
     onTimeRemove:  ()   => { setEntry(e => e?.scheduled ? { ...e, scheduled: { ...e.scheduled, time: '' } } : e) },
