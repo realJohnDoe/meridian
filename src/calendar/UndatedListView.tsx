@@ -56,6 +56,7 @@ export default function UndatedListView({ kind, Icon, emptyTitle, emptyHint, onO
 
   return (
     <OccurrenceList
+      kind={kind}
       occs={occs}
       onOpen={onOpen}
       onToggleDone={handleToggleDone}

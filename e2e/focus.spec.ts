@@ -1,0 +1,140 @@
+import { test, expect, type Page } from '@playwright/test'
+import { addLocalVault } from './localVault'
+
+/**
+ * Where keyboard focus lands on opening and leaving an entry, and what the page
+ * is called on each screen. The focus half needs a real browser: which cards
+ * exist depends on the virtualized lists' layout.
+ */
+
+const card = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+
+/** Which card has focus, and where it is on screen. */
+const focusedCard = (page: Page) => page.evaluate(() => {
+  const el = document.activeElement!
+  return {
+    name: el.getAttribute('aria-label') ?? el.textContent,
+    id: el.closest('[data-occ-key]')?.getAttribute('data-occ-key'),
+    top: Math.round(el.getBoundingClientRect().top),
+  }
+})
+
+/** Opens the focused card with Enter, leaves with Enter on Back, and expects to be back on that card, in place. */
+async function openAndLeave(page: Page, name: string) {
+  // Focusing may scroll the list to its top, where "Load earlier" then appears and pushes the cards down.
+  let before: Awaited<ReturnType<typeof focusedCard>> | undefined
+  await expect.poll(async () => {
+    const last = before
+    before = await focusedCard(page)
+    return last?.top === before.top
+  }, { intervals: [100] }).toBe(true)
+  expect(before?.name).toBe(name)
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name, level: 1 })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(card(page, 'Back')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect.poll(() => focusedCard(page)).toEqual(before)
+}
+
+const isoDay = (offset: number) => {
+  const d = new Date()
+  d.setDate(d.getDate() + offset)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+  test.describe(`${viewport.width}px`, () => {
+    test.use({ viewport })
+
+    test('agenda: focus returns to the same one of a repeating entry\'s cards', async ({ page }) => {
+      await addLocalVault(page, {
+        'standup.md': `---\ntitle: Standup\ndate: ${isoDay(0)}\nrepeat:\n  type: schedule\n  freq: daily\n---\n`,
+      })
+      await page.goto('/')
+      await card(page, 'Standup').nth(3).focus()
+      await openAndLeave(page, 'Standup')
+    })
+
+    test('agenda: an overdue task\'s two cards are told apart', async ({ page }) => {
+      await addLocalVault(page, { 'late.md': `---\ntitle: Late\ndate: ${isoDay(-1)}\ndone: false\n---\n` })
+      await page.goto('/')
+      await expect(card(page, 'Late')).toHaveCount(2)
+      for (const i of [0, 1]) {
+        await card(page, 'Late').nth(i).focus()
+        await openAndLeave(page, 'Late')
+      }
+    })
+
+    test('Notes: focus returns to a card far down the list', async ({ page }) => {
+      await addLocalVault(page, Object.fromEntries(Array.from({ length: 60 }, (_, i) => {
+        const n = String(i).padStart(2, '0')
+        return [`note-${n}.md`, `---\ntitle: Note ${n}\n---\n`]
+      })))
+      await page.goto('/notes')
+      await card(page, 'Note 00').focus()
+      while ((await focusedCard(page)).name !== 'Note 40') await page.keyboard.press('Tab')
+      await openAndLeave(page, 'Note 40')
+    })
+  })
+}
+
+test('Day: focus returns to the block', async ({ page }) => {
+  await addLocalVault(page, { 'lunch.md': `---\ntitle: Lunch\ndate: ${isoDay(0)}\ntime: "09:00"\nduration: 1h\n---\n` })
+  await page.goto(`/day/${isoDay(0)}`)
+  const block = page.getByRole('button', { name: /^Lunch,/ })
+  await block.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Lunch' })).toBeFocused()
+  await page.goBack()
+  await expect(block).toBeFocused()
+})
+
+test('search: focus returns to the entry\'s card in the view behind it', async ({ page }) => {
+  await addLocalVault(page, { 'one.md': '---\ntitle: One\n---\n', 'two.md': '---\ntitle: Two\n---\n' })
+  await page.goto('/notes')
+  await expect(card(page, 'Two')).toBeVisible()
+  await page.keyboard.press('Control+k')
+  await page.keyboard.type('Two')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Two' })).toBeFocused()
+  await page.goBack()
+  await expect(card(page, 'Two')).toBeFocused()
+})
+
+test('a card that is gone leaves focus on the view', async ({ page }) => {
+  await addLocalVault(page, { 'one.md': '---\ntitle: One\n---\n', 'two.md': '---\ntitle: Two\n---\n' })
+  await page.goto('/notes')
+  await card(page, 'Two').click()
+  await card(page, 'Delete').click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete', exact: true }).click()
+  await expect(card(page, 'Two')).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Notes' })).toBeFocused()
+})
+
+test('touch: opening an entry focuses no text field', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  const page = await context.newPage()
+  await addLocalVault(page, { 'one.md': '---\ntitle: One\n---\n\nText.\n' })
+  await page.goto('/notes')
+  await card(page, 'One').tap()
+  await expect(page.locator('.cm-content')).toHaveText('Text.')
+  await expect(page.getByRole('heading', { name: 'One' })).toBeFocused()
+  await context.close()
+})
+
+test('the page title names the screen and follows an entry\'s title', async ({ page }) => {
+  await addLocalVault(page, { 'one.md': '---\ntitle: One\n---\n' })
+  for (const [path, name] of [
+    ['/', 'Agenda'], ['/calendar/2026-09-01', 'Month'], ['/notes', 'Notes'],
+    ['/settings', 'Settings'], ['/settings/appearance', 'Appearance'], ['/entry/new', 'New entry'],
+  ] as const) {
+    await page.goto(path)
+    await expect(page).toHaveTitle(`${name} · Meridian`)
+  }
+  await page.goto('/notes')
+  await card(page, 'One').click()
+  await expect(page).toHaveTitle('One · Meridian')
+  await page.getByPlaceholder('Title').fill('Renamed')
+  await expect(page).toHaveTitle('Renamed · Meridian')
+})

@@ -20,5 +20,5 @@ export function useListChrome(): ViewChrome | null {
   const list = unscheduledMatch ? UNSCHEDULED : notesMatch ? NOTES : null
   if (list === null) return null
 
-  return { kind: 'list', ...list, paging: null, onToday: null, quickNav: null }
+  return { kind: 'list', name: list.label, ...list, paging: null, onToday: null, quickNav: null }
 }

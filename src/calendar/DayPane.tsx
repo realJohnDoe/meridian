@@ -49,6 +49,7 @@ function renderAllDayItem(
       hue={painter.hue(o)}
       dimmed={isDimmed(o)}
       title={multidayDisplayTitle(o, dvMidnight) ?? o.metadata.title}
+      occId={o.id}
       onClick={() => onOpen(o)}
       continuesLeft={!!startD && startD < dvMidnight}
       continuesRight={!!endD && endD > dvMidnight}

@@ -34,6 +34,7 @@ export function useMonthChrome(): ViewChrome | null {
 
   return {
     kind: 'month',
+    name: 'Month',
     label: fmtTopBarMonth(monthDisplayDate, today),
     paging: {
       unit: 'month',

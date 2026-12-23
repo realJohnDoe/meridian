@@ -96,6 +96,7 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
     createFileRoute: () => (opts: Record<string, unknown>) => opts,
     Outlet: () => <div data-testid="outlet" />,
     useNavigate: () => () => {},
+    useRouter: () => ({ state: {} }),
     useMatch: () => undefined,
   }
 })

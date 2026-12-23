@@ -31,6 +31,7 @@ export function useDayChrome(): ViewChrome | null {
 
   return {
     kind: 'day',
+    name: 'Day',
     label: fmtTopBarMonth(dvDisplayDate, today),
     paging: {
       unit: 'day',

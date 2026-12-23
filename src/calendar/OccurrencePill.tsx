@@ -18,6 +18,8 @@ interface OccurrencePillProps {
    *  content) and strikes the title through, without changing `hue`. */
   dimmed?: boolean
   title: string
+  /** The occurrence's id, on an interactive pill — how leaving its entry finds this pill again. */
+  occId?: string
   /** Present -> an interactive SurfaceButton. Absent -> a plain, non-interactive
    * div — for month view's chips/bars, which sit under a pointer-events-none
    * overlay and rely on the day cell itself as the click target. */
@@ -56,7 +58,7 @@ interface OccurrencePillProps {
  * width so `truncate` still applies once the title itself is the long side.
  */
 export function OccurrencePill({
-  entryKey, hue, dimmed, title, onClick, continuesLeft, continuesRight,
+  entryKey, hue, dimmed, title, occId, onClick, continuesLeft, continuesRight,
   chevronHiddenOnMobile, style, className,
 }: OccurrencePillProps) {
   const chevronCls = chevronHiddenOnMobile ? 'hidden sm:block' : undefined
@@ -83,7 +85,7 @@ export function OccurrencePill({
 
   if (onClick) {
     return (
-      <SurfaceButton className={cls} style={style} onClick={onClick} aria-label={title}>
+      <SurfaceButton className={cls} style={style} onClick={onClick} aria-label={title} data-occ-key={occId}>
         {content}
       </SurfaceButton>
     )

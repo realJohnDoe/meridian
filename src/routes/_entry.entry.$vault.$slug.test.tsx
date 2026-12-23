@@ -52,7 +52,7 @@ vi.mock('@/editor', () => ({
   useEntryEditor: (occ: Occurrence) => {
     useEffect(() => { editorGot.mounts++ }, [])
     editorGot.occ = occ
-    return { handleDelete, handleClose, occ }
+    return { handleDelete, handleClose, occ, entry: { title: occ.metadata.title } }
   },
   EntryEditor:   ({ hooks }: { hooks: { occ: { date: string; metadata: { title: string } } } }) => <div data-testid="editor" data-date={hooks.occ.date}>{hooks.occ.metadata.title}</div>,
   EntryViewOnly: ({ occ }: { occ: { metadata: { title: string } } }) => <div data-testid="view-only">{occ.metadata.title}</div>,

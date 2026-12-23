@@ -9,6 +9,7 @@ import AppSidebar from './-appSidebar'
 import { TopbarShell } from './-topbarShell'
 import { TopbarLabel } from './-topbarLabel'
 import { settingsTopbar } from './-settingsTopbar'
+import { usePageTitle } from './-usePageTitle'
 
 export const Route = createFileRoute('/settings')({
   component: SettingsLayout,
@@ -48,6 +49,8 @@ function SettingsLayout() {
 
   const topbar = settingsTopbar(pathname, id => vaults.find(v => v.id === id)?.name)
   const upTo   = topbar?.backTo ?? null
+  const title  = topbar?.title ?? 'Settings'
+  usePageTitle(title)
 
   // Whether the current sub-screen was reached by navigating forward from the
   // settings list *within this mount* of the layout (list -> detail, pushing
@@ -101,8 +104,8 @@ function SettingsLayout() {
                   <ArrowLeft size={18} />
                 </IconButton>
                 <TopbarLabel
-                  long={topbar?.title ?? 'Settings'}
-                  short={topbar?.title ?? 'Settings'}
+                  long={title}
+                  short={title}
                   className="flex-1 text-base text-foreground"
                 />
               </div>

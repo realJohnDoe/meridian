@@ -43,6 +43,7 @@ export function useAgendaChrome(): ViewChrome {
 
   return {
     kind: 'agenda',
+    name: 'Agenda',
     label: fmtTopBarMonth(labelDate, today),
     // Scrolling the list is how the agenda pages.
     paging: null,

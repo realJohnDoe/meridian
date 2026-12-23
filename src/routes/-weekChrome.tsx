@@ -38,6 +38,7 @@ export function useWeekChrome(): ViewChrome | null {
 
   return {
     kind: 'week',
+    name: 'Week',
     label: fmtTopBarMonth(weekDisplayStart, today),
     paging: {
       unit: dayCount === 7 ? 'week' : `${dayCount} days`,

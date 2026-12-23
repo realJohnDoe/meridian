@@ -54,6 +54,7 @@ afterEach(() => {
 
 function baseProps(occs: Occurrence[]) {
   return {
+    kind: 'task' as const,
     occs,
     onOpen: vi.fn(),
     onToggleDone: vi.fn(),

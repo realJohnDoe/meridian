@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { ChevronDown } from 'lucide-react'
 import type { Occurrence, EditScope } from '@/types'
@@ -6,6 +6,7 @@ import { cn } from '@/lib/cn'
 import { VirtualRows } from '@/components/primitives/virtual-rows'
 import AgendaRow from './AgendaRow'
 import { useVirtualFlip, FLIP_KEY_ATTR } from './useVirtualFlip'
+import { calendarView } from './viewState'
 
 /**
  * One virtualizable row of an undated list — an occurrence, or the single
@@ -39,6 +40,8 @@ const ROW_H = 50
 const DONE_HEADER_H = 28
 
 interface Props {
+  /** Which list this is — its scroll position is restored on the next mount. */
+  kind:          'task' | 'note'
   // Pre-sorted occurrences. Done items are split out into a collapsible section;
   // if there are none (e.g. notes), the section is omitted entirely.
   occs:          Occurrence[]
@@ -71,7 +74,7 @@ interface Props {
  * virtualizer silently never subscribes (see FileResultsList, which only gets
  * away with it because the search overlay always mounts empty).
  */
-export default function OccurrenceList({ occs, onOpen, onToggleDone, onSwipeDelete }: Props) {
+export default function OccurrenceList({ kind, occs, onOpen, onToggleDone, onSwipeDelete }: Props) {
   'use no memo' // TanStack Virtual's useVirtualizer() reads mutable internal
   // state (scroll offset, measured sizes) through imperative methods rather
   // than props/state the compiler can track — react-hooks/incompatible-library.
@@ -80,7 +83,8 @@ export default function OccurrenceList({ occs, onOpen, onToggleDone, onSwipeDele
   // eslint warning here is expected and permanent, see eslint.config.js.
   // It does mean `rows` below needs a real useMemo — see there.
   const scRef = useRef<HTMLDivElement>(null)
-  const [doneOpen, setDoneOpen] = useState(false)
+  const [saved] = useState(() => calendarView.getState().undatedLists[kind])
+  const [doneOpen, setDoneOpen] = useState(saved?.doneOpen ?? false)
 
   // Explicit useMemo, not compiler-inferred: this component is opted out
   // above, and useVirtualFlip keys its glide on `rows` identity — rebuilding
@@ -106,7 +110,18 @@ export default function OccurrenceList({ occs, onOpen, onToggleDone, onSwipeDele
     estimateSize: i => rows[i]!.kind === 'done-header' ? DONE_HEADER_H : ROW_H,
     getItemKey: i => rows[i]!.key,
     overscan: 8,
+    initialOffset: saved?.offset,
+    initialMeasurementsCache: saved?.measurements,
   })
+
+  useLayoutEffect(() => () => {
+    calendarView.setState(s => ({
+      undatedLists: {
+        ...s.undatedLists,
+        [kind]: { offset: virtualizer.scrollOffset ?? 0, measurements: virtualizer.takeSnapshot(), doneOpen },
+      },
+    }))
+  }, [kind, virtualizer, doneOpen])
 
   const virtualItems = virtualizer.getVirtualItems()
 
