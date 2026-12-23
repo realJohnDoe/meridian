@@ -199,7 +199,7 @@ These rules are enforced by the import-boundary lint rules (`pnpm run lint`):
 
 When the issue gives a measurement or repro recipe, re-run it (headless
 Chromium works in cloud sessions) and put before → after in the PR's
-"Acceptance check" section. If it truly can't run, say why there.
+"Acceptance check" section. For a check that can't run, follow `conventions`, **Acceptance check**.
 
 ## Agent skills
 

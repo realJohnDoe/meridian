@@ -1,7 +1,6 @@
 Fixes #
 
 ## Acceptance check
-<!-- The finding's repro / measurement recipe, re-run: before → after numbers. If it couldn't run, say why. -->
+<!-- The finding's repro / measurement recipe, re-run: before → after numbers. A check you can't run: see `conventions`, **Acceptance check**. -->
 
-## Build & lint
-<!-- `pnpm run build` and `pnpm run lint`: pass / fail. -->
+Gates: `pnpm run check` passed
