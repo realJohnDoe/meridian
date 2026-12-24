@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from 'react'
-import { Repeat2 } from 'lucide-react'
+import { List, Repeat2 } from 'lucide-react'
 import { isTracked } from '@/types'
 import type { Occurrence } from '@/types'
 import KindIcon from './KindIcon'
@@ -104,7 +104,7 @@ function ParticipantAvatars({ participants, onOpen }: { participants: string[]; 
 // The card's meta line is 21px tall (ROW_H_META in agendaRowHeights.ts), the
 // height a chip has, so the plain-text "when" and list names pin it.
 const WHEN_CLS = 'inline-flex h-[21px] items-center text-xs text-foreground whitespace-nowrap'
-const LIST_CLS = 'inline-flex h-[21px] items-center text-xs text-secondary-foreground whitespace-nowrap'
+const LIST_CLS = 'inline-flex h-[21px] items-center gap-1 text-xs text-secondary-foreground whitespace-nowrap'
 
 export default function OccurrenceCard(props: OccurrenceCardProps) {
   // Defaults are pulled out into `??` assignments below rather than written
@@ -250,8 +250,12 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
             {showTime !== 'none' && timeRange && <span className={WHEN_CLS}>{timeRange}</span>}
             {showTime !== 'none' && !timeRange && t && <span className={WHEN_CLS}>{t}</span>}
             {showTime !== 'none' && !timeRange && durationLabel && <span className={WHEN_CLS}>{durationLabel}</span>}
-            {showTagsParticipants && listedOn.map(label => (
-              <span key={label} className={LIST_CLS}>{label}</span>
+            {showTagsParticipants && listedOn.map((label, i) => (
+              <span key={label} className={LIST_CLS}>
+                {i === 0 && <span className="text-muted-foreground">in</span>}
+                <List size={12} className="shrink-0 text-muted-foreground" aria-hidden />
+                {label}
+              </span>
             ))}
             {chip && (
               <Badge variant="tag" data-chip={chip.kind} className={chip.hue ? HUE_CHIP[chip.hue] : undefined}>

@@ -128,10 +128,11 @@ describe('OccurrenceCard', () => {
       expect(screen.getByText('1 hour, 30 minutes')).toBeInTheDocument()
     })
 
-    it('renders listedOn entries as topic chips when showTagsParticipants is true', () => {
+    it('reads listedOn as "in" once, then each list', () => {
       const occ = makeOcc()
-      render(<OccurrenceCard occ={occ} onOpen={vi.fn()} onToggleDone={vi.fn()} leadingIcon="kind" listedOn={['Project X']} />)
-      expect(screen.getByText('Project X')).toBeInTheDocument()
+      render(<OccurrenceCard occ={occ} onOpen={vi.fn()} onToggleDone={vi.fn()} leadingIcon="kind" listedOn={['Project X', 'Groceries']} />)
+      expect(screen.getByText('Project X')).toHaveTextContent('inProject X')
+      expect(screen.getByText('Groceries')).toHaveTextContent(/^Groceries$/)
     })
 
     it('styles the vault-source badge with the vault color when one is set', () => {
