@@ -10,11 +10,23 @@ import { flushActiveAutoSave } from '@/autoSaveFlushPort'
 import { flushPendingDelete, onNavigationResolved } from '@/occurrenceActions'
 import { onIdle } from '@/lib/idle'
 import { Toaster } from '@/components/ui/sonner'
+import { Button } from '@/components/primitives/button'
 import { DeviceMoveOffer } from './-deviceMoveOffer'
+import { CenteredMessage } from './-centeredMessage'
 
 export const Route = createRootRoute({
   component: Root,
+  notFoundComponent: NotFound,
 })
+
+function NotFound() {
+  const navigate = useNavigate()
+  return (
+    <CenteredMessage title="This page doesn't exist">
+      <Button onClick={() => void navigate({ to: '/' })}>Go to agenda</Button>
+    </CenteredMessage>
+  )
+}
 
 /**
  * Maps each theme id to the class applied on <html>.

@@ -86,14 +86,24 @@ describe('_entry/entry/$vault/$slug — loading and not-found', () => {
     const { container } = render(<EntrySlugPage />)
 
     expect(container.querySelector('[data-slot="skeleton"]')).toBeInTheDocument()
-    expect(screen.queryByText('Item not found.')).not.toBeInTheDocument()
+    expect(screen.queryByText(/This entry isn't here any more/)).not.toBeInTheDocument()
   })
 
   it('shows a not-found state once loading has finished and no occurrence resolves', () => {
     useStore.setState({ vaultLoading: false })
     render(<EntrySlugPage />)
 
-    expect(screen.getByText('Item not found.')).toBeInTheDocument()
+    expect(screen.getByText(/This entry isn't here any more/)).toBeInTheDocument()
+  })
+
+  it('offers search and the agenda from the not-found state', () => {
+    useStore.setState({ vaultLoading: false })
+    render(<EntrySlugPage />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }))
+    expect(navigateMock).toHaveBeenLastCalledWith({ to: '/', search: { sq: '' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Go to agenda' }))
+    expect(navigateMock).toHaveBeenLastCalledWith({ to: '/' })
   })
 
   it('navigates to the agenda from the not-found state\'s back button', () => {

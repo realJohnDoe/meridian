@@ -75,7 +75,7 @@ vi.mock('@/components/ui/sonner', () => ({ Toaster: () => null }))
 // The createRootRoute mock hands back the plain options object at runtime; the
 // static type still describes the real RootRoute, which has no `component`.
 const { Route, THEME_CLASS, THEME_IDS } = await import('./__root')
-const Root = (Route as unknown as { component: () => React.ReactElement }).component
+const { component: Root, notFoundComponent: NotFound } = Route as unknown as Record<'component' | 'notFoundComponent', () => React.ReactElement>
 
 /** Drives document.visibilityState, which is a read-only getter in jsdom. */
 function setVisibility(state: 'visible' | 'hidden') {
@@ -650,6 +650,16 @@ describe('__root — search shortcut', () => {
     fireEvent.keyDown(document, { key: 'k', ctrlKey: true })
 
     expect(navigateMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('__root — unknown URL', () => {
+  it('says so and leads back to the agenda', () => {
+    const { getByRole } = render(<NotFound />)
+    expect(getByRole('heading', { name: "This page doesn't exist" })).toBeTruthy()
+
+    fireEvent.click(getByRole('button', { name: 'Go to agenda' }))
+    expect(navigateMock).toHaveBeenCalledWith({ to: '/' })
   })
 })
 

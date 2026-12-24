@@ -6,6 +6,15 @@ import { useResetOnChange, useFocusTrap } from '@/hooks'
 
 const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms))
 
+/**
+ * Whether this page load was on the agenda. Read from the navigation entry, not
+ * `location`: this module's chunk can load after the app has navigated.
+ */
+function openedOnAgenda(): boolean {
+  const url = performance.getEntriesByType('navigation')[0]?.name
+  return !url || new URL(url).pathname === import.meta.env.BASE_URL
+}
+
 interface Step {
   title: string
   body: string
@@ -89,9 +98,10 @@ export default function CoachTour({ isMobile, setSidebarOpen, goTo }: Props) {
   // can catch on both a brand-new visit (nothing to restore) and a returning
   // one — checking `hasRealVault` alone would fire this on mount, before
   // restore has had a chance to populate `vaults`, misreading a returning
-  // user as a newcomer.
+  // user as a newcomer. A deep link skips it without marking it done, so it
+  // starts the next time the app opens on the agenda.
   useResetOnChange([vaultLoading, hasRealVault], () => {
-    if (!vaultLoading && !hasRealVault && !isTourDone()) {
+    if (!vaultLoading && !hasRealVault && !isTourDone() && openedOnAgenda()) {
       setActive(true)
     }
   })
