@@ -20,6 +20,14 @@ export function destination({ itemType, date }: RouteSeed): string {
   return !day || sameDay(day, new Date()) ? 'today' : fmtDay(day)
 }
 
+const MAX_TITLE = 40
+
+/** The title as the toast names it: quoted, and cut short when long. */
+function quoted(title: string): string {
+  const t = title.trim()
+  return `“${t.length > MAX_TITLE ? `${t.slice(0, MAX_TITLE - 1).trimEnd()}…` : t}”`
+}
+
 /**
  * Creates an entry without leaving the screen: its card lights up and a toast
  * says where it went, with Undo and Open — or Show, when the view filter hides the
@@ -60,7 +68,7 @@ export function useQuickAdd(): (title: string, seed: RouteSeed) => boolean {
       if ((!saved && !sandbox) || !closers || !occ) return
 
       const hidden = isHiddenByFilter(occ)
-      const message = `${saved ? 'Saved' : 'Added'} to ${where}`
+      const message = `${saved ? 'Saved' : 'Added'} ${quoted(title)} to ${where}`
       let id: string | number | undefined
       const settle = () => { release(); closers.delete(close) }
       const close = () => { settle(); toast.dismiss(id) }

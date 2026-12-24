@@ -501,7 +501,7 @@ describe('SearchBar — the toast after adding', () => {
 
     expect(entry('call-mom')?.items).toMatchObject([{ date: '', metadata: { participants: ['Alice'] } }])
     expect(entry('inbox')?.root.items).toEqual(['[[other]]', '[[call-mom]]'])
-    expect(await screen.findByText('Saved to Unscheduled Tasks')).toBeInTheDocument()
+    expect(await screen.findByText('Saved “Call mom” to Unscheduled Tasks')).toBeInTheDocument()
 
     const now = useStore.getState().entries
     const list = now.get(inbox)!
@@ -512,6 +512,13 @@ describe('SearchBar — the toast after adding', () => {
     expect(entry('call-mom')).toBeUndefined()
     expect(persistence.deletes).toEqual([testKey('call-mom')])
     expect(entry('inbox')?.root.items).toEqual(['[[other]]', '[[later]]'])
+  })
+
+  it('cuts a long title short in the toast', async () => {
+    searchMock.mockReturnValue({ sq: 'x'.repeat(100) })
+    renderSearchBar()
+    pressEnter()
+    expect(await screen.findByText(`Saved “${'x'.repeat(39)}…” to ${fmtDay(new Date(2999, 5, 15))}`)).toBeInTheDocument()
   })
 
   it('opens the entry from Open', async () => {
@@ -525,7 +532,7 @@ describe('SearchBar — the toast after adding', () => {
     useStore.setState({ showTasks: false })
     renderSearchBar()
     pressEnter()
-    expect(await screen.findByText(`Saved to ${fmtDay(new Date(2999, 5, 15))}. Hidden by your filter`)).toBeInTheDocument()
+    expect(await screen.findByText(`Saved “Call mom” to ${fmtDay(new Date(2999, 5, 15))}. Hidden by your filter`)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Show' }))
     expect(useStore.getState().showTasks).toBe(true)
   })
