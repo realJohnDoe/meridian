@@ -21,7 +21,7 @@
  * `seed`, and turn any find into an example test in `merge.test.ts`.
  */
 import { describe, it, expect } from 'vitest'
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { TEST_VAULT, NEW_TARGET, dataOf, rootsOf, itemsOf, rootsIn, serializeOnly } from './helpers'
 import { applyEdit, toggleDone } from '@/model/storeOps'
 import type { EditFields, StoreData } from '@/model/storeOps'
@@ -138,8 +138,8 @@ const caseArb = fc.record({
 })
 
 describe('mergeFileContent — generated series edits (#1222)', () => {
-  it('a merged file expands to the union of both sides; only a shape change may force a copy', () => {
-    fc.assert(
+  it('a merged file expands to the union of both sides; only a shape change may force a copy', async () => {
+    await fc.assert(
       fc.property(caseArb, ({ freq, history, local, remote }) => {
         const base = serializeOnly(history.reduce(apply, parse(render(freq))))
         const side = (ops: Op[]) => serializeOnly(ops.reduce(apply, parse(base)))

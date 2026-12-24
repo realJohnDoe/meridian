@@ -37,7 +37,7 @@
  * `seed`, and turn any find into an example test in `edits.test.ts`.
  */
 import { describe, it, expect } from 'vitest'
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { TEST_VAULT, NEW_TARGET, dataOf, rootsOf, itemsOf, rootsIn, serializeOnly } from './helpers'
 import { applyEdit, toggleDone } from '@/model/storeOps'
 import type { EditFields, StoreData } from '@/model/storeOps'
@@ -236,8 +236,8 @@ const caseArb = shapeArb.chain(shape => {
 })
 
 describe('applyEdit — generated (issue #1176)', () => {
-  it('changes exactly what the scope promises, survives a round trip, and absorbs a second save', () => {
-    fc.assert(
+  it('changes exactly what the scope promises, survives a round trip, and absorbs a second save', async () => {
+    await fc.assert(
       fc.property(caseArb, ({ shape, scope, pick, change, second }) => {
         const data = build(shape)
         const before = expand(data)
@@ -313,8 +313,8 @@ describe('applyEdit — generated (issue #1176)', () => {
 })
 
 describe('applyEdit — single re-time then future re-time (issue #1230)', () => {
-  it('leaves the edited day with one occurrence, at the new time, where the editor finds it', () => {
-    fc.assert(
+  it('leaves the edited day with one occurrence, at the new time, where the editor finds it', async () => {
+    await fc.assert(
       fc.property(shapeArb, fc.nat(40), (raw, pick) => {
         // Excluded overrides are left out so the only stub on the edited day is the re-time's own.
         const shape = { ...raw, time: '09:00', overrides: raw.overrides.filter(o => o.kind !== 'excluded') }
@@ -347,8 +347,8 @@ describe('applyEdit — single re-time then future re-time (issue #1230)', () =>
 })
 
 describe('applyEdit — single re-time then future edit of another field (issue #1496)', () => {
-  it('spreads only the edited field: the following occurrences keep the series time', () => {
-    fc.assert(
+  it('spreads only the edited field: the following occurrences keep the series time', async () => {
+    await fc.assert(
       fc.property(shapeArb, fc.nat(40), priorityArb, titleArb, (raw, pick, change, second) => {
         const shape = { ...raw, time: '09:00', overrides: raw.overrides.filter(o => o.kind !== 'excluded') }
         fc.pre(shape.repeat.kind !== 'afterCompletion')
