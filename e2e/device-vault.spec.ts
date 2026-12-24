@@ -13,6 +13,8 @@ const saved = (page: Page) => expect(page.getByRole('status').filter({ hasText: 
 const skipTour = (page: Page) => page.addInitScript(() => { localStorage.setItem('meridian.tourDone', '1') })
 
 async function create(page: Page, name: string, params = ''): Promise<void> {
+  // Via another page: going to the URL already open is a reload, which resumes the draft.
+  await page.goto('/')
   await page.goto(`/entry/new${params}`)
   await title(page).fill(name)
   await saved(page)

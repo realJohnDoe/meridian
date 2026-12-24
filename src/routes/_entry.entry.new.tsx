@@ -5,7 +5,7 @@ import { useStore } from '@/store'
 import { getFom } from '@/storeBridge'
 import { lastWrite } from '@/persistencePort'
 import { isHiddenByFilter, showHiddenOcc } from '@/calendar'
-import { useEntryEditor } from '@/editor'
+import { useEntryEditor, recalledDraftFile } from '@/editor'
 import { draftEntryKey } from '@/model'
 import { EntrySkeleton } from './-entrySkeleton'
 import { titleToSlug, entryKey as makeEntryKey, keyVaultId, type EntryKey } from '@/fileIO'
@@ -111,8 +111,9 @@ function NewEntryReady({ draftId, title, date, time, duration, itemType, vault, 
  * already made.
  *
  * Mounted only once the vaults have finished loading, so both halves have the
- * whole store to answer against: `draftEntryKey` can see the file a previous
- * visit to this same history entry created, and the editor's first save can
+ * whole store to answer against: the file a previous visit to this same
+ * history entry created can be found (by `draftEntryKey` while the page stays
+ * loaded, by the key remembered in `sessionStorage` after a reload), and the editor's first save can
  * see every slug that is already taken.
  *
  * The resume check is a mount-time question, not a live one. Within a session
@@ -122,7 +123,14 @@ function NewEntryReady({ draftId, title, date, time, duration, itemType, vault, 
  * the other case, and the one that used to leave a second file behind.
  */
 function NewEntryDraft({ draftId, search }: { draftId: string; search: NewEntrySearch }) {
-  const [resumeKey] = useState(() => draftEntryKey(useStore.getState().entries, draftId))
+  const [resumeKey] = useState(() => {
+    const { entries } = useStore.getState()
+    // The item's id is not stored in the file, so after a reload it no longer
+    // matches the draft id; fall back to the file this tab remembered, if it
+    // still exists (a sandbox entry or a deleted file leaves the empty form).
+    const recalled = recalledDraftFile(draftId)
+    return draftEntryKey(entries, draftId) ?? (recalled && entries.has(recalled) ? recalled : undefined)
+  })
   const navigate = useNavigate()
 
   useEffect(() => {

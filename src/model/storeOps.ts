@@ -680,8 +680,9 @@ function findDraft(entries: Entries, draftId: string | undefined): Entry | undef
  * The read side of the stamp `applyNew` leaves on the item it creates. A
  * new-entry route that finds one is *resuming* a draft whose file already
  * exists — starting a second editor session on top of it (coming back to
- * `/entry/new` in history, or reloading it) is what used to leave a second
- * file beside the first.
+ * `/entry/new` in history) is what used to leave a second file beside the
+ * first. It does not survive a reload: parsing derives new item ids, so the
+ * route also remembers the created key (`recalledDraftFile`).
  */
 export function draftEntryKey(entries: Entries, draftId: string | undefined): EntryKey | undefined {
   return findDraft(entries, draftId)?.key

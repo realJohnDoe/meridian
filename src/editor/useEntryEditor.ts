@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
+import { rememberDraftFile } from './draftResume'
 import { useNavigate, useRouter } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { useStore } from '@/store'
@@ -274,6 +275,7 @@ export function useEntryEditor(
     trackSave(key)
     flushLinksRef.current(keySlug(key))
     setCreatedKey(key)
+    if (draftId) rememberDraftFile(draftId, key)
     createdItemRef.current = getFom().get(key) ?? null
     // The edits are in the store now, so the view carries them and the set
     // starts empty again. Deliberately *after* `createdItemRef`, which is what

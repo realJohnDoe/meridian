@@ -46,6 +46,7 @@ beforeEach(() => {
   searchMock.mockReturnValue({ title: 'Buy milk' })
   historyKeyMock.mockReturnValue(DRAFT_ID)
   useStore.setState({ vaultLoading: false })
+  sessionStorage.clear()
 })
 
 describe('/entry/new', () => {
@@ -100,6 +101,37 @@ describe('/entry/new', () => {
     // The edits that landed on the first visit are still there — the resumed
     // session redirects to this file rather than writing a blank draft over it.
     expect((items[0]?.metadata as { priority?: string }).priority).toBe('high')
+  })
+
+  describe('after a reload, when parsing has derived new item ids', () => {
+    const derived = () => makeOcc({ id: 'derived-id', entryKey: testKey('buy-milk'), metadata: { vaultId: TEST_VAULT, fileSlug: 'buy-milk', title: 'Buy milk' } })
+
+    it('redirects to the file the draft created', async () => {
+      const first = render(<NewEntryPage />)
+      await waitFor(() => { expect([...useStore.getState().roots.keys()]).toEqual([testKey('buy-milk')]) })
+      first.unmount()
+      navigateMock.mockClear()
+      seedStore([derived()], makeRoots('buy-milk', { title: 'Buy milk' }))
+
+      render(<NewEntryPage />)
+
+      await waitFor(() => {
+        expect(navigateMock).toHaveBeenCalledWith(expect.objectContaining({ params: { vault: TEST_VAULT, slug: 'buy-milk' }, replace: true }))
+      })
+    })
+
+    it('shows the empty form when the created file is gone', async () => {
+      const first = render(<NewEntryPage />)
+      await waitFor(() => { expect([...useStore.getState().roots.keys()]).toEqual([testKey('buy-milk')]) })
+      first.unmount()
+      navigateMock.mockClear()
+      seedStore([], new Map())
+
+      render(<NewEntryPage />)
+
+      expect(await screen.findByPlaceholderText('Title')).toBeTruthy()
+      expect(navigateMock).not.toHaveBeenCalled()
+    })
   })
 
   it('waits for the vaults to finish loading before creating anything', () => {

@@ -16,6 +16,8 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 const question = (page: Page) => page.getByRole('alertdialog', { name: /^Move your / })
 
 async function create(page: Page, name: string): Promise<void> {
+  // Via another page: going to the URL already open is a reload, which resumes the draft.
+  await page.goto('/')
   await page.goto('/entry/new')
   await title(page).fill(name)
   await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible()
