@@ -209,7 +209,11 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
   const showDateChip = !isNote
   // A duration means something without a date too, so one that's set stays editable on a note.
   const showDurationChip = showDateChip || !!duration
-  const showRepeat = !isNote && (hasDate || tracked) && (!isSingleScope || !isRecurring)
+  // In `single` scope on a recurring entry `repeat` is null on purpose, so the
+  // chip shows the series' rule instead; tapping it switches to `all` first.
+  const showSeriesRepeat = isSingleScope && isRecurring && !!series.seriesRepeat
+  const showRepeat = !isNote && (hasDate || tracked) && (!isSingleScope || !isRecurring || showSeriesRepeat)
+  const repeatChipValue = showSeriesRepeat ? series.seriesRepeat : repeat
   const bodyKey = item ? `${item.entryKey || 'item'}-${item.date || ''}-${editScope}` : 'new'
 
   const showScopeRow = isRecurring || hasSched
@@ -413,8 +417,12 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
                     className={priority ? PRIORITY_CLASS[priority] : undefined} />
                 )}
                 {showRepeat && (
-                  <PropChip icon={Repeat} label="Repeat" pressed={!!repeat} onClick={() => handleOpenRepeatDlg(itemType)}
-                    value={repeat ? formatRepeatChip(repeat, weekStartsOn(localePrefs)) : undefined} />
+                  <PropChip icon={Repeat} label="Repeat" pressed={!!repeatChipValue}
+                    onClick={() => {
+                      if (showSeriesRepeat) changeScope('all')
+                      handleOpenRepeatDlg(itemType)
+                    }}
+                    value={repeatChipValue ? formatRepeatChip(repeatChipValue, weekStartsOn(localePrefs)) : undefined} />
                 )}
               </div>
             )}
