@@ -311,6 +311,8 @@ for (const vp of VIEWPORTS) {
 
     for (const { path: route, ready } of APP_ROUTES) {
       test(`${route} — app shell`, async ({ page }) => {
+        // The Tutorial vault's entries sit around today, and some routes name a date.
+        await page.clock.setFixedTime(new Date(2026, 8, 4, 12, 0, 0))
         await page.goto(`${BASE_URL}${route}`, { waitUntil: 'load' })
         await page.waitForSelector(ready, { timeout: 30_000 })
         await waitForStableLayout(page)
