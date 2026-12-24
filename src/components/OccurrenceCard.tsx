@@ -1,5 +1,5 @@
-import { useId, useState, type ReactNode } from 'react'
-import { Repeat2 } from 'lucide-react'
+import { useId, useState, type CSSProperties, type ReactNode } from 'react'
+import { Flag, List, Repeat2 } from 'lucide-react'
 import { isTracked } from '@/types'
 import type { Occurrence } from '@/types'
 import KindIcon from './KindIcon'
@@ -13,6 +13,8 @@ import { Badge } from './primitives/badge'
 import { DimmableCard } from './DimmableCard'
 import { SurfaceButton } from './primitives/surface-button'
 import { cn } from '@/lib/cn'
+import { useMotif } from '@/lookPrototype'
+import { PRIORITY_LABELS, type OccHue } from '@/occView'
 import { occBarVariants, HUE_CHIP } from './primitives/occurrence-variants'
 
 const EMPTY_LISTED_ON: string[] = []
@@ -106,6 +108,14 @@ function ParticipantAvatars({ participants, onOpen }: { participants: string[]; 
 const WHEN_CLS = 'inline-flex h-[21px] items-center text-xs text-foreground whitespace-nowrap'
 const LIST_CLS = 'inline-flex h-[21px] items-center text-xs text-secondary-foreground whitespace-nowrap'
 
+// PROTOTYPE (#1620): the CSS variable behind each hue, for marks that mix it.
+const HUE_VAR: Record<OccHue, string> = {
+  event: 'var(--primary)', 'priority-1': 'var(--priority-1)', 'priority-2': 'var(--priority-2)',
+  'priority-3': 'var(--priority-3)', task: 'var(--task)', note: 'var(--note)', neutral: 'var(--muted-foreground)',
+}
+// Fill tells the priorities apart without colour.
+const FLAG_FILL = { high: 1, medium: 0.4, low: 0 }
+
 export default function OccurrenceCard(props: OccurrenceCardProps) {
   // Defaults are pulled out into `??` assignments below rather than written
   // as `showTime = 'inline'` etc. in the destructured params: that shape
@@ -136,6 +146,12 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
   const hue      = painter.hue(occ)
   const chip     = painter.chip(occ)
   const isPast   = tone === 'past'
+  // PROTOTYPE (#1620): no stripe; the leading mark carries the hue, and a flag
+  // the priority unless the painter's chip already names it.
+  const noStripe = useMotif('color')
+  const listMarks = useMotif('lists')
+  const hueStyle = noStripe ? { '--hue': HUE_VAR[hue] } as CSSProperties : undefined
+  const flag     = noStripe && isTracked(occ) && chip?.kind !== 'priority' ? occ.metadata.priority : undefined
 
   // Optimistic local copy of `done` so the checkbox and its dependent styling
   // (strike-through, dim overlay) animate the instant the user clicks, rather
@@ -200,14 +216,14 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
       />
       {describeParticipants && <span id={participantsId} hidden>Participants: {participants.join(', ')}</span>}
 
-      <span className={cn(occBarVariants({ hue, dimmed }), 'relative z-20')} />
+      {!noStripe && <span className={cn(occBarVariants({ hue, dimmed }), 'relative z-20')} />}
 
-      <div className={cn('relative z-20 flex flex-col flex-1 min-w-0 gap-1 py-0.5 pointer-events-none justify-center', dimmed && 'opacity-60')}>
+      <div data-hue-mark={noStripe || undefined} style={hueStyle} className={cn('relative z-20 flex flex-col flex-1 min-w-0 gap-1 py-0.5 pointer-events-none justify-center', dimmed && 'opacity-60')}>
         <div className="flex items-center gap-1.5">
           {/* Icon / checkbox */}
           {(() => {
             const showKind = leadingIcon === 'kind' || (leadingIcon === 'both' && !hasTrack)
-            if (showKind) return <span className="shrink-0 w-5 flex items-center justify-center"><KindIcon item={occ} size={13} className="text-muted-foreground" /></span>
+            if (showKind) return <span className="shrink-0 w-5 flex items-center justify-center"><KindIcon item={occ} size={13} className={noStripe ? 'text-[var(--mark)]' : 'text-muted-foreground'} /></span>
             if (hasTrack) return (
               <Checkbox
                 aria-label={`Mark ${title || 'task'} done`}
@@ -219,11 +235,14 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
                 className="pointer-events-auto"
                 // Its own hover cue, distinct from the card's background
                 // change, so it reads as "tick off" rather than "open".
-                visualClassName="group-hover:border-task"
+                visualClassName={noStripe
+                  ? 'group-data-[state=unchecked]:border-[var(--mark)] group-data-[state=unchecked]:bg-[var(--mark-tint)]'
+                  : 'group-hover:border-task'}
                 onPointerDown={e => e.stopPropagation()}
                 onClick={e => e.stopPropagation()}
               />
             )
+            if (noStripe) return <span className="flex w-5 shrink-0 justify-center"><span className="size-2.5 rounded-full bg-[var(--mark)]" /></span>
             return null
           })()}
 
@@ -232,6 +251,9 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
             <span className={titleCls(isDone)}>{title}</span>
             {!!occ.ownerId && (
               <Repeat2 size={11} className="stroke-muted-foreground fill-none shrink-0" />
+            )}
+            {flag && (
+              <Flag size={12} role="img" aria-label={`Priority: ${PRIORITY_LABELS[flag]}`} className="shrink-0 fill-current text-[var(--mark)]" fillOpacity={FLAG_FILL[flag]} />
             )}
           </div>
         </div>
@@ -245,13 +267,17 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
             more; chips are in priority order, so the trailing backlinks and
             the painter's chip are what get cut. */}
         {showMeta && (
-          <div className="flex gap-1.5 overflow-hidden [mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)]">
+          <div className={cn(noStripe && 'pl-6.5', 'flex gap-1.5 overflow-hidden [mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)]')}>
             {showDate && dateBadge && <span className={WHEN_CLS}>{dateBadge}</span>}
             {showTime !== 'none' && timeRange && <span className={WHEN_CLS}>{timeRange}</span>}
             {showTime !== 'none' && !timeRange && t && <span className={WHEN_CLS}>{t}</span>}
             {showTime !== 'none' && !timeRange && durationLabel && <span className={WHEN_CLS}>{durationLabel}</span>}
-            {showTagsParticipants && listedOn.map(label => (
-              <span key={label} className={LIST_CLS}>{label}</span>
+            {showTagsParticipants && listedOn.map((label, i) => (
+              <span key={label} className={cn(LIST_CLS, listMarks && 'gap-1')}>
+                {listMarks && i === 0 && <span className="text-muted-foreground">in</span>}
+                {listMarks && <List size={12} className="shrink-0 text-muted-foreground" aria-hidden />}
+                {label}
+              </span>
             ))}
             {chip && (
               <Badge variant="tag" data-chip={chip.kind} className={chip.hue ? HUE_CHIP[chip.hue] : undefined}>

@@ -1,5 +1,6 @@
-import { useCallback, useLayoutEffect, useRef, type MouseEvent, type ReactNode } from 'react'
+import { useCallback, useLayoutEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
+import { useMotif } from '@/lookPrototype'
 import { occRadius } from '@/components/primitives/occurrence-variants'
 import {
   HOURS, HP, GUTTER, TOP_PAD, BOTTOM_PAD, DEFAULT_CREATE_DURATION,
@@ -222,9 +223,20 @@ export function NowLine(props: NowLineProps) {
   const left = props.left ?? 0
   const right = props.right ?? 0
   const nh = props.now.getHours() + props.now.getMinutes() / 60
+  const line = useMotif('line')
   return (
-    <div className="now-line" style={{ top: nh * HP + TOP_PAD, left, right }}>
-      <div className="now-dot" />
-    </div>
+    <>
+      {/* PROTOTYPE (#1620): one dot per quarter hour, down today's left edge. Neutral,
+          so the ring at now is the only colour. */}
+      {line && (
+        <div
+          className="meridian-dots z-[4]"
+          style={{ top: TOP_PAD, height: HOURS * HP, left: left - 2.5, '--dot-tile': `${HP / 4}px` } as CSSProperties}
+        />
+      )}
+      <div className="now-line" style={{ top: nh * HP + TOP_PAD, left, right }}>
+        <div className="now-dot" />
+      </div>
+    </>
   )
 }

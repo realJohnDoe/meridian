@@ -11,6 +11,7 @@ import { flushPendingDelete, onNavigationResolved } from '@/occurrenceActions'
 import { onIdle } from '@/lib/idle'
 import { Toaster } from '@/components/ui/sonner'
 import { DeviceMoveOffer } from './-deviceMoveOffer'
+import { LookSwitcher } from './-lookSwitcher'
 
 export const Route = createRootRoute({
   component: Root,
@@ -322,6 +323,7 @@ function Root() {
         <Outlet />
       </div>
       <DeviceMoveOffer />
+      <LookSwitcher />
       <Toaster duration={10_000} />
     </ThemeProvider>
   )

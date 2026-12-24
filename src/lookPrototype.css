@@ -1,0 +1,99 @@
+/* PROTOTYPE for #1620, throwaway: don't merge. See lookPrototype.ts. */
+
+/* ── The icon's colours, violet → pink → yellow ─────────────────
+   Fallback for the eight borrowed themes: the same idea from the theme's own
+   palette (its accent, its red, its yellow), so nothing foreign appears. */
+:root {
+  --icon-1: var(--primary);
+  --icon-2: var(--priority-1);
+  --icon-3: var(--priority-3);
+}
+:root:is(.rose-pine-dawn, .solarized-light, .catppuccin-latte) {
+  --icon-3: oklch(from var(--priority-3) min(l, 0.6) c h);
+}
+:root.meridian {
+  --icon-1: oklch(0.68 0.20 300);
+  --icon-2: oklch(0.78 0.14 350);
+  --icon-3: oklch(0.86 0.16 85);
+}
+/* Darkened so every stop keeps 3:1 on the light background. */
+:root.meridian-light {
+  --icon-1: oklch(0.52 0.22 298);
+  --icon-2: oklch(0.58 0.20 355);
+  --icon-3: oklch(0.62 0.14 65);
+}
+:root[data-look~='line'], :root[data-look~='color'] {
+  --icon-gradient: linear-gradient(125deg, var(--icon-1) 25%, var(--icon-2) 50%, var(--icon-3) 80%);
+}
+
+/* ── 1. The meridian line ─────────────────────────────────────── */
+/* A run of dots filling its box. `round` fits a whole number of tiles, so a
+   dot is never cut whatever height the row has. The colour is the element's
+   background, the dots are its mask. */
+.meridian-dots {
+  --dot-tile: 12px;
+  position: absolute;
+  width: 5px;
+  background: color-mix(in oklab, var(--muted-foreground), transparent 45%);
+  mask: radial-gradient(circle, #000 1.75px, transparent 2.25px) center top / 5px var(--dot-tile) round;
+  pointer-events: none;
+}
+.meridian-dots[data-today] { background: var(--primary); }
+
+[data-look~='line'] [data-today-badge] {
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 2.5px var(--primary);
+}
+/* The now marker: the icon in miniature, a ring with the dots running through. */
+[data-look~='line'] .now-line {
+  height: 2px;
+  background: var(--primary);
+  /* Keeps the line visible where it crosses a block of its own colour. */
+  box-shadow: 0 0 0 1px var(--background);
+}
+[data-look~='line'] .now-dot {
+  left: -8px; top: -7px; width: 16px; height: 16px;
+  background: radial-gradient(circle, var(--primary) 2.5px, var(--background) 3px);
+  box-shadow: inset 0 0 0 2.5px var(--primary);
+}
+
+/* ── 3. Colour from the icon ──────────────────────────────────── */
+/* The accent moves from indigo to the icon's violet, in Meridian's own themes. */
+:root.meridian[data-look~='color'] {
+  --primary:      oklch(0.68 0.20 300);
+  --primary-dark: oklch(0.60 0.19 300);
+}
+:root.meridian-light[data-look~='color'] {
+  --primary:      oklch(0.52 0.20 298);
+  --primary-dark: oklch(0.45 0.19 298);
+}
+/* No indigo glow under the search bar: a plain shadow. */
+:root[data-look~='color'] {
+  --shadow-float:       0 2px 12px rgba(0,0,0,.18), 0 0 0 1px var(--border);
+  --shadow-float-focus: 0 2px 16px rgba(0,0,0,.26), 0 0 0 1px var(--input);
+}
+/* "+" and today's circle become the icon's ring. */
+[data-look~='color'] [data-brand-ring],
+[data-look~='line'][data-look~='color'] [data-today-badge] {
+  border: 2.5px solid transparent;
+  background: linear-gradient(var(--ring-fill), var(--ring-fill)) padding-box, var(--icon-gradient) border-box;
+  color: var(--foreground);
+  box-shadow: none;
+}
+[data-brand-ring] { --ring-fill: var(--card); }
+[data-today-badge] { --ring-fill: var(--background); }
+/* Today's dots run through the icon's colours over the whole day: the row
+   sets how tall its day is and how far down it the row starts. */
+[data-look~='line'][data-look~='color'] .meridian-dots[data-today] {
+  background: linear-gradient(var(--icon-1), var(--icon-2), var(--icon-3)) 0 calc(-1 * var(--day-y, 0px)) / 100% var(--day-h, 100%) no-repeat;
+}
+/* What replaces the stripe: a dot, or the checkbox's own ring. Light themes cap
+   its lightness, so yellow still reaches 3:1 on a white card. */
+[data-look~='color'] [data-hue-mark] {
+  --mark: var(--hue);
+  --mark-tint: color-mix(in oklab, var(--hue) 14%, transparent);
+}
+:root:is(.meridian-light, .rose-pine-dawn, .solarized-light, .catppuccin-latte)[data-look~='color'] [data-hue-mark] {
+  --mark: oklch(from var(--hue) min(l, 0.6) c h);
+}

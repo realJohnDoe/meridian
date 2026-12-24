@@ -478,7 +478,7 @@ export default function WeekPane(props: Props) {
                 <span className="text-2xs font-semibold tracking-[.06em] uppercase text-muted-foreground">
                   {d.toLocaleDateString(undefined, { weekday: 'short' })}
                 </span>
-                <span className={cn(BADGE_CLASS, isToday && 'bg-primary text-primary-foreground font-bold')}>
+                <span data-today-badge={isToday || undefined} className={cn(BADGE_CLASS, isToday && 'bg-primary text-primary-foreground font-bold')}>
                   {d.getDate()}
                 </span>
               </button>

@@ -6,6 +6,8 @@ import { parseDateString } from '@/model'
 import { useStore } from '@/store'
 import { toggleOccDone, beginSwipeDelete } from '@/occurrenceActions'
 import { VirtualRows } from '@/components/primitives/virtual-rows'
+import { useMotif } from '@/lookPrototype'
+import { MeridianDots } from './MeridianDots'
 import AgendaHeaderRow from './AgendaHeaderRow'
 import AgendaDividerRow from './AgendaDividerRow'
 import AgendaEmptyDayRow from './AgendaEmptyDayRow'
@@ -159,6 +161,14 @@ export default function AgendaView({ onOpen }: Props) {
   }, [excludeFromAnchor])
 
   const virtualItems = virtualizer.getVirtualItems()
+
+  // PROTOTYPE (#1620): where today's own rows start and end, so its dots can
+  // share one gradient across them.
+  const line = useMotif('line')
+  const isTodayRow = (r: (typeof rows)[number]) => (r.kind === 'occ' || r.kind === 'day-empty') && r.isToday
+  const todayFirst = virtualizer.measurementsCache[rows.findIndex(isTodayRow)]
+  const todayLast = virtualizer.measurementsCache[rows.map(isTodayRow).lastIndexOf(true)]
+  const todaySpan = todayFirst && todayLast ? { start: todayFirst.start, height: todayLast.end - todayFirst.start } : null
 
   // Glide rows between positions when the list's contents change (a task
   // completed, deleted, re-sorted). Keyed on `rows` identity, so scrolling
@@ -337,12 +347,19 @@ export default function AgendaView({ onOpen }: Props) {
           className="pb-24 lg:max-w-3xl lg:mx-auto"
           virtualizer={virtualizer}
           rows={rows}
-          renderRow={row => (
+          renderRow={(row, vi) => (
             // useVirtualFlip animates this inner element, never the positioned
             // one VirtualRows renders above: a WAAPI animation outranks inline
             // style, so gliding the outer div would override the virtualizer's
             // own translateY and stack every row at the top of the list.
-            <div {...{ [FLIP_KEY_ATTR]: row.key }}>
+            <div {...{ [FLIP_KEY_ATTR]: row.key }} className={line ? 'relative flow-root' : undefined}>
+              {/* Overdue rows are out of date order, so the line skips them. */}
+              {line && row.kind !== 'header' && row.kind !== 'overdue-group' && (
+                <MeridianDots
+                  badge={row.kind === 'day-empty' || (row.kind === 'occ' && row.badge !== null)}
+                  today={todaySpan && isTodayRow(row) ? { y: vi.start - todaySpan.start, height: todaySpan.height } : null}
+                />
+              )}
               {row.kind === 'header' ? (
                 <AgendaHeaderRow
                   label={row.label}

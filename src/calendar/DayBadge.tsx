@@ -26,7 +26,7 @@ export function DayBadge({ date, isToday, className }: Props) {
       <span className="text-2xs font-semibold tracking-[.06em] uppercase text-muted-foreground">
         {date.toLocaleDateString(undefined, { weekday: 'short' })}
       </span>
-      <span className={cn(
+      <span data-today-badge={isToday || undefined} className={cn(
         BADGE_CLASS, 'text-base w-7 h-7',
         // The fixed w-7 h-7 box exists for the today circle to sit in; its
         // vertical centering leaves visible air above a plain (non-today)

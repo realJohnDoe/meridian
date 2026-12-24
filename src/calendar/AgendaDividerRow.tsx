@@ -1,4 +1,6 @@
 import { memo } from 'react'
+import { cn } from '@/lib/cn'
+import { useMotif } from '@/lookPrototype'
 
 interface Props {
   variant: 'month' | 'week'
@@ -13,15 +15,17 @@ interface Props {
  * glance while scrolling past long empty stretches.
  */
 function AgendaDividerRow({ variant, label }: Props) {
+  // Clear of the line in the gutter, flush with the cards.
+  const inset = useMotif('line') && 'pl-[58px]'
   // pb-2, not pb-1: a divider always precedes a day's own weekday/day-number
   // badge (see AgendaRow), whose two lines now sit close together (DayBadge's
   // gap-0.5, tightened further for non-today days) — the label needs clearly
   // more room below it than that, or the weekday abbreviation reads as part
   // of the divider instead of the badge underneath it.
   if (variant === 'month') {
-    return <div className="px-3.5 pt-6 pb-2 text-lg font-bold text-foreground">{label}</div>
+    return <div className={cn('px-3.5 pt-6 pb-2 text-lg font-bold text-foreground', inset)}>{label}</div>
   }
-  return <div className="px-3.5 pt-3 pb-2 text-xs font-medium text-muted-foreground">{label}</div>
+  return <div className={cn('px-3.5 pt-3 pb-2 text-xs font-medium text-muted-foreground', inset)}>{label}</div>
 }
 
 export default memo(AgendaDividerRow)
