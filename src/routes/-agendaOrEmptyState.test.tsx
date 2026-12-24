@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { render, screen, act } from '@testing-library/react'
 import { setupStore, seedStore, makeOcc, makeRoots, TEST_VAULT } from '@/test-utils'
 import { useStore, emptySyncStatus } from '@/store'
+import { DEVICE_REF } from '@/vaultRef'
 import AgendaOrEmptyState from './-agendaOrEmptyState'
 
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
@@ -35,18 +36,11 @@ describe('agenda empty state', () => {
     expect(screen.getByRole('link', { name: 'Import .ics' })).toBeInTheDocument()
   })
 
-  it('offers neither action when there is no writable vault', () => {
-    renderPage({ defaultVaultId: null })
-    expect(screen.getByText('Your calendar is empty')).toBeInTheDocument()
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
-    expect(screen.queryByRole('link')).not.toBeInTheDocument()
-  })
-
-  it('offers to connect a folder when no vault is left', () => {
-    renderPage({ vaults: [], defaultVaultId: null })
-    expect(screen.getByText('Connect a folder to start')).toBeInTheDocument()
+  it('offers to add a task or connect a folder when there is no folder, without waiting for a sync', () => {
+    renderPage({ vaults: [DEVICE_REF], defaultVaultId: DEVICE_REF.id, syncByVault: new Map() })
+    expect(screen.getByRole('button', { name: 'Add your first task' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Connect a folder' })).toHaveAttribute('href', '/settings/vault/new')
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Import .ics' })).not.toBeInTheDocument()
   })
 
   it('keeps the agenda until a newly connected vault has synced', () => {

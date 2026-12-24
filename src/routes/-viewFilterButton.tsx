@@ -8,6 +8,7 @@ import { Collapsible } from '@/components/ui/collapsible'
 import { CollapsibleBody } from '@/components/primitives/collapsible-body'
 import { IconButton } from '@/components/primitives/icon-button'
 import { VaultIcon } from '@/components/vaultIcon'
+import { useVaultsInView } from '@/hooks'
 import { cn } from '@/lib/cn'
 import { keyVaultId } from '@/fileIO'
 import type { StoreItem } from '@/types'
@@ -114,7 +115,7 @@ function PersonRow({
  */
 export default function ViewFilterButton() {
   const items                    = useStore(s => s.items)
-  const vaults                   = useStore(s => s.vaults)
+  const vaults                   = useVaultsInView()
   const hiddenVaultIds           = useStore(s => s.hiddenVaultIds)
   const hiddenParticipants       = useStore(s => s.hiddenParticipants)
   const toggleVaultHidden        = useStore(s => s.toggleVaultHidden)

@@ -3,7 +3,7 @@ import { Palette } from 'lucide-react'
 import { useStore } from '@/store'
 import type { OccColorBy } from '@/occView'
 import { setDefaultVault } from '@/storage'
-import { isWritableVault } from '@/vaultRef'
+import { isFolderVault } from '@/vaultRef'
 import { cn } from '@/lib/cn'
 import { badgeVariants } from '@/components/primitives/badge'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -47,10 +47,11 @@ export default function GeneralSettings() {
   // Where new entries go. Every registered vault is mounted and syncing, so
   // this is purely a target choice — picking one loads nothing and unloads
   // nothing, which is the whole point of splitting `activeVaultId` apart.
-  // Gated on `isWritableVault`, not merely on "not the Tutorial vault": a
+  // Gated on `isFolderVault`, not merely on "not the Tutorial vault": a
   // calendar subscription is read-only, so offering it here would name a
-  // target that can never receive the entry.
-  const writableVaults = vaults.filter(isWritableVault)
+  // target that can never receive the entry. The device vault is not a choice
+  // either: it takes new entries only while there is no folder.
+  const folders = vaults.filter(isFolderVault)
 
   return (
     <SettingsSection title="General" description="Applies to Meridian on this device.">
@@ -61,7 +62,7 @@ export default function GeneralSettings() {
         value={themeLabel(theme)}
       />
 
-      {writableVaults.length > 0 && (
+      {folders.length > 0 && (
         <SettingsRow
           label="New entries go to"
           description="The folder a new entry lands in unless you pick another one on the entry itself."
@@ -71,7 +72,7 @@ export default function GeneralSettings() {
                 <SelectValue placeholder="Select folder…" />
               </SelectTrigger>
               <SelectContent>
-                {writableVaults.map(v => (
+                {folders.map(v => (
                   <SelectItem key={v.id} value={v.id}>{v.name}</SelectItem>
                 ))}
               </SelectContent>

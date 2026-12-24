@@ -6,6 +6,7 @@ import { useStore } from '@/store'
 import { setupStore, seedStore, installFakePersistence, makeOcc, makeRoots, testKey, TEST_VAULT } from '@/test-utils'
 import type { Occurrence, Roots } from '@/types'
 import { useEntryEditor } from './useEntryEditor'
+import { DEVICE_REF } from '@/vaultRef'
 import EntryEditor from './EntryEditor'
 
 const { navigateMock, backMock } = vi.hoisted(() => ({ navigateMock: vi.fn(), backMock: vi.fn() }))
@@ -192,22 +193,28 @@ describe('EntryEditor — no vault to save to', () => {
   })
 })
 
-// #1120's product question: with only the read-only Tutorial vault registered,
-// a brand-new entry now falls back to the Tutorial's own sandbox vault (see
-// newEntry.ts's newEntryVault) instead of the "no vault" case above
-// — so it shows the same sandbox banner an existing
-// Tutorial entry already gets, not the "add a vault" one.
-describe('EntryEditor — new entry in the Tutorial sandbox', () => {
-  function NewEntryHarness({ title }: { title: string }) {
-    const hooks = useEntryEditor(null, 'all', title)
+describe('EntryEditor — new entry outside a folder', () => {
+  function NewEntryHarness({ title, vault }: { title: string; vault?: string }) {
+    const hooks = useEntryEditor(null, 'all', title, vault ? { vault } : undefined)
     return <EntryEditor hooks={hooks} items={[]} roots={useStore.getState().roots} />
   }
 
-  it('shows the sandbox banner, not the no-vault one', () => {
-    useStore.setState({ defaultVaultId: null, vaults: [{ id: 'example', name: 'Tutorial', kind: 'example' }] })
-    useStore.getState().setVaultSync('example', { readOnly: true })
+  it('says it is only on this device, with a way to connect a folder', () => {
+    useStore.setState({ defaultVaultId: DEVICE_REF.id, vaults: [DEVICE_REF] })
 
     render(<NewEntryHarness title="Call the plumber" />)
+
+    expect(screen.getByText('Only on this device.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Connect a folder' })).toHaveAttribute('href', '/settings/vault/new')
+  })
+
+  it('shows the sandbox banner for one created on a Tutorial list', () => {
+    useStore.setState({ defaultVaultId: DEVICE_REF.id, vaults: [{ id: 'example', name: 'Tutorial', kind: 'example' }, DEVICE_REF] })
+    useStore.getState().setVaultSync('example', { readOnly: true })
+
+    render(<NewEntryHarness title="Call the plumber" vault="example" />)
+
+    expect(screen.queryByText('Only on this device.')).not.toBeInTheDocument()
 
     expect(screen.getByText(/tutorial is a sandbox/i)).toBeInTheDocument()
     expect(screen.queryByText(/no folder to save to yet/i)).not.toBeInTheDocument()

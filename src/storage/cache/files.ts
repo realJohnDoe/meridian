@@ -308,8 +308,15 @@ export async function cacheLoadAll(vaultId: string): Promise<CacheRecord[]> {
   return rows.map(toCacheRecord)
 }
 
-/** Removes a record entirely — a confirmed push of a pending delete, or a
- * reconcile evicting a row that genuinely no longer exists on the backend. */
+/** Whether this vault has any file that is not staged for delete. */
+export async function cacheHasLiveFiles(vaultId: string): Promise<boolean> {
+  const d = await cacheInit()
+  return !!await d.files.where('vaultId').equals(vaultId).filter(r => r.dirty !== DIRTY_BY_STATUS.deleted).first()
+}
+
+/** Removes a record entirely — a confirmed push of a pending delete, a
+ * reconcile evicting a row that genuinely no longer exists on the backend, or a
+ * delete in the device vault, which has no backend to tell. */
 export async function confirmDeleted(vaultId: string, path: string): Promise<void> {
   const d = await cacheInit()
   await d.files.delete(vp(vaultId, path))

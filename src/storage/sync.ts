@@ -878,12 +878,12 @@ export async function runSync(
   const released   = new Set<string>()
 
   // A read-only vault is no longer a dead end — only a vault with no remote is.
-  // The Tutorial vault is synthesized fresh on every load, so there is nothing
-  // to push AND nothing to pull; a calendar subscription is equally unwritable
+  // The Tutorial vault is synthesized fresh on every load, and the device vault
+  // lives in the cache alone, so there is nothing to push AND nothing to pull; a calendar subscription is equally unwritable
   // but has a live feed behind it, and skipping it here is what used to make a
   // separate refresh loop necessary.
   if (!backend.hasRemote) {
-    if (!opts.silent) notify(`"${backend.name}" is read-only — there is nothing to sync.`)
+    if (!opts.silent) notify(`There is nothing to sync for "${backend.name}".`)
     updateSyncUI(backend)
     return { ran: false, releasedVaults: [] }
   }

@@ -4,7 +4,7 @@
 // a root leaf also keeps storeBridge.ts/store.ts from acquiring an upward
 // dependency on @/storage.
 
-export type VaultKind = 'local' | 'example' | 'github' | 'ical'
+export type VaultKind = 'local' | 'example' | 'github' | 'ical' | 'device'
 
 /**
  * The six theme colors a vault may be tagged with, or `undefined` for no
@@ -48,6 +48,19 @@ interface ExampleVaultRef extends VaultRefBase {
   kind: 'example'
 }
 
+/**
+ * Entries kept only in this browser's cache, for someone who has no folder
+ * connected. Like the Tutorial it is registered by the app rather than added
+ * by the user, and never persisted — see `publishVaults` in
+ * `storage/vaultRegistry.ts` for when it is there.
+ */
+interface DeviceVaultRef extends VaultRefBase {
+  kind: 'device'
+}
+
+/** `titleToSlug` never produces an underscore, so no folder's id can equal this one. */
+export const DEVICE_REF: VaultRef = { id: '_device', name: 'On this device', kind: 'device' }
+
 /** A GitHub repository as people name it: `owner/repo`. */
 export interface GitHubRepoName {
   owner: string
@@ -78,20 +91,27 @@ export interface IcalVaultRef extends VaultRefBase {
   }
 }
 
-export type VaultRef = LocalVaultRef | ExampleVaultRef | GitHubVaultRef | IcalVaultRef
+export type VaultRef = LocalVaultRef | ExampleVaultRef | GitHubVaultRef | IcalVaultRef | DeviceVaultRef
 
 /**
- * Kinds that accept writes — where a new entry may be created, and the only
- * vaults a move may go between (in either direction).
+ * A folder the user connected and can choose: as the default for new entries,
+ * and as either end of a move. Narrower than `isWritableVault`, which also
+ * holds for the device vault.
+ */
+export function isFolderVault(ref: VaultRef | undefined): boolean {
+  return ref?.kind === 'local' || ref?.kind === 'github'
+}
+
+/**
+ * Kinds that accept writes. For "may the user pick this as a target", use
+ * `isFolderVault`.
  *
- * A root leaf rather than a `storage/` helper because `components/` needs the
- * same answer for the editor's vault chip and may not import `@/storage` at
- * all. Keyed off the kind, like `useEntryAccess`, and for the same reason: the
+ * Keyed off the kind, like `useEntryAccess`, and for the same reason: the
  * question "may this vault receive a file" is answerable from the ref alone,
  * without a mounted backend or a sync-status row.
  */
 export function isWritableVault(ref: VaultRef | undefined): boolean {
-  return ref?.kind === 'local' || ref?.kind === 'github'
+  return isFolderVault(ref) || ref?.kind === 'device'
 }
 
 /**

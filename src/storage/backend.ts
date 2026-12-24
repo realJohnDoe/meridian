@@ -51,7 +51,7 @@ export interface StorageBackend {
   readonly readOnly: boolean
   /**
    * Whether there is a remote worth reconciling against — i.e. whether this
-   * vault takes part in the cache/sync pipeline at all.
+   * vault takes part in syncing at all.
    *
    * Deliberately NOT the same question as `readOnly`, and the iCal vault kind is
    * exactly why the two had to be separated. Both the Tutorial vault and a
@@ -60,6 +60,9 @@ export interface StorageBackend {
    * Dexie rows and nothing to poll, while a subscription has a live feed that
    * must be pulled on a schedule. The scheduler keys off this; `readOnly` alone
    * decides only whether `pushDirty` runs.
+   *
+   * The device vault is the opposite corner: writable, with no remote. It does
+   * have cache rows, but they are the entries themselves and are never pushed.
    */
   readonly hasRemote: boolean
   statAll():                               Promise<Map<string, string>>

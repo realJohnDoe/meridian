@@ -27,7 +27,7 @@ Meridian does not try to out-note Obsidian.
 ## Operating Context
 
 - An installable, offline-first PWA. The phone is the primary device; desktop is supported.
-- Vaults live in a GitHub repository (recommended) or a local folder (Chromium browsers only). iCal subscriptions are read-only. The Tutorial vault needs no account.
+- Vaults live in a GitHub repository (recommended) or a local folder (Chromium browsers only). iCal subscriptions are read-only. The Tutorial vault needs no account. With no folder connected, new entries are kept in the browser on that device.
 - The same files may be edited outside Meridian, by hand, in Obsidian or through git.
 - Most-used jobs, per the author: quickly adding a task, then putting a task on a list or an event.
 

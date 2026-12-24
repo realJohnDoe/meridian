@@ -85,8 +85,8 @@ derived from `Entries`, not a stored collection of its own.
 → `types.ts` · `Roots`, `FileMetadata`
 
 ### StorageBackend
-The per-vault I/O interface (local FS, GitHub, iCal, example). Four real
-implementations.
+The per-vault I/O interface (local FS, GitHub, iCal, example, device). Five
+real implementations.
 → `storage/backend.ts` · `StorageBackend`, `RawFile`
 
 ### mounted
@@ -97,13 +97,26 @@ they are the same state, not two.
 ### hasRemote vs readOnly
 Two different questions. `readOnly` gates whether writes are pushed;
 `hasRemote` gates whether there is anything to poll. The Tutorial vault is
-read-only with no remote; an iCal feed is read-only *with* one.
+read-only with no remote; an iCal feed is read-only *with* one; the device
+vault is writable with no remote.
 → `storage/backend.ts` · `StorageBackend`
+
+### device vault
+Entries kept only in this browser, registered by the app while no folder is
+connected or while it still holds entries. The UI calls it "On this device".
+→ `vaultRef.ts` · `DEVICE_REF`
+→ `storage/vaultRegistry.ts` · `publishVaults`
+
+### writable vs folder
+`isWritableVault` asks whether a vault accepts writes, `isFolderVault` whether
+it is a folder the user can choose. Only the device vault is one and not the
+other.
+→ `vaultRef.ts` · `isWritableVault`, `isFolderVault`
 
 ### retentionDays
 Per-vault auto-archive threshold, in days. An entry archives once every item
 is finished (see `archived` below) and its file's `lastModified` is older
-than this. `undefined` means the sweep is off. Writable vaults only.
+than this. `undefined` means the sweep is off. Folders only.
 → `vaultRef.ts` · `VaultRefBase`
 → `storage/retentionSweep.ts` · `sweepRetention`
 
@@ -127,7 +140,7 @@ subscription can be dropped.
 ### view-only vs sandbox
 UI access modes, deliberately not called "read-only" so they can never be
 confused with the backend flag above. `sandbox` is the Tutorial vault (full
-edit UI, writes discarded); `view-only` is a subscription (no edit
+edit UI, writes to its own notes discarded); `view-only` is a subscription (no edit
 affordances).
 → `hooks/useEntryAccess.ts` · `EntryAccess`, `useEntryAccess`
 

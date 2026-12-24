@@ -157,6 +157,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
   const vaultName          = useStore(s => s.vaults.find(v => v.id === vaultId)?.name)
   const readOnlyVault      = useStore(s =>
     s.vaults.find(v => v.id === vaultId && (s.syncByVault.get(v.id)?.readOnly ?? false)))
+  const onDevice           = useStore(s => s.vaults.some(v => v.id === vaultId && v.kind === 'device'))
   const titleRef  = useRef<HTMLTextAreaElement>(null)
   const titleHintId = useId()
   const viewRef   = useRef<EditorView | null>(null)
@@ -250,6 +251,16 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
         {readOnlyVault && (
           <Notice tone="info" className="mb-3">
             {readOnlyVault.name} is a sandbox — your changes last until you reload.
+          </Notice>
+        )}
+
+        {onDevice && (
+          <Notice
+            tone="info"
+            className="mb-3"
+            action={<Link to="/settings/vault/new" className="text-primary-text hover:underline">Connect a folder</Link>}
+          >
+            Only on this device.
           </Notice>
         )}
 

@@ -18,7 +18,7 @@ import { removeVault } from '@/storage'
 import { previewVaultCopy, copyVaultInto } from './vaultIcs'
 import type { VaultRef } from '@/vaultRef'
 import type { IcsImportSummary } from './vaultIcs'
-import { isWritableVault } from '@/vaultRef'
+import { isFolderVault } from '@/vaultRef'
 import { VaultChip } from '@/components'
 import { SettingsRow } from './SettingsSection'
 import { eventCount } from './VaultImportRow'
@@ -56,7 +56,7 @@ export function VaultMoveInRow({ vault }: { vault: VaultRef }) {
   const vaults = useStore(s => s.vaults)
   // A subscription can only move *into* a vault Meridian can write to, and
   // never into itself.
-  const moveInTargets = vaults.filter(v => isWritableVault(v) && v.id !== vault.id)
+  const moveInTargets = vaults.filter(v => isFolderVault(v) && v.id !== vault.id)
   const moveInTo      = moveInTarget ?? moveInTargets[0]?.id ?? null
   // Memoized because it is not cheap: the preview re-serializes and re-parses
   // every event the subscription holds, and this screen re-renders on any store

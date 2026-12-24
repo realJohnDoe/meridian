@@ -1,5 +1,5 @@
 import { cacheInit } from '@/storage/cache/db'
-import { cacheLoadAll, applyRemoteBatch, cacheDeleteAll } from '@/storage/cache/files'
+import { cacheLoadAll, cacheHasLiveFiles, applyRemoteBatch, cacheDeleteAll } from '@/storage/cache/files'
 import { handleSave, credentialsSave } from '@/storage/cache/credentials'
 import {
   vaultRefsSave, vaultRefsLoad, activeVaultIdSave, activeVaultIdLoad,
@@ -10,18 +10,19 @@ import type { EntryKey } from '@/fileIO'
 import { diskPickDirectory } from './fs'
 import { LocalBackend }   from './localBackend'
 import { ExampleBackend } from './exampleBackend'
+import { DeviceBackend }  from './deviceBackend'
 import { vaultKindOps } from './vaultKinds'
 import type { OAuthTokens } from './githubOAuth'
 import type { StorageBackend } from './backend'
-import { isWritableVault } from '@/vaultRef'
+import { DEVICE_REF, isFolderVault } from '@/vaultRef'
 import type { VaultRef, GitHubVaultRef, IcalVaultRef, VaultColor } from '@/vaultRef'
 import {
-  getVaults, setStoreState, setVaultLayer, removeVaultLayer,
+  getVaults, getVaultLayer, setStoreState, setVaultLayer, removeVaultLayer,
   setVaultSync, removeVaultSync, getUnreadableFiles, setUnreadableFiles,
   loadGlobalPrefs, getDefaultVaultId, setDefaultVaultId,
 } from '@/storeBridge'
 import { notify, notifyError, warn } from './notifications'
-import { mountBackend, unmountBackend } from './backends'
+import { getBackend, mountBackend, unmountBackend } from './backends'
 import { updateSyncUI } from './syncUI'
 import { syncOnActivate } from './syncScheduler'
 import { dropSyncState } from './syncState'
@@ -62,15 +63,6 @@ function emitVaultChanged(change: VaultChange): void {
 // ── CONSTANTS ─────────────────────────────────────────────────
 
 const EXAMPLE_REF: VaultRef = { id: 'example', name: 'Tutorial', kind: 'example' }
-
-/**
- * Kinds that accept writes — the candidates for `defaultVaultId`.
- *
- * The predicate itself lives on `vaultRef.ts` because `components/` asks the
- * same question (which vaults the editor's chip may offer as a move target)
- * and may not import `@/storage`.
- */
-const isWritableKind = isWritableVault
 
 const isMountableKind = (ref: VaultRef): boolean => vaultKindOps(ref).mountable
 
@@ -115,15 +107,49 @@ async function takenVaultIds(): Promise<Set<string>> {
 
 // ── REGISTRY HELPER ───────────────────────────────────────────
 
-async function updateVaultRefs(mutate: (current: VaultRef[]) => VaultRef[]): Promise<void> {
-  const current = await vaultRefsLoad()
-  const updated = mutate(current)
+async function updateVaultRefs(mutate: (current: VaultRef[]) => VaultRef[], prefer?: string): Promise<void> {
+  const updated = mutate(await vaultRefsLoad())
   await vaultRefsSave(updated)
-  const vaults = (await exampleVaultRemovedLoad()) ? updated : [EXAMPLE_REF, ...updated]
+  await publishVaults(updated, prefer)
+}
+
+/**
+ * Publish the registered set: the `persisted` refs plus the two vaults the app
+ * registers itself. The only writer of the store's `vaults`, so neither can be
+ * forgotten when the set changes.
+ *
+ * The device vault is there while no folder is connected, so a new entry always
+ * has somewhere to go, and for as long as it holds entries. It is mounted or
+ * unmounted here to match; resolves to whether that painted any entries.
+ * `prefer` is passed on to `reconcileDefaultVault`.
+ */
+async function publishVaults(persisted: VaultRef[], prefer?: string | null): Promise<boolean> {
+  const exampleRemoved = await exampleVaultRemovedLoad()
+  const hasRows = await cacheHasLiveFiles(DEVICE_REF.id)
+  // The layer too: an entry written a moment ago may not have its row yet.
+  const device = !persisted.some(isFolderVault) || hasRows || getVaultLayer(DEVICE_REF.id).size > 0
+  const vaults = [...(exampleRemoved ? [] : [EXAMPLE_REF]), ...(device ? [DEVICE_REF] : []), ...persisted]
   setStoreState({ vaults })
   // Favourites and the view filter span every registered vault at once, so the
   // registered set changing is exactly when they must be re-read.
   loadGlobalPrefs(vaults.map(r => r.id))
+  reconcileDefaultVault(vaults, prefer)
+
+  if (!device) { dropVault(DEVICE_REF.id); return false }
+  if (getBackend(DEVICE_REF.id)) return false
+  const backend = new DeviceBackend()
+  mountBackend(backend)
+  const painted = await hydrateFromCache(backend.id)
+  updateSyncUI(backend)
+  return painted
+}
+
+/** Unmount a vault and forget everything held in memory for it. */
+function dropVault(id: string): void {
+  unmountBackend(id)
+  dropSyncState(id)
+  removeVaultLayer(id)
+  removeVaultSync(id)
 }
 
 /**
@@ -136,35 +162,30 @@ async function updateVaultRefs(mutate: (current: VaultRef[]) => VaultRef[]): Pro
  * whether or not the vault is currently mounted.
  */
 async function removeExampleVault(): Promise<void> {
-  unmountBackend(EXAMPLE_REF.id)
-  dropSyncState(EXAMPLE_REF.id)
-  removeVaultLayer(EXAMPLE_REF.id)
-  removeVaultSync(EXAMPLE_REF.id)
+  dropVault(EXAMPLE_REF.id)
   await exampleVaultRemovedSave(true)
-  const vaults = getVaults().filter(v => v.id !== EXAMPLE_REF.id)
-  setStoreState({ vaults })
-  loadGlobalPrefs(vaults.map(r => r.id))
-  reconcileDefaultVault(vaults)
+  await publishVaults(await vaultRefsLoad())
   emitVaultChanged({ contentReplaced: true })
 }
 
 // ── DEFAULT VAULT ─────────────────────────────────────────────
 
 /**
- * Keep `defaultVaultId` pointing at a registered, writable vault.
+ * Keep `defaultVaultId` pointing at a registered, writable vault: a folder if
+ * there is one, else the device vault.
  *
- * Called after anything that changes the registered set. The default is where
- * new entries go, so it must never dangle at a removed vault (saves would be
- * refused by `writeEntityToCache`) nor at a read-only one. `prefer` is
+ * Called whenever the registered set changes. The default is where new entries
+ * go, so it must never dangle at a removed vault (saves would be refused by
+ * `writeEntityToCache`) nor at a read-only one. `prefer` is
  * consulted first — the legacy `activeVaultId` on the restore path, the
  * freshly added vault on the add path.
  */
 function reconcileDefaultVault(refs: VaultRef[], prefer?: string | null): void {
-  const writable = refs.filter(isWritableKind)
-  const current  = getDefaultVaultId()
-  if (current && writable.some(r => r.id === current)) return
-  const next = writable.find(r => r.id === prefer)?.id ?? writable[0]?.id ?? null
-  setDefaultVaultId(next)
+  const folders = refs.filter(isFolderVault)
+  const current = getDefaultVaultId()
+  if (current && folders.some(r => r.id === current)) return
+  const next = folders.find(r => r.id === prefer) ?? folders[0] ?? refs.find(r => r.kind === 'device')
+  setDefaultVaultId(next?.id ?? null)
 }
 
 // ── ACTIVATION HELPERS ─────────────────────────────────────────
@@ -190,7 +211,7 @@ function setVaultUnreadable(
  * come down now or must stay up until the first sync fills the store.
  */
 async function hydrateFromCache(vaultId: string): Promise<boolean> {
-  const cached = await cacheLoadAll(vaultId)
+  const cached = (await cacheLoadAll(vaultId)).filter(r => r.status !== 'deleted')
   if (cached.length === 0) {
     setVaultLayer(vaultId, new Map())
     setVaultUnreadable(vaultId, [])
@@ -332,13 +353,12 @@ async function registerAndMount(ref: VaultRef, backend: StorageBackend): Promise
   // user their own calendar, the tutorial's sample entries are noise in that
   // same agenda.
   const wasFirstRealVault = (await vaultRefsLoad()).filter(isMountableKind).length === 0
-  await updateVaultRefs(existing => [...existing, ref])
+  await updateVaultRefs(existing => [...existing, ref], ref.id)
   let tutorialHidden = false
   try {
     mountBackend(backend)
     const files = await backend.readAll((loaded, total) => setStoreState({ vaultLoadProgress: { loaded, total } }))
     await applyRemoteBatch(backend.id, files)
-    reconcileDefaultVault(getVaults(), ref.id)
     // Once a real vault is showing the user their own calendar, the
     // Tutorial's sample entries are noise in that same agenda — remove it by
     // default, the same as if the user had removed it themselves. A no-op if
@@ -400,18 +420,15 @@ async function restoreVaultsInner(): Promise<void> {
       await exampleVaultRemovedSave(exampleRemoved)
     }
 
-    const allRefs: VaultRef[] = exampleRemoved ? savedRefs : [EXAMPLE_REF, ...savedRefs]
-    setStoreState({ vaults: allRefs })
-    loadGlobalPrefs(allRefs.map(r => r.id))
+    // Before anything reads the cache, so the paint below, the first sync and
+    // the check for entries on this device all see an edit the previous page
+    // was killed in the middle of saving.
+    await replayStashedWrites([DEVICE_REF, ...savedRefs])
 
     // The legacy single-vault pointer, still the best guess at which vault the
     // user thinks of as theirs. Only consulted when no default has been chosen
     // under the new model.
-    reconcileDefaultVault(allRefs, await activeVaultIdLoad())
-
-    // Before anything reads the cache, so the paint below and the first sync
-    // both see an edit the previous page was killed in the middle of saving.
-    await replayStashedWrites(savedRefs)
+    const devicePainted = await publishVaults(savedRefs, await activeVaultIdLoad())
 
     // ── Phase 1: cache-first paint, every vault ─────────────────────
     // One indexed Dexie query per vault; no network, no credential, no
@@ -420,7 +437,7 @@ async function restoreVaultsInner(): Promise<void> {
     // first-open-of-the-day restores hit it), ensurePermission's two round
     // trips, then statAll + readFiles — only *refines* content the user can
     // already see. None of it may gate first paint.
-    const prePainted = new Map<string, boolean>()
+    const prePainted = new Map<string, boolean>([[DEVICE_REF.id, devicePainted]])
     for (const ref of mountable) {
       prePainted.set(ref.id, await hydrateFromCache(ref.id))
     }
@@ -485,7 +502,7 @@ async function restoreVaultsInner(): Promise<void> {
 export async function reconnectVault(id: string): Promise<void> {
   try {
     const ref = getVaults().find(v => v.id === id)
-    if (!ref || !isWritableKind(ref)) return
+    if (!ref || !isFolderVault(ref)) return
 
     const outcome = await mountVaultRef(ref, true)
     if (outcome === 'no-credential') {
@@ -515,7 +532,7 @@ export async function reconnectVault(id: string): Promise<void> {
  */
 export function setDefaultVault(id: string): void {
   const ref = getVaults().find(v => v.id === id)
-  if (!ref || !isWritableKind(ref)) return
+  if (!ref || !isFolderVault(ref)) return
   setDefaultVaultId(id)
   void activeVaultIdSave(id)
 }
@@ -582,9 +599,7 @@ export async function addExampleVault(): Promise<void> {
     await cacheInit()
     if (!(await exampleVaultRemovedLoad())) return
     await exampleVaultRemovedSave(false)
-    const vaults = [EXAMPLE_REF, ...getVaults().filter(v => v.id !== EXAMPLE_REF.id)]
-    setStoreState({ vaults })
-    loadGlobalPrefs(vaults.map(r => r.id))
+    await publishVaults(await vaultRefsLoad())
     await mountExampleVault()
     emitVaultChanged({ contentReplaced: true })
   } catch (e) {
@@ -716,18 +731,12 @@ export async function removeVault(id: string): Promise<void> {
     const ref      = existing.find(r => r.id === id)
     if (!ref) return
 
-    unmountBackend(id)
-    dropSyncState(id)
-    removeVaultLayer(id)
-    removeVaultSync(id)
+    dropVault(id)
 
     await vaultKindOps(ref).cleanup(id, existing)
 
     await cacheDeleteAll(id)
     await updateVaultRefs(current => current.filter(r => r.id !== id))
-    // Only after `vaults` no longer lists it, so the replacement is chosen
-    // from what actually remains.
-    reconcileDefaultVault(getVaults())
     emitVaultChanged({ contentReplaced: true })
   } catch (e) {
     console.error('[vault] removeVault failed:', e)
