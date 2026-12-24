@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { defineConfig } from '@playwright/test'
 
 /**
@@ -12,18 +13,16 @@ import { defineConfig } from '@playwright/test'
  * through `vite preview`, the same way `pnpm run preview` does. It does not
  * run the build itself, matching `build.yml`'s e2e job.
  *
- * `CHROMIUM_PATH`, if set, launches that binary instead of the browser
- * Playwright would otherwise resolve — this sandbox's preinstalled chromium
- * doesn't match what a bare `@playwright/test` install expects by default
- * (it resolves a headless-shell-only revision that isn't the one preinstalled
- * here), so local runs need `CHROMIUM_PATH=/opt/pw-browsers/chromium-<rev>/chrome-linux/chrome`.
- * CI installs the exact matching browser via `playwright install` instead and
- * leaves this unset.
+ * `CHROMIUM_PATH`, if set, launches that binary. Otherwise a cloud session's
+ * preinstalled Chromium is used where it exists, since the revision Playwright
+ * would resolve by itself isn't installed there. CI has neither and uses the
+ * browser `playwright install` fetched.
  */
 
 // 127.0.0.1 rather than localhost, on both sides: a CI runner with IPv6
 // enabled resolves `localhost` to ::1 first, which a server bound to the IPv4
 // loopback never answers.
+const CLOUD_CHROMIUM = '/opt/pw-browsers/chromium'
 const HOST = '127.0.0.1'
 const PORT = 4183
 export const BASE_URL = `http://${HOST}:${PORT}`
@@ -47,7 +46,8 @@ export default defineConfig({
     baseURL: BASE_URL,
     viewport: { width: 1440, height: 900 },
     launchOptions: {
-      executablePath: process.env.CHROMIUM_PATH || undefined,
+      executablePath:
+        process.env.CHROMIUM_PATH || (existsSync(CLOUD_CHROMIUM) ? CLOUD_CHROMIUM : undefined),
     },
   },
 })
