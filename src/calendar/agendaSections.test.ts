@@ -4,6 +4,7 @@ import { fmtISO } from '@/model'
 import { addDays } from '@/format'
 import {
   computeAgendaSections,
+  todayStretch,
   type AgendaChunkOccs, type AgendaSectionCache, type Section, type AgendaRow,
 } from './agendaSections'
 import { estimateRow, type ExtraMetaProbe } from './agendaRowHeights'
@@ -780,6 +781,30 @@ describe('computeAgendaSections — month/week dividers', () => {
     const todayOccIndex = rows.findIndex(r => r.kind === 'occ' && r.dateKey === '2026-06-15')
     const precedingWeek = [...rows.slice(0, todayOccIndex)].reverse().find(r => r.kind === 'week')
     expect(precedingWeek?.dateKey).toBe('2026-06-15')
+  })
+})
+
+describe('todayStretch', () => {
+  it('runs from today’s badge to the next day’s, across the dividers in between', () => {
+    const { rows } = compute(null, [occ('next', '2026-07-02')], baseGroups())
+    const { from, to } = todayStretch(rows)
+    expect(rows[from]).toMatchObject({ kind: 'day-empty', dateKey: '2026-06-15' })
+    expect(rows[to]).toMatchObject({ kind: 'occ', dateKey: '2026-07-02' })
+    // Weeks of June 22 and 29, then July.
+    expect(rows.slice(from + 1, to).map(r => r.kind)).toEqual(['week', 'week', 'month'])
+  })
+
+  it('covers all of today’s own rows', () => {
+    const { rows } = compute(null, [occ('a', '2026-06-15'), occ('b', '2026-06-15'), occ('next', '2026-06-16')], noGroups)
+    const { from, to } = todayStretch(rows)
+    expect(rows.slice(from, to).map(r => r.dateKey)).toEqual(['2026-06-15', '2026-06-15'])
+  })
+
+  it('runs to the end when no later day follows, and is empty when today is not listed', () => {
+    const { rows } = compute(null, [], noGroups)
+    expect(todayStretch(rows).to).toBe(rows.length)
+    const elsewhere = compute(null, [], noGroups, TODAY, NOW, noFilter, new Date(2026, 5, 20)).rows
+    expect(todayStretch(elsewhere)).toEqual({ from: elsewhere.length, to: elsewhere.length })
   })
 })
 
