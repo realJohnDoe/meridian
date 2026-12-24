@@ -4,14 +4,15 @@ import { toast } from 'sonner'
 import { useStore } from '@/store'
 import { storeView, saveNode, deleteNode, archiveEntry, reportContested } from './save'
 import type { Occurrence, EditScope } from '@/types'
-import { fmtISO, seriesContext } from '@/model'
+import { fmtISO, seriesContext, sameValue } from '@/model'
 import { useToday } from '@/hooks'
 import { newEntryRoute, keyRoute, type RouteSeed } from '@/entryRoute'
 import { resolveWikilink } from '@/wikilinks'
 import { keySlug } from '@/fileIO'
 import type { EntryKey } from '@/fileIO'
 import { toggleOccDone } from '@/occurrenceActions'
-import { getEntries, getFom, getItems } from '@/storeBridge'
+import { getEntries, getFom, getItems, getSnapshot } from '@/storeBridge'
+import { commitNext } from '@/storeCommit'
 import { lastWrite } from '@/persistencePort'
 import { addItemLink, defaultParticipants, liveDefaultLists, newEntryFields, newEntryLists, newEntryVault, removeItemLink } from '@/newEntry'
 import { type EntryState, type ItemType, ENTRY_DEFAULT } from './state'
@@ -20,6 +21,7 @@ import { usePendingLinks } from './usePendingLinks'
 import { useAutoSave } from './useAutoSave'
 import { useVaultTarget } from './useVaultTarget'
 import { titleFromBody } from './titleFromBody'
+import { offerTypeUndo } from './typeUndo'
 import { foldEdits, applyEdits, editedFields, contestedFields, dropScopedEdits, type Edits } from './edits'
 
 export type { DialogHandlers } from './useEntryDialogs'
@@ -415,6 +417,13 @@ export function useEntryEditor(
     saveMeta(next)
   }
 
+  // For an Undo pressed renders later.
+  const updateEntryRef = useRef(updateEntry)
+  useEffect(() => { updateEntryRef.current = updateEntry })
+  /** Type-change toasts whose Undo is void after a scope change or a delete. */
+  const typeToastsRef = useRef<Array<string | number>>([])
+  const dismissTypeToasts = () => { for (const id of typeToastsRef.current.splice(0)) toast.dismiss(id) }
+
   const handleOpenWikilink = (ref: string) => {
     // Resolved inside this entry's own vault: a bare `[[slug]]` in a file means
     // that vault's slug, never another vault's file that happens to match.
@@ -452,6 +461,7 @@ export function useEntryEditor(
 
   const handleDelete = () => {
     cancelAutoSave()
+    dismissTypeToasts()
     const leaveDeleted = () => { discardedRef.current = true; goBack() }
     // A new item's file may already exist (via createdItemRef) even though entry.item is
     // deliberately kept null — see the comment on createdItemRef above. Fall back to it so
@@ -502,6 +512,7 @@ export function useEntryEditor(
    */
   const handleScopeChange = (scope: EditScope) => {
     if (!entry.item) return
+    dismissTypeToasts()
     setEditScope(scope)
     const kept = dropScopedEdits(editsRef.current)
     editsRef.current = kept
@@ -509,7 +520,10 @@ export function useEntryEditor(
   }
 
   const handleTypeChange = (t: ItemType) => {
-    updateEntry({
+    const prev = entryRef.current
+    const key = (prev.item ?? createdItemRef.current)?.entryKey
+    const before = key && getEntries().get(key)
+    const next: EntryState = {
       ...entry,
       tracked: t === 'task',
       priority: t !== 'task' ? null : entry.priority,
@@ -517,7 +531,33 @@ export function useEntryEditor(
         t === 'note'                         ? null
         : t === 'event' && !entry.scheduled  ? { date: fmtISO(today), time: '' }
         : entry.scheduled,
-    })
+    }
+    updateEntry(next)
+    const after = key && getEntries().get(key)
+    const restore: Partial<EntryState> = {
+      tracked: prev.tracked,
+      // A save without `tracked` drops `done`, though the form still holds it.
+      ...(prev.tracked && { done: prev.done }),
+      ...(!sameValue(prev.priority, next.priority) && { priority: prev.priority }),
+      ...(!sameValue(prev.scheduled, next.scheduled) && { scheduled: prev.scheduled }),
+    }
+    const undo = () => {
+      const now = key && getEntries().get(key)
+      if (key && !now) return // deleted or moved meanwhile
+      // Untouched since the type change wrote them: put the items back as they
+      // were, which also undoes a series split or a new override. Otherwise
+      // re-apply just the dropped fields, so the later edits survive.
+      if (now && before && after && !sameValue(before.items, after.items) && sameValue(now.items, after.items)) {
+        commitNext({ ...getSnapshot(), entries: new Map(getEntries()).set(key, { ...now, items: before.items }) }, [key])
+        trackSave(key)
+      } else {
+        updateEntryRef.current({ ...entryRef.current, ...restore })
+      }
+    }
+    const isDefaultDate = !initialOcc && !prev.repeat && !prev.scheduled?.time && prev.scheduled?.date === fmtISO(today)
+    // A 'future' save splits the series on this occurrence's date, so it keeps one.
+    const toastId = offerTypeUndo(prev, next, isDefaultDate || prev.editScope === 'future', undo)
+    if (toastId !== undefined) typeToastsRef.current.push(toastId)
   }
 
   const handleDoneToggle = () => {
