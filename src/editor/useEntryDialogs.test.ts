@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { fmtISO } from '@/model'
 import { describe, it, expect, vi } from 'vitest'
 import { renderHook, act, fireEvent } from '@testing-library/react'
 import { useEntryDialogs } from './useEntryDialogs'
@@ -51,10 +52,10 @@ describe('useEntryDialogs', () => {
     expect(result.current.dialogHandlers.activeDialog).toBeNull()
   })
 
-  it('handleTimeConfirm is a no-op when the entry has no scheduled date', () => {
+  it('prototype #1619: handleTimeConfirm on an entry with no date schedules it today', () => {
     const { result, updateEntry } = setup({ ...ENTRY_DEFAULT, scheduled: null })
     act(() => result.current.dialogHandlers.onTimeConfirm('10:30'))
-    expect(updateEntry).not.toHaveBeenCalled()
+    expect(updateEntry).toHaveBeenCalledWith(expect.objectContaining({ scheduled: { date: fmtISO(new Date()), time: '10:30' } }))
   })
 
   it('handleTimeConfirm updates the time on an already-scheduled entry', () => {

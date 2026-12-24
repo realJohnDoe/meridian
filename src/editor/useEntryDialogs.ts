@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { overridesLostTo } from '@/model'
+import { fmtISO, overridesLostTo } from '@/model'
 import { getSnapshot } from '@/storeBridge'
 import { editFieldsOf } from './edits'
 import type { SeriesSheetConfig } from './save'
@@ -75,8 +75,8 @@ export function useEntryDialogs(entry: EntryState, updateEntry: (next: EntryStat
   }
 
   const handleTimeConfirm = (hhmm: string) => {
-    if (!entry.scheduled) return
-    updateEntry({ ...entry, scheduled: { ...entry.scheduled, time: hhmm } })
+    // Prototype #1619: Time is offered without a date too, and then means today.
+    updateEntry({ ...entry, scheduled: { date: entry.scheduled?.date ?? fmtISO(new Date()), time: hhmm } })
   }
 
   const handleTimeRemove = () => {
@@ -102,7 +102,9 @@ export function useEntryDialogs(entry: EntryState, updateEntry: (next: EntryStat
   const handleRepeatConfirm = (repeat: EntryState['repeat']) => {
     const becomingSeries = entry.editScope === 'single' && !entry.item?.ownerId
     setActiveDialog(null)
-    saveAskingFirst({ ...entry, repeat, editScope: becomingSeries ? 'all' : entry.editScope }, 'change')
+    // Prototype #1619: Repeat is offered without a date too, and a calendar rule then starts today.
+    const scheduled = entry.scheduled ?? (repeat?.type === 'schedule' ? { date: fmtISO(new Date()), time: '' } : null)
+    saveAskingFirst({ ...entry, scheduled, repeat, editScope: becomingSeries ? 'all' : entry.editScope }, 'change')
   }
 
   /** Stop this entry repeating — its changed occurrences go with the rule. */

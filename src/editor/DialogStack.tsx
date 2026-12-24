@@ -64,7 +64,8 @@ export default function DialogStack({ entry, handlers }: Props) {
 
       <RepeatDialog
         open={activeDialog === 'dlgRepeat'}
-        scheduled={entry.scheduled}
+        // Prototype #1619: Repeat is offered on a note too, and then starts today.
+        scheduled={entry.scheduled ?? (entry.tracked ? null : { date: fmtISO(today), time: '' })}
         tracked={entry.tracked}
         itemType={itemTypeOf(entry)}
         repeat={entry.repeat}

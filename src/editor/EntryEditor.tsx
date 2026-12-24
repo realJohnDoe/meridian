@@ -31,6 +31,7 @@ import { useStore } from '@/store'
 import { keySlug, type EntryKey } from '@/fileIO'
 import type { PendingLinks } from './usePendingLinks'
 import { useAllParticipants } from '@/hooks'
+import { QuietType, VariantBar, retype, toastLoss, useVariant } from './prototype1619'
 import { VaultChip } from '@/components'
 import { Link } from '@tanstack/react-router'
 
@@ -56,6 +57,13 @@ function PropChip({ icon: Icon, label, value, pressed, onClick, className }: {
 // "on" segment is already shown by segmentedItemVariants' raised
 // bg-background pill, so the icon alone is enough of a color cue here.
 const ITEM_TYPES: ItemType[] = ['task', 'event', 'note']
+
+const QUIET_SELECT = cn(
+  'w-fit gap-1 !h-11 -mt-3.5 -mb-0.5 px-0 text-xs font-medium text-muted-foreground',
+  'border-0 shadow-none bg-transparent rounded-none',
+  'hover:text-foreground focus:ring-0 focus-visible:ring-1 focus-visible:ring-ring focus-visible:rounded-sm',
+  '[&>svg]:ml-1 [&>svg]:shrink-0 [&>svg]:size-3 [&>svg]:opacity-70',
+)
 
 const TYPE_CHIP_ACTIVE_CLS: Record<string, string> = {
   task:  'data-[state=on]:[&>svg]:text-task',
@@ -196,7 +204,22 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
   const knownLinks = effectiveKey ? backlinks.get(effectiveKey) ?? [] : []
   const linkedKeys = [...new Set([...knownLinks, ...pendingKeys])]
 
-  const { isRecurring, isScheduled, isAfterCompletion } = series
+  const { isRecurring, isScheduled, isAfterCompletion, seriesRepeat } = series
+  const [variant, setVariant] = useVariant()
+  const chipsOnly = variant !== 1
+
+  // Variants 2 and 3: change the type, saying what that dropped.
+  const changeType = (t: ItemType) => {
+    const next = retype(entry, t)
+    setEntry(() => next)
+    saveMeta(next)
+    const { tracked, done, priority, scheduled, repeat } = entry
+    toastLoss(entry, next, () => {
+      let restored = next
+      setEntry(prev => (restored = { ...prev, tracked, done, priority, scheduled, repeat }))
+      saveMeta(restored)
+    })
+  }
   const hasSched = !!item?.date
 
   const fileKey = item?.entryKey ?? createdKey
@@ -206,13 +229,27 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
   const itemType = itemTypeOf(entry)
   const isNote = itemType === 'note'
 
-  const showDateChip = !isNote
+  const showDateChip = chipsOnly || !isNote
   // A duration means something without a date too, so one that's set stays editable on a note.
-  const showDurationChip = showDateChip || !!duration
-  const showRepeat = !isNote && (hasDate || tracked) && (!isSingleScope || !isRecurring)
+  const showDurationChip = !isNote || !!duration
+  // #1615, roughly: one occurrence shows its series' rule, and tapping it moves to the series.
+  const showsSeriesRule = isSingleScope && isRecurring
+  const shownRepeat = showsSeriesRule ? seriesRepeat : repeat
+  const showRepeat = chipsOnly || !isNote
   const bodyKey = item ? `${item.entryKey || 'item'}-${item.date || ''}-${editScope}` : 'new'
 
   const showScopeRow = isRecurring || hasSched
+
+  const repeatChip = showRepeat && (
+    <PropChip
+      icon={Repeat} label="Repeat" pressed={!!shownRepeat}
+      value={shownRepeat ? formatRepeatChip(shownRepeat, weekStartsOn(localePrefs)) : undefined}
+      onClick={() => {
+        if (showsSeriesRule) changeScope('all')
+        handleOpenRepeatDlg(itemType)
+      }}
+    />
+  )
 
   // Archived state lives on the file root, not the occurrence — reading it
   // this way (rather than occ.metadata.archived) is what keeps this correct
@@ -345,16 +382,13 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
         {/* ── OCCURRENCE-LEVEL: scope caption → type → metadata → participants ── */}
         <Card className="mt-3 mb-4 overflow-hidden bg-card shadow-(--shadow-card)">
           <CardContent className="px-3 pt-3 pb-3 bg-card">
+            <div className="flex justify-between">
+            {variant === 3 && <QuietType entry={entry} onChange={changeType} className={QUIET_SELECT} />}
             {showScopeRow && (
               <Select value={editScope} onValueChange={v => changeScope(v as EditScope)}>
                 <SelectTrigger
                   aria-label="What to edit"
-                  className={cn(
-                    'w-fit gap-1 !h-11 -mt-3.5 -mb-0.5 px-0 text-xs font-medium text-muted-foreground',
-                    'border-0 shadow-none bg-transparent rounded-none',
-                    'hover:text-foreground focus:ring-0 focus-visible:ring-1 focus-visible:ring-ring focus-visible:rounded-sm',
-                    '[&>svg]:ml-1 [&>svg]:shrink-0 [&>svg]:size-3 [&>svg]:opacity-70',
-                  )}
+                  className={QUIET_SELECT}
                 >
                   <SelectValue />
                 </SelectTrigger>
@@ -366,7 +400,8 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
                 </SelectContent>
               </Select>
             )}
-            <ToggleGroup
+            </div>
+            {variant === 1 && <ToggleGroup
               type="single"
               value={itemType}
               onValueChange={(v) => { if (v) handleTypeChange(v as ItemType) }}
@@ -391,18 +426,23 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
                   {t}
                 </ToggleGroupItem>
               ))}
-            </ToggleGroup>
+            </ToggleGroup>}
 
-            {(showDurationChip || tracked || showRepeat) && (
+            {(showDateChip || showDurationChip || showRepeat) && (
               <div className="flex gap-1.5 flex-wrap mb-4">
                 {showDateChip && (
                   <PropChip icon={Calendar} label="Date" pressed={!!scheduled} onClick={() => handleOpenDlg('dlgSched')}
                     value={scheduled ? (fmtShort(parseDateString(scheduled.date) ?? new Date(scheduled.date))) : undefined} />
                 )}
-                {showDateChip && hasDate && (
+                {(chipsOnly || hasDate) && showDateChip && (
                   <PropChip icon={Clock} label="Time" pressed={hasTime} onClick={() => handleOpenDlg('dlgTime')}
-                    value={hasTime ? (fmtT(scheduled.time, hour12) ?? undefined) : undefined} />
+                    value={scheduled?.time ? (fmtT(scheduled.time, hour12) ?? undefined) : undefined} />
                 )}
+                {chipsOnly && (
+                  <PropChip icon={CheckSquare} label="Checkbox" pressed={tracked}
+                    onClick={() => { changeType(tracked ? (scheduled ? 'event' : 'note') : 'task') }} />
+                )}
+                {chipsOnly && repeatChip}
                 {showDurationChip && (
                   <PropChip icon={Timer} label="Duration" pressed={!!duration} onClick={() => handleOpenDlg('dlgDur')}
                     value={duration ? (scheduled ? formatDurationChip(duration, scheduled, hour12) : fmtDuration(duration)) : undefined} />
@@ -412,10 +452,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
                     value={priority ? PRIORITY_LABELS[priority] : undefined}
                     className={priority ? PRIORITY_CLASS[priority] : undefined} />
                 )}
-                {showRepeat && (
-                  <PropChip icon={Repeat} label="Repeat" pressed={!!repeat} onClick={() => handleOpenRepeatDlg(itemType)}
-                    value={repeat ? formatRepeatChip(repeat, weekStartsOn(localePrefs)) : undefined} />
-                )}
+                {!chipsOnly && repeatChip}
               </div>
             )}
 
@@ -453,6 +490,8 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
         />
 
       </div></div>
+
+      <VariantBar variant={variant} onChange={setVariant} />
 
       {/* The dialogs the property chips above open — same controller, so they
           live with the chips rather than behind another wrapper component. */}
