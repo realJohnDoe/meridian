@@ -8,6 +8,7 @@ import { expandRange, firstOccurrenceFrom } from '@/model'
 import { isEditScope, isSeries } from '@/types'
 import { entryKey as makeEntryKey } from '@/fileIO'
 import { entryRoute } from '@/entryRoute'
+import { Button } from '@/components/primitives/button'
 import { IconButton } from '@/components/primitives/icon-button'
 import { EntrySkeleton } from './-entrySkeleton'
 import { EntryHeading } from './-entryHeading'
@@ -189,7 +190,11 @@ function EntrySlugPage() {
         onClick={() => navigate({ to: '/' })}>
         <ArrowLeft size={18} />
       </IconButton>
-      <p className="text-muted-foreground text-sm">Item not found.</p>
+      <p className="text-muted-foreground text-sm">This entry isn't here any more. It may have been renamed, moved or deleted.</p>
+      <div className="mt-4 flex gap-2">
+        <Button onClick={() => void navigate({ to: '/', search: { sq: '' } })}>Search</Button>
+        <Button variant="outline" onClick={() => void navigate({ to: '/' })}>Go to agenda</Button>
+      </div>
     </div>
   )
 

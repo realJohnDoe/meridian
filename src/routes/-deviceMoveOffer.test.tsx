@@ -11,6 +11,9 @@ import { makeOcc, seedStore, setupStore } from '@/test-utils'
 import { DEVICE_REF } from '@/vaultRef'
 import type { VaultRef } from '@/vaultRef'
 import { DeviceMoveOffer } from './-deviceMoveOffer'
+// The dialog's chunk, loaded up front as the app has by the time it asks: loading
+// it inside a test can outlast findByRole's timeout on a busy machine.
+import '@/settings'
 
 const moveDeviceEntries = vi.hoisted(() => vi.fn<(to: string) => Promise<Map<string, string> | null>>())
 vi.mock('@/occurrenceActions', async importOriginal => ({ ...(await importOriginal<typeof Actions>()), moveDeviceEntries }))

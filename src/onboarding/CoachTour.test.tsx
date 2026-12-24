@@ -53,6 +53,15 @@ describe('CoachTour', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
+  it('skips a page load on a deep link, without marking the tour done', () => {
+    const spy = vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ name: `${location.origin}/notes` } as PerformanceEntry])
+    mountAndDropVault()
+    spy.mockRestore()
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(isTourDone()).toBe(false)
+  })
+
   it('does not restart once the tour was already dismissed, even after the last real vault is dropped', () => {
     markTourDone()
     useStore.setState({ vaults: [REAL_VAULT] })
