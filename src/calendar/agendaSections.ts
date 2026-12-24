@@ -47,6 +47,23 @@ export type AgendaRow =
       oldest: Date
     }
 
+/** Whether this row carries a day badge, i.e. is its day's first. */
+export function startsDay(r: AgendaRow): boolean {
+  return r.kind === 'day-empty' || (r.kind === 'occ' && r.badge !== null)
+}
+
+/**
+ * The rows from today's badge (`from`) to the next day's (`to`), dividers in
+ * between included. Both are past the end when today isn't in the list.
+ */
+export interface TodayStretch { from: number; to: number }
+
+export function todayStretch(rows: AgendaRow[]): TodayStretch {
+  const orEnd = (i: number) => (i < 0 ? rows.length : i)
+  const from = orEnd(rows.findIndex(r => startsDay(r) && 'isToday' in r && r.isToday))
+  return { from, to: orEnd(rows.findIndex((r, i) => i > from && startsDay(r))) }
+}
+
 export type Section =
   | { kind: 'day'; key: string; dateKey: string; date: Date; isToday: boolean; items: Occurrence[]; rows: AgendaRow[] }
   | { kind: 'overdue'; key: string; groups: OverdueGroup[]; rows: AgendaRow[] }

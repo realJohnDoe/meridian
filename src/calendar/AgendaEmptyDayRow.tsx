@@ -1,5 +1,7 @@
 import { memo } from 'react'
+import { cn } from '@/lib/cn'
 import { DayBadge } from './DayBadge'
+import { AGENDA_DAY_GAP, AGENDA_GUTTER_CLASS, AGENDA_ROW_PAD } from './timelineGeometry'
 
 interface Props {
   date: Date
@@ -17,8 +19,8 @@ function AgendaEmptyDayRow({ date, isToday }: Props) {
     // mt-3: this row's badge always starts a fresh day (see the doc comment
     // above), so it gets the same day-to-day breathing room AgendaRow's own
     // badged rows do.
-    <div className="flex gap-2 px-3.5 mb-1.5 mt-3 min-h-11 items-center">
-      <div className="w-9 shrink-0 flex justify-center">
+    <div className={cn('flex gap-2 mb-1.5 min-h-11 items-center', AGENDA_ROW_PAD, AGENDA_DAY_GAP)}>
+      <div className={cn('flex justify-center', AGENDA_GUTTER_CLASS)}>
         <DayBadge date={date} isToday={isToday} />
       </div>
       {/* pl-5: OccurrenceCard's pl-2 + w-1 bar + gap-2, so the text starts

@@ -6,7 +6,9 @@ import { useStore } from '@/store'
 import { useEntryAccess } from '@/hooks'
 import { fmtShort } from '@/format'
 import { Badge } from '@/components/primitives/badge'
+import { cn } from '@/lib/cn'
 import SwipeToDeleteRow from './SwipeToDeleteRow'
+import { AGENDA_GUTTER_CLASS, AGENDA_ROW_PAD } from './timelineGeometry'
 
 interface Props {
   /** The group's oldest overdue occurrence — see overduePool.ts's OverdueGroup. */
@@ -56,8 +58,8 @@ function AgendaOverdueGroupRow({ occ, count, oldest, onOpen, onToggleDone, onSwi
     // Mirrors AgendaRow's own outer box: items-start and no min-height, so the
     // row sizes to the card alone and the elevation shadow doesn't paint empty
     // space below it. No mt-3 — an overdue row never starts a new day.
-    <div className="flex items-start gap-2 px-3.5 mb-1.5">
-      <div className="w-9 shrink-0 relative">
+    <div className={cn('flex items-start gap-2 mb-1.5', AGENDA_ROW_PAD)}>
+      <div className={cn('relative', AGENDA_GUTTER_CLASS)}>
         {count > 1 && (
           <div className="absolute inset-x-0 top-0 flex justify-center">
             {/* Same tint + text-chip-tint-foreground formula as the p3 chip

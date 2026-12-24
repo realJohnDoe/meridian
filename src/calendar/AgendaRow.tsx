@@ -6,6 +6,7 @@ import { cn } from '@/lib/cn'
 import { useStore } from '@/store'
 import { useEntryAccess } from '@/hooks'
 import { DayBadge } from './DayBadge'
+import { AGENDA_DAY_GAP, AGENDA_GUTTER_CLASS, AGENDA_ROW_PAD } from './timelineGeometry'
 import SwipeToDeleteRow from './SwipeToDeleteRow'
 import { useFlashClass } from './viewState'
 
@@ -86,7 +87,7 @@ function AgendaRow({ occ, now, onOpen, onToggleDone, onSwipeDelete, showDate, ba
     // last card and the next day's badge that separates day groups the way
     // Google Calendar's agenda does. Rows within the same day (no badge)
     // keep the plain mb-1.5 card-to-card rhythm.
-    <div className={cn('flex items-start gap-2 px-3.5 mb-1.5', badge.kind === 'day' && 'mt-3')}>
+    <div className={cn('flex items-start gap-2 mb-1.5', AGENDA_ROW_PAD, badge.kind === 'day' && AGENDA_DAY_GAP)}>
       {/* Gutter — an equal-width spacer on every row of a badged list
           (badge.kind !== 'none'; see the Props doc comment for the three
           cases) so cards line up in a column instead of flush against the
@@ -108,7 +109,7 @@ function AgendaRow({ occ, now, onOpen, onToggleDone, onSwipeDelete, showDate, ba
           day's row whose badge starts at 50. Either way there is nothing at
           y ∈ [45, 50] to collide with. */}
       {badge.kind !== 'none' && (
-        <div className="w-9 shrink-0 relative">
+        <div className={cn('relative', AGENDA_GUTTER_CLASS)}>
           {badge.kind === 'day' && (
             <div className="absolute inset-x-0 top-0 flex justify-center">
               <DayBadge date={badge.date} isToday={badge.isToday} />
