@@ -76,7 +76,7 @@ export default function CoachTour({ isMobile, setSidebarOpen, goTo }: Props) {
       title: 'The menu',
       body: `${isMobile
         ? 'Tap the menu button at the top left to switch between Agenda, Month, Week, and Day.'
-        : 'Open the menu to switch between Agenda, Month, Week, and Day, and manage or share folders and calendars in Settings.'
+        : 'Use the sidebar to switch between Agenda, Month, Week, and Day, and manage or share folders and calendars in Settings.'
       } Edits to the Tutorial\'s notes reset when you reload; entries you add are kept on this device. Connect a folder to keep them as files you own.`,
       before: () => goTo('/'),
     },

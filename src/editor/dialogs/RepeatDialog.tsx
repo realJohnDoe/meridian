@@ -146,9 +146,9 @@ export default function RepeatDialog({
 
   const hintText =
     hasSched && hasTrk
-      ? 'Both Schedule and Track Completion are on. Choose a schedule pattern, or "After completion" to repeat when you check this done.'
+      ? 'Repeat on set days, or a while after you tick it off.'
       : hasTrk && !hasSched
-      ? '"After completion" repeats whenever you mark this done.'
+      ? '"After it\'s done" repeats whenever you mark this done.'
       : 'Choose how often this scheduled item repeats.'
 
   function handleSet() {
@@ -191,8 +191,8 @@ export default function RepeatDialog({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="schedule">Calendar Schedule</SelectItem>
-                <SelectItem value="after_completion">After Completion</SelectItem>
+                <SelectItem value="schedule">On a schedule</SelectItem>
+                <SelectItem value="after_completion">{"After it's done"}</SelectItem>
               </SelectContent>
             </Select>
           </div>

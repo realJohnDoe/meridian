@@ -91,7 +91,7 @@ describe('ListedOnRow picker', () => {
 
     type('Shopping')
 
-    expect(screen.getByText('No files found')).toBeInTheDocument()
+    expect(screen.getByText('No lists found')).toBeInTheDocument()
   })
 
   it.each([

@@ -155,6 +155,7 @@ export default function SyncButton() {
           className="rounded-full text-muted-foreground shrink-0"
           style={{ color }}
           aria-label="Sync status"
+          title="Sync status"
         >
           <RefreshCw size={18} className={anyInProgress ? 'animate-spin' : undefined} />
         </Button>
