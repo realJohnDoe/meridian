@@ -90,6 +90,82 @@ test('create: Enter in the search bar adds the entry and stays, and Undo takes i
   await expect.poll(() => readVaultFile(page, 'inbox.md')).toBe(inbox)
 })
 
+const isoDay = (offset: number) => {
+  const d = new Date()
+  d.setDate(d.getDate() + offset)
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-')
+}
+
+test('create: a phone sets the date and list in the search screen, and Undo takes it all back', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const trip = note('Trip', 'Packing.')
+  await addLocalVault(page, { 'trip.md': trip })
+  await page.goto('/')
+  await page.getByPlaceholder('Search or create…').click()
+  const search = page.getByRole('dialog', { name: 'Search' }).getByRole('combobox')
+  await search.fill('Call mom')
+
+  await card(page, 'Date: today').click()
+  await card(page, 'Tomorrow').click()
+  await expect(search).toBeFocused()
+  await card(page, 'add to list').click()
+  await page.getByRole('option', { name: 'Trip', exact: true }).last().click()
+  await expect(search).toBeFocused()
+  await search.press('Enter')
+
+  await expect.poll(() => readVaultFile(page, 'call-mom.md')).toContain(isoDay(1))
+  await expect.poll(() => readVaultFile(page, 'trip.md')).toContain('[[call-mom]]')
+  await card(page, 'Undo').click()
+  await expect.poll(() => readVaultFile(page, 'call-mom.md')).toBeNull()
+  await expect.poll(() => readVaultFile(page, 'trip.md')).toBe(trip)
+})
+
+for (const width of [390, 1440]) {
+  test(`create: the date and list are set by keyboard alone at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await addLocalVault(page, { 'trip.md': note('Trip', 'Packing.') })
+    await page.goto('/')
+    // The one inside the search layer on a phone, the topbar's own on desktop.
+    const search = page.getByRole('combobox', { name: 'Search or create…' }).last()
+    const tabTo = async (name: string) => {
+      for (let i = 0; i < 12 && !await card(page, name).evaluate(e => e === document.activeElement); i++) await page.keyboard.press('Tab')
+      await expect(card(page, name)).toBeFocused()
+    }
+    await expect(card(page, 'New entry')).toBeVisible()
+    await page.keyboard.press('/')
+    await expect(search).toBeFocused()
+    await page.keyboard.type('Call mom')
+
+    await tabTo('Date: today')
+    // Escape closes only what is on top.
+    await page.keyboard.press('Enter')
+    await expect(card(page, 'Tomorrow')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(search).toBeFocused()
+    await tabTo('Date: today')
+    await page.keyboard.press('Enter')
+    await tabTo('Tomorrow')
+    await page.keyboard.press('Enter')
+    await expect(search).toBeFocused()
+
+    await tabTo('add to list')
+    await page.keyboard.press('Enter')
+    await expect(page.getByPlaceholder('Find a list…')).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(search).toBeFocused()
+    await tabTo('add to list')
+    await page.keyboard.press('Enter')
+    await expect(page.getByPlaceholder('Find a list…')).toBeFocused()
+    await page.keyboard.type('trip')
+    await page.keyboard.press('Enter')
+    await expect(search).toBeFocused()
+    await page.keyboard.press('Enter')
+
+    await expect.poll(() => readVaultFile(page, 'call-mom.md')).toContain(isoDay(1))
+    await expect.poll(() => readVaultFile(page, 'trip.md')).toContain('[[call-mom]]')
+  })
+}
+
 test('create: leaving an entry the filter hides offers to show it', async ({ page }) => {
   await addLocalVault(page, {
     'plan.md': '---\ntitle: Plan\nparticipants: [Alice]\n---\n',

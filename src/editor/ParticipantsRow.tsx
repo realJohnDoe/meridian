@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Users } from 'lucide-react'
 import { AddChip, TagChip } from '@/components'
 import { Command, CommandInput, CommandList, CommandGroup, CommandItem, CommandEmpty } from '@/components/ui/command'
-import { FloatingComboboxList } from './FloatingComboboxList'
+import { FloatingComboboxList } from '@/pickers'
 import { useFloatingCombobox } from '@/hooks'
 
 const EMPTY_PARTICIPANTS: string[] = []

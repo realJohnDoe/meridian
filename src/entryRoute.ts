@@ -20,6 +20,8 @@ export interface RouteSeed {
   itemType?: 'task' | 'event' | 'note'
   /** Which vault to create in, overriding `defaultVaultId`. */
   vault?:    string
+  /** The lists it goes on, replacing the vault's default lists. */
+  lists?:    EntryKey[]
 }
 
 export function newEntryRoute(title?: string, seed?: RouteSeed) {
@@ -32,6 +34,7 @@ export function newEntryRoute(title?: string, seed?: RouteSeed) {
       duration: seed?.duration ?? undefined,
       itemType: seed?.itemType ?? undefined,
       vault: seed?.vault ?? undefined,
+      lists: seed?.lists,
     },
   }
 }

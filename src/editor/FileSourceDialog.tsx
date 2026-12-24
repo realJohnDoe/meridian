@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Copy, ExternalLink } from 'lucide-react'
 import { Button } from '@/components/primitives/button'
-import { ResponsiveModal, ResponsiveModalContent, ResponsiveModalTitle, ResponsiveModalDescription } from './dialogs/responsive-modal'
+import { ResponsiveModal, ResponsiveModalContent, ResponsiveModalTitle, ResponsiveModalDescription } from '@/pickers'
 import { flushActiveAutoSave } from '@/autoSaveFlushPort'
 import { serializeEntry } from '@/model'
 import { useStore } from '@/store'

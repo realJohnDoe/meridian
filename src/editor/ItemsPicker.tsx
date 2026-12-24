@@ -5,7 +5,7 @@ import { fileEntries } from '@/fileOccurrence'
 import { rankByQuery } from '@/lib/matching'
 import { useFloatingCombobox } from '@/hooks'
 import { Command, CommandInput, CommandList, CommandGroup, CommandItem, CommandEmpty } from '@/components/ui/command'
-import { FloatingComboboxList } from './FloatingComboboxList'
+import { FloatingComboboxList } from '@/pickers'
 
 interface Props {
   roots:        Roots

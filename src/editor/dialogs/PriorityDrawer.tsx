@@ -5,7 +5,7 @@ import {
   ResponsiveModalContent,
   ResponsiveModalTitle,
   ResponsiveModalActions,
-} from './responsive-modal'
+} from '@/pickers'
 import { badgeVariants } from '@/components/primitives/badge'
 import { PRIORITY_CLASS } from '@/components/primitives/occurrence-variants'
 import { cn } from '@/lib/cn'

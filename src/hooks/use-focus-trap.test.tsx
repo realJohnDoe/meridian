@@ -18,6 +18,7 @@ function Harness({ restoreFocus = true, autoFocusSecond = false }: { restoreFocu
     <>
       <button type="button" onClick={() => setActive(true)}>open</button>
       <button type="button">outside</button>
+      <div role="dialog" aria-label="on top"><button type="button">in modal</button></div>
       {active && (
         <div ref={ref} role="dialog" aria-label="trapped" tabIndex={-1}>
           <button type="button">first</button>
@@ -41,7 +42,7 @@ describe('useFocusTrap', () => {
     btn('open').focus()
 
     fireEvent.click(btn('open'))
-    expect(document.activeElement).toBe(screen.getByRole('dialog'))
+    expect(document.activeElement).toBe(screen.getByRole('dialog', { name: 'trapped' }))
 
     fireEvent.click(btn('close'))
     expect(document.activeElement).toBe(btn('open'))
@@ -87,7 +88,7 @@ describe('useFocusTrap', () => {
   it('wraps Shift+Tab off the container itself to the last tabbable', () => {
     render(<Harness />)
     fireEvent.click(btn('open'))
-    expect(document.activeElement).toBe(screen.getByRole('dialog'))
+    expect(document.activeElement).toBe(screen.getByRole('dialog', { name: 'trapped' }))
 
     tab(true)
 
@@ -125,5 +126,13 @@ describe('useFocusTrap', () => {
     tab()
 
     expect(document.activeElement).toBe(btn('outside'))
+  })
+
+  it('leaves Tab alone inside a modal on top of the overlay', () => {
+    render(<Harness />)
+    fireEvent.click(btn('open'))
+    btn('in modal').focus()
+    tab()
+    expect(btn('in modal')).toHaveFocus()
   })
 })

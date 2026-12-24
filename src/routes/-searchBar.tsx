@@ -17,7 +17,7 @@ import { IconButton } from '@/components/primitives/icon-button'
 import { Input } from '@/components/ui/input'
 import { newEntryRoute, type RouteSeed } from '@/entryRoute'
 import { fileEntries, namesEntry } from '@/fileOccurrence'
-import { liveDefaultLists, newEntryVault } from '@/newEntry'
+import { newEntryLists, newEntryVault } from '@/newEntry'
 import { useStore } from '@/store'
 import { getFom } from '@/storeBridge'
 import { useOpenEntry } from '@/hooks'
@@ -35,6 +35,8 @@ import { destination, useQuickAdd } from './-quickAdd'
 // search is actually opened.
 const SearchOverlay = lazyChunk(() => import('@/search').then(m => m.SearchOverlay))
 
+const NO_CHOICE: RouteSeed = {}
+
 // A new entry defaults to today rather than a past date the view happens to
 // be scrolled to; a future date is kept, since browsing ahead is deliberate.
 function newEntryDate(currentDate: string) {
@@ -42,10 +44,10 @@ function newEntryDate(currentDate: string) {
   return currentDate < today ? today : currentDate
 }
 
-/** The Create row's second line: where the entry goes, then the default lists it joins. */
+/** Where the entry goes, then the lists it joins, for the Create row's accessible name. */
 function createHint(seed: RouteSeed, roots: Roots) {
   const vaultId = newEntryVault(seed.vault)
-  const lists = vaultId ? liveDefaultLists(vaultId, roots).map(key => roots.get(key)!.title) : []
+  const lists = vaultId ? newEntryLists(vaultId, roots, seed).map(key => roots.get(key)!.title) : []
   return [`Adds to ${destination(seed)}`, ...lists].join(' · ')
 }
 
@@ -65,6 +67,7 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
   const searchOpen = sq !== undefined
   const urlQuery = sq ?? ''
   const inputRef = useRef<HTMLInputElement>(null)
+  const overlayInputRef = useRef<HTMLInputElement>(null)
 
   // Desktop only: clicking this field is normally what opens search, so
   // focus already lands here as a side effect of the click. A non-click open
@@ -138,10 +141,19 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
     void openEntry(occ, undefined, { replace: true })
   }, [openEntry])
 
-  // One seed for the Create row's hint and for the entry, so the two can't
-  // disagree.
+  // What was set under the Create row, for this entry only: it goes with the text.
+  const [choice, setChoice] = useState(NO_CHOICE)
+  if (!filterQuery.trim() && choice !== NO_CHOICE) setChoice(NO_CHOICE)
+
+  function handleChoice(next: RouteSeed) {
+    setChoice(prev => ({ ...prev, ...next }))
+    // Setting up a new entry picks its row, even where the text names an existing one.
+    setPickedId('search-option-create')
+  }
+
+  // One seed for the Create row and for the entry, so the two can't disagree.
   const date = newEntryDate(currentDate)
-  const seed = useMemo(() => newEntrySeed ?? { date }, [newEntrySeed, date])
+  const seed = useMemo(() => ({ ...(newEntrySeed ?? { date }), ...choice }), [newEntrySeed, date, choice])
   const hint = useStore(s => searchOpen ? createHint(seed, s.roots) : undefined)
 
   const openForm = useCallback((title: string, replace = true) => {
@@ -211,25 +223,6 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
           : 'shrink-0 relative',
       )}
     >
-      {/* Full-screen layer on mobile/tablet, popover + scoped backdrop on desktop */}
-      {searchOpen && (
-        <Suspense fallback={null}>
-          <SearchOverlay
-            open={searchOpen}
-            query={filterQuery}
-            onQueryChange={setQuery}
-            onClose={closeSearch}
-            onOpen={handleOpen}
-            onCreate={handleCreate}
-            createHint={hint}
-            highlightedIndex={highlightedIndex}
-            onRowsChange={handleRowsChange}
-            activeDescendantId={activeDescendantId}
-            onInputKeyDown={handleInputKeyDown}
-          />
-        </Suspense>
-      )}
-
       {/* Gradient fade blending content into the sheet. Short fade (20px)
           that reaches full sheet opacity right at the sheet's top edge; the
           -mb-px overlap hides the backdrop-blur seam. Only makes sense
@@ -282,6 +275,33 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
           ><Plus size={16} /></Button>
         </div>
       </div>
+
+      {/* Full-screen layer on mobile/tablet, popover + scoped backdrop on desktop.
+          After the bar, so Tab goes from the field into it. */}
+      {searchOpen && (
+        <Suspense fallback={null}>
+          <SearchOverlay
+            open={searchOpen}
+            query={filterQuery}
+            onQueryChange={setQuery}
+            onClose={closeSearch}
+            onOpen={handleOpen}
+            onCreate={handleCreate}
+            createHint={hint}
+            createOptions={{
+              seed,
+              destination: destination(seed),
+              onChange: handleChoice,
+              focusInput: () => { (overlayInputRef.current ?? inputRef.current)?.focus() },
+            }}
+            inputRef={overlayInputRef}
+            highlightedIndex={highlightedIndex}
+            onRowsChange={handleRowsChange}
+            activeDescendantId={activeDescendantId}
+            onInputKeyDown={handleInputKeyDown}
+          />
+        </Suspense>
+      )}
     </div>
   )
 }

@@ -8,7 +8,7 @@ import { isHiddenByFilter, showHiddenOcc } from '@/calendar'
 import { useEntryEditor } from '@/editor'
 import { draftEntryKey } from '@/model'
 import { EntrySkeleton } from './-entrySkeleton'
-import { titleToSlug, entryKey as makeEntryKey, keyVaultId } from '@/fileIO'
+import { titleToSlug, entryKey as makeEntryKey, keyVaultId, type EntryKey } from '@/fileIO'
 import { keyRoute } from '@/entryRoute'
 import { EntryTopbar } from './-entryTopbar'
 import { usePageTitle } from './-usePageTitle'
@@ -28,6 +28,8 @@ interface NewEntrySearch {
   itemType?: ItemTypeSearch
   /** Which vault to create in, overriding `defaultVaultId`. */
   vault?: string
+  /** The lists it goes on, replacing the vault's default lists. */
+  lists?: EntryKey[]
 }
 
 export const Route = createFileRoute('/_entry/entry/new')({
@@ -39,6 +41,7 @@ export const Route = createFileRoute('/_entry/entry/new')({
     duration: typeof s.duration === 'string' ? s.duration : undefined,
     itemType: ITEM_TYPES.includes(s.itemType as ItemTypeSearch) ? (s.itemType as ItemTypeSearch) : undefined,
     vault: typeof s.vault === 'string' ? s.vault : undefined,
+    lists: Array.isArray(s.lists) ? s.lists.filter((k): k is EntryKey => typeof k === 'string') : undefined,
   }),
 })
 
@@ -66,12 +69,12 @@ function useHiddenEntryNotice(draftId: string) {
   }, [draftId])
 }
 
-function NewEntryReady({ draftId, title, date, time, duration, itemType, vault }: NewEntrySearch & { draftId: string }) {
+function NewEntryReady({ draftId, title, date, time, duration, itemType, vault, lists }: NewEntrySearch & { draftId: string }) {
   const items          = useStore(s => s.items)
   const roots          = useStore(s => s.roots)
   const favorites      = useStore(s => s.favorites)
   const toggleFavorite = useStore(s => s.toggleFavorite)
-  const hooks = useEntryEditor(null, 'all', title, { date, time, duration, itemType, vault }, draftId)
+  const hooks = useEntryEditor(null, 'all', title, { date, time, duration, itemType, vault, lists }, draftId)
   useHiddenEntryNotice(draftId)
   const name = hooks.entry.title || 'New entry'
   usePageTitle(name)

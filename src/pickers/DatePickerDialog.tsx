@@ -67,7 +67,7 @@ export default function DatePickerDialog({ open, initialDate, onConfirm, onRemov
   // Content div  owns: gap below separator (pt-4) and gap above next separator (pb-4)
   // DrawerFooter owns: gap below separator (pt-4, built into component) and px-4
   return (
-    <ResponsiveModal open={open} onOpenChange={(o) => !o && onClose()} forceDialog={forceDialog}>
+    <ResponsiveModal open={open} onOpenChange={(o) => !o && onClose()} forceDialog={forceDialog} autoFocusDrawer>
       <ResponsiveModalContent>
 
         <ResponsiveModalTitle>Date</ResponsiveModalTitle>

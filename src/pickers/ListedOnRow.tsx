@@ -35,13 +35,20 @@ interface Props {
    */
   standalone?:     boolean
   className?:      string
+  /** The picker closed, having picked or not. Its input had the focus. */
+  onPickerClose?:  () => void
 }
 
-export default function ListedOnRow({ linkedKeys, entryKey, vaultId, roots, onOpenWikilink, onAdd, onRemove, onCreate, label, standalone, className }: Props) {
+export default function ListedOnRow({ linkedKeys, entryKey, vaultId, roots, onOpenWikilink, onAdd, onRemove, onCreate, label, standalone, className, onPickerClose }: Props) {
   const canPick = !!entryKey || !!standalone
   const [pickerOpen,  setPickerOpen]  = useState(false)
   const [pickerQuery, setPickerQuery] = useState('')
-  const { anchorRef, listRef, placement } = useFloatingCombobox(pickerOpen, open => { setPickerOpen(open); if (!open) setPickerQuery('') })
+  function closePicker() {
+    setPickerQuery('')
+    setPickerOpen(false)
+    onPickerClose?.()
+  }
+  const { anchorRef, listRef, placement } = useFloatingCombobox(pickerOpen, open => { if (!open) closePicker() })
 
   const allFiles = fileEntries(roots, vaultId ?? undefined)
   const alreadyLinked = new Set(linkedKeys)
@@ -59,11 +66,6 @@ export default function ListedOnRow({ linkedKeys, entryKey, vaultId, roots, onOp
   // first only on a literal hit: `rankByQuery` also matches scattered letters,
   // and Enter must not put the entry on an unrelated list.
   const matchesFirst = !!filtered[0]?.title.toLowerCase().includes(newListTitle.toLowerCase())
-
-  function closePicker() {
-    setPickerQuery('')
-    setPickerOpen(false)
-  }
 
   function handleSelect(target: EntryKey) {
     if (!canPick) return
@@ -109,8 +111,8 @@ export default function ListedOnRow({ linkedKeys, entryKey, vaultId, roots, onOp
       })}
       {canPick && (
         <div ref={anchorRef} className="inline-block">
-          <Command shouldFilter={false} className="contents">
-            {pickerOpen ? (
+          {pickerOpen ? (
+            <Command shouldFilter={false} className="contents">
               <div className="flex items-center rounded-md border border-input bg-background">
                 <CommandInput
                   wrapperClassName="border-b-0"
@@ -119,28 +121,29 @@ export default function ListedOnRow({ linkedKeys, entryKey, vaultId, roots, onOp
                   onValueChange={setPickerQuery}
                 />
               </div>
-            ) : (
-              <AddChip label="add to list" onClick={() => setPickerOpen(true)} />
-            )}
-            <FloatingComboboxList placement={placement} listRef={listRef} className="w-64">
-              <CommandList>
-                {!matchesFirst && createItem}
-                {!canCreate && <CommandEmpty>No files found</CommandEmpty>}
-                <CommandGroup>
-                  {filtered.slice(0, 8).map(e => (
-                    <CommandItem
-                      key={e.entryKey}
-                      value={e.entryKey}
-                      onSelect={() => handleSelect(e.entryKey)}
-                    >
-                      {e.title}
-                    </CommandItem>
-                  ))}
-                </CommandGroup>
-                {matchesFirst && createItem}
-              </CommandList>
-            </FloatingComboboxList>
-          </Command>
+              <FloatingComboboxList placement={placement} listRef={listRef} className="w-64">
+                <CommandList>
+                  {!matchesFirst && createItem}
+                  {!canCreate && <CommandEmpty>No files found</CommandEmpty>}
+                  <CommandGroup>
+                    {filtered.slice(0, 8).map(e => (
+                      <CommandItem
+                        key={e.entryKey}
+                        value={e.entryKey}
+                        onSelect={() => handleSelect(e.entryKey)}
+                      >
+                        {e.title}
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                  {matchesFirst && createItem}
+                </CommandList>
+              </FloatingComboboxList>
+            </Command>
+          ) : (
+            // Outside <Command>, which would swallow the Enter that opens the picker.
+            <AddChip label="add to list" onClick={() => setPickerOpen(true)} />
+          )}
         </div>
       )}
     </div>

@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { cleanup, render, screen, fireEvent, act } from '@testing-library/react'
+import { addDays } from 'date-fns'
 import type * as ReactRouter from '@tanstack/react-router'
+import type * as CreateOptionsModule from '@/search/CreateOptions'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { setMediaQuery, setupStore, seedStore, makeOcc, makeRoots, testKey, installFakePersistence, TEST_VAULT } from '@/test-utils'
 import { Toaster } from '@/components/ui/sonner'
@@ -28,10 +30,13 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
 // SearchResults.test.tsx; -searchBar.tsx's own job is the docked field and
 // wiring props through to the (lazily-loaded) overlay, so the overlay is
 // stood in for a marker exposing its props via test-only controls.
+const { default: CreateOptions } = await vi.importActual<typeof CreateOptionsModule>('@/search/CreateOptions')
+
 vi.mock('@/search', () => ({
-  SearchOverlay: ({ query, createHint, onClose, onCreate, onOpen, highlightedIndex, onRowsChange, activeDescendantId }: {
+  SearchOverlay: ({ query, createHint, createOptions, onClose, onCreate, onOpen, highlightedIndex, onRowsChange, activeDescendantId }: {
     query: string
     createHint?: string
+    createOptions: CreateOptionsModule.CreateOptionsProps
     onClose: () => void
     onCreate: (title: string) => void
     onOpen: (occ: ReturnType<typeof makeOcc>) => void
@@ -42,6 +47,7 @@ vi.mock('@/search', () => ({
     <div data-testid="search-overlay">
       <span data-testid="overlay-query">{query}</span>
       <span data-testid="overlay-hint">{createHint}</span>
+      <CreateOptions {...createOptions} />
       <span data-testid="overlay-highlighted-index">{highlightedIndex}</span>
       <span data-testid="overlay-active-id">{activeDescendantId}</span>
       <button type="button" onClick={onClose}>overlay-close</button>
@@ -408,6 +414,74 @@ describe('SearchBar — open state', () => {
     const { container } = renderSearchBar()
 
     expect(container.querySelector('.z-30')).not.toHaveClass('fixed')
+  })
+})
+
+describe('SearchBar — the options under the Create row', () => {
+  const inbox = testKey('inbox')
+  const tomorrow = fmtISO(addDays(new Date(), 1))
+  const input = () => screen.getByPlaceholderText('Search or create…')
+  // `hidden: true` below: under jsdom the closed drawer never ends its exit
+  // animation, so the page behind it stays aria-hidden.
+  const pickTomorrow = async () => {
+    fireEvent.click(await screen.findByRole('button', { name: /^Date: / }))
+    fireEvent.click(screen.getByRole('button', { name: 'Tomorrow' }))
+  }
+
+  beforeEach(() => {
+    setMobile(false)
+    searchMock.mockReturnValue({ sq: 'Call mom' })
+    seedStore([makeOcc({ entryKey: inbox, date: '', time: null })], makeRoots('inbox', { title: 'Inbox' }))
+    saveDefaultLists(TEST_VAULT, [inbox])
+  })
+
+  it('sets the date, leaving the focus in the field for Enter', async () => {
+    renderSearchBar()
+    await pickTomorrow()
+    expect(input()).toHaveFocus()
+    expect(screen.getByRole('button', { hidden: true, name: `Date: ${fmtDay(addDays(new Date(), 1))}` })).toBeInTheDocument()
+    pressEnter()
+    expect(entry('call-mom')?.items).toMatchObject([{ date: tomorrow }])
+    expect(entry('inbox')?.root.items).toEqual(['[[call-mom]]'])
+  })
+
+  it('takes the date off', async () => {
+    renderSearchBar()
+    fireEvent.click(await screen.findByRole('button', { name: /^Date: / }))
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
+    pressEnter()
+    expect(entry('call-mom')?.items).toMatchObject([{ date: '' }])
+  })
+
+  it('offers no date for a note', async () => {
+    renderSearchBar({ itemType: 'note' })
+    expect(await screen.findByRole('button', { name: 'add to list' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Date: / })).not.toBeInTheDocument()
+  })
+
+  it('leaves out a default list that was removed', async () => {
+    renderSearchBar()
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove Inbox' }))
+    expect(input()).toHaveFocus()
+    pressEnter()
+    expect(entry('inbox')?.root.items).toEqual([])
+  })
+
+  it('carries what was set into the form', async () => {
+    renderSearchBar()
+    await pickTomorrow()
+    fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Remove Inbox' }))
+    fireEvent.click(screen.getByRole('button', { hidden: true, name: 'New entry' }))
+    expect(navigateMock).toHaveBeenLastCalledWith({ ...newEntryRoute('Call mom', { date: tomorrow, lists: [] }), replace: true })
+  })
+
+  it('forgets what was set once the text is gone', async () => {
+    renderSearchBar()
+    await pickTomorrow()
+    fireEvent.change(input(), { target: { value: '' } })
+    fireEvent.change(input(), { target: { value: 'Buy milk' } })
+    pressEnter()
+    expect(entry('buy-milk')?.items).toMatchObject([{ date: FUTURE }])
   })
 })
 

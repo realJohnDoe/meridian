@@ -1,4 +1,4 @@
-import { Plus, X } from 'lucide-react'
+import { Plus, X, type LucideIcon } from 'lucide-react'
 import { Badge, badgeVariants } from './primitives/badge'
 import { cn } from '@/lib/cn'
 
@@ -73,6 +73,10 @@ export default function TagChip({ label, isTopic, interactive, onRemove, onNavig
 interface AddChipProps {
   /** Trigger label, e.g. "add to list" or "person". */
   label: string
+  /** Instead of the plus, for a chip that changes a value rather than adding one. */
+  icon?: LucideIcon
+  /** Accessible name, where `label` alone doesn't say what the chip is for. */
+  name?: string
   onClick: () => void
 }
 
@@ -84,14 +88,16 @@ interface AddChipProps {
  * border-radius being close to half its *natural* height — forcing a taller
  * box while keeping that radius fixed would flatten it into a rounded rect.
  */
-export function AddChip({ label, onClick }: AddChipProps) {
+export function AddChip({ label, icon, name, onClick }: AddChipProps) {
+  const Icon = icon ?? Plus
   return (
     <button
       type="button"
       className={cn(badgeVariants({ variant: 'link' }), "relative cursor-pointer active:opacity-70 gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring before:absolute before:-inset-y-3 before:inset-x-0 before:content-['']")}
+      aria-label={name}
       onClick={onClick}
     >
-      <Plus size={9} />
+      <Icon size={9} />
       {label}
     </button>
   )
