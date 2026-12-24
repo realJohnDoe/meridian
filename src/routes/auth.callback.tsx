@@ -7,6 +7,7 @@ import {
   type InstalledRepo, type OAuthTokens,
 } from '@/storage'
 import { Button } from '@/components/primitives/button'
+import { offerDeviceMove } from '@/deviceMoveOfferPort'
 import { RepoPicker, connectedMessage } from '@/settings'
 import { useStore } from '@/store'
 import { isSameRepo, type GitHubRepoName } from '@/vaultRef'
@@ -155,18 +156,18 @@ function AuthCallbackPage() {
       refreshToken: tokens.refreshToken,
       expiresAt:    tokens.expiresAt,
     })
+    // A failure has already been toasted; the join screen is where to retry.
+    void navigate(joinRepo && !vault ? { to: '/join/$owner/$repo', params: joinRepo } : { to: '/' })
+    if (!vault) return
+    await waitForVaultsLoaded()
+    await offerDeviceMove(vault.id)
     if (joinRepo) {
-      // A failure has already been toasted; the join screen is where to retry.
-      void navigate(vault ? { to: '/' } : { to: '/join/$owner/$repo', params: joinRepo })
-      if (vault) toast.success(connectedMessage(vault))
+      toast.success(connectedMessage(vault))
       return // the prompt below is for the calendar's owner, not for a guest
     }
-    void navigate({ to: '/' })
-    if (!vault) return
     // Sharing is taught once the user has something to share: right after
     // their first GitHub vault, the only kind another person can join. "Once"
     // falls out of the condition — any later GitHub vault isn't the only one.
-    await waitForVaultsLoaded()
     if (useStore.getState().vaults.filter(v => v.kind === 'github').length === 1) {
       // One toast carrying both the confirmation and the prompt, not two stacked.
       toast.success(connectedMessage(vault), {

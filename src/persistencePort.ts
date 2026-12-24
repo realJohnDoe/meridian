@@ -34,6 +34,13 @@ export interface EntityPersistence {
    */
   moveEntity(fromKey: EntryKey, toKey: EntryKey, content: string): void
   /**
+   * Move entries out of the device vault into a folder, all of them unless
+   * `only` names some: planned, made durable and committed to the store by the
+   * adapter, because the store may only change once the rows have. Resolves to
+   * old key → new key, or null when it failed and nothing moved. Never rejects.
+   */
+  moveDeviceEntities(toVaultId: string, only?: EntryKey[]): Promise<ReadonlyMap<EntryKey, EntryKey> | null>
+  /**
    * The file as stored on this device, after any write still in flight for it
    * has landed — for the "show file" view. `synced` is whether it has reached
    * (or come from) the remote at least once. Null when nothing is stored: a
@@ -72,6 +79,10 @@ export function deleteEntity(key: EntryKey): void {
 
 export function moveEntity(fromKey: EntryKey, toKey: EntryKey, content: string): void {
   requireImpl().moveEntity(fromKey, toKey, content)
+}
+
+export function moveDeviceEntities(toVaultId: string, only?: EntryKey[]): Promise<ReadonlyMap<EntryKey, EntryKey> | null> {
+  return requireImpl().moveDeviceEntities(toVaultId, only)
 }
 
 export function readEntityFile(key: EntryKey): Promise<{ content: string; synced: boolean } | null> {

@@ -437,6 +437,12 @@ to have become durable, the move is abandoned and the held delete dropped.
 → `storage/cache/pendingMoves.ts` · `PendingMove`, `heldDeletePaths`
 → `storage/moveEntry.ts` · `moveEntityInCache`
 
+### device move
+Moving entries from the device vault into a folder, in one transaction rather
+than staged, with the links between them intact.
+→ `storage/deviceMove.ts` · `moveDeviceEntriesInCache`
+→ `model/groupMove.ts` · `planGroupMove`
+
 ### persistence port
 The indirection core edit code calls instead of `@/storage`, so `storeCommit`
 and `occurrenceActions` don't depend on the storage layer. The adapter

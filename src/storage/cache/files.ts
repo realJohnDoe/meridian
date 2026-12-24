@@ -60,7 +60,7 @@ function toCacheRecord(r: DexieFileRow): CacheRecord {
 
 // ── Cache CRUD ─────────────────────────────────────────────────
 //
-// Eight transitions cover every way a record's status can legitimately change.
+// Nine transitions cover every way a record's status can legitimately change.
 // Each is a single transaction with its precondition built in, so "don't
 // clobber a locally-modified record" is not a rule call sites must remember —
 // there is no function that does an unconditional clean write except
@@ -145,6 +145,42 @@ export async function replayLocalChange(
   })
   if (outcome === 'applied') publishCacheChange(vaultId, [path])
   return outcome
+}
+
+/**
+ * Move rows from one vault to another in one transaction, for a source vault
+ * with no remote to tell: each becomes a dirty row with no base version in the
+ * target, and the source rows are gone. A page that dies midway leaves all of
+ * them moved or none.
+ *
+ * Writes nothing and resolves false unless every source row still holds the
+ * content it was `planned` from and no target path has a row, so the caller can
+ * plan again. Another tab may have written either since.
+ */
+export async function moveRows(
+  fromVaultId: string, toVaultId: string,
+  files: Array<{ from: string; planned: string; to: string; content: string }>,
+): Promise<boolean> {
+  const d = await cacheInit()
+  const at = Date.now()
+  const sourceIds = files.map(f => vp(fromVaultId, f.from))
+  const moved = await d.transaction('rw', d.files, async () => {
+    const sources = await d.files.bulkGet(sourceIds)
+    const targets = await d.files.bulkGet(files.map(f => vp(toVaultId, f.to)))
+    const asPlanned = files.every(({ planned }, i) => {
+      const source = sources[i]
+      return source && source.dirty !== DIRTY_BY_STATUS.deleted && source.content === planned && !targets[i]
+    })
+    if (!asPlanned) return false
+    await d.files.bulkPut(files.map(f => localChangeRow(undefined, toVaultId, f.to, f.content, at)))
+    await d.files.bulkDelete(sourceIds)
+    return true
+  })
+  if (moved) {
+    publishCacheChange(toVaultId, files.map(f => f.to))
+    publishCacheChange(fromVaultId, files.map(f => f.from))
+  }
+  return moved
 }
 
 /**

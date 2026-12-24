@@ -2,7 +2,7 @@ import { afterEach, beforeEach } from 'vitest'
 import { useStore } from '@/store'
 import { setEntityPersistence } from '@/persistencePort'
 import { resetCalendarOnVaultChange } from '@/calendar'
-import { entryKey as makeEntryKey } from '@/fileIO'
+import { entryKey as makeEntryKey, keySlug } from '@/fileIO'
 import type { EntryKey } from '@/fileIO'
 import type { Occurrence, StoreSeries, StoreItem, Roots, FileMetadata, Entries, AppMetadata } from '@/types'
 
@@ -155,6 +155,7 @@ export function installFakePersistence(): FakePersistence {
       writeEntity: (key, content) => { calls.writes.push(key); calls.contentByKey.set(key, content); return Promise.resolve(true) },
       deleteEntity: (key) => { calls.deletes.push(key) },
       moveEntity: (fromKey, toKey, content) => { calls.moves.push([fromKey, toKey, content]) },
+      moveDeviceEntities: (toVaultId, only = []) => Promise.resolve(new Map(only.map(key => [key, makeEntryKey(toVaultId, keySlug(key))]))),
       readFile: () => Promise.resolve(null),
     })
   })

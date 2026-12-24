@@ -144,6 +144,11 @@ async function publishVaults(persisted: VaultRef[], prefer?: string | null): Pro
   return painted
 }
 
+/** Publish the registered set again, once the device vault may have lost its last entry. */
+export async function republishVaults(): Promise<void> {
+  await publishVaults(await vaultRefsLoad())
+}
+
 /** Unmount a vault and forget everything held in memory for it. */
 function dropVault(id: string): void {
   unmountBackend(id)

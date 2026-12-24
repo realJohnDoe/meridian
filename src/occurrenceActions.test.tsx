@@ -10,6 +10,7 @@ import { Toaster } from '@/components/ui/sonner'
 import { useStore } from '@/store'
 import { setupStore, seedStore, installFakePersistence, makeOcc, makeSeries, makeRoots, testKey, makeRootMeta, TEST_VAULT } from '@/test-utils'
 import type { Roots, StoreItem, StoreOcc } from '@/types'
+import { DEVICE_REF } from '@/vaultRef'
 
 setupStore()
 const persistence = installFakePersistence()
@@ -524,10 +525,10 @@ describe('moveEntryToVault', () => {
     return occ
   }
 
-  it('re-keys the entry into the target vault and reports where it landed', () => {
+  it('re-keys the entry into the target vault and reports where it landed', async () => {
     seedOne()
 
-    const landed = moveEntryToVault(testKey('note.md'), OTHER_VAULT)
+    const landed = await moveEntryToVault(testKey('note.md'), OTHER_VAULT)
 
     expect(landed).toBe(otherKey('note.md'))
     expect(items().map(i => i.entryKey)).toEqual([otherKey('note.md')])
@@ -535,17 +536,17 @@ describe('moveEntryToVault', () => {
     expect(useStore.getState().roots.has(testKey('note.md'))).toBe(false)
   })
 
-  it('persists it as one move — never a write plus an unrelated delete', () => {
+  it('persists it as one move — never a write plus an unrelated delete', async () => {
     seedOne()
 
-    moveEntryToVault(testKey('note.md'), OTHER_VAULT)
+    await moveEntryToVault(testKey('note.md'), OTHER_VAULT)
 
     expect(persistence.moves).toEqual([[testKey('note.md'), otherKey('note.md'), expect.stringContaining('title: Note')]])
     expect(persistence.writes).toEqual([])
     expect(persistence.deletes).toEqual([])
   })
 
-  it('allocates a free slug when the target vault already has that file', () => {
+  it('allocates a free slug when the target vault already has that file', async () => {
     const occ = makeOcc({ id: 'occ-1', entryKey: testKey('note.md') })
     const taken = makeOcc({ id: 'occ-2', entryKey: otherKey('note.md') })
     const roots: Roots = makeRoots('note.md')
@@ -556,48 +557,63 @@ describe('moveEntryToVault', () => {
       { id: OTHER_VAULT, name: 'Personal', kind: 'local' },
     ] })
 
-    expect(moveEntryToVault(testKey('note.md'), OTHER_VAULT)).toBe(otherKey('note.md-2'))
+    expect(await moveEntryToVault(testKey('note.md'), OTHER_VAULT)).toBe(otherKey('note.md-2'))
     expect(useStore.getState().roots.get(otherKey('note.md'))?.title).toBe('Theirs')
   })
 
-  it('carries a favourite over, keeping its position', () => {
+  it('carries a favourite over, keeping its position', async () => {
     seedOne()
     useStore.setState({ favorites: [testKey('a.md'), testKey('note.md'), testKey('b.md')] })
 
-    moveEntryToVault(testKey('note.md'), OTHER_VAULT)
+    await moveEntryToVault(testKey('note.md'), OTHER_VAULT)
 
     expect(useStore.getState().favorites).toEqual([testKey('a.md'), otherKey('note.md'), testKey('b.md')])
   })
 
-  it('leaves favourites alone when the moved entry was not one', () => {
+  it('leaves favourites alone when the moved entry was not one', async () => {
     seedOne()
     useStore.setState({ favorites: [testKey('a.md')] })
 
-    moveEntryToVault(testKey('note.md'), OTHER_VAULT)
+    await moveEntryToVault(testKey('note.md'), OTHER_VAULT)
 
     expect(useStore.getState().favorites).toEqual([testKey('a.md')])
   })
 
-  it('does nothing when the entry is already in that vault', () => {
+  it('moves a device entry as a device move, after saving a delete whose toast is still up', async () => {
     seedOne()
+    const deleted = makeOcc({ id: 'occ-2', entryKey: makeEntryKey(DEVICE_REF.id, 'old') })
+    const kept = makeOcc({ id: 'occ-3', entryKey: makeEntryKey(DEVICE_REF.id, 'kept') })
+    const root = (slug: string) => ({ title: slug, tags: [], items: [], vaultId: DEVICE_REF.id, fileSlug: slug })
+    seedStore([deleted, kept], new Map([[deleted.entryKey, root('old')], [kept.entryKey, root('kept')]]))
+    beginSwipeDelete(deleted)
+    expect(persistence.deletes).toEqual([])
 
-    expect(moveEntryToVault(testKey('note.md'), TEST_VAULT)).toBeNull()
+    expect(await moveEntryToVault(kept.entryKey, OTHER_VAULT)).toBe(otherKey('kept'))
+
+    expect(persistence.deletes).toEqual([deleted.entryKey])
     expect(persistence.moves).toEqual([])
   })
 
-  it('refuses a target that is no longer a registered writable vault', () => {
+  it('does nothing when the entry is already in that vault', async () => {
+    seedOne()
+
+    expect(await moveEntryToVault(testKey('note.md'), TEST_VAULT)).toBeNull()
+    expect(persistence.moves).toEqual([])
+  })
+
+  it('refuses a target that is no longer a registered writable vault', async () => {
     seedOne()
     useStore.setState({ vaults: [{ id: TEST_VAULT, name: 'Work', kind: 'local' }] })
 
-    expect(moveEntryToVault(testKey('note.md'), OTHER_VAULT)).toBeNull()
+    expect(await moveEntryToVault(testKey('note.md'), OTHER_VAULT)).toBeNull()
     expect(persistence.moves).toEqual([])
     expect(useStore.getState().roots.has(testKey('note.md'))).toBe(true)
   })
 
-  it('does nothing when there is no such entry', () => {
+  it('does nothing when there is no such entry', async () => {
     seedOne()
 
-    expect(moveEntryToVault(testKey('gone.md'), OTHER_VAULT)).toBeNull()
+    expect(await moveEntryToVault(testKey('gone.md'), OTHER_VAULT)).toBeNull()
     expect(persistence.moves).toEqual([])
     expect(items()).toHaveLength(1)
   })

@@ -3,7 +3,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useStore } from '@/store'
 import { freeEntryKey, moveLinkBreakage } from '@/model'
 import { keyRoute } from '@/entryRoute'
-import { isFolderVault } from '@/vaultRef'
+import { isWritableVault } from '@/vaultRef'
 import { keyVaultId, keySlug } from '@/fileIO'
 import type { EntryKey } from '@/fileIO'
 import { moveEntryToVault } from '@/occurrenceActions'
@@ -33,7 +33,7 @@ export interface VaultTarget {
    * One control, two actions. Before the first save the chip re-targets where
    * the file will be created (no file exists yet, so nothing to confirm);
    * afterwards it stages a move, which the dialog confirms. Null when neither
-   * is possible — a move only goes between two folders.
+   * is possible — a subscription's or the Tutorial's entries don't move.
    */
   onVaultChange: ((toVaultId: string) => void) | null
   pendingMove: StagedMove | null
@@ -86,9 +86,7 @@ export function useVaultTarget(
   // as "does entry.item exist": a brand-new entry adopted its file on first
   // save (createdKey) while entry.item is deliberately still null.
   const savedKey = entry.item?.entryKey ?? createdKey
-  // Not out of the device vault: a staged move settles in a sync cycle, and
-  // that vault never runs one.
-  const canMove  = !!savedKey && isFolderVault(vaults.find(v => v.id === vaultId))
+  const canMove  = !!savedKey && isWritableVault(vaults.find(v => v.id === vaultId))
 
   const requestMove = (toVaultId: string) => {
     if (!savedKey || toVaultId === vaultId) return
@@ -111,13 +109,13 @@ export function useVaultTarget(
     })
   }
 
-  const confirmMove = () => {
+  const confirmMove = async () => {
     if (!pendingMove || !savedKey) return
     // Re-allocated inside moveEntryToVault against a fresh snapshot rather than
     // reusing the key previewed above: a sync landing while the dialog was open
     // could have taken that slug in the target vault.
-    const toKey = moveEntryToVault(savedKey, pendingMove.toVaultId)
     setPendingMove(null)
+    const toKey = await moveEntryToVault(savedKey, pendingMove.toVaultId)
     // The entry's URL *is* its key, so it changes with the move. `replace` so
     // Back doesn't land on a route whose entry no longer exists there.
     if (toKey) void navigate({ ...keyRoute(toKey), replace: true })
@@ -130,7 +128,7 @@ export function useVaultTarget(
     // both mark "the first save landed", but only one is readable in render.
     onVaultChange: !savedKey ? setTargetVaultId : (canMove ? requestMove : null),
     pendingMove,
-    onMoveConfirm: confirmMove,
+    onMoveConfirm: () => { void confirmMove() },
     onMoveCancel:  () => setPendingMove(null),
   }
 }

@@ -112,7 +112,7 @@ describe('leaving a new entry the filter hides', () => {
     await Promise.resolve()
   }
   const failWrites = () => {
-    setEntityPersistence({ writeEntity: () => Promise.resolve(false), deleteEntity: () => {}, moveEntity: () => {}, readFile: () => Promise.resolve(null) })
+    setEntityPersistence({ writeEntity: () => Promise.resolve(false), deleteEntity: () => {}, moveEntity: () => {}, moveDeviceEntities: () => Promise.resolve(null), readFile: () => Promise.resolve(null) })
   }
 
   it('says so, and Show clears the filter', async () => {
