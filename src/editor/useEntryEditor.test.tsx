@@ -758,7 +758,7 @@ describe('useEntryEditor', () => {
     expect(backMock.mock.calls.length + navigateMock.mock.calls.length).toBeGreaterThan(0)
   })
 
-  it('a brand-new entry goes to the device vault, not the Tutorial, when no folder is connected, and cannot be moved', () => {
+  it('a brand-new entry goes to the device vault, not the Tutorial, when no folder is the default, and can be moved out', () => {
     useStore.setState({ defaultVaultId: DEVICE_REF.id, vaults: [{ id: 'example', name: 'Tutorial', kind: 'example' }, DEVICE_REF, { id: 'v2', name: 'V2', kind: 'local' }] })
 
     const { result } = renderHook(() => useEntryEditor(null, 'all', 'Call the plumber'))
@@ -768,7 +768,8 @@ describe('useEntryEditor', () => {
     expect(result.current.titleMissing).toBe(false)
     expect(persistence.writes).toEqual([key])
     expect(useStore.getState().roots.get(key)?.title).toBe('Call the plumber')
-    expect(result.current.onVaultChange).toBeNull()
+    act(() => { result.current.onVaultChange?.('v2') })
+    expect(result.current.pendingMove).toMatchObject({ fromVault: 'On this device', toVault: 'V2' })
   })
 })
 
@@ -824,12 +825,12 @@ describe('useEntryEditor — moving between vaults', () => {
     expect(result.current.pendingMove).toMatchObject({ inbound: 1, outbound: 1 })
   })
 
-  it('confirming moves the entry and navigates to its new URL', () => {
+  it('confirming moves the entry and navigates to its new URL', async () => {
     const occ = seedTwoVaults()
     const { result } = renderHook(() => useEntryEditor(occ))
 
     act(() => { result.current.onVaultChange?.(OTHER) })
-    act(() => { result.current.onMoveConfirm() })
+    await act(async () => { result.current.onMoveConfirm(); await Promise.resolve() })
 
     expect(persistence.moves).toEqual([[testKey('note.md'), otherKey('note.md'), expect.stringContaining('title:')]])
     expect(result.current.pendingMove).toBeNull()
@@ -1006,7 +1007,7 @@ describe('saved', () => {
       writeEntity: () => new Promise(resolve => { settle.push(resolve) }),
       deleteEntity: () => {},
       readFile: () => Promise.resolve(null),
-      moveEntity: () => {},
+      moveEntity: () => {}, moveDeviceEntities: () => Promise.resolve(null),
     })
   })
   const finish = (i: number, ok: boolean) => act(async () => { settle[i]!(ok); await Promise.resolve() })

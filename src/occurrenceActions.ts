@@ -6,9 +6,9 @@ import type { Occurrence, OccurrenceEntry, OccurrenceMetadata, Entries, Entry, S
 import { fmtShort } from './format'
 import { keySlug, keyVaultId } from './fileIO'
 import type { EntryKey } from './fileIO'
-import { isFolderVault } from './vaultRef'
+import { DEVICE_REF, isFolderVault } from './vaultRef'
 import { getSnapshot, getSlugSnapshot, getItems, getEntries, getVaults, setData, replaceFavorite } from './storeBridge'
-import { deleteEntity } from './persistencePort'
+import { deleteEntity, moveDeviceEntities } from './persistencePort'
 import { commitNext, commitMove, persistEntries } from './storeCommit'
 
 let _toastId:       string | number | null = null
@@ -202,10 +202,16 @@ export function reopenOcc(occ: Occurrence): void {
  * vault whose file was never written. Checking the registry here keeps the
  * common case — a vault removed while the confirm dialog was open — from
  * getting that far.
+ *
+ * Async only for an entry on this device, which moves by `moveDeviceEntries`;
+ * between two folders the store has changed by the time this returns.
  */
-export function moveEntryToVault(fromKey: EntryKey, toVaultId: string): EntryKey | null {
+export async function moveEntryToVault(fromKey: EntryKey, toVaultId: string): Promise<EntryKey | null> {
   if (keyVaultId(fromKey) === toVaultId) return null
   if (!isFolderVault(getVaults().find(v => v.id === toVaultId))) return null
+  if (keyVaultId(fromKey) === DEVICE_REF.id) {
+    return (await moveDeviceEntries(toVaultId, [fromKey]))?.get(fromKey) ?? null
+  }
   const snapshot = getSlugSnapshot()
   if (!snapshot.entries.has(fromKey)) return null
 
@@ -216,6 +222,18 @@ export function moveEntryToVault(fromKey: EntryKey, toVaultId: string): EntryKey
   // occurrence map are derived and rebuild off the new merge on their own.
   replaceFavorite(fromKey, toKey)
   return toKey
+}
+
+/**
+ * Move the entries kept on this device into a folder: all of them, or `only`
+ * the given ones. Resolves to old key → new key, or null when nothing moved
+ * because it failed, which the user has been told.
+ */
+export function moveDeviceEntries(toVaultId: string, only?: EntryKey[]): Promise<ReadonlyMap<EntryKey, EntryKey> | null> {
+  // A swiped-away entry still has its file until the toast closes, and would
+  // come back in the folder.
+  flushPendingDelete()
+  return moveDeviceEntities(toVaultId, only)
 }
 
 export function beginSwipeDelete(o: Occurrence): () => void {

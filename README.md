@@ -60,7 +60,7 @@ Meridian doesn't run a server that holds your notes. You choose where your files
 | **GitHub repository** ⭐ | Reads and writes directly to a repo of your choice via the GitHub API. Instant cloud sync, full git history, and works on any device including iOS. This is the recommended backend for most users. |
 | **Local folder** | Opens a folder on your device via the browser's File System API. Files stay on your device. Supported in Chrome or Edge, desktop or Android — not available in Safari or Firefox. |
 | **Calendar subscription** | Paste an iCal feed URL — Google, Outlook, Apple, or anywhere else — and its events show up read-only alongside your own. A feed the browser can't fetch directly is relayed through Meridian's own Worker, which doesn't hold your notes any more than the app does. |
-| **On this device** | Where new entries go until you connect a folder: they stay in this browser, and clearing its data deletes them. |
+| **On this device** | Where new entries go until you connect a folder: they stay in this browser, and clearing its data deletes them. When you connect one, Meridian offers to move them there. |
 | **Tutorial** | A built-in demo you can explore before connecting anything — no account needed. |
 
 Files are plain `.md` files. Open them in any text editor, check them into git, sync them with any tool you already use.

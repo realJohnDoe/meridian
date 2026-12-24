@@ -6,6 +6,7 @@ import { Button } from '@/components/primitives/button'
 import { cn } from '@/lib/cn'
 import { useStore } from '@/store'
 import { addLocalVault, addExampleVault, isFolderPickerSupported, type ConnectedVault } from '@/storage'
+import { offerDeviceMove } from '@/deviceMoveOfferPort'
 import { connectedMessage } from './connectedMessage'
 import IcalStep from './IcalStep'
 import GithubStep from './GithubStep'
@@ -66,15 +67,16 @@ export default function AddVaultWizard() {
   const available = isFolderPickerSupported() ? SOURCE_CARDS : SOURCE_CARDS.filter(c => c.id !== 'local')
   const sourceCards = offerTutorial ? [...available, TUTORIAL_CARD] : available
 
-  const done = (vault: ConnectedVault) => {
+  const done = async (vault: ConnectedVault) => {
     void navigate({ to: '/', replace: true })
+    await offerDeviceMove(vault.id)
     toast.success(connectedMessage(vault))
   }
 
   async function handleNext() {
     if (source === 'local') {
       const vault = await addLocalVault()
-      if (vault) done(vault)
+      if (vault) await done(vault)
     } else if (source === 'example') {
       void navigate({ to: '/settings', replace: true })
       await addExampleVault()
@@ -85,8 +87,8 @@ export default function AddVaultWizard() {
     }
   }
 
-  if (step === 'ical') return <IcalStep onBack={() => { setStep('source') }} onDone={done} />
-  if (step === 'github') return <GithubStep onBack={() => { setStep('source') }} onDone={done} />
+  if (step === 'ical') return <IcalStep onBack={() => { setStep('source') }} onDone={vault => void done(vault)} />
+  if (step === 'github') return <GithubStep onBack={() => { setStep('source') }} onDone={vault => void done(vault)} />
 
     return (
       <div className="flex flex-col gap-5">

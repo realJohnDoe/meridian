@@ -23,6 +23,7 @@ import { cn } from '@/lib/cn'
 import { SettingsSection, SettingsRow } from './SettingsSection'
 import { VaultImportRow } from './VaultImportRow'
 import { VaultMoveInRow } from './VaultMoveInRow'
+import { DeviceMoveRow } from './DeviceMoveRow'
 import { VaultInviteRow } from './VaultInviteRow'
 import { SkippedEvents } from './SkippedEvents'
 import { RemoveVaultRow } from './RemoveVaultRow'
@@ -145,6 +146,7 @@ export function VaultSettings({ vault }: Props) {
             }
           />
         )}
+        {vault.kind === 'device' && <DeviceMoveRow />}
 
         {userAdded && (
           <SettingsRow

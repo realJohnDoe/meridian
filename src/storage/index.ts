@@ -2,11 +2,13 @@
 import { setEntityPersistence } from '../persistencePort'
 import { writeEntityToCache, deleteFromBackend } from './entityWrites'
 import { moveEntityInCache } from './moveEntry'
+import { moveDeviceEntriesInCache } from './deviceMove'
 import { readEntryFile } from './entryFile'
 setEntityPersistence({
   writeEntity: writeEntityToCache,
   deleteEntity: key => { void deleteFromBackend(key) },
   moveEntity: (fromKey, toKey, content) => { void moveEntityInCache(fromKey, toKey, content) },
+  moveDeviceEntities: moveDeviceEntriesInCache,
   readFile: readEntryFile,
 })
 

@@ -11,8 +11,8 @@ interface Props {
   vaultId: string | null
   /**
    * Set to make the chip a picker over the registered folders. Null (or omitted)
-   * renders it as a static label instead — which is what an entry outside a
-   * folder gets, since a move may go neither into nor out of its vault.
+   * renders it as a static label instead — which is what a subscription's or
+   * the Tutorial's entry gets, since it can't be moved.
    *
    * What picking does depends on the entry: before its first save it simply
    * re-targets where the file will be created; afterwards it asks to *move* the
@@ -49,8 +49,8 @@ export default function VaultChip({ vaultId, onChange, className }: Props) {
     className,
   )
 
-  // A picker with one option is a label with a misleading affordance.
-  if (!onChange || targets.length < 2) {
+  // A picker with nothing else to pick is a label with a misleading affordance.
+  if (!onChange || targets.every(v => v.id === vaultId)) {
     return (
       <span className={base}>
         <VaultIcon kind={vault.kind} className="size-3 stroke-[1.7] shrink-0" />

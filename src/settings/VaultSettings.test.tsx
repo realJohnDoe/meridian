@@ -80,6 +80,36 @@ describe('VaultSettings — device vault', () => {
   })
 })
 
+describe('VaultSettings — moving device entries to a folder', () => {
+  const FOLDERS: VaultRef[] = [{ id: 'work', name: 'Work', kind: 'local' }, { id: 'home', name: 'Home', kind: 'local' }]
+  const key = entryKey(DEVICE_REF.id, 'a')
+  const seed = (vaults: VaultRef[]) => {
+    seedStore([makeOcc({ entryKey: key })], new Map([[key, { title: 'A', tags: [], items: [], vaultId: DEVICE_REF.id, fileSlug: 'a' }]]))
+    useStore.setState({ vaults: [DEVICE_REF, ...vaults], defaultVaultId: vaults[1]?.id ?? DEVICE_REF.id })
+  }
+
+  it('offers the default folder first, and another through the chip', () => {
+    seed(FOLDERS)
+    render(<VaultSettings vault={DEVICE_REF} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Move' }))
+    expect(screen.getByRole('heading', { name: 'Move your entry to Home?' })).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: /^Folder: Home/ })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Keep on this device' }))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+  })
+
+  it('is not there without a folder, or without entries', () => {
+    seed([])
+    const { unmount } = render(<VaultSettings vault={DEVICE_REF} />)
+    expect(screen.queryByText('Move to a folder')).not.toBeInTheDocument()
+    unmount()
+    seed(FOLDERS)
+    useStore.getState().setData(new Map())
+    render(<VaultSettings vault={DEVICE_REF} />)
+    expect(screen.queryByText('Move to a folder')).not.toBeInTheDocument()
+  })
+})
+
 describe('VaultSettings — color', () => {
   afterEach(() => { vi.mocked(setVaultColor).mockClear() })
 
