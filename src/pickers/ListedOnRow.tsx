@@ -124,7 +124,7 @@ export default function ListedOnRow({ linkedKeys, entryKey, vaultId, roots, onOp
               <FloatingComboboxList placement={placement} listRef={listRef} className="w-64">
                 <CommandList>
                   {!matchesFirst && createItem}
-                  {!canCreate && <CommandEmpty>No files found</CommandEmpty>}
+                  {!canCreate && <CommandEmpty>{onCreate ? 'No lists yet. Type a name to create one.' : 'No lists found'}</CommandEmpty>}
                   <CommandGroup>
                     {filtered.slice(0, 8).map(e => (
                       <CommandItem

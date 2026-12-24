@@ -173,7 +173,7 @@ A plain **task** — it has a checkbox, so it shows one in the Agenda too.
 Because a task is a list, its subtasks live in the **In this list** section below — tick them
 off as you shop.
 
-(Read-only here — ticking won't stick. See [[tasks-and-events]].)`,
+(Ticks here reset when you reload. See [[tasks-and-events]].)`,
     },
 
     // ── book-dentist: undated task ──

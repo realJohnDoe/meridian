@@ -145,7 +145,7 @@ describe('RepeatDialog', () => {
   it('round-trips an after-completion repeat', () => {
     // The only case that renders with tracked:true and freq === 'after_completion' —
     // covers the after-completion sub-form branch, the Select's disabled/value
-    // ternary, and the "Both Schedule and Track Completion" hint text, none of
+    // ternary, and the "Both Schedule and Track Completion" hint text (since reworded), none of
     // which repeatForm.test.ts's pure round-trip can reach.
     const repeat: Repeat = { type: 'after_completion', interval: '3 weeks' }
     const { onConfirm } = renderOpen({ repeat, scheduled: null, tracked: true })

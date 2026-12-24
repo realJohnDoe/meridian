@@ -8,7 +8,7 @@ import { setupStore } from '@/test-utils'
 
 setupStore()
 
-// A scheduled entry, so RepeatDialog opens on the "Calendar Schedule" branch
+// A scheduled entry, so RepeatDialog opens on the "On a schedule" branch
 // (an unscheduled+tracked entry defaults to "After completion", which hides the
 // Ends section and with it the nested end-date picker this test drives).
 const ENTRY = { ...ENTRY_DEFAULT, scheduled: { date: '2026-06-15', time: '09:00' } }

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Users, ChevronRight } from 'lucide-react'
+import { Funnel, ChevronRight } from 'lucide-react'
 import { useStore, NO_PARTICIPANT } from '@/store'
 import { Button } from '@/components/primitives/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -151,8 +151,9 @@ export default function ViewFilterButton() {
           size="icon"
           className="relative rounded-full shrink-0 text-muted-foreground"
           aria-label={active ? 'Filters active. Change calendar and people filter' : 'Filter calendars and people'}
+          title="Filter"
         >
-          <Users size={18} className="shrink-0" />
+          <Funnel size={18} className="shrink-0" />
           {active && (
             // A plain dot, not a count: which calendars/people are hidden is
             // one popover-click away, and a number here would just resurrect
