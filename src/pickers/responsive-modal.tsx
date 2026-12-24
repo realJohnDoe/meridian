@@ -101,7 +101,8 @@ function ResponsiveModalDescription({ children }: { children: React.ReactNode })
 interface ResponsiveModalActionsProps {
   onRemove: () => void
   onCancel: () => void
-  onSet: () => void
+  /** Omit for pickers that confirm on selection: the Set button is then not rendered. */
+  onSet?: () => void
   removeLabel?: string
   setDisabled?: boolean
 }
@@ -129,7 +130,7 @@ function ResponsiveModalActions(props: ResponsiveModalActionsProps) {
         </Button>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={onCancel}>Cancel</Button>
-          <Button size="sm" disabled={setDisabled} onClick={onSet}>Set</Button>
+          {onSet && <Button size="sm" disabled={setDisabled} onClick={onSet}>Set</Button>}
         </div>
       </DrawerFooter>
     </>
