@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import type * as ReactRouter from '@tanstack/react-router'
 import { useStore } from '@/store'
-import { setupStore, seedStore, installFakePersistence, makeOcc, makeRoots, testKey, TEST_VAULT } from '@/test-utils'
+import { setupStore, seedStore, installFakePersistence, makeOcc, makeSeries, makeRoots, testKey, TEST_VAULT } from '@/test-utils'
 import type { Occurrence, Roots } from '@/types'
 import { useEntryEditor } from './useEntryEditor'
 import { DEVICE_REF } from '@/vaultRef'
@@ -219,5 +219,33 @@ describe('EntryEditor — new entry outside a folder', () => {
     expect(screen.getByText(/tutorial is a sandbox/i)).toBeInTheDocument()
     expect(screen.queryByText(/no folder to save to yet/i)).not.toBeInTheDocument()
     expect(screen.getByPlaceholderText('Title').className).not.toMatch(/text-destructive-text/)
+  })
+})
+
+describe('EntryEditor — repeat chip on a recurring occurrence', () => {
+  function setup(repeat: NonNullable<ReturnType<typeof makeSeries>['repeat']>) {
+    const series = makeSeries({ id: 'series-1', entryKey: testKey('note.md'), date: '2026-05-25', time: null, repeat })
+    const occ = makeOcc({ id: 'occ-1', entryKey: testKey('note.md'), ownerId: 'series-1', date: '2026-09-14', time: null, source: 'generated', metadata: { vaultId: TEST_VAULT, fileSlug: 'note.md', title: 'Standup' } })
+    seedStore([series, occ], makeRoots('note.md', { title: 'Standup' }))
+    render(<Harness occ={occ} />)
+  }
+
+  it('shows the series rule in single scope without changing the scope', () => {
+    setup({ type: 'schedule', freq: 'weekly', byweekday: ['mo', 'we', 'fr'] })
+    expect(screen.getByRole('button', { name: /repeat/i })).toHaveTextContent('Mon, Wed, Fri')
+    expect(screen.getByRole('combobox', { name: /edit/i })).toHaveTextContent('Edit this occurrence')
+  })
+
+  it('shows an after-completion rule too', () => {
+    setup({ type: 'after_completion', interval: '2 days' })
+    expect(screen.getByRole('button', { name: /repeat/i })).toHaveTextContent('2 days after completion')
+  })
+
+  it('tapping it selects "Edit repeat pattern" and opens the dialog with the series rule', () => {
+    setup({ type: 'schedule', freq: 'weekly', byweekday: ['mo', 'we', 'fr'] })
+    fireEvent.click(screen.getByRole('button', { name: /repeat/i }))
+    expect(screen.getByRole('combobox', { name: /edit/i, hidden: true })).toHaveTextContent('Edit repeat pattern')
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(persistence.writes).toEqual([])
   })
 })
