@@ -2,17 +2,27 @@ import { useCallback, useEffect, useRef } from 'react'
 import { toast } from 'sonner'
 import { flashEntry, isHiddenByFilter, showHiddenOcc } from '@/calendar'
 import type { RouteSeed } from '@/entryRoute'
-import { keySlug, keyVaultId, slugToPath } from '@/fileIO'
+import { keyVaultId } from '@/fileIO'
+import { fmtDay, sameDay } from '@/format'
 import { useOpenEntry } from '@/hooks'
+import { parseDateString } from '@/model'
 import { addEntry } from '@/newEntry'
 import { holdWhileFocused } from '@/occurrenceActions'
 import { lastWrite } from '@/persistencePort'
 import { useStore } from '@/store'
 import { getFom } from '@/storeBridge'
 
+/** Where an entry started from `seed` is filed, as the Create row and the toast name it. */
+export function destination({ itemType, date }: RouteSeed): string {
+  if (itemType === 'note') return 'Notes'
+  if (date === null) return 'Unscheduled Tasks'
+  const day = date ? parseDateString(date) : null
+  return !day || sameDay(day, new Date()) ? 'today' : fmtDay(day)
+}
+
 /**
  * Creates an entry without leaving the screen: its card lights up and a toast
- * names the file, with Undo and Open — or Show, when the view filter hides the
+ * says where it went, with Undo and Open — or Show, when the view filter hides the
  * entry.
  *
  * Returns false, having created nothing, when only the form can handle it:
@@ -39,6 +49,7 @@ export function useQuickAdd(): (title: string, seed: RouteSeed) => boolean {
     if (!added) return false
     const { key, undo } = added
     flashEntry(key)
+    const where = destination(seed)
 
     // A sandbox entry is never stored, so it isn't "saved". A write that failed
     // has its own error toast.
@@ -49,7 +60,7 @@ export function useQuickAdd(): (title: string, seed: RouteSeed) => boolean {
       if ((!saved && !sandbox) || !closers || !occ) return
 
       const hidden = isHiddenByFilter(occ)
-      const message = `${saved ? 'Saved' : 'Added'} as ${slugToPath(keySlug(key))}`
+      const message = `${saved ? 'Saved' : 'Added'} to ${where}`
       let id: string | number | undefined
       const settle = () => { release(); closers.delete(close) }
       const close = () => { settle(); toast.dismiss(id) }

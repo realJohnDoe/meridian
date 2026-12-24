@@ -9,7 +9,7 @@
  * `components → calendar → components`): a leaf-UI directory that features
  * import, importing those features back.
  */
-import { Suspense, useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { Search, Plus, X } from 'lucide-react'
 import { Button } from '@/components/primitives/button'
@@ -17,6 +17,7 @@ import { IconButton } from '@/components/primitives/icon-button'
 import { Input } from '@/components/ui/input'
 import { newEntryRoute, type RouteSeed } from '@/entryRoute'
 import { fileEntries, namesEntry } from '@/fileOccurrence'
+import { liveDefaultLists, newEntryVault } from '@/newEntry'
 import { useStore } from '@/store'
 import { getFom } from '@/storeBridge'
 import { useOpenEntry } from '@/hooks'
@@ -25,8 +26,9 @@ import { fmtISO } from '@/model'
 import { useSidebar } from '@/components/ui/sidebar'
 import { cn } from '@/lib/cn'
 import type { SearchRow } from '@/search'
+import type { Roots } from '@/types'
 import { lazyChunk } from './-lazyChunk'
-import { useQuickAdd } from './-quickAdd'
+import { destination, useQuickAdd } from './-quickAdd'
 
 // Lazy: SearchResults/FileResultsList pull in enough weight that they
 // shouldn't sit on the agenda's cold-start critical path — deferred until
@@ -38,6 +40,13 @@ const SearchOverlay = lazyChunk(() => import('@/search').then(m => m.SearchOverl
 function newEntryDate(currentDate: string) {
   const today = fmtISO(new Date())
   return currentDate < today ? today : currentDate
+}
+
+/** The Create row's second line: where the entry goes, then the default lists it joins. */
+function createHint(seed: RouteSeed, roots: Roots) {
+  const vaultId = newEntryVault(seed.vault)
+  const lists = vaultId ? liveDefaultLists(vaultId, roots).map(key => roots.get(key)!.title) : []
+  return [`Adds to ${destination(seed)}`, ...lists].join(' · ')
 }
 
 /** `newEntrySeed`: see `ViewChrome`. */
@@ -129,16 +138,22 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
     void openEntry(occ, undefined, { replace: true })
   }, [openEntry])
 
+  // One seed for the Create row's hint and for the entry, so the two can't
+  // disagree.
+  const date = newEntryDate(currentDate)
+  const seed = useMemo(() => newEntrySeed ?? { date }, [newEntrySeed, date])
+  const hint = useStore(s => searchOpen ? createHint(seed, s.roots) : undefined)
+
   const openForm = useCallback((title: string, replace = true) => {
     void navigate({
-      ...newEntryRoute(title.trim() || undefined, newEntrySeed ?? { date: newEntryDate(currentDate) }),
+      ...newEntryRoute(title.trim() || undefined, seed),
       replace,
     })
-  }, [navigate, currentDate, newEntrySeed])
+  }, [navigate, seed])
 
   const quickAdd = useQuickAdd()
   const handleCreate = useCallback((title: string) => {
-    if (!quickAdd(title.trim(), newEntrySeed ?? { date: newEntryDate(currentDate) })) {
+    if (!quickAdd(title.trim(), seed)) {
       openForm(title)
       return
     }
@@ -146,7 +161,7 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
     // finds nothing to act on.
     setFilterState(prev => ({ ...prev, query: '' }))
     closeSearch()
-  }, [quickAdd, openForm, closeSearch, currentDate, newEntrySeed])
+  }, [quickAdd, openForm, closeSearch, seed])
 
   // Keyboard row nav: ArrowUp/Down pick a row, Enter acts on it. Lives here
   // (view-local, not store.ts — invariant 5) because it's the one state both
@@ -206,6 +221,7 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
             onClose={closeSearch}
             onOpen={handleOpen}
             onCreate={handleCreate}
+            createHint={hint}
             highlightedIndex={highlightedIndex}
             onRowsChange={handleRowsChange}
             activeDescendantId={activeDescendantId}

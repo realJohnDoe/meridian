@@ -1,7 +1,7 @@
 import { useMatch } from '@tanstack/react-router'
 import type { ViewChrome } from './-viewChrome'
 
-// Module constants: `newEntrySeed` feeds a useCallback in -searchBar.tsx whose
+// Module constants: `newEntrySeed` feeds a useMemo in -searchBar.tsx whose
 // identity has to stay stable.
 const UNSCHEDULED = { label: 'Unscheduled Tasks', newEntrySeed: { itemType: 'task', date: null } } as const
 const NOTES       = { label: 'Notes', newEntrySeed: { itemType: 'note' } } as const
