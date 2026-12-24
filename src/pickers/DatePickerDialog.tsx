@@ -46,19 +46,20 @@ export default function DatePickerDialog({ open, initialDate, onConfirm, onRemov
     }
   })
 
-  function handleSet() {
-    if (selected) onConfirm(fmtISO(selected))
-    onClose()
-  }
-
   const outOfRange = (d: Date) => (!!min && fmtISO(d) < min) || (!!max && fmtISO(d) > max)
   const isToday    = !!selected && fmtISO(selected) === fmtISO(today)
   const isTomorrow = !!selected && fmtISO(selected) === fmtISO(tomorrow)
 
-  // Today / Tomorrow confirm at once, like Set: no second tap needed.
-  function confirmShortcut(date: Date) {
+  // A day tap, Today and Tomorrow all confirm at once: no Set button to miss.
+  function confirm(date: Date) {
     onConfirm(fmtISO(date))
     onClose()
+  }
+
+  // Tapping the already selected day passes `undefined`: confirm the current date.
+  function handleSelect(date: Date | undefined) {
+    const d = date ?? selected
+    if (d) confirm(d)
   }
 
   // ── Spacing contract ────────────────────────────────────────────
@@ -83,7 +84,7 @@ export default function DatePickerDialog({ open, initialDate, onConfirm, onRemov
               fixedWeeks
               weekStartsOn={ws}
               selected={selected}
-              onSelect={setSelected}
+              onSelect={handleSelect}
               disabled={outOfRange}
               month={month}
               onMonthChange={setMonth}
@@ -101,7 +102,7 @@ export default function DatePickerDialog({ open, initialDate, onConfirm, onRemov
               size="sm"
               className="flex-1"
               disabled={outOfRange(today)}
-              onClick={() => confirmShortcut(today)}
+              onClick={() => confirm(today)}
             >
               Today
             </Button>
@@ -110,7 +111,7 @@ export default function DatePickerDialog({ open, initialDate, onConfirm, onRemov
               size="sm"
               className="flex-1"
               disabled={outOfRange(tomorrow)}
-              onClick={() => confirmShortcut(tomorrow)}
+              onClick={() => confirm(tomorrow)}
             >
               Tomorrow
             </Button>
@@ -120,8 +121,6 @@ export default function DatePickerDialog({ open, initialDate, onConfirm, onRemov
         <ResponsiveModalActions
           onRemove={() => { onRemove(); onClose() }}
           onCancel={onClose}
-          onSet={handleSet}
-          setDisabled={!selected || outOfRange(selected)}
         />
 
       </ResponsiveModalContent>
