@@ -20,9 +20,15 @@ export function destination({ itemType, date }: RouteSeed): string {
   return !day || sameDay(day, new Date()) ? 'today' : fmtDay(day)
 }
 
+/** A title as the toast quotes it: cut short enough to leave room for where it went. */
+function quoted(title: string): string {
+  const chars = Array.from(title.trim())
+  return `“${chars.length > 40 ? `${chars.slice(0, 39).join('').trimEnd()}…` : chars.join('')}”`
+}
+
 /**
  * Creates an entry without leaving the screen: its card lights up and a toast
- * says where it went, with Undo and Open — or Show, when the view filter hides the
+ * names it and says where it went, with Undo and Open — or Show, when the view filter hides the
  * entry.
  *
  * Returns false, having created nothing, when only the form can handle it:
@@ -60,7 +66,7 @@ export function useQuickAdd(): (title: string, seed: RouteSeed) => boolean {
       if ((!saved && !sandbox) || !closers || !occ) return
 
       const hidden = isHiddenByFilter(occ)
-      const message = `${saved ? 'Saved' : 'Added'} to ${where}`
+      const message = `${saved ? 'Saved' : 'Added'} ${quoted(title)} to ${where}`
       let id: string | number | undefined
       const settle = () => { release(); closers.delete(close) }
       const close = () => { settle(); toast.dismiss(id) }

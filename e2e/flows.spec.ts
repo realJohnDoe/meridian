@@ -78,7 +78,7 @@ test('create: Enter in the search bar adds the entry and stays, and Undo takes i
   await search.press('Enter')
   await search.press('Enter')
 
-  await expect(page.getByText('Saved to Notes')).toBeVisible()
+  await expect(page.getByText('Saved “Call mom” to Notes')).toBeVisible()
   await expect(page).toHaveURL(/\/notes$/)
   await expect(card(page, 'Call mom')).toBeVisible()
   await expect.poll(() => readVaultFile(page, 'call-mom.md')).toContain('title: Call mom')
