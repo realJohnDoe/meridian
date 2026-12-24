@@ -9,6 +9,7 @@ import { useStore } from '@/store'
 import { saveDefaultLists, saveDefaultParticipants } from '@/newEntry'
 import { setCurrentDate } from '@/calendar'
 import { fmtISO } from '@/model'
+import { fmtDay } from '@/format'
 import { entryRoute, newEntryRoute, type RouteSeed } from '@/entryRoute'
 import SearchBar from './-searchBar'
 
@@ -28,8 +29,9 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
 // wiring props through to the (lazily-loaded) overlay, so the overlay is
 // stood in for a marker exposing its props via test-only controls.
 vi.mock('@/search', () => ({
-  SearchOverlay: ({ query, onClose, onCreate, onOpen, highlightedIndex, onRowsChange, activeDescendantId }: {
+  SearchOverlay: ({ query, createHint, onClose, onCreate, onOpen, highlightedIndex, onRowsChange, activeDescendantId }: {
     query: string
+    createHint?: string
     onClose: () => void
     onCreate: (title: string) => void
     onOpen: (occ: ReturnType<typeof makeOcc>) => void
@@ -39,6 +41,7 @@ vi.mock('@/search', () => ({
   }) => (
     <div data-testid="search-overlay">
       <span data-testid="overlay-query">{query}</span>
+      <span data-testid="overlay-hint">{createHint}</span>
       <span data-testid="overlay-highlighted-index">{highlightedIndex}</span>
       <span data-testid="overlay-active-id">{activeDescendantId}</span>
       <button type="button" onClick={onClose}>overlay-close</button>
@@ -334,6 +337,27 @@ describe('SearchBar — open state', () => {
     })
   })
 
+  it.each([
+    ['a future date', undefined, FUTURE, `Adds to ${fmtDay(new Date(2999, 5, 15))}`],
+    ['a past date', undefined, '2000-01-01', 'Adds to today'],
+    ['Unscheduled Tasks', { itemType: 'task', date: null }, FUTURE, 'Adds to Unscheduled Tasks'],
+    ['Notes', { itemType: 'note' }, FUTURE, 'Adds to Notes'],
+  ] as const)('tells the Create row where the entry goes: %s', async (_, seed, date, hint) => {
+    searchMock.mockReturnValue({ sq: 'groceries' })
+    paramsMock.mockReturnValue({ date })
+    renderSearchBar(seed)
+    expect(await screen.findByTestId('overlay-hint')).toHaveTextContent(hint)
+    paramsMock.mockReturnValue({})
+  })
+
+  it('names the default lists after the destination', async () => {
+    searchMock.mockReturnValue({ sq: 'groceries' })
+    seedStore([makeOcc({ entryKey: testKey('inbox') })], makeRoots('inbox', { title: 'Inbox' }))
+    saveDefaultLists(TEST_VAULT, [testKey('inbox')])
+    renderSearchBar({ itemType: 'note' })
+    expect(await screen.findByTestId('overlay-hint')).toHaveTextContent('Adds to Notes · Inbox')
+  })
+
   it('starts new entries from the seed the current screen gives', () => {
     renderSearchBar({ itemType: 'task', date: null })
     fireEvent.click(screen.getByRole('button', { name: 'New entry' }))
@@ -395,7 +419,7 @@ describe('SearchBar — the toast after adding', () => {
     seedStore([makeOcc({ entryKey: inbox, date: '', time: null })], makeRoots('inbox', { title: 'Inbox', items: ['[[other]]'] }))
   })
 
-  it('names the file, and Undo removes it and its link on the default list, keeping later ones', async () => {
+  it('says where it went, and Undo removes it and its link on the default list, keeping later ones', async () => {
     saveDefaultLists(TEST_VAULT, [inbox])
     saveDefaultParticipants(TEST_VAULT, ['Alice'])
     renderSearchBar({ itemType: 'task', date: null })
@@ -403,7 +427,7 @@ describe('SearchBar — the toast after adding', () => {
 
     expect(entry('call-mom')?.items).toMatchObject([{ date: '', metadata: { participants: ['Alice'] } }])
     expect(entry('inbox')?.root.items).toEqual(['[[other]]', '[[call-mom]]'])
-    expect(await screen.findByText('Saved as call-mom.md')).toBeInTheDocument()
+    expect(await screen.findByText('Saved to Unscheduled Tasks')).toBeInTheDocument()
 
     const now = useStore.getState().entries
     const list = now.get(inbox)!
@@ -427,7 +451,7 @@ describe('SearchBar — the toast after adding', () => {
     useStore.setState({ showTasks: false })
     renderSearchBar()
     pressEnter()
-    expect(await screen.findByText('Saved as call-mom.md. Hidden by your filter')).toBeInTheDocument()
+    expect(await screen.findByText(`Saved to ${fmtDay(new Date(2999, 5, 15))}. Hidden by your filter`)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Show' }))
     expect(useStore.getState().showTasks).toBe(true)
   })

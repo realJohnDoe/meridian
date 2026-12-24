@@ -17,6 +17,8 @@ interface Props {
   query: string
   onOpen: (occ: Occurrence) => void
   onCreate: (title: string) => void
+  /** Second line of the Create row. */
+  createHint?: string
   /** Scroll container the results virtualizer measures against — owned by SearchOverlay. */
   scrollRef: RefObject<HTMLDivElement | null>
   /** Index into the combined Create+results row list that the keyboard currently highlights. */
@@ -35,7 +37,7 @@ interface Props {
  * (FilterOverlay) and the mobile full-screen layer (MobileSearchOverlay).
  */
 export default function SearchResults(props: Props) {
-  const { onOpen, onCreate, scrollRef, onRowsChange } = props
+  const { onOpen, onCreate, createHint, scrollRef, onRowsChange } = props
   const query = props.query.trim()
   const highlightedIndex = props.highlightedIndex ?? -1
   const [results, setResults] = useState<FileSearchResult[]>([])
@@ -84,10 +86,13 @@ export default function SearchResults(props: Props) {
               highlighted?.entryKey === null && 'ring-2 ring-ring',
             )}
             onClick={() => onCreate(query)}
-            aria-label={`Create "${query}"`}
+            aria-label={createHint ? `Create "${query}". ${createHint}` : `Create "${query}"`}
           >
             <Plus size={16} className="shrink-0" />
-            <span className="text-sm">Create "<strong>{query}</strong>"</span>
+            <span className="min-w-0 text-left text-sm">
+              <span className="block">Create "<strong>{query}</strong>"</span>
+              {createHint && <span className="block truncate text-xs text-muted-foreground">{createHint}</span>}
+            </span>
             {highlighted?.entryKey === null && <EnterHint />}
           </button>
         </div>
