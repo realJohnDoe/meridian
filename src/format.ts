@@ -14,6 +14,12 @@ const shortYearFmt = new Intl.DateTimeFormat(undefined, { month: 'short', day: '
 
 export const fmtShort = (d: Date): string => (d.getFullYear() !== thisYear() ? shortYearFmt : shortFmt).format(d)
 
+const dayFmt = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
+const dayYearFmt = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+
+/** `fmtShort` with the weekday. */
+export const fmtDay = (d: Date): string => (d.getFullYear() !== thisYear() ? dayYearFmt : dayFmt).format(d)
+
 export function fmtTopBarMonth(d: Date, today: Date): string {
   const opts: Intl.DateTimeFormatOptions = { month: 'long' }
   if (d.getFullYear() !== today.getFullYear()) opts.year = 'numeric'

@@ -42,6 +42,9 @@ jobs:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # --only-changed below diffs against the base branch.
+          fetch-depth: 0
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -64,6 +67,12 @@ jobs:
       # two steps (unit coverage and this) run side by side instead of in
       # series. `--only-shell`: headless runs only use the headless shell.
       - run: pnpm exec playwright install --with-deps --only-shell chromium
+      # A flaky new test passes one run, so repeat the specs a PR touches.
+      # The contrast sweep is left out: over 100 tests, none timing-sensitive.
+      - if: github.event_name == 'pull_request'
+        run: >-
+          pnpm exec playwright test --only-changed="origin/$GITHUB_BASE_REF"
+          --grep-invert=contrast-sweep --pass-with-no-tests --repeat-each=5 --retries=0
       - run: pnpm run test:e2e
 
   # The ruleset on main requires the `build / build` check (caller job

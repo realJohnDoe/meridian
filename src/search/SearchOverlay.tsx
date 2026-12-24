@@ -15,6 +15,7 @@ interface Props {
   onClose: () => void
   onOpen: (occ: Occurrence) => void
   onCreate: (title: string) => void
+  createHint?: string
   /** Keyboard row nav, owned by -searchBar.tsx so both this overlay's mobile input and its own desktop input can drive the same highlighted row. */
   highlightedIndex: number
   onRowsChange: (rows: SearchRow[], defaultIndex: number) => void
@@ -39,7 +40,7 @@ interface Props {
  *   right of the sidebar (offset by --sidebar-width when expanded) rather
  *   than the sidebar itself.
  */
-export default function SearchOverlay({ open, query, onQueryChange, onClose, onOpen, onCreate, highlightedIndex, onRowsChange, activeDescendantId, onInputKeyDown }: Props) {
+export default function SearchOverlay({ open, query, onQueryChange, onClose, onOpen, onCreate, createHint, highlightedIndex, onRowsChange, activeDescendantId, onInputKeyDown }: Props) {
   const { isMobile, open: sidebarOpen } = useSidebar()
   const inputRef = useRef<HTMLInputElement>(null)
   const mobileLayerRef = useRef<HTMLDivElement>(null)
@@ -129,6 +130,7 @@ export default function SearchOverlay({ open, query, onQueryChange, onClose, onO
             query={query}
             onOpen={onOpen}
             onCreate={onCreate}
+            createHint={createHint}
             scrollRef={mobileScrollRef}
             highlightedIndex={highlightedIndex}
             onRowsChange={onRowsChange}
@@ -167,6 +169,7 @@ export default function SearchOverlay({ open, query, onQueryChange, onClose, onO
             query={query}
             onOpen={onOpen}
             onCreate={onCreate}
+            createHint={createHint}
             scrollRef={desktopScrollRef}
             highlightedIndex={highlightedIndex}
             onRowsChange={onRowsChange}
