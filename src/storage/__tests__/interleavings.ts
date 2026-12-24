@@ -38,7 +38,7 @@
  *     in `quiesce`, not just the scenario.
  *  3. `store.ts` needs a DOM — the test file runs under jsdom.
  */
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { cacheLoadAll } from '@/storage/cache/files'
 import { writeEntityToCache, deleteFromBackend } from '@/storage/entityWrites'
 import { entryKey, keySlug } from '@/fileIO'

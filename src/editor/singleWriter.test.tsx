@@ -54,7 +54,7 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { toast } from 'sonner'
 import type * as ReactRouter from '@tanstack/react-router'
 import { resetCalendarOnVaultChange } from '@/calendar'
@@ -158,10 +158,10 @@ describe('single-writer editor invariants', () => {
     for (const marker of Object.values(WATCHED)) expect(written).toContain(marker)
   })
 
-  it('no operation sequence reports a conflict or moves a field it did not name', () => {
+  it('no operation sequence reports a conflict or moves a field it did not name', async () => {
     const warning = vi.spyOn(toast, 'warning').mockImplementation(() => '')
     try {
-      fc.assert(
+      await fc.assert(
         fc.property(fc.array(fc.constantFrom(...OPS), { minLength: 1, maxLength: 6 }), ops => {
           warning.mockClear()
           const { result, unmount } = freshEditor()

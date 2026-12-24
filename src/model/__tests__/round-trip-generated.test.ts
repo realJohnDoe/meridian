@@ -40,7 +40,7 @@
  * in `round-trip-totality.test.ts`.
  */
 import { describe, it } from 'vitest'
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { assertCollapseTotality, assertSourceFidelity } from './helpers'
 
 // ── Scalar text ──────────────────────────────────────────────────────────
@@ -406,8 +406,8 @@ describe('round-trip corpus — generated (issue #1003)', () => {
   // failure fast-check prints. To roam for NEW failures, run locally with
   // numRuns raised and the seed dropped (fast-check then picks a fresh one
   // and prints it on failure, so any find is still reproducible afterwards).
-  it('runs both Root-A assertions over generated file text', () => {
-    fc.assert(
+  it('runs both Root-A assertions over generated file text', async () => {
+    await fc.assert(
       fc.property(sourceArb, (source) => {
         assertCollapseTotality('generated', source)
         assertSourceFidelity('generated', source)

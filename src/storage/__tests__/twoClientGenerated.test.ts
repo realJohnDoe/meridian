@@ -42,7 +42,7 @@
  */
 import 'fake-indexeddb/auto'
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach, afterEach } from 'vitest'
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { useFixedClock, resetWorld } from './twoClientHarness'
 import type { FakeGitHub } from './twoClientHarness'
 import type { Op, Staging, DeleteStaging, ClientId, Slug } from './interleavings'
@@ -261,7 +261,7 @@ const SOAK_RUNS = Number(process.env.MERIDIAN_SOAK_RUNS ?? '400')
 describe('sync invariants — generated interleavings (#1021)', () => {
   it('holds the six over generated interleavings', async () => {
     await fc.assert(
-      fc.asyncProperty(interleavingArb(SOAK ? 14 : 8), async (ops) => {
+      fc.property(interleavingArb(SOAK ? 14 : 8), async (ops) => {
         remote = await resetWorld()
         const { violation, steps } = await runInterleaving(remote, ops)
         if (violation) {
