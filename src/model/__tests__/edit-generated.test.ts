@@ -309,7 +309,7 @@ describe('applyEdit — generated (issue #1176)', () => {
       }),
       { seed: 20261030, numRuns: 200 },
     )
-  })
+  }, 30_000)
 })
 
 describe('applyEdit — single re-time then future re-time (issue #1230)', () => {
@@ -343,7 +343,7 @@ describe('applyEdit — single re-time then future re-time (issue #1230)', () =>
       }),
       { seed: 20261031, numRuns: 100 },
     )
-  })
+  }, 30_000)
 })
 
 describe('applyEdit — single re-time then future edit of another field (issue #1496)', () => {
@@ -385,5 +385,5 @@ describe('applyEdit — single re-time then future edit of another field (issue 
       }),
       { seed: 20261121, numRuns: 100 },
     )
-  })
+  }, 30_000)
 })

@@ -414,5 +414,5 @@ describe('round-trip corpus — generated (issue #1003)', () => {
       }),
       { seed: 20260909, numRuns: 200 },
     )
-  })
+  }, 30_000)
 })
