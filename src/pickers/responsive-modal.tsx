@@ -96,12 +96,13 @@ function ResponsiveModalDescription({ children }: { children: React.ReactNode })
 }
 
 // ── Actions footer ────────────────────────────────────────────────
-// Separator + Remove / Cancel / Set row — same layout in both modes.
+// Separator + Remove / Cancel / Set row — same layout in both modes. No Set
+// where a tap on the content already confirms.
 
 interface ResponsiveModalActionsProps {
   onRemove: () => void
   onCancel: () => void
-  onSet: () => void
+  onSet?: () => void
   removeLabel?: string
   setDisabled?: boolean
 }
@@ -129,7 +130,7 @@ function ResponsiveModalActions(props: ResponsiveModalActionsProps) {
         </Button>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={onCancel}>Cancel</Button>
-          <Button size="sm" disabled={setDisabled} onClick={onSet}>Set</Button>
+          {onSet && <Button size="sm" disabled={setDisabled} onClick={onSet}>Set</Button>}
         </div>
       </DrawerFooter>
     </>

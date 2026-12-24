@@ -18,8 +18,9 @@ describe('DatePickerDialog bounds', () => {
     expect(day(4)).not.toBeDisabled()
     expect(day(5)).toBeDisabled()
 
+    fireEvent.click(day(5))
+    expect(onConfirm).not.toHaveBeenCalled()
     fireEvent.click(day(4))
-    fireEvent.click(screen.getByRole('button', { name: 'Set' }))
     expect(onConfirm).toHaveBeenCalledWith('2026-03-04')
   })
 
@@ -42,13 +43,13 @@ describe('DatePickerDialog shortcuts', () => {
     expect(onClose).toHaveBeenCalledOnce()
   })
 
-  it('tapping a grid day only selects it', () => {
+  it.each([['another', 9], ['the selected', 2]])('a tap on %s day confirms it and closes', (_, n) => {
     const onConfirm = vi.fn()
     const onClose = vi.fn()
     render(<DatePickerDialog open initialDate="2026-03-02" onConfirm={onConfirm} onRemove={vi.fn()} onClose={onClose} />)
 
-    fireEvent.click(day(9))
-    expect(onConfirm).not.toHaveBeenCalled()
-    expect(onClose).not.toHaveBeenCalled()
+    fireEvent.click(day(n))
+    expect(onConfirm).toHaveBeenCalledExactlyOnceWith(`2026-03-0${n}`)
+    expect(onClose).toHaveBeenCalledOnce()
   })
 })
