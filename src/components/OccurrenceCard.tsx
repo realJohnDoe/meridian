@@ -252,7 +252,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
             {showTime !== 'none' && !timeRange && durationLabel && <span className={WHEN_CLS}>{durationLabel}</span>}
             {showTagsParticipants && listedOn.map((label, i) => (
               <span key={label} className={LIST_CLS}>
-                {i === 0 && <span className="text-muted-foreground">in</span>}
+                {i === 0 && <span>in</span>}
                 <List size={12} className="shrink-0 text-muted-foreground" aria-hidden />
                 {label}
               </span>
