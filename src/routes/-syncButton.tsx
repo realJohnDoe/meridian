@@ -26,7 +26,8 @@ function severityOf(status: VaultSyncStatus): Severity {
 
 function VaultRow({ vault, status }: { vault: VaultRef; status: VaultSyncStatus }) {
   const fileCount = useStore(s => vaultLayer(s.entries, vault.id).size)
-  const synced = status.lastSyncedAt
+  const synced = vault.kind === 'device' ? 'only on this device'
+    : status.lastSyncedAt
     ? `synced ${formatDistanceToNow(status.lastSyncedAt, { addSuffix: true })}`
     : status.readOnly ? null : 'not synced yet'
   // Where the plain files are, so the popover says so. Only the vault kinds
@@ -137,7 +138,7 @@ export default function SyncButton() {
     : statuses.some(s => severityOf(s.status) === 'pending') ? 'pending' : 'idle'
 
   const anyInProgress = statuses.some(s => s.status.inProgress)
-  const anyWritable   = statuses.some(s => !s.status.readOnly)
+  const canSync       = statuses.some(s => !s.status.readOnly && s.vault.kind !== 'device')
 
   // Read-only is expected, calm state — not an error — so it never takes the
   // destructive color, even though it also suppresses the dirty-count badge.
@@ -180,7 +181,7 @@ export default function SyncButton() {
           </div>
         )}
 
-        {anyWritable && (
+        {canSync && (
           <Button
             variant="outline"
             size="sm"

@@ -57,7 +57,7 @@ const {
     callOrder: [] as string[],
     cacheConfig: {
       /** Cached rows per vault id, as cacheLoadAll would return them. */
-      rows: new Map<string, Array<{ path: string; content: string }>>(),
+      rows: new Map<string, Array<{ path: string; content: string; status?: string }>>(),
     },
     storeState: {
       /** Per-vault layers — the shape the real store holds: one `Entries` map per vault. */
@@ -109,6 +109,7 @@ vi.mock('@/storage/cache/files', () => ({
     callOrder.push('cacheLoadAll')
     return cacheConfig.rows.get(vaultId) ?? []
   }),
+  cacheHasLiveFiles: vi.fn(async (vaultId: string) => (cacheConfig.rows.get(vaultId) ?? []).some(r => r.status !== 'deleted')),
   applyRemoteBatch: vi.fn(async () => []),
   cacheDeleteAll: vi.fn(async (vaultId: string) => {
     for (const k of Array.from(metaStore.keys())) if (k.startsWith(`files:${vaultId}:`)) metaStore.delete(k)
@@ -237,6 +238,7 @@ vi.mock('@/storeBridge', () => ({
   getUnreadableFiles: vi.fn(() => storeState.unreadableFiles),
   setUnreadableFiles: vi.fn((files: Map<string, { path: string; message: string }>) => { storeState.unreadableFiles = files }),
   getVaults: vi.fn(() => storeState.vaults),
+  getVaultLayer: vi.fn((vaultId: string) => storeState.layers.get(vaultId) ?? new Map()),
   setStoreState: vi.fn((partial: Partial<typeof storeState>) => {
     // The cache-first paint gate — the moment AgendaPage stops showing the
     // skeleton and mounts the agenda against whatever is in the store.
@@ -273,6 +275,7 @@ import { getBackend, getMountedVaultIds, unmountAllBackends } from '@/storage/ba
 import { ensureFreshAccessToken, revokeGitHubToken } from '@/storage/githubOAuth'
 import { vaultRefsLoad, vaultRefsSave } from '@/storage/cache/registry'
 import { diskPickDirectory } from '@/storage/fs'
+import { replayStashedWrites } from '@/storage/writeStash'
 
 const LOCAL_REF: VaultRef = { id: 'local-1', name: 'My Vault', kind: 'local' }
 const GITHUB_REF: VaultRef = { id: 'gh-1', name: 'me/repo', kind: 'github', github: { owner: 'me', repo: 'repo', branch: 'main' } }
@@ -311,13 +314,13 @@ beforeEach(() => {
 // ── restoreVaults — no saved vault ──────────────────────────────────────
 
 describe('restoreVaults — nothing registered', () => {
-  it('mounts the Tutorial vault, and leaves no default vault to point at', async () => {
+  it('mounts the Tutorial and device vaults, and sends new entries to the device', async () => {
     await restoreVaults()
 
-    expect(getMountedVaultIds()).toEqual(['example'])
-    expect(storeState.vaults.map(v => v.id)).toEqual(['example'])
-    // Nothing writable exists, so there is nowhere for a new entry to go yet.
-    expect(storeState.defaultVaultId).toBeNull()
+    expect(getMountedVaultIds().sort()).toEqual(['_device', 'example'])
+    expect(storeState.vaults.map(v => v.id)).toEqual(['example', '_device'])
+    expect(storeState.defaultVaultId).toBe('_device')
+    expect(metaStore.get('vaults')).toBeUndefined()
     expect(storeState.vaultLoading).toBe(false) // reset in the outer finally
   })
 })
@@ -925,11 +928,11 @@ describe('removeVault', () => {
   // `vaults` list; `removeVault` dispatches on the id instead.
   it('unmounts and unregisters the Tutorial vault, same as any other vault', async () => {
     await restoreVaults()
-    expect(getMountedVaultIds()).toEqual(['example'])
+    expect(getMountedVaultIds()).toContain('example')
 
     await removeVault('example')
 
-    expect(getMountedVaultIds()).toEqual([])
+    expect(getMountedVaultIds()).toEqual(['_device'])
     expect(storeState.layers.has('example')).toBe(false)
     expect(storeState.syncByVault.has('example')).toBe(false)
     expect(storeState.vaults.some(v => v.id === 'example')).toBe(false)
@@ -955,22 +958,24 @@ describe('addExampleVault', () => {
   it('re-registers and mounts the Tutorial vault after it was removed', async () => {
     await restoreVaults()
     await removeVault('example')
-    expect(getMountedVaultIds()).toEqual([])
+    expect(getMountedVaultIds()).toEqual(['_device'])
 
     await addExampleVault()
 
-    expect(getMountedVaultIds()).toEqual(['example'])
+    expect(getMountedVaultIds()).toEqual(['_device', 'example'])
+    expect(storeState.vaults.map(v => v.id)).toEqual(['example', '_device'])
     expect(storeState.vaults.some(v => v.id === 'example')).toBe(true)
     expect(metaStore.get('exampleVaultRemoved')).toBe(false)
   })
 
   it('is a no-op when the Tutorial vault is already registered', async () => {
     await restoreVaults()
-    expect(getMountedVaultIds()).toEqual(['example'])
+    const before = getMountedVaultIds()
+    expect(before).toContain('example')
 
     await addExampleVault()
 
-    expect(getMountedVaultIds()).toEqual(['example'])
+    expect(getMountedVaultIds()).toEqual(before)
   })
 })
 
@@ -979,7 +984,7 @@ describe('addExampleVault', () => {
 describe('adding the first real vault', () => {
   it('actually removes the Tutorial vault, not merely hides it', async () => {
     await restoreVaults()
-    expect(getMountedVaultIds()).toEqual(['example'])
+    expect(getMountedVaultIds()).toContain('example')
     vi.mocked(diskPickDirectory).mockResolvedValue(
       { name: 'My Vault' } as unknown as FileSystemDirectoryHandle,
     )
@@ -1018,6 +1023,95 @@ describe('adding the first real vault', () => {
     // Not the first real vault, so the explicit choice to keep the Tutorial
     // vault around is left alone.
     expect(getMountedVaultIds()).toContain('example')
+  })
+})
+
+// ── the device vault ─────────────────────────────────────────────────────
+
+describe('the device vault', () => {
+  const ICAL_REF: VaultRef = { id: 'cal', name: 'Cal', kind: 'ical', ical: { url: 'https://example.com/a.ics' } }
+  const vaultIds = () => storeState.vaults.map(v => v.id)
+  const connectFolder = () => {
+    vi.mocked(diskPickDirectory).mockResolvedValue({ name: 'My Vault' } as unknown as FileSystemDirectoryHandle)
+    return addLocalVault()
+  }
+
+  beforeEach(() => { metaStore.set('exampleVaultRemoved', true) })
+
+  it('is absent from a profile that has a folder and no device entries', async () => {
+    metaStore.set('vaults', [LOCAL_REF])
+    await restoreVaults()
+    expect(vaultIds()).toEqual([LOCAL_REF.id])
+    expect(getBackend('_device')).toBeUndefined()
+  })
+
+  it('takes new entries when only a subscription is connected', async () => {
+    metaStore.set('vaults', [ICAL_REF])
+    await restoreVaults()
+    expect(storeState.defaultVaultId).toBe('_device')
+  })
+
+  it('stays registered beside a folder while it holds entries, but is never the default', async () => {
+    metaStore.set('vaults', [LOCAL_REF])
+    storeState.defaultVaultId = '_device'
+    cacheConfig.rows.set('_device', [{ path: 'a.md', content: 'a' }])
+    await restoreVaults()
+    expect(vaultIds()).toEqual(['_device', LOCAL_REF.id])
+    expect(storeState.layers.get('_device')?.size).toBe(1)
+    expect(storeState.defaultVaultId).toBe(LOCAL_REF.id)
+  })
+
+  it('does not count, or paint, rows staged for delete', async () => {
+    metaStore.set('vaults', [LOCAL_REF])
+    cacheConfig.rows.set('_device', [{ path: 'a.md', content: '', status: 'deleted' }])
+    await restoreVaults()
+    expect(vaultIds()).toEqual([LOCAL_REF.id])
+
+    metaStore.set('vaults', [])
+    unmountAllBackends()
+    await restoreVaults()
+    expect(storeState.layers.get('_device')?.size).toBe(0)
+  })
+
+  it('looks for its entries only after stashed writes are replayed, its own included', async () => {
+    metaStore.set('vaults', [LOCAL_REF])
+    vi.mocked(replayStashedWrites).mockImplementationOnce(async refs => {
+      expect(refs.map(r => r.id)).toContain('_device')
+      cacheConfig.rows.set('_device', [{ path: 'a.md', content: 'a' }])
+    })
+    await restoreVaults()
+    expect(vaultIds()).toContain('_device')
+  })
+
+  it('goes when a folder is connected and it holds nothing', async () => {
+    await restoreVaults()
+    await connectFolder()
+    expect(vaultIds()).toEqual(['my-vault'])
+    expect(getMountedVaultIds()).toEqual(['my-vault'])
+    expect(storeState.defaultVaultId).toBe('my-vault')
+  })
+
+  it('keeps an entry whose row is not written yet when a folder is connected', async () => {
+    metaStore.set('exampleVaultRemoved', false)
+    await restoreVaults()
+    storeState.layers.set('_device', new Map([['_device::a', { key: '_device::a', root: {}, items: [] }]]))
+
+    // Connecting the first folder still hides the Tutorial.
+    expect((await connectFolder())?.tutorialHidden).toBe(true)
+
+    expect(vaultIds()).toEqual(['_device', 'my-vault'])
+    expect(storeState.layers.get('_device')?.size).toBe(1)
+    expect(storeState.defaultVaultId).toBe('my-vault')
+    expect(metaStore.get('vaults')).toEqual([expect.objectContaining({ id: 'my-vault' })])
+  })
+
+  it('comes back, as the default, when the last folder is removed', async () => {
+    metaStore.set('vaults', [LOCAL_REF])
+    await restoreVaults()
+    await removeVault(LOCAL_REF.id)
+    expect(vaultIds()).toEqual(['_device'])
+    expect(getMountedVaultIds()).toEqual(['_device'])
+    expect(storeState.defaultVaultId).toBe('_device')
   })
 })
 

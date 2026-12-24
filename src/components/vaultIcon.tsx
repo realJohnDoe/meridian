@@ -1,4 +1,4 @@
-import { HardDrive, GitBranch, BookOpen, CalendarDays } from 'lucide-react'
+import { HardDrive, GitBranch, BookOpen, CalendarDays, MonitorSmartphone } from 'lucide-react'
 import type { VaultKind } from '@/vaultRef'
 
 /**
@@ -14,5 +14,6 @@ export function VaultIcon({ kind, className }: { kind: VaultKind; className?: st
   if (kind === 'local')  return <HardDrive className={className} />
   if (kind === 'github') return <GitBranch className={className} />
   if (kind === 'ical')   return <CalendarDays className={className} />
+  if (kind === 'device') return <MonitorSmartphone className={className} />
   return <BookOpen className={className} />
 }

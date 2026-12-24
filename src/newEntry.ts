@@ -6,7 +6,7 @@ import { keySlug } from './fileIO'
 import type { EntryKey } from './fileIO'
 import type { RouteSeed } from './entryRoute'
 import { readVaultStringArray, writeVaultJSON } from '@/lib/vaultStorage'
-import { getDefaultVaultId, getEntries, getSandboxVaultId, getSlugSnapshot } from './storeBridge'
+import { getDefaultVaultId, getEntries, getSlugSnapshot } from './storeBridge'
 import { commitNext } from './storeCommit'
 import { useStore } from './store'
 
@@ -53,11 +53,11 @@ export const saveDefaultLists = (vaultId: string, keys: EntryKey[]): void =>
 
 /**
  * Which vault a new entry lands in: the one picked for it, else the default,
- * else — when there is no writable vault registered at all — the Tutorial's own
- * sandbox vault (see `getSandboxVaultId`). Null when no vault is loaded.
+ * which is the device vault while no folder is connected. Null when no vault is
+ * loaded.
  */
 export const newEntryVault = (picked?: string | null): string | null =>
-  picked ?? getDefaultVaultId() ?? getSandboxVaultId()
+  picked ?? getDefaultVaultId()
 
 /** The fields a new entry in `vaultId` starts with. Its default lists are not among them: those are links in other files. */
 export function newEntryFields(vaultId: string | null, title: string, seed?: RouteSeed): EditFields {

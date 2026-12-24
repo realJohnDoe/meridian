@@ -3,7 +3,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useStore } from '@/store'
 import { freeEntryKey, moveLinkBreakage } from '@/model'
 import { keyRoute } from '@/entryRoute'
-import { isWritableVault } from '@/vaultRef'
+import { isFolderVault } from '@/vaultRef'
 import { keyVaultId, keySlug } from '@/fileIO'
 import type { EntryKey } from '@/fileIO'
 import { moveEntryToVault } from '@/occurrenceActions'
@@ -33,8 +33,7 @@ export interface VaultTarget {
    * One control, two actions. Before the first save the chip re-targets where
    * the file will be created (no file exists yet, so nothing to confirm);
    * afterwards it stages a move, which the dialog confirms. Null when neither
-   * is possible — an entry sitting in a non-writable vault can't move, since a
-   * move goes writable ↔ writable only.
+   * is possible — a move only goes between two folders.
    */
   onVaultChange: ((toVaultId: string) => void) | null
   pendingMove: StagedMove | null
@@ -87,7 +86,9 @@ export function useVaultTarget(
   // as "does entry.item exist": a brand-new entry adopted its file on first
   // save (createdKey) while entry.item is deliberately still null.
   const savedKey = entry.item?.entryKey ?? createdKey
-  const canMove  = !!savedKey && isWritableVault(vaults.find(v => v.id === vaultId))
+  // Not out of the device vault: a staged move settles in a sync cycle, and
+  // that vault never runs one.
+  const canMove  = !!savedKey && isFolderVault(vaults.find(v => v.id === vaultId))
 
   const requestMove = (toVaultId: string) => {
     if (!savedKey || toVaultId === vaultId) return

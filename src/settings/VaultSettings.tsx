@@ -17,7 +17,7 @@ import { archiveEntry } from '@/editor'
 import { keyRoute } from '@/entryRoute'
 import { deleteWholeFileWithUndo } from '@/occurrenceActions'
 import type { VaultRef } from '@/vaultRef'
-import { VAULT_COLORS, isWritableVault } from '@/vaultRef'
+import { VAULT_COLORS, isFolderVault, isWritableVault } from '@/vaultRef'
 import { VAULT_COLOR_SWATCH } from '@/components/primitives/occurrence-variants'
 import { cn } from '@/lib/cn'
 import { SettingsSection, SettingsRow } from './SettingsSection'
@@ -93,6 +93,10 @@ export function VaultSettings({ vault }: Props) {
   const needsAttention         = useStore(s => s.syncByVault.get(vault.id)?.needsAttention ?? null)
   const skipped                = useStore(s => s.syncByVault.get(vault.id)?.skipped)
 
+  // The app registers the other two itself; they are never persisted, so there
+  // is nowhere to keep a name or color, and they never sync.
+  const userAdded = vault.kind !== 'example' && vault.kind !== 'device'
+
   // The one escape hatch for an archived entry nothing links to — hidden from
   // the calendar and search alike, so this is the only place left to find and
   // undo one. See plans/archived-entries.md PR 3.
@@ -130,7 +134,19 @@ export function VaultSettings({ vault }: Props) {
   return (
     <div className="flex flex-col gap-8">
       <SettingsSection title="Source" description={vaultSummary(vault)}>
-        {vault.kind !== 'example' && (
+        {vault.kind === 'device' && (
+          <SettingsRow
+            label="Only on this device"
+            description="Clearing this browser's data deletes these entries. Connect a folder to keep new entries as files you own."
+            control={
+              <Button variant="outline" size="sm" asChild>
+                <Link to="/settings/vault/new">Connect a folder</Link>
+              </Button>
+            }
+          />
+        )}
+
+        {userAdded && (
           <SettingsRow
             label="Name"
             description={`Renaming doesn’t change this ${vaultNoun(vault)}’s URL — bookmarks and links keep working.`}
@@ -139,7 +155,7 @@ export function VaultSettings({ vault }: Props) {
           </SettingsRow>
         )}
 
-        {vault.kind !== 'example' && (
+        {userAdded && (
           <SettingsRow
             label="Color"
             description={`Shown on this ${vaultNoun(vault)}'s chip on occurrence cards.`}
@@ -270,7 +286,7 @@ export function VaultSettings({ vault }: Props) {
           </div>
         )}
 
-        {vault.kind !== 'example' && (
+        {userAdded && (
           <SettingsRow
             label="Last synced"
             description={
@@ -287,11 +303,12 @@ export function VaultSettings({ vault }: Props) {
       </SettingsSection>
 
       {/* A subscription has no writable side, so there is nothing for default
-          participants to seed — new entries can never land there. */}
-      {vault.kind !== 'ical' && <NewEntryDefaultsSection vault={vault} />}
+          participants to seed — new entries can never land there. The device
+          vault is a stopgap until a folder is connected, so it has none either. */}
+      {vault.kind !== 'ical' && vault.kind !== 'device' && <NewEntryDefaultsSection vault={vault} />}
 
       <SettingsSection title="Data">
-        {isWritableVault(vault) && (
+        {isFolderVault(vault) && (
           <SettingsRow
             label="Auto-archive"
             description="Archive entries automatically once every item is finished and the file hasn't changed for this many days. Leave blank to turn it off."
@@ -349,7 +366,7 @@ export function VaultSettings({ vault }: Props) {
             )
           )}
         </SettingsRow>
-        <RemoveVaultRow vault={vault} />
+        {vault.kind !== 'device' && <RemoveVaultRow vault={vault} />}
       </SettingsSection>
 
     </div>

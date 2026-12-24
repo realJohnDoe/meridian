@@ -286,10 +286,7 @@ export interface SaveOpts {
  *
  * An existing item keeps its own vault (it rides inside its key); a new one goes
  * to `opts.targetVaultId` if the editor's vault chip picked one, else to the
- * default vault, else — when there is no writable vault registered at all —
- * the Tutorial's own sandbox vault, so it lands exactly where editing one of
- * the Tutorial's existing entries already does (see `getSandboxVaultId`).
- * Returns the key actually written
+ * default vault (see `newEntryVault`). Returns the key actually written
  * rather than letting callers recompute `titleToSlug(title)`: a new entry whose
  * title slugifies onto a slug some other file in that vault already owns — or
  * one that belongs to a file that failed to parse and so has no root of its

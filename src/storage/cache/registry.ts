@@ -15,6 +15,7 @@ const always = () => true
 const KIND_VALID: Record<VaultKind, (r: Record<string, unknown>) => boolean> = {
   local: always,
   example: always,
+  device: always,
   github: always,
   // An iCal ref without its feed URL cannot build a backend, so it is rejected
   // here rather than mounted into a vault that can never load.

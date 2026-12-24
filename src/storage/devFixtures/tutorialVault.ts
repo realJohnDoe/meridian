@@ -99,7 +99,8 @@ list — its items, listed under **In this list** at the bottom, link to everyth
 - [[install-as-an-app]] — add Meridian to your home screen or desktop
 - [[make-it-yours]] — start your own folder
 
-This is a sandbox — poke around freely. When you're ready, [[make-it-yours]].`,
+Poke around freely: edits to these Tutorial notes reset when you reload, while entries you
+add yourself are kept on this device. When you're ready, [[make-it-yours]].`,
     },
 
     // ── everything-is-a-list: philosophy #1, the centrepiece ──
@@ -112,7 +113,7 @@ items:
   - "[[recurring-events]]"
   - "[[buy-groceries]]"
   - "[ ] Tick a box to see a subtask"
-  - "[ ] Notice it doesn't stick here — this sandbox resets on reload"
+  - "[ ] Notice it doesn't stick here — the Tutorial's notes reset on reload"
   - "[x] Add your own folder to make it real"
 ---
 
@@ -150,7 +151,7 @@ Meridian has no "type" field. What an entry *is* comes from which fields it carr
 A task doesn't need a date — leave it off and it waits in Unscheduled Tasks, like
 [[book-dentist]]. Find undated items from the search bar at the bottom.
 
-> In this sandbox, ticking a checkbox lasts only until you reload. [[make-it-yours]] to make it real.`,
+> In these Tutorial notes, ticking a checkbox lasts only until you reload. In entries you add yourself, it sticks.`,
     },
 
     // ── buy-groceries: dated task with checkbox subtask items ──
@@ -452,9 +453,10 @@ items:
   - "[[install-as-an-app]]"
 ---
 
-This Tutorial is a **sandbox** — edits and new entries last only until you reload.
+This Tutorial is a **sandbox** — edits to its notes last only until you reload. Entries you
+add yourself are kept, but only on this device: clearing the browser's data deletes them.
 
-To use Meridian for real:
+To keep your entries as files you own:
 
 1. Open the **menu** (☰, top-left), tap **Settings**, then find **Folders and calendars**.
 2. Tap **Add folder or calendar**, then **GitHub repository** — sync your notes to a repository;
@@ -465,8 +467,7 @@ To use Meridian for real:
 4. Coming from another calendar? Export it as \`.ics\` and use **Import calendar** on
    your new folder — your events come in as ordinary entries, no retyping.
 
-Once you've selected a writable folder, everything works: create entries, tick tasks done,
-set up recurring events, and link files with wikilinks.
+Once a folder is connected, new entries go there.
 
 Then [[install-as-an-app]] for the full experience. Your files stay yours — just a folder
 full of Markdown.`,

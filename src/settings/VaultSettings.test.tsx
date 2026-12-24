@@ -6,6 +6,7 @@ import { useStore, emptySyncStatus } from '@/store'
 import { setupStore, installFakePersistence, seedStore, makeOcc, makeRoots, testKey, TEST_VAULT } from '@/test-utils'
 import { entryKey } from '@/fileIO'
 import type { Roots } from '@/types'
+import { DEVICE_REF } from '@/vaultRef'
 import type { VaultRef } from '@/vaultRef'
 import { setVaultColor, setVaultRetentionDays, removeVault } from '@/storage'
 import type * as Storage from '@/storage'
@@ -64,6 +65,18 @@ describe('VaultSettings — export', () => {
 
     const [a] = click.mock.instances as [HTMLAnchorElement]
     expect(a.download).toBe('Work-Life- 2026.ics')
+  })
+})
+
+describe('VaultSettings — device vault', () => {
+  it('offers import and export, and nothing that needs a folder', () => {
+    render(<VaultSettings vault={DEVICE_REF} />)
+    expect(screen.getByRole('button', { name: 'Import .ics' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Export .ics' })).toBeInTheDocument()
+    expect(screen.getByText(/Clearing this browser's data deletes these entries/)).toBeInTheDocument()
+    for (const label of ['Name', 'Color', 'Last synced', 'Auto-archive', /^Remove/, /New entries|New entry/]) {
+      expect(screen.queryByText(label)).not.toBeInTheDocument()
+    }
   })
 })
 

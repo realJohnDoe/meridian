@@ -4,13 +4,17 @@
  * `fake-indexeddb`. "The page died" is a stash whose cache write never ran.
  */
 import 'fake-indexeddb/auto'
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { entryKey, keyToPath } from '@/fileIO'
+import { DEVICE_REF } from '@/vaultRef'
 import type { VaultRef } from '@/vaultRef'
 import { cacheInit, vp } from '@/storage/cache/db'
 import * as files from '@/storage/cache/files'
 import { replayStashedWrites, stashWrite } from '@/storage/writeStash'
 import { writeEntityToCache, deleteFromBackend } from '@/storage/entityWrites'
+import { mountBackend, unmountAllBackends } from '@/storage/backends'
+import { DeviceBackend } from '@/storage/deviceBackend'
+import { useStore } from '@/store'
 import { setStoreState } from '@/storeBridge'
 import { warn } from '@/storage/notifications'
 
@@ -164,5 +168,60 @@ describe('entity writes', () => {
     vi.spyOn(files, 'recordLocalEdit').mockRejectedValueOnce(new Error('disk'))
     await writeEntityToCache(KEY, 'new')
     expect(localStorage.getItem(`meridian_unsaved:${KEY}`)).toContain('new')
+  })
+})
+
+describe('the device vault', () => {
+  const D = DEVICE_REF.id
+  const DKEY = entryKey(D, 'note')
+  const deviceRow = async () => (await cacheInit()).files.get(vp(D, PATH))
+  const persist = vi.fn(() => Promise.resolve(true))
+
+  beforeEach(() => {
+    persist.mockClear()
+    vi.stubGlobal('navigator', { storage: { persist } })
+    unmountAllBackends()
+    setStoreState({ vaults: [DEVICE_REF] })
+  })
+  afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers() })
+
+  it('drops the row on delete, before and after its backend is mounted, and takes the entry back', async () => {
+    for (const mount of [() => {}, () => { mountBackend(new DeviceBackend()) }]) {
+      mount()
+      expect(await writeEntityToCache(DKEY, 'body')).toBe(true)
+      expect(await files.cacheHasLiveFiles(D)).toBe(true)
+      await deleteFromBackend(DKEY)
+      expect(await deviceRow()).toBeUndefined()
+      expect(await files.cacheHasLiveFiles(D)).toBe(false)
+      expect(await writeEntityToCache(DKEY, 'body')).toBe(true)
+      expect(await deviceRow()).toMatchObject({ content: 'body' })
+    }
+  })
+
+  it('replays a stashed edit, and a stashed delete without leaving a tombstone', async () => {
+    stashWrite(DKEY, 'body', Date.now())
+    await replayStashedWrites([DEVICE_REF])
+    expect(await deviceRow()).toMatchObject({ content: 'body' })
+
+    stashWrite(DKEY, null, Date.now() + 1)
+    await replayStashedWrites([DEVICE_REF])
+    expect(await deviceRow()).toBeUndefined()
+    expect(Object.keys(localStorage).filter(k => k.startsWith('meridian_unsaved:'))).toEqual([])
+  })
+
+  it('reports nothing waiting to sync, and schedules no push', async () => {
+    mountBackend(new DeviceBackend())
+    vi.useFakeTimers({ toFake: ['setTimeout'] })
+    await writeEntityToCache(DKEY, 'body')
+    expect(vi.getTimerCount()).toBe(0)
+    expect(useStore.getState().syncByVault.get(D)).toMatchObject({ dirtyCount: 0, readOnly: false })
+  })
+
+  it('asks for persistent storage once, on the first entry stored here', async () => {
+    await writeEntityToCache(KEY, 'in a folder')
+    expect(persist).not.toHaveBeenCalled()
+    await writeEntityToCache(DKEY, 'one')
+    await writeEntityToCache(DKEY, 'two')
+    expect(persist).toHaveBeenCalledTimes(1)
   })
 })

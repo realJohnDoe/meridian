@@ -10,7 +10,7 @@
  */
 import { setArchived, isEntryFinished } from '@/model'
 import { isArchived } from '@/occView'
-import { isWritableVault } from '@/vaultRef'
+import { isFolderVault } from '@/vaultRef'
 import { keyToPath } from '@/fileIO'
 import type { EntryKey } from '@/fileIO'
 import { getVaultLayer, getVaults, getSnapshot } from '@/storeBridge'
@@ -20,14 +20,14 @@ import { cacheLoadAll } from './cache/files'
 const DAY_MS = 24 * 60 * 60 * 1000
 
 /**
- * Run the sweep for one vault. A no-op when the vault isn't registered, isn't
- * writable (`example`/`ical` have no writable side, and a subscription's feed
+ * Run the sweep for one vault. A no-op when the vault isn't registered, isn't a
+ * folder (`example`/`ical` have no writable side, and a subscription's feed
  * is upstream anyway — plans/archived-entries.md 4c), or has no
  * `retentionDays` set.
  */
 export async function sweepRetention(vaultId: string): Promise<void> {
   const ref = getVaults().find(v => v.id === vaultId)
-  if (!ref || !isWritableVault(ref) || !ref.retentionDays || ref.retentionDays <= 0) return
+  if (!ref || !isFolderVault(ref) || !ref.retentionDays || ref.retentionDays <= 0) return
 
   const records = await cacheLoadAll(vaultId)
   const lastModifiedByPath = new Map(records.map(r => [r.path, r.lastModified]))

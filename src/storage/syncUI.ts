@@ -8,6 +8,11 @@ export function updateSyncUI(backend: StorageBackend): void {
     setVaultSync(backend.id, { dirtyCount: 0, readOnly: true })
     return
   }
+  // Rows of a vault with no remote stay dirty for good; nothing is waiting.
+  if (!backend.hasRemote) {
+    setVaultSync(backend.id, { dirtyCount: 0, readOnly: false })
+    return
+  }
   setVaultSync(backend.id, { readOnly: false })
   cacheDirtyCount(backend.id).then(n => setVaultSync(backend.id, { dirtyCount: n })).catch(() => {})
 }

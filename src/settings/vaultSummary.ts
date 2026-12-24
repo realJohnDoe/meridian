@@ -2,8 +2,8 @@ import type { VaultRef } from '@/vaultRef'
 import type { AttentionKind } from '@/store'
 
 /** What the UI calls one registered vault. */
-export const vaultNoun = (vault: VaultRef): 'calendar' | 'folder' | 'tutorial' =>
-  vault.kind === 'ical' ? 'calendar' : vault.kind === 'example' ? 'tutorial' : 'folder'
+export const vaultNoun = (vault: VaultRef): 'calendar' | 'folder' | 'tutorial' | 'browser' =>
+  vault.kind === 'ical' ? 'calendar' : vault.kind === 'example' ? 'tutorial' : vault.kind === 'device' ? 'browser' : 'folder'
 
 /**
  * The one-line subtitle under a vault's name in the settings list.
@@ -23,6 +23,7 @@ export function vaultSummary(vault: VaultRef, fileCount?: number): string {
     vault.kind === 'github' ? `${vault.github.owner}/${vault.github.repo} · ${vault.github.branch}` :
     vault.kind === 'ical'   ? 'Calendar subscription · read-only' :
     vault.kind === 'local'  ? 'Folder on this device' :
+    vault.kind === 'device' ? 'Kept in this browser only' :
     'Sample notes · safe to remove'
   if (vault.kind === 'ical' || fileCount === undefined) return base
   return `${base} · ${fileCount} Markdown file${fileCount === 1 ? '' : 's'}`

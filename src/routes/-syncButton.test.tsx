@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { useStore, emptySyncStatus } from '@/store'
 import { setupStore } from '@/test-utils'
+import { DEVICE_REF } from '@/vaultRef'
 import type { VaultRef } from '@/vaultRef'
 import SyncButton from './-syncButton'
 
@@ -116,5 +117,16 @@ describe('SyncButton — where the files are', () => {
     render(<SyncButton />)
     openPopover()
     expect(screen.getByText('0 files in a folder on this device · not synced yet')).toBeInTheDocument()
+  })
+})
+
+describe('SyncButton — device vault', () => {
+  it('says where the entries are and offers no sync', () => {
+    useStore.setState({ vaults: [DEVICE_REF], syncByVault: new Map([[DEVICE_REF.id, emptySyncStatus()]]) })
+    render(<SyncButton />)
+    openPopover()
+    expect(screen.getByText('Only on this device')).toBeInTheDocument()
+    expect(screen.queryByText(/not synced yet/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Sync now' })).not.toBeInTheDocument()
   })
 })

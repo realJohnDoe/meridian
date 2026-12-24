@@ -1,8 +1,8 @@
 import { keyToPath, keyVaultId } from '@/fileIO'
 import type { EntryKey } from '@/fileIO'
-import { isWritableVault } from '@/vaultRef'
+import { DEVICE_REF, isWritableVault } from '@/vaultRef'
 import type { VaultRef } from '@/vaultRef'
-import { recordLocalEdit, replayLocalChange } from './cache/files'
+import { confirmDeleted, recordLocalEdit, replayLocalChange } from './cache/files'
 import { conflictPath } from './conflictName'
 import { warn } from './notifications'
 import { journal, hashContent } from './syncJournal'
@@ -72,6 +72,8 @@ export async function replayStashedWrites(refs: VaultRef[]): Promise<void> {
       if (stash && isWritableVault(refs.find(r => r.id === vaultId))) {
         const { at, content } = stash
         const outcome = await replayLocalChange(vaultId, path, content, at)
+        // As in `deleteFromBackend`: no push will ever clear this tombstone.
+        if (content === null && vaultId === DEVICE_REF.id) await confirmDeleted(vaultId, path)
         if (outcome === 'applied') {
           journal(content === null ? 'delete' : 'edit', vaultId, path, { note: 'replayed' })
         }

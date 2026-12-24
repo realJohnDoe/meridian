@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react'
 import { useStore } from '@/store'
-import { isWritableVault } from '@/vaultRef'
+import { isFolderVault } from '@/vaultRef'
 import { VaultIcon } from './vaultIcon'
 import { cn } from '@/lib/cn'
 import {
@@ -10,9 +10,9 @@ import {
 interface Props {
   vaultId: string | null
   /**
-   * Set to make the chip a picker over the registered writable vaults. Null (or
-   * omitted) renders it as a static label instead — which is what a non-writable
-   * vault's entry gets, since a move may go neither into nor out of one.
+   * Set to make the chip a picker over the registered folders. Null (or omitted)
+   * renders it as a static label instead — which is what an entry outside a
+   * folder gets, since a move may go neither into nor out of its vault.
    *
    * What picking does depends on the entry: before its first save it simply
    * re-targets where the file will be created; afterwards it asks to *move* the
@@ -34,11 +34,12 @@ interface Props {
 export default function VaultChip({ vaultId, onChange, className }: Props) {
   const vaults = useStore(s => s.vaults)
   const vault  = vaults.find(v => v.id === vaultId)
-  // Only writable vaults are offered: a subscription has no file to write and
-  // the Tutorial vault discards what it's given. Either can still be the chip's
+  // Only folders are offered: a subscription has no file to write, the Tutorial
+  // vault discards what it's given, and the device vault is only for when there
+  // is no folder. Any of them can still be the chip's
   // *current* value on an entry being viewed — hence a filter over the targets,
   // not over the whole list.
-  const targets = vaults.filter(isWritableVault)
+  const targets = vaults.filter(isFolderVault)
 
   if (!vault) return null
 

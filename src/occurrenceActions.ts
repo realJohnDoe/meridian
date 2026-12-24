@@ -6,7 +6,7 @@ import type { Occurrence, OccurrenceEntry, OccurrenceMetadata, Entries, Entry, S
 import { fmtShort } from './format'
 import { keySlug, keyVaultId } from './fileIO'
 import type { EntryKey } from './fileIO'
-import { isWritableVault } from './vaultRef'
+import { isFolderVault } from './vaultRef'
 import { getSnapshot, getSlugSnapshot, getItems, getEntries, getVaults, setData, replaceFavorite } from './storeBridge'
 import { deleteEntity } from './persistencePort'
 import { commitNext, commitMove, persistEntries } from './storeCommit'
@@ -196,7 +196,7 @@ export function reopenOcc(occ: Occurrence): void {
  *
  * Null when there is nothing to do (the entry is already in that vault),
  * nothing to move (no root under `fromKey`), or nowhere to move it (the target
- * isn't a registered writable vault). The last check is a duplicate of the
+ * isn't a registered folder). The last check is a duplicate of the
  * one the port makes against the mounted backend, on purpose: the port refuses
  * *after* the store has been re-keyed, which would leave the entry showing in a
  * vault whose file was never written. Checking the registry here keeps the
@@ -205,7 +205,7 @@ export function reopenOcc(occ: Occurrence): void {
  */
 export function moveEntryToVault(fromKey: EntryKey, toVaultId: string): EntryKey | null {
   if (keyVaultId(fromKey) === toVaultId) return null
-  if (!isWritableVault(getVaults().find(v => v.id === toVaultId))) return null
+  if (!isFolderVault(getVaults().find(v => v.id === toVaultId))) return null
   const snapshot = getSlugSnapshot()
   if (!snapshot.entries.has(fromKey)) return null
 

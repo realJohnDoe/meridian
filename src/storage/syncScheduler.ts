@@ -72,7 +72,7 @@ function attemptPush(backend: StorageBackend): void {
 
 /** Debounced push for one vault. Exported for `moveEntry.ts`, which writes two vaults at once. */
 export function scheduleAutoPush(backend: StorageBackend): void {
-  if (backend.readOnly) return
+  if (backend.readOnly || !backend.hasRemote) return
   const syncState = syncStateFor(backend.id)
   if (syncState.pushTimer) clearTimeout(syncState.pushTimer)
   syncState.pushTimer = setTimeout(() => { syncState.pushTimer = null; attemptPush(backend) }, 1000)
@@ -102,7 +102,7 @@ export function scheduleAutoPush(backend: StorageBackend): void {
 export function flushPendingPush(): void {
   flushSyncJournal()
   for (const backend of getMountedBackends()) {
-    if (!backend.readOnly) attemptPush(backend)
+    if (!backend.readOnly && backend.hasRemote) attemptPush(backend)
   }
 }
 

@@ -12,12 +12,12 @@
  * lives in inFlight.ts — pure in-memory bookkeeping overlaying the persisted
  * status; see its doc comment there for why marking is refcounted.
  */
-import { recordLocalEdit, recordLocalDelete } from '@/storage/cache/files'
+import { recordLocalEdit, recordLocalDelete, confirmDeleted } from '@/storage/cache/files'
 import { markInFlight, clearInFlight } from '@/storage/inFlight'
 import type { StorageBackend } from './backend'
 import { keyToPath, keyVaultId } from '@/fileIO'
 import type { EntryKey } from '@/fileIO'
-import { isWritableVault } from '@/vaultRef'
+import { DEVICE_REF, isWritableVault } from '@/vaultRef'
 import { getVaults } from '@/storeBridge'
 import { warn, notifyError } from './notifications'
 import { getBackend } from './backends'
@@ -25,6 +25,7 @@ import { journal, hashContent } from './syncJournal'
 import { updateSyncUI } from './syncUI'
 import { scheduleAutoPush } from './syncScheduler'
 import { stashWrite } from './writeStash'
+import { requestPersistentStorage } from './deviceBackend'
 
 /**
  * Where one write may go — decided by the vault half of the key, which is what
@@ -108,6 +109,7 @@ export async function writeEntityToCache(entryKey: EntryKey, content: string): P
     const unstash = stashWrite(entryKey, content, at)
     await recordLocalEdit(vaultId, path, content, at)
     unstash()
+    if (vaultId === DEVICE_REF.id) requestPersistentStorage()
     // The first link in every chain a conflict investigation has to walk: when
     // the store handed this content to the write queue, and what it was.
     journal('edit', vaultId, path, { localHash: hashContent(content), bytes: content.length }, target.kind === 'mounted' ? target.backend.kind : undefined)
@@ -134,7 +136,9 @@ export async function deleteFromBackend(entryKey: EntryKey): Promise<void> {
     if (target.kind === 'mounted' && target.backend.readOnly) return
     const at = Date.now()
     const unstash = stashWrite(entryKey, null, at)
-    await recordLocalDelete(vaultId, path, at)
+    // A tombstone is cleared by the push it waits for, which never comes here.
+    if (vaultId === DEVICE_REF.id) await confirmDeleted(vaultId, path)
+    else await recordLocalDelete(vaultId, path, at)
     unstash()
     journal('delete', vaultId, path, undefined, target.kind === 'mounted' ? target.backend.kind : undefined)
     if (target.kind === 'deferred') { journal('write-deferred', vaultId, path, { note: 'unmounted' }); return }

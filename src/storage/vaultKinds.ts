@@ -19,8 +19,8 @@ import type { VaultKind, VaultRef } from '@/vaultRef'
  */
 interface VaultKindOps<R extends VaultRef> {
   /**
-   * Persisted and mounted by the registry. Only the synthesized Tutorial vault
-   * is not. Deliberately not `isWritableVault`: a calendar subscription is
+   * Persisted and mounted by the registry. The Tutorial and device vaults, which
+   * the app registers itself, are not. Deliberately not `isWritableVault`: a calendar subscription is
    * read-only but mounts, caches and syncs exactly like any other vault.
    */
   mountable: boolean
@@ -46,6 +46,16 @@ const NO_CREDENTIAL_NOTICES: VaultKindOps<VaultRef>['notices'] = {
   noCredentialOnRestore:   name => `Folder "${name}" isn't signed in to GitHub — sign in again.`,
   noCredentialOnReconnect: name => `"${name}" isn't signed in to GitHub — sign in again.`,
   denied:                  name => `Could not connect to "${name}" — sign in to GitHub again.`,
+}
+
+// Never persisted: `vaultRegistry` mounts and removes these on their own path,
+// so none of the lifecycle steps below reach them.
+const APP_REGISTERED: VaultKindOps<VaultRef> = {
+  mountable: false,
+  build: () => Promise.resolve(null),
+  probesOnRestore: false,
+  cleanup: () => Promise.resolve(),
+  notices: NO_CREDENTIAL_NOTICES,
 }
 
 const VAULT_KINDS: { [K in VaultKind]: VaultKindOps<Extract<VaultRef, { kind: K }>> } = {
@@ -100,15 +110,8 @@ const VAULT_KINDS: { [K in VaultKind]: VaultKindOps<Extract<VaultRef, { kind: K 
       denied: name => `Could not reach the calendar feed for "${name}" — check the feed URL.`,
     },
   },
-  // Synthesized in memory and never persisted: `vaultRegistry` mounts and
-  // removes it on its own path, so none of the lifecycle steps below reach it.
-  example: {
-    mountable: false,
-    build: () => Promise.resolve(null),
-    probesOnRestore: false,
-    cleanup: () => Promise.resolve(),
-    notices: NO_CREDENTIAL_NOTICES,
-  },
+  example: APP_REGISTERED,
+  device: APP_REGISTERED,
 }
 
 /** The lifecycle descriptor for `ref`'s kind. */

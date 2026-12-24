@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react'
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { useStore } from '@/store'
 import { setupStore } from '@/test-utils'
+import { DEVICE_REF } from '@/vaultRef'
 import type { VaultRef } from '@/vaultRef'
 import CoachTour from './CoachTour'
 import { isTourDone, markTourDone } from './tourState'
@@ -43,6 +44,13 @@ describe('CoachTour', () => {
     useStore.setState({ vaults: [REAL_VAULT] })
     renderTour()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('starts on a fresh profile, where only the vaults the app registers itself exist', () => {
+    useStore.setState({ vaultLoading: true, vaults: [] })
+    renderTour()
+    act(() => { useStore.setState({ vaultLoading: false, vaults: [{ id: 'example', name: 'Tutorial', kind: 'example' }, DEVICE_REF] }) })
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
   it('does not restart once the tour was already dismissed, even after the last real vault is dropped', () => {

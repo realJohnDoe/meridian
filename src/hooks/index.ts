@@ -8,6 +8,7 @@ export { useScrollIntoViewAboveKeyboard } from './use-scroll-into-view-above-key
 export { useAllParticipants } from './useAllParticipants'
 export { useFileOccurrenceMap } from './useFileOccurrenceMap'
 export { useEntryAccess } from './useEntryAccess'
+export { useVaultsInView } from './useVaultsInView'
 export { useOccPainter } from './useOccPainter'
 export { useFocusTrap } from './use-focus-trap'
 export { useLeavingRows } from './use-leaving-rows'
