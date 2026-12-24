@@ -13,7 +13,7 @@ import type { EntryKey } from '@/fileIO'
 import { toggleOccDone } from '@/occurrenceActions'
 import { getEntries, getFom, getItems } from '@/storeBridge'
 import { lastWrite } from '@/persistencePort'
-import { addItemLink, defaultParticipants, liveDefaultLists, newEntryFields, newEntryVault, removeItemLink } from '@/newEntry'
+import { addItemLink, defaultParticipants, liveDefaultLists, newEntryFields, newEntryLists, newEntryVault, removeItemLink } from '@/newEntry'
 import { type EntryState, type ItemType, ENTRY_DEFAULT } from './state'
 import { useEntryDialogs } from './useEntryDialogs'
 import { usePendingLinks } from './usePendingLinks'
@@ -66,11 +66,11 @@ export function useEntryEditor(
     ...newEntryFields(initialOcc ? null : newEntryVault(seed?.vault), initialTitle ?? '', seed),
   }))
 
-  // The lists a brand-new entry starts out on, from the target vault's default
-  // lists (see `liveDefaultLists` for why a deleted one is not among them).
-  const [defaultListKeys] = useState<EntryKey[]>(() => {
+  // The lists a brand-new entry starts out on, picked on the search
+  // bar's Create row or else the target vault's default lists.
+  const [initialListKeys] = useState<EntryKey[]>(() => {
     const target = initialOcc ? null : newEntryVault(seed?.vault)
-    return target ? liveDefaultLists(target, useStore.getState().roots) : []
+    return target ? newEntryLists(target, useStore.getState().roots, seed) : []
   })
 
   const [focusTitleTick, setFocusTitleTick] = useState(0)
@@ -170,7 +170,7 @@ export function useEntryEditor(
   const { vaultId, targetVaultId } = vaultTarget
 
   const { effectiveKey, pendingKeys, handleAdd, handleRemove, flushOnSave, resetPending } =
-    usePendingLinks(entry.item, entry.title, vaultId, createdKey, defaultListKeys)
+    usePendingLinks(entry.item, entry.title, vaultId, createdKey, initialListKeys)
   // Mirrors the latest flushOnSave (its closure changes every render as pendingSlugs/item
   // change) so timer/dialog-driven commits — which may fire after several re-renders —
   // flush against the current pending links instead of a stale render's closure.

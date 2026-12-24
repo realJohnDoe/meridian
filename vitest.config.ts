@@ -244,13 +244,13 @@ export default defineConfig({
         // 2026-09-12 (#1039): both measured 100/100/100/100 — floored at
         // 97/97/97/97 rather than raised to 100, which would leave zero
         // headroom and fail CI on the first untested branch added later.
-        'src/editor/dialogs/responsive-modal.tsx': { statements: 97, branches: 97, functions: 97, lines: 97 },
+        'src/pickers/responsive-modal.tsx': { statements: 97, branches: 97, functions: 97, lines: 97 },
         'src/components/primitives/icon-button.tsx': { statements: 97, branches: 97, functions: 97, lines: 97 },
         // Re-measured 2026-09-12 (#1039): measured 96.32/88.46/96.77/99.1.
         'src/editor/dialogs/TimeWheels.tsx': { statements: 91, branches: 83, functions: 92, lines: 94 },
         // Re-measured 2026-09-12 (#1039): measured 100/100/100/100 — floored
         // at 97/97/97/97, not raised to 100 (see responsive-modal.tsx above).
-        'src/editor/FloatingComboboxList.tsx': { statements: 97, branches: 97, functions: 97, lines: 97 },
+        'src/pickers/FloatingComboboxList.tsx': { statements: 97, branches: 97, functions: 97, lines: 97 },
         'src/calendar/ContinuationChevron.tsx': { statements: 97, branches: 97, functions: 97, lines: 97 },
         // src/routes/ files that are not route registration. auth.callback.tsx
         // is the OAuth phase machine — a regression there is a broken sign-in

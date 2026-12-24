@@ -318,7 +318,7 @@ export default [
             })),
             // UI components must not import from @/storage at all (barrel or internals).
             {
-              target: ['./src/components', './src/calendar', './src/editor', './src/search', './src/onboarding'],
+              target: ['./src/components', './src/calendar', './src/editor', './src/pickers', './src/search', './src/onboarding'],
               from: './src/storage',
               message: 'UI components must not import from @/storage.',
             },

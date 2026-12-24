@@ -1,0 +1,68 @@
+import { useState } from 'react'
+import { flushSync } from 'react-dom'
+import { CalendarDays } from 'lucide-react'
+import { AddChip } from '@/components'
+import type { RouteSeed } from '@/entryRoute'
+import type { EntryKey } from '@/fileIO'
+import { useToday } from '@/hooks'
+import { fmtISO } from '@/model'
+import { newEntryLists, newEntryVault } from '@/newEntry'
+import { DatePickerDialog, ListedOnRow } from '@/pickers'
+import { useStore } from '@/store'
+
+export interface CreateOptionsProps {
+  seed: RouteSeed
+  /** Where an entry started from `seed` is filed, e.g. "today". */
+  destination: string
+  onChange: (choice: Pick<RouteSeed, 'date' | 'lists'>) => void
+  /** Puts the focus back in the search field, so Enter adds the entry. */
+  focusInput: () => void
+}
+
+/** The line under the Create row: the date and lists the entry gets, each changeable before adding it. */
+export default function CreateOptions({ seed, destination, onChange, focusInput }: CreateOptionsProps) {
+  const roots = useStore(s => s.roots)
+  const today = useToday()
+  const [dateOpen, setDateOpen] = useState(false)
+  const vaultId = newEntryVault(seed.vault)
+  if (!vaultId) return null
+  const lists = newEntryLists(vaultId, roots, seed)
+
+  function setLists(next: EntryKey[]) {
+    onChange({ lists: next })
+    focusInput()
+  }
+
+  return (
+    <div role="group" aria-label="New entry options" className="flex flex-wrap items-center gap-x-1.5 gap-y-3 px-3 py-3 text-xs text-muted-foreground">
+      Adds to
+      {/* A note has no date. */}
+      {seed.itemType === 'note'
+        ? <span>{destination}</span>
+        : <AddChip icon={CalendarDays} label={destination} name={`Date: ${destination}`} onClick={() => setDateOpen(true)} />}
+      <ListedOnRow
+        standalone
+        label=""
+        className="contents"
+        linkedKeys={lists}
+        entryKey={undefined}
+        vaultId={vaultId}
+        roots={roots}
+        onAdd={key => { setLists([...lists, key]) }}
+        onRemove={key => { setLists(lists.filter(k => k !== key)) }}
+        onPickerClose={focusInput}
+      />
+      <DatePickerDialog
+        open={dateOpen}
+        initialDate={seed.date === undefined ? fmtISO(today) : seed.date ?? ''}
+        onConfirm={date => { onChange({ date }) }}
+        onRemove={() => { onChange({ date: null }) }}
+        onClose={() => {
+          // eslint-disable-next-line @eslint-react/dom-no-flush-sync -- the dialog must have closed first: an open one pulls the focus back
+          flushSync(() => { setDateOpen(false) })
+          focusInput()
+        }}
+      />
+    </div>
+  )
+}

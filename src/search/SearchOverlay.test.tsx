@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest'
+import { createRef } from 'react'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import SearchOverlay from './SearchOverlay'
 import { SidebarProvider } from '@/components/ui/sidebar'
@@ -28,6 +29,7 @@ function renderOverlay({ mobile, query = 'foo' }: { mobile: boolean; query?: str
         onClose={onClose}
         onOpen={vi.fn()}
         onCreate={vi.fn()}
+        inputRef={createRef()}
         highlightedIndex={-1}
         onRowsChange={vi.fn()}
         onInputKeyDown={vi.fn()}
@@ -58,6 +60,14 @@ describe('SearchOverlay dismissal', () => {
     pressEscape()
 
     expect(onClose).toHaveBeenCalled()
+  })
+
+  it('ignores an Escape something on top of it already handled', () => {
+    const { onClose } = renderOverlay({ mobile: true })
+    const handle = (e: Event) => { e.preventDefault() }
+    document.addEventListener('keydown', handle, { capture: true, once: true })
+    pressEscape()
+    expect(onClose).not.toHaveBeenCalled()
   })
 
   it('closes when the desktop backdrop is clicked', () => {

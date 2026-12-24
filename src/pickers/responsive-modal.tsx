@@ -11,13 +11,16 @@ const ModalContext = React.createContext(false) // false = mobile (drawer)
 
 // ── Root ─────────────────────────────────────────────────────────
 
-function ResponsiveModal({ open, onOpenChange, forceDialog, children }: {
+function ResponsiveModal({ open, onOpenChange, forceDialog, autoFocusDrawer, children }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   /** Always render the centered Dialog shell, even below the desktop breakpoint.
    *  For pickers that read poorly as a drawer (e.g. scroll wheels) or that are
    *  nested inside another drawer (to avoid stacking two bottom sheets). */
   forceDialog?: boolean
+  /** Move the focus into the drawer too, as the Dialog shell does. Off where
+   *  that would raise the on-screen keyboard. */
+  autoFocusDrawer?: boolean
   children: React.ReactNode
 }) {
   const isDesktop = useMediaQuery("(min-width: 768px)") || !!forceDialog
@@ -25,7 +28,8 @@ function ResponsiveModal({ open, onOpenChange, forceDialog, children }: {
     <ModalContext value={isDesktop}>
       {isDesktop
         ? <Dialog open={open} onOpenChange={onOpenChange}>{children}</Dialog>
-        : <Drawer open={open} onOpenChange={onOpenChange}>{children}</Drawer>
+        // eslint-disable-next-line jsx-a11y/no-autofocus -- moves focus into a modal, as every dialog must
+        : <Drawer autoFocus={autoFocusDrawer} open={open} onOpenChange={onOpenChange}>{children}</Drawer>
       }
     </ModalContext>
   )

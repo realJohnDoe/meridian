@@ -7,7 +7,7 @@ import {
   ResponsiveModalTitle,
   ResponsiveModalDescription,
   ResponsiveModalActions,
-} from './responsive-modal'
+} from '@/pickers'
 import TimeWheels from './TimeWheels'
 import { Input } from '@/components/ui/input'
 

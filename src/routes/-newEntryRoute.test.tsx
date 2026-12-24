@@ -5,7 +5,9 @@ import { render, screen, waitFor } from '@testing-library/react'
 import { toast } from 'sonner'
 import { useStore, NO_PARTICIPANT } from '@/store'
 import { setEntityPersistence } from '@/persistencePort'
-import { setupStore, seedStore, installFakePersistence, makeOcc, makeRoots, testKey, TEST_VAULT } from '@/test-utils'
+import { saveDefaultLists } from '@/newEntry'
+import type { EntryKey } from '@/fileIO'
+import { setupStore, seedStore, installFakePersistence, makeOcc, makeRoots, makeRootMeta, testKey, TEST_VAULT } from '@/test-utils'
 
 const { navigateMock, searchMock, historyKeyMock } = vi.hoisted(() => ({
   navigateMock: vi.fn(),
@@ -54,6 +56,26 @@ describe('/entry/new', () => {
       expect([...useStore.getState().roots.keys()]).toEqual([testKey('buy-milk')])
     })
     expect(navigateMock).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['the lists in the URL that are in its vault', { lists: [testKey('trip'), 'other-vault::trip', 'gone', 3] }, ['trip']],
+    ['its default lists without any in the URL', {}, ['inbox']],
+  ])('puts the entry on %s', async (_, search, expected) => {
+    const other = 'other-vault::trip' as EntryKey
+    seedStore(
+      [testKey('inbox'), testKey('trip'), other].map(entryKey => makeOcc({ entryKey })),
+      new Map([...makeRoots('inbox'), ...makeRoots('trip'), [other, makeRootMeta('trip')]]),
+    )
+    saveDefaultLists(TEST_VAULT, [testKey('inbox')])
+    const { validateSearch } = Route as unknown as { validateSearch: (s: object) => { title?: string } }
+    searchMock.mockReturnValue(validateSearch({ title: 'Buy milk', ...search }))
+    render(<NewEntryPage />)
+    await waitFor(() => {
+      const linked = [...useStore.getState().entries.values()].filter(e => e.root.items.includes('[[buy-milk]]'))
+      expect(linked.map(e => e.root.fileSlug)).toEqual(expected)
+    })
+    localStorage.clear()
   })
 
   it('redirects to the file this draft already created instead of creating a second one', async () => {

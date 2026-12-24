@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useState, type RefObject } from 'react'
 import { Plus } from 'lucide-react'
+import CreateOptions, { type CreateOptionsProps } from './CreateOptions'
 import { EnterHint } from './EnterHint'
 import type { Occurrence } from '@/types'
 import FileResultsList, { type FileSearchResult } from './FileResultsList'
@@ -17,8 +18,10 @@ interface Props {
   query: string
   onOpen: (occ: Occurrence) => void
   onCreate: (title: string) => void
-  /** Second line of the Create row. */
+  /** Where the entry goes, in the Create row's accessible name. `createOptions` shows it. */
   createHint?: string
+  /** The line under the Create row. */
+  createOptions?: CreateOptionsProps
   /** Scroll container the results virtualizer measures against — owned by SearchOverlay. */
   scrollRef: RefObject<HTMLDivElement | null>
   /** Index into the combined Create+results row list that the keyboard currently highlights. */
@@ -37,7 +40,7 @@ interface Props {
  * (FilterOverlay) and the mobile full-screen layer (MobileSearchOverlay).
  */
 export default function SearchResults(props: Props) {
-  const { onOpen, onCreate, createHint, scrollRef, onRowsChange } = props
+  const { onOpen, onCreate, createHint, createOptions, scrollRef, onRowsChange } = props
   const query = props.query.trim()
   const highlightedIndex = props.highlightedIndex ?? -1
   const [results, setResults] = useState<FileSearchResult[]>([])
@@ -73,38 +76,43 @@ export default function SearchResults(props: Props) {
   const highlighted = rows[highlightedIndex]
 
   return (
-    <div className="lg:max-w-3xl lg:mx-auto" id="search-results" role="listbox" aria-label="Search results">
-      {query && (
-        <div className="px-3.5 pt-2">
-          <button
-            type="button"
-            role="option"
-            aria-selected={highlighted?.entryKey === null}
-            id="search-option-create"
-            className={cn(
-              'flex w-full items-center gap-2.5 pl-3 pr-3.5 py-3.5 rounded-lg bg-state-subtle shadow-none cursor-pointer hover-layer active:opacity-70 transition-colors text-primary-text',
-              highlighted?.entryKey === null && 'ring-2 ring-ring',
-            )}
-            onClick={() => onCreate(query)}
-            aria-label={createHint ? `Create "${query}". ${createHint}` : `Create "${query}"`}
-          >
-            <Plus size={16} className="shrink-0" />
-            <span className="min-w-0 text-left text-sm">
-              <span className="block">Create "<strong>{query}</strong>"</span>
-              {createHint && <span className="block truncate text-xs text-muted-foreground">{createHint}</span>}
-            </span>
-            {highlighted?.entryKey === null && <EnterHint />}
-          </button>
-        </div>
-      )}
+    <div className="flex flex-col lg:max-w-3xl lg:mx-auto">
+      {/* Shown between the Create row and the results, but outside the listbox,
+          which may only hold options. First in the DOM so Tab reaches it before
+          the results. */}
+      {query && createOptions && <div className="order-2 px-3.5"><CreateOptions {...createOptions} /></div>}
+      <div className="contents" id="search-results" role="listbox" aria-label="Search results">
+        {query && (
+          <div className="order-1 px-3.5 pt-2">
+            <button
+              type="button"
+              role="option"
+              aria-selected={highlighted?.entryKey === null}
+              id="search-option-create"
+              className={cn(
+                'flex w-full items-center gap-2.5 pl-3 pr-3.5 py-3.5 rounded-lg bg-state-subtle shadow-none cursor-pointer hover-layer active:opacity-70 transition-colors text-primary-text',
+                highlighted?.entryKey === null && 'ring-2 ring-ring',
+              )}
+              onClick={() => onCreate(query)}
+              aria-label={createHint ? `Create "${query}". ${createHint}` : `Create "${query}"`}
+            >
+              <Plus size={16} className="shrink-0" />
+              <span className="min-w-0 text-left text-sm">Create "<strong>{query}</strong>"</span>
+              {highlighted?.entryKey === null && <EnterHint />}
+            </button>
+          </div>
+        )}
 
-      <FileResultsList
-        query={deferredQuery}
-        onOpen={onOpen}
-        scrollRef={scrollRef}
-        onResultsChange={setResults}
-        highlightedEntryKey={highlighted?.entryKey ?? null}
-      />
+        <div className="order-3">
+          <FileResultsList
+            query={deferredQuery}
+            onOpen={onOpen}
+            scrollRef={scrollRef}
+            onResultsChange={setResults}
+            highlightedEntryKey={highlighted?.entryKey ?? null}
+          />
+        </div>
+      </div>
     </div>
   )
 }

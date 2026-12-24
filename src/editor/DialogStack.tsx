@@ -1,5 +1,5 @@
 import RepeatDialog from './dialogs/RepeatDialog'
-import DatePickerDialog from './dialogs/DatePickerDialog'
+import { DatePickerDialog } from '@/pickers'
 import DeleteDialog from './dialogs/DeleteDialog'
 import SeriesDeleteDialog from './dialogs/SeriesDeleteDialog'
 import PriorityDrawer from './dialogs/PriorityDrawer'

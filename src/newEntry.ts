@@ -2,7 +2,7 @@ import { startOfToday } from 'date-fns'
 import type { Roots } from '@/types'
 import { applyEdit, fmtISO, newEntryKey } from '@/model'
 import type { EditFields } from '@/model'
-import { keySlug } from './fileIO'
+import { keySlug, keyVaultId } from './fileIO'
 import type { EntryKey } from './fileIO'
 import type { RouteSeed } from './entryRoute'
 import { readVaultStringArray, writeVaultJSON } from '@/lib/vaultStorage'
@@ -77,6 +77,11 @@ export function newEntryFields(vaultId: string | null, title: string, seed?: Rou
   }
 }
 
+/** The lists a new entry in `vaultId` goes on: those picked for it, else the vault's default lists. */
+export const newEntryLists = (vaultId: string, roots: Roots, seed?: RouteSeed): EntryKey[] =>
+  // Picked lists can come from a URL, so check them: a link never crosses vaults.
+  seed?.lists?.filter(k => roots.has(k) && keyVaultId(k) === vaultId) ?? liveDefaultLists(vaultId, roots)
+
 /**
  * Create a new entry's file in `vaultId`, or upsert onto the one `draftId`
  * already made (see `applyNew`). Returns the key actually written, which is not
@@ -94,7 +99,7 @@ export function createEntry(fields: EditFields, vaultId: string, draftId?: strin
 }
 
 /**
- * Create an entry in one step, on its vault's default lists. Null when there is
+ * Create an entry in one step, on its lists (see `newEntryLists`). Null when there is
  * nowhere to put it.
  *
  * `undo` removes the file and only the links written here, from the lists as
@@ -106,7 +111,7 @@ export function addEntry(title: string, seed?: RouteSeed): { key: EntryKey; undo
   if (!vaultId) return null
   const key = createEntry(newEntryFields(vaultId, title, seed), vaultId)
   const slug = keySlug(key)
-  const lists = liveDefaultLists(vaultId, useStore.getState().roots).filter(list => addItemLink(list, slug))
+  const lists = newEntryLists(vaultId, useStore.getState().roots, seed).filter(list => addItemLink(list, slug))
   return {
     key,
     undo: () => {

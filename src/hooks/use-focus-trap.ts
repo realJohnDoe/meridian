@@ -81,6 +81,10 @@ export function useFocusTrap(
       const last = items[items.length - 1]!
       const focused = document.activeElement
 
+      // In a modal opened on top of this overlay, which traps Tab itself.
+      const dialog = focused?.closest('[role="dialog"]')
+      if (dialog && !dialog.contains(root)) return
+
       // Focus escaped the overlay (a background click, or a control that was
       // disabled out from under it) — Tab re-enters rather than continuing
       // wherever it left off.

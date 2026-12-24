@@ -1,6 +1,7 @@
-import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from 'react'
 import { ArrowLeft, Search, X } from 'lucide-react'
 import type { Occurrence } from '@/types'
+import type { CreateOptionsProps } from './CreateOptions'
 import SearchResults, { type SearchRow } from './SearchResults'
 import { IconButton } from '@/components/primitives/icon-button'
 import { Input } from '@/components/ui/input'
@@ -16,6 +17,9 @@ interface Props {
   onOpen: (occ: Occurrence) => void
   onCreate: (title: string) => void
   createHint?: string
+  createOptions?: CreateOptionsProps
+  /** The mobile layer's own input. */
+  inputRef: RefObject<HTMLInputElement | null>
   /** Keyboard row nav, owned by -searchBar.tsx so both this overlay's mobile input and its own desktop input can drive the same highlighted row. */
   highlightedIndex: number
   onRowsChange: (rows: SearchRow[], defaultIndex: number) => void
@@ -40,9 +44,8 @@ interface Props {
  *   right of the sidebar (offset by --sidebar-width when expanded) rather
  *   than the sidebar itself.
  */
-export default function SearchOverlay({ open, query, onQueryChange, onClose, onOpen, onCreate, createHint, highlightedIndex, onRowsChange, activeDescendantId, onInputKeyDown }: Props) {
+export default function SearchOverlay({ open, query, onQueryChange, onClose, onOpen, onCreate, createHint, createOptions, inputRef, highlightedIndex, onRowsChange, activeDescendantId, onInputKeyDown }: Props) {
   const { isMobile, open: sidebarOpen } = useSidebar()
-  const inputRef = useRef<HTMLInputElement>(null)
   const mobileLayerRef = useRef<HTMLDivElement>(null)
   const mobileScrollRef = useRef<HTMLDivElement>(null)
   const desktopScrollRef = useRef<HTMLDivElement>(null)
@@ -69,11 +72,12 @@ export default function SearchOverlay({ open, query, onQueryChange, onClose, onO
   // while the overlay is showing — not a handler on the layer itself — because
   // focus can sit outside this component's tree: on desktop the search input
   // lives in components/SearchBar.tsx, above the overlay. Same shape as the
-  // dismissal effect in hooks/use-floating-combobox.ts.
+  // dismissal effect in hooks/use-floating-combobox.ts. An Escape that closed
+  // a picker on top of the overlay is already handled.
   useEffect(() => {
     if (!showing) return
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.preventDefault(); onClose() }
+      if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); onClose() }
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
@@ -131,6 +135,7 @@ export default function SearchOverlay({ open, query, onQueryChange, onClose, onO
             onOpen={onOpen}
             onCreate={onCreate}
             createHint={createHint}
+            createOptions={createOptions}
             scrollRef={mobileScrollRef}
             highlightedIndex={highlightedIndex}
             onRowsChange={onRowsChange}
@@ -170,6 +175,7 @@ export default function SearchOverlay({ open, query, onQueryChange, onClose, onO
             onOpen={onOpen}
             onCreate={onCreate}
             createHint={createHint}
+            createOptions={createOptions}
             scrollRef={desktopScrollRef}
             highlightedIndex={highlightedIndex}
             onRowsChange={onRowsChange}

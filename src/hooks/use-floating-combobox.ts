@@ -82,10 +82,11 @@ export function useFloatingCombobox(open: boolean, onOpenChange: (open: boolean)
       if (e.key === 'Escape') { e.preventDefault(); onOpenChange(false) }
     }
     document.addEventListener('mousedown', handlePointerDown)
-    document.addEventListener('keydown', handleKeyDown)
+    // Capture, so an overlay the picker sits in sees the Escape as handled.
+    document.addEventListener('keydown', handleKeyDown, true)
     return () => {
       document.removeEventListener('mousedown', handlePointerDown)
-      document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('keydown', handleKeyDown, true)
     }
   }, [open, onOpenChange])
 
