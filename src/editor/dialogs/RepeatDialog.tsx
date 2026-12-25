@@ -130,8 +130,19 @@ export default function RepeatDialog({
   const setWdays          = (wdays: boolean[])    => dispatch({ type: 'set', patch: { wdays } })
   const setMonthly        = (monthly: MonthlyMode)=> dispatch({ type: 'set', patch: { monthly } })
   const setMonths         = (months: boolean[])   => dispatch({ type: 'set', patch: { months } })
-  const setEndType        = (endType: RepeatEndType) => dispatch({ type: 'set', patch: { endType } })
+  // "On date" and "After N" share one `endVal`, so a date left behind parses as a
+  // count (2026-12-31 → 2026). Clear it on a type change, unless returning to the
+  // type this repeat was loaded with.
+  const setEndType        = (endType: RepeatEndType) => {
+    const loaded = repeatToForm(repeat, formCtx)
+    dispatch({ type: 'set', patch: { endType, endVal: endType === loaded.endType ? loaded.endVal : '' } })
+  }
   const setEndVal         = (endVal: string)      => dispatch({ type: 'set', patch: { endVal } })
+  // Set stays disabled until an incomplete end condition is filled in. After
+  // completion ignores the end fields, so it's never blocked by them.
+  const endIncomplete = freq !== 'after_completion' && (
+    endType === 'until' ? !endVal : endType === 'count' && !(parseInt(endVal, 10) >= 1)
+  )
   const setIntervalNum    = (intervalNum: number) => dispatch({ type: 'set', patch: { intervalNum } })
   const setCompletionNum  = (completionNum: number) => dispatch({ type: 'set', patch: { completionNum } })
   const setCompletionUnit = (completionUnit: DurationUnit) => dispatch({ type: 'set', patch: { completionUnit } })
@@ -349,6 +360,7 @@ export default function RepeatDialog({
                   <Input
                     type="number"
                     placeholder="occurrences"
+                    min={1}
                     value={endVal}
                     onChange={e => setEndVal(e.target.value)}
                   />
@@ -375,6 +387,7 @@ export default function RepeatDialog({
           onRemove={() => { onRemove(); onClose() }}
           onCancel={onClose}
           onSet={handleSet}
+          setDisabled={endIncomplete}
         />
 
         {/* Forced to Dialog to avoid stacking a second drawer on top of

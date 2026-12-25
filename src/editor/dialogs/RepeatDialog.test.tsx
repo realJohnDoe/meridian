@@ -142,6 +142,51 @@ describe('RepeatDialog', () => {
     expect(onConfirm).toHaveBeenCalledWith({ type: 'schedule', freq: 'weekly', interval: 1, byweekday: ['mo'] })
   })
 
+  describe('Set is disabled until the chosen end is complete', () => {
+    const weekly: Repeat = { type: 'schedule', freq: 'weekly', interval: 1, byweekday: ['mo'] }
+    const scheduled = { date: '2026-06-15', time: '' }
+    const setButton = () => screen.getByRole('button', { name: 'Set' })
+
+    it('blank "On date" disables Set', () => {
+      renderOpen({ repeat: weekly, scheduled })
+      fireEvent.click(screen.getByRole('radio', { name: 'On date' }))
+      expect(setButton()).toBeDisabled()
+    })
+
+    it.each(['', '0', '-3'])('"After N" with "%s" disables Set', (value) => {
+      renderOpen({ repeat: weekly, scheduled })
+      fireEvent.click(screen.getByRole('radio', { name: 'After N' }))
+      fireEvent.change(screen.getByPlaceholderText('occurrences'), { target: { value } })
+      expect(setButton()).toBeDisabled()
+    })
+
+    it('"After N" with 5 enables Set', () => {
+      renderOpen({ repeat: weekly, scheduled })
+      fireEvent.click(screen.getByRole('radio', { name: 'After N' }))
+      fireEvent.change(screen.getByPlaceholderText('occurrences'), { target: { value: '5' } })
+      expect(setButton()).toBeEnabled()
+    })
+
+    it('"Never" leaves Set enabled', () => {
+      renderOpen({ repeat: weekly, scheduled })
+      expect(setButton()).toBeEnabled()
+    })
+
+    it('switching from "On date" to "After N" clears the date, and back restores it', () => {
+      const until: Repeat = { ...weekly, end: { type: 'until', date: '2026-12-31' } }
+      const { onConfirm } = renderOpen({ repeat: until, scheduled })
+
+      fireEvent.click(screen.getByRole('radio', { name: 'After N' }))
+      expect(screen.getByPlaceholderText('occurrences')).toHaveValue(null)
+      expect(setButton()).toBeDisabled()
+
+      fireEvent.click(screen.getByRole('radio', { name: 'On date' }))
+      expect(setButton()).toBeEnabled()
+      clickSet()
+      expect(onConfirm).toHaveBeenCalledWith(until)
+    })
+  })
+
   it('round-trips an after-completion repeat', () => {
     // The only case that renders with tracked:true and freq === 'after_completion' —
     // covers the after-completion sub-form branch, the Select's disabled/value
