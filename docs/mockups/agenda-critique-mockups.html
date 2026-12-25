@@ -1,0 +1,35 @@
+<!doctype html><meta charset=utf8><style>
+*{box-sizing:border-box;margin:0}body{background:#cfd5e0;font:14px 'DM Sans',system-ui,sans-serif;color:#363b55;padding:28px;width:1330px;display:flex;gap:32px}
+figure{width:390px}figcaption{font-size:16px;font-weight:600;margin-bottom:12px;height:42px}figcaption small{display:block;font-weight:400;font-size:13px;color:#57637a}
+.p{width:390px;height:844px;background:#e8ecf3;border-radius:22px;overflow:hidden;position:relative;box-shadow:0 4px 20px #0002}
+.bar{height:54px;border-bottom:1px solid #cdd3df;display:flex;align-items:center;padding:0 18px;font-size:17px;gap:14px}
+.now{background:#5551d8;color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-weight:600}
+.abs{position:absolute}.card{background:#f6f9fc;border:1px solid #cfd6e2;border-radius:10px;padding:8px 12px;box-shadow:0 1px 3px #0001}
+.s{font-size:12px;color:#57637a}.ring{width:20px;height:20px;border-radius:50%;border:2px solid;background:#e8f3ea}
+.g{color:#23802e}.o{color:#c96400}.i{color:#5551d8}
+.sb{position:absolute;left:14px;right:14px;bottom:16px;height:52px;border-radius:26px;background:#ecefff;border:1px solid #d3d8e8;display:flex;align-items:center;padding:0 18px;box-shadow:0 2px 12px #0002;font-size:16px}
+h4{font-size:12px;font-weight:600;color:#57637a;margin:18px 18px 8px}.row{margin:0 14px 6px;display:flex;gap:10px;align-items:center}
+.chip{display:inline-block;background:#f6f9fc;border:1px solid #cfd6e2;border-radius:16px;padding:7px 13px;margin:0 6px 8px 0}
+</style>
+<figure><figcaption>Day view today<small>Solid blocks in an hour grid</small></figcaption><div class=p style="background:url(day-view-current.png) 0 0/390px 844px"></div></figure>
+<figure><figcaption>Day view led by the meridian line<small>The line is time; entries hang off it</small></figcaption><div class=p id=d><div class=bar>☰ <span>Friday</span><span class=now style="font-size:14px">25</span></div></div></figure>
+<figure><figcaption>Search screen before you type<small>Replaces the blank screen</small></figcaption><div class=p>
+<div class=bar style="height:84px"><span>←</span><div style="flex:1;height:52px;border-radius:26px;background:#ecefff;border:1px solid #8f8ce6;display:flex;align-items:center;padding:0 18px;color:#57637a;font-size:16px">Search or create…</div></div>
+<h4>Recently opened</h4>
+<div class="card row"><span class="ring o"></span><div>Buy groceries<div class=s>Today · in Household</div></div></div>
+<div class="card row"><span class="i" style="width:20px;text-align:center">●</span><div>Lunch with Sam<div class=s>Mon, Dec 28 · 12:30 PM</div></div></div>
+<div class="card row"><span class=s style="width:20px;text-align:center">▤</span><div>Dev notes<div class=s>Note</div></div></div>
+<h4>Your lists</h4><div style="padding:0 14px"><span class=chip>♥ Household</span><span class=chip>Packing list</span><span class=chip>Reading</span><span class=chip>Work</span></div>
+<p class=s style="margin:16px 18px">Type to find an entry, or press Enter to add a new one for today.</p></div></figure>
+<script>
+const d=document.getElementById('d'),X=74,T=196,H=52,y=h=>T+(h-7)*H,add=(h,s,c='')=>d.insertAdjacentHTML('beforeend',`<div class="abs ${c}" style="${s}">${h}</div>`)
+add('<span class="ring o"></span>Buy groceries',`left:${X+22}px;right:14px;top:66px;display:flex;gap:10px;align-items:center`,'card')
+add('<span class="ring o"></span>Morning run',`left:${X+22}px;right:14px;top:112px;display:flex;gap:10px;align-items:center`,'card')
+add('Any time',`right:${390-X+14}px;top:78px`,'s')
+const now=11.4
+for(let t=7;t<18;t+=.25){const m=t%1==0;add('',`left:${X-2}px;top:${y(t)-2}px;width:4px;height:4px;border-radius:50%;background:${t<now?'#aab3c4':'#5551d8'}`);if(m)add(`${(t+11)%12+1} ${t<12?'AM':'PM'}`,`right:${390-X+14}px;top:${y(t)-8}px`,'s')}
+const ev=(a,b,t,s,c,task,done)=>{add('',`left:${X-3}px;top:${y(a)}px;width:6px;height:${(b-a)*H}px;border-radius:3px;background:${c};opacity:${done?.45:1}`);add(task?(done?'✓':''):'',`left:${X-10}px;top:${y(a)-2}px;width:20px;height:20px;border-radius:50%;border:2px solid ${c};background:${done?c:'#f6f9fc'};color:#fff;text-align:center;line-height:16px;font-size:12px;${task?'':'transform:scale(.6);background:'+c}`);add(`<div style="${done?'text-decoration:line-through;color:#57637a':''}">${t}</div><div class=s>${s}</div>`,`left:${X+22}px;right:14px;top:${y(a)-10}px;min-height:${Math.max(48,(b-a)*H)}px`,'card')}
+ev(9,9.5,'Team Standup','9:00 – 9:30 AM · Anna, Ben','#23802e',1,1);ev(12.5,14,'Lunch with Sam','12:30 – 2:00 PM','#5551d8',0);ev(15.5,16,'Call plumber','3:30 PM · in Household','#23802e',1)
+add('',`left:${X-6}px;top:${y(now)-6}px;width:12px;height:12px;border-radius:50%;background:#5551d8;box-shadow:0 0 0 4px #5551d833`);add('11:24 AM',`left:${X+22}px;top:${y(now)-8}px;color:#5551d8;font-weight:600`,'s')
+add('Search or create…','','sb')
+</script>
