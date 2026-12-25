@@ -181,6 +181,7 @@ export default function DurationDialog({ open, value, scheduled, itemType, onCon
                 <button
                   key={p.value}
                   type="button"
+                  aria-pressed={serialiseInterval(Math.max(1, n), unit) === p.value}
                   className={cn(
                     badgeVariants({ variant: 'chip' }),
                     'cursor-pointer',
@@ -201,6 +202,7 @@ export default function DurationDialog({ open, value, scheduled, itemType, onCon
           {tab === 'interval' && (
             <div className="space-y-2">
               <NumberUnitInput
+                label="Duration"
                 n={n}
                 onNChange={setN}
                 unit={unit}
@@ -238,6 +240,7 @@ export default function DurationDialog({ open, value, scheduled, itemType, onCon
                 {hasTime && !isTouch && (
                   <Input
                     type="time"
+                    aria-label="End time"
                     step={300}
                     value={endTime}
                     onChange={(e) => setEndTime(e.target.value)}

@@ -222,7 +222,7 @@ function ScrollColumn({ items, value, fmt, onChange, label }: ScrollColumnProps)
   )
 
   return (
-    <div className="relative w-12 h-30">
+    <div className="relative w-12 h-30 rounded-md has-focus-visible:ring-2 has-focus-visible:ring-ring">
       {/* selection highlight */}
       <div className="pointer-events-none absolute inset-x-0 top-10 h-10 rounded-md bg-state-selected z-10" />
       {/* fade top / bottom */}

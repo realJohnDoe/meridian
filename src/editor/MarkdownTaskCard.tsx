@@ -56,6 +56,7 @@ export default function MarkdownTaskCard({
             // eslint-disable-next-line jsx-a11y/no-autofocus -- opens in response to a user click (promote to inline edit), not on page load
             autoFocus
             variant="ghost"
+            aria-label="Task text"
             // leading-5 fixes line-height in px (not em) so the row doesn't grow when the
             // font bumps to 16px on mobile — see text-base comment below.
             className="flex-1 text-base sm:text-sm leading-5 font-medium"
