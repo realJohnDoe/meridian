@@ -1,9 +1,9 @@
-import { test, expect, type Page } from '@playwright/test'
-import { addLocalVault } from './localVault'
+import { test, expect, type Locator, type Page } from '@playwright/test'
+import { addLocalVault, VAULT_ID } from './localVault'
 
 /**
- * Where keyboard focus lands on opening and leaving an entry, and what the page
- * is called on each screen. The focus half needs a real browser: which cards
+ * Where keyboard focus lands on opening and leaving an entry or a dialog, and what
+ * the page is called on each screen. The focus half needs a real browser: which cards
  * exist depends on the virtualized lists' layout.
  */
 
@@ -110,6 +110,41 @@ test('a card that is gone leaves focus on the view', async ({ page }) => {
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete', exact: true }).click()
   await expect(card(page, 'Two')).toHaveCount(0)
   await expect(page.getByRole('main', { name: 'Notes' })).toBeFocused()
+})
+
+/** Opens the entry's dialog from `opener` by keyboard, closes it with `close`, and expects focus back on `opener`. */
+async function openAndClose(page: Page, opener: Locator, close: 'Escape' | 'Cancel' | 'Set') {
+  const dialog = page.locator('[role="dialog"], [role="alertdialog"]')
+  await opener.focus()
+  await page.keyboard.press('Enter')
+  // Radix listens for Escape only once the modal is up.
+  await expect(dialog).toBeVisible()
+  if (close === 'Escape') await page.keyboard.press('Escape')
+  else await dialog.getByRole('button', { name: close, exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(opener).toBeFocused()
+}
+
+const TIMED = `---\ntitle: One\ndate: ${isoDay(0)}\ntime: "09:00"\nduration: 1h\n---\n`
+const chip = (page: Page, name: string) => page.getByRole('button', { name: new RegExp(`^${name}`) })
+
+test('closing a dialog returns focus to the control that opened it', async ({ page }) => {
+  await addLocalVault(page, { 'one.md': TIMED })
+  await page.goto(`/entry/${VAULT_ID}/one`)
+  await openAndClose(page, chip(page, 'Date'), 'Escape')
+  await openAndClose(page, chip(page, 'Date'), 'Cancel')
+  for (const close of ['Escape', 'Cancel', 'Set'] as const) await openAndClose(page, chip(page, 'Duration'), close)
+  await openAndClose(page, card(page, 'Delete'), 'Escape')
+  await openAndClose(page, card(page, 'Delete'), 'Cancel')
+})
+
+test('touch: closing a drawer returns focus to the control that opened it', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  const page = await context.newPage()
+  await addLocalVault(page, { 'one.md': TIMED })
+  await page.goto(`/entry/${VAULT_ID}/one`)
+  for (const close of ['Escape', 'Cancel', 'Set'] as const) await openAndClose(page, chip(page, 'Duration'), close)
+  await context.close()
 })
 
 test('touch: opening an entry focuses no text field', async ({ browser }) => {

@@ -7,16 +7,18 @@ import type { ComponentProps } from 'react'
 import { AlertDialog as AlertDialogPrimitive } from 'radix-ui'
 import { AlertDialogContent, AlertDialogHeader as ShadcnAlertDialogHeader } from '../ui/alert-dialog'
 import { Button } from './button'
+import { useReturnFocus } from '@/hooks'
 import { cn } from '@/lib/cn'
 
 /**
  * AlertDialogContent at the app's confirm-dialog size: full width less a 1rem
  * gutter on phones, max-w-md from sm up. `data-size` replaces
  * upstream's `default`, whose size-scoped rules would outrank these classes and
- * the header's.
+ * the header's. It returns focus to the opener on close (`useReturnFocus`).
  */
 function ConfirmDialogContent(props: ComponentProps<typeof AlertDialogContent>) {
-  return <AlertDialogContent data-size="confirm" {...props} className={cn('rounded-xl sm:max-w-md sm:rounded-lg', props.className)} />
+  const returnFocus = useReturnFocus(props)
+  return <AlertDialogContent data-size="confirm" {...props} {...returnFocus} className={cn('rounded-xl sm:max-w-md sm:rounded-lg', props.className)} />
 }
 
 function AlertDialogHeader(props: ComponentProps<typeof ShadcnAlertDialogHeader>) {

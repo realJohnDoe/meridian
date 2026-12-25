@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { useMediaQuery } from '@/hooks'
+import { useMediaQuery, useReturnFocus } from '@/hooks'
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Drawer, DrawerContent, DrawerTitle, DrawerDescription } from '@/components/ui/drawer'
 import { X } from 'lucide-react'
@@ -51,9 +51,11 @@ function ResponsiveModalContent({ className, children }: {
   children: React.ReactNode
 }) {
   const isDesktop = React.use(ModalContext)
+  const returnFocus = useReturnFocus()
   if (!isDesktop) {
     return (
       <DrawerContent
+        {...returnFocus}
         className={cn(
           'mx-auto w-full max-w-md border-border pt-3 pb-6 focus:outline-hidden lg:max-w-lg',
           'data-[vaul-drawer-direction=bottom]:max-h-[85dvh] data-[vaul-drawer-direction=bottom]:rounded-t-3xl',
@@ -67,6 +69,7 @@ function ResponsiveModalContent({ className, children }: {
   }
   return (
     <DialogContent
+      {...returnFocus}
       showCloseButton={false}
       className={cn(
         'top-[calc(var(--vv-top,0px)+var(--vv-height,100svh)/2)] max-h-[calc(var(--vv-height,100svh)-2rem)] overflow-x-hidden overflow-y-auto',
