@@ -6,7 +6,7 @@ import {
   deleteOccurrenceWithUndo, deleteFutureWithUndo, deleteSeriesWithUndo, deleteWholeFileWithUndo, flushPendingDelete, onNavigationResolved,
 } from './occurrenceActions'
 import { entryKey as makeEntryKey } from '@/fileIO'
-import { Toaster } from '@/components/ui/sonner'
+import { Toaster } from '@/components/primitives/toaster'
 import { useStore } from '@/store'
 import { setupStore, seedStore, installFakePersistence, makeOcc, makeSeries, makeRoots, testKey, makeRootMeta, TEST_VAULT } from '@/test-utils'
 import type { Roots, StoreItem, StoreOcc } from '@/types'

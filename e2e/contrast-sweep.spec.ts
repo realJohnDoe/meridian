@@ -37,7 +37,7 @@ import { APCAcontrast, sRGBtoY } from 'apca-w3'
  * Verified before writing this: axe-core (4.12.1, run in a real page via
  * `axe.run(..., { runOnly: ['color-contrast'] })`) does not merely report
  * `incomplete` on the tinted chips this app uses (`bg-primary/30` and
- * friends, `src/components/ui/badge.tsx`'s `link`/`chip` variants) — it marks
+ * friends, `src/components/primitives/badge.tsx`'s `link`/`chip` variants) — it marks
  * the `color-contrast` rule `inapplicable` on them, with zero nodes in every
  * bucket (violations/incomplete/passes/inapplicable all silent). That is
  * *worse* than the "incomplete is indistinguishable from silence" case the

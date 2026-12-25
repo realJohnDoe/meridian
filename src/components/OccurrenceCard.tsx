@@ -8,7 +8,7 @@ import { fmtShort } from '@/format'
 import { useStore } from '@/store'
 import { formatDurationChip, fmtDuration, durationToEndDateTime, fmtEndTime } from '@/format'
 import { useOccPainter } from '@/hooks'
-import { Checkbox } from './ui/checkbox'
+import { Checkbox } from './primitives/checkbox'
 import { Badge } from './primitives/badge'
 import { DimmableCard } from './DimmableCard'
 import { SurfaceButton } from './primitives/surface-button'
@@ -208,24 +208,25 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
             const showKind = leadingIcon === 'kind' || (leadingIcon === 'both' && !hasTrack)
             if (showKind) return <span className={cn('shrink-0 w-5 flex items-center justify-center', HUE_MARK[hue])}><KindIcon item={occ} size={13} /></span>
             if (hasTrack) return (
-              <Checkbox
-                aria-label={`Mark ${title || 'task'} done`}
-                checked={isDone}
-                onCheckedChange={() => {
-                  setIsDone(d => !d)
-                  onToggleDone()
-                }}
-                className="pointer-events-auto"
-                // Its own hover cue, distinct from the card's background
-                // change, so it reads as "tick off" rather than "open".
-                visualClassName={cn(
-                  HUE_MARK[hue],
-                  'border-current bg-current-tint group-hover:bg-current-tint-hover',
-                  'group-data-[state=checked]:border-current-ticked group-data-[state=checked]:bg-current-ticked',
-                )}
-                onPointerDown={e => e.stopPropagation()}
-                onClick={e => e.stopPropagation()}
-              />
+              // The hue sits on the parent: a ticked checkbox inherits its color.
+              <span className={cn('contents', HUE_MARK[hue])}>
+                <Checkbox
+                  aria-label={`Mark ${title || 'task'} done`}
+                  checked={isDone}
+                  onCheckedChange={() => {
+                    setIsDone(d => !d)
+                    onToggleDone()
+                  }}
+                  // Its own hover cue, distinct from the card's background
+                  // change, so it reads as "tick off" rather than "open".
+                  className={cn(
+                    'pointer-events-auto border-current bg-current-tint hover:bg-current-tint-hover',
+                    'data-[state=checked]:border-current-ticked data-[state=checked]:bg-current-ticked',
+                  )}
+                  onPointerDown={e => e.stopPropagation()}
+                  onClick={e => e.stopPropagation()}
+                />
+              </span>
             )
             return <span className={cn('shrink-0 w-5 flex justify-center', HUE_MARK[hue])}><span className="size-2.5 rounded-full bg-current" /></span>
           })()}

@@ -9,7 +9,7 @@ import {
   ResponsiveModalActions,
 } from '@/pickers'
 import TimeWheels from './TimeWheels'
-import { Input } from '@/components/ui/input'
+import { Input } from '@/components/primitives/input'
 
 function normaliseTime(hhmm: string): string {
   const m = hhmm.match(/^(\d{1,2}):(\d{2})/)

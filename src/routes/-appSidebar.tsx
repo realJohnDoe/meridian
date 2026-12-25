@@ -14,7 +14,7 @@ import { useStore } from '@/store'
 import { useResetOnChange, useLeavingRows } from '@/hooks'
 import { useCurrentDate, requestScrollToDate } from '@/calendar'
 import { FlipList } from '@/components'
-import { Checkbox } from '@/components/ui/checkbox'
+import { Checkbox } from '@/components/primitives/checkbox'
 import { IconButton } from '@/components/primitives/icon-button'
 import { CollapseRow } from '@/components/primitives/collapse-row'
 
@@ -27,9 +27,9 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarSeparator,
   useSidebar,
 } from '@/components/ui/sidebar'
+import { SidebarSeparator } from '@/components/primitives/sidebar'
 import { keyRoute } from '@/entryRoute'
 
 /** Mirrors SidebarMenu's own `gap-1`, so a collapsing row can cancel exactly
@@ -90,7 +90,7 @@ export default function AppSidebar() {
 
   return (
     <>
-      <Sidebar style={{ '--sidebar-width': '260px' } as React.CSSProperties}>
+      <Sidebar className="border-sidebar-border" style={{ '--sidebar-width': '260px' } as React.CSSProperties}>
         <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col">
           <SidebarHeader className="h-[var(--th)] flex-row items-center gap-2.5 px-4 border-b border-sidebar-border shrink-0 pt-[env(safe-area-inset-top)] pb-0">
             <img
@@ -134,7 +134,7 @@ export default function AppSidebar() {
                     <Checkbox
                       checked={showTasks}
                       onCheckedChange={() => toggleShowTasks()}
-                      visualClassName="size-4.5 group-data-[state=checked]:bg-sidebar-foreground group-data-[state=checked]:border-sidebar-foreground"
+                      className="size-4.5 data-[state=checked]:bg-sidebar-foreground data-[state=checked]:border-sidebar-foreground"
                     />
                     <span className="text-sm">Show tasks on calendar</span>
                   </label>

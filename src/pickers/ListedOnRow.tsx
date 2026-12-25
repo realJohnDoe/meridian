@@ -3,7 +3,8 @@ import type { Roots } from '@/types'
 import type { EntryKey } from '@/fileIO'
 import { fileEntries } from '@/fileOccurrence'
 import { AddChip, TagChip } from '@/components'
-import { CommandGroup, CommandItem } from '@/components/ui/command'
+import { CommandGroup } from '@/components/ui/command'
+import { CommandItem } from '@/components/primitives/command-item'
 import { InlinePicker, NoSuggestions } from './InlinePicker'
 import { rankByQuery } from '@/lib/matching'
 import { cn } from '@/lib/cn'
@@ -71,7 +72,7 @@ export default function ListedOnRow({ linkedKeys, entryKey, vaultId, roots, onOp
 
     const createItem = canCreate && (
       <CommandItem value={`__create__${newListTitle}`} onSelect={handleCreate}>
-        <Plus size={13} className="shrink-0 opacity-60" />
+        <Plus className="size-3.25 opacity-60" />
         <span className="truncate">Create &quot;<strong>{newListTitle}</strong>&quot;</span>
       </CommandItem>
     )

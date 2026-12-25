@@ -4,13 +4,15 @@ import { createFileRoute, Outlet, useNavigate } from '@tanstack/react-router'
 import { CalendarCheck2 } from 'lucide-react'
 import { useMediaQuery, useResetOnChange } from '@/hooks'
 import { cn } from '@/lib/cn'
-import { Popover, PopoverContent } from '@/components/ui/popover'
+import { Popover } from '@/components/ui/popover'
+import { PopoverContent } from '@/components/primitives/popover'
 import { useQuickNavOpen, toggleQuickNav, closeQuickNav, useQuickNavSwipe } from '@/calendar'
 import { CoachTour } from '@/onboarding'
 import SyncButton from './-syncButton'
 import ViewFilterButton from './-viewFilterButton'
 import { IconButton } from '@/components/primitives/icon-button'
-import { SidebarProvider, useSidebar } from '@/components/ui/sidebar'
+import { useSidebar } from '@/components/ui/sidebar'
+import { SidebarProvider } from '@/components/primitives/sidebar'
 import AppSidebar from './-appSidebar'
 import SearchBar from './-searchBar'
 import { TopbarShell } from './-topbarShell'
@@ -44,7 +46,7 @@ function AppLayout() {
     // CLI wrote belong in components/ui). Overriding a vendored component's
     // base classes made the app's most load-bearing layout invariant depend on
     // upstream's own `flex min-h-svh w-full` and on which Tailwind utilities
-    // tailwind-merge treats as colliding: `min-h-svh`/`min-h-0` collide and
+    // `cn` treats as colliding: `min-h-svh`/`min-h-0` collide and
     // merge, `h-svh`/`flex-1` do not — which is exactly how the shell silently
     // lost its cap once before. A `shadcn diff` can now change that component
     // without reaching this.

@@ -108,7 +108,7 @@ export function TimelineScroller({
 }
 
 // Merged once at module load rather than per cell: the arguments are
-// constant, and `cn` runs tailwind-merge's parser over them — which a week
+// constant, and `cn` parses them — which a week
 // pane was paying 7 columns × HOURS times, per mounted pane.
 const HOUR_CELL_CLASS = cn(
   occRadius,

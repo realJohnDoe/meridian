@@ -2,7 +2,8 @@ import { Plus, Tag, CircleCheck } from 'lucide-react'
 import type { Roots } from '@/types'
 import { fileEntries } from '@/fileOccurrence'
 import { rankByQuery } from '@/lib/matching'
-import { CommandGroup, CommandItem } from '@/components/ui/command'
+import { CommandGroup } from '@/components/ui/command'
+import { CommandItem } from '@/components/primitives/command-item'
 import { InlinePicker, NoSuggestions } from '@/pickers'
 
 interface Props {
@@ -35,7 +36,7 @@ export function ItemsPicker({ roots, vaultId, linkedSlugs, doneItems, onAddTask,
       <>
         {query.trim() && (
           <CommandItem value={`__task__${query}`} onSelect={() => done(() => onAddTask(query))}>
-            <Tag size={13} className="shrink-0 opacity-60" />
+            <Tag className="size-3.25 opacity-60" />
             <span>Add <strong>"{query.trim()}"</strong></span>
           </CommandItem>
         )}
@@ -43,7 +44,7 @@ export function ItemsPicker({ roots, vaultId, linkedSlugs, doneItems, onAddTask,
           <CommandGroup heading="Done items">
             {doneRows.slice(0, 8).map(d => (
               <CommandItem key={d.key} value={`__redo__${d.key}`} onSelect={() => done(() => onRedo(d.key))}>
-                <CircleCheck size={13} className="shrink-0 opacity-60" />
+                <CircleCheck className="size-3.25 opacity-60" />
                 <span className="truncate">{d.label}</span>
               </CommandItem>
             ))}

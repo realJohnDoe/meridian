@@ -70,7 +70,7 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
 vi.mock('@/storage', () => ({ restoreVaults, autoSyncTick, resetSyncBackoff, flushPendingPush, onVaultChanged, startCrossTabSync }))
 vi.mock('@/calendar', () => ({ requestScrollToToday, getCurrentDate, setCurrentDate, resetCalendarOnVaultChange }))
 vi.mock('@/autoSaveFlushPort', () => ({ flushActiveAutoSave }))
-vi.mock('@/components/ui/sonner', () => ({ Toaster: () => null }))
+vi.mock('@/components/primitives/toaster', () => ({ Toaster: () => null }))
 
 // The createRootRoute mock hands back the plain options object at runtime; the
 // static type still describes the real RootRoute, which has no `component`.

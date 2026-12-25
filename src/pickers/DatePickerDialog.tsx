@@ -9,7 +9,7 @@ import {
   ResponsiveModalTitle,
   ResponsiveModalActions,
 } from './responsive-modal'
-import { Calendar } from '@/components/ui/calendar'
+import { Calendar } from '@/components/primitives/calendar'
 import { Button } from '@/components/primitives/button'
 import { SlideTransition } from '@/components/primitives/slide-transition'
 
@@ -66,7 +66,7 @@ export default function DatePickerDialog({ open, initialDate, onConfirm, onRemov
   // DrawerTitle  owns: text-to-separator gap (pb-2)
   // Separator    owns: nothing — it is a pure 1 px line
   // Content div  owns: gap below separator (pt-4) and gap above next separator (pb-4)
-  // DrawerFooter owns: gap below separator (pt-4, built into component) and px-4
+  // Actions      owns: gap below separator (pt-4, built into ResponsiveModalActions) and px-4
   return (
     <ResponsiveModal open={open} onOpenChange={(o) => !o && onClose()} forceDialog={forceDialog} autoFocusDrawer>
       <ResponsiveModalContent>

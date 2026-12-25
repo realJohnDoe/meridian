@@ -6,10 +6,9 @@ import { setDefaultVault } from '@/storage'
 import { isFolderVault } from '@/vaultRef'
 import { cn } from '@/lib/cn'
 import { badgeVariants } from '@/components/primitives/badge'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from '@/components/ui/select'
+import { ToggleGroup, ToggleGroupItem } from '@/components/primitives/toggle-group'
+import { Select, SelectValue } from '@/components/ui/select'
+import { SelectContent, SelectItem, SelectTrigger } from '@/components/primitives/select'
 import { SettingsSection, SettingsRow, SettingsLinkRow } from './SettingsSection'
 import { themeLabel } from './themes'
 

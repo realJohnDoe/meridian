@@ -3,16 +3,8 @@ import type { ChangeEvent } from 'react'
 import { toast } from 'sonner'
 import { Upload } from 'lucide-react'
 import { Button } from '@/components/primitives/button'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
-import { ConfirmDialogContent } from '@/components/primitives/confirm-dialog-content'
+import { AlertDialog, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle } from '@/components/ui/alert-dialog'
+import { ConfirmDialogContent, AlertDialogAction, AlertDialogCancel, AlertDialogHeader } from '@/components/primitives/alert-dialog'
 import { previewVaultIcsImport, importVaultIcs } from './vaultIcs'
 import type { VaultRef } from '@/vaultRef'
 import type { IcsImportSummary } from './vaultIcs'

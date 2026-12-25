@@ -5,7 +5,7 @@ import type * as ReactRouter from '@tanstack/react-router'
 import type * as CalendarModule from '@/calendar'
 import { useStore } from '@/store'
 import { setupStore, testKey } from '@/test-utils'
-import { SidebarProvider } from '@/components/ui/sidebar'
+import { SidebarProvider } from '@/components/primitives/sidebar'
 import type { Roots } from '@/types'
 import AppSidebar from './-appSidebar'
 
@@ -205,5 +205,16 @@ describe('AppSidebar — favorites', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Done editing favorites' }))
 
     expect(screen.getByRole('button', { name: 'My Favorite Note' })).toBeInTheDocument()
+  })
+})
+
+describe('AppSidebar — Ctrl+B', () => {
+  it('toggles the sidebar, except from a text field, where it means bold', () => {
+    const { container } = render(<SidebarProvider><AppSidebar /><textarea /></SidebarProvider>)
+    const state = () => container.querySelector('[data-slot="sidebar"]')?.getAttribute('data-state')
+    fireEvent.keyDown(screen.getByRole('textbox'), { key: 'b', ctrlKey: true })
+    expect(state()).toBe('expanded')
+    fireEvent.keyDown(document.body, { key: 'b', ctrlKey: true })
+    expect(state()).toBe('collapsed')
   })
 })

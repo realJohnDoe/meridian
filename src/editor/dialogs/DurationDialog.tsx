@@ -13,10 +13,10 @@ import {
   ResponsiveModalDescription,
   ResponsiveModalActions,
 } from '@/pickers'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { ToggleGroup, ToggleGroupItem } from '@/components/primitives/toggle-group'
 import { segmentedGroupVariants, segmentedItemVariants } from '../segmentedGroup'
 import { badgeVariants } from '@/components/primitives/badge'
-import { Input, inputVariants } from '@/components/ui/input'
+import { Input, inputVariants } from '@/components/primitives/input'
 import { cn } from '@/lib/cn'
 import { NumberUnitInput } from './NumberUnitInput'
 import { DatePickerDialog } from '@/pickers'

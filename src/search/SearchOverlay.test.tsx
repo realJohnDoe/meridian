@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { createRef } from 'react'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import SearchOverlay from './SearchOverlay'
-import { SidebarProvider } from '@/components/ui/sidebar'
+import { SidebarProvider } from '@/components/primitives/sidebar'
 import { setMediaQuery } from '@/test-utils'
 
 // The results list is exercised by SearchResults.test.tsx and drags in
