@@ -8,11 +8,12 @@
  */
 import { describe, it, expect } from 'vitest'
 import { parseToStoreItems } from '@/model/storeItems'
-import { setArchived } from '@/model/storeOps'
-import type { StoreData } from '@/model/storeOps'
-import { dataOf, itemsOf, rootsIn } from './helpers'
+import { applyEdit, setArchived } from '@/model/storeOps'
+import type { EditFields, StoreData } from '@/model/storeOps'
+import { dataOf, itemsOf, NEW_TARGET, rootsIn, serializeOnly } from './helpers'
 import { entryKey } from '@/fileIO'
-import type { Roots } from '@/types'
+import { expandRange } from '@/model/expansion'
+import type { Occurrence, Roots } from '@/types'
 
 const VAULT = 'work'
 const k = (slug: string) => entryKey(VAULT, slug)
@@ -84,5 +85,51 @@ describe('setArchived', () => {
   it('is a no-op for an entry that is not there', () => {
     const data = dataOf([])
     expect(setArchived(data, k('missing'), true)).toBe(data)
+  })
+})
+
+// An edit rebuilds the file root, so `archived` has to be carried through it
+// the same way `extra` and `fileConvention` are — or editing an archived entry
+// silently unarchives it. The absent key must stay absent through an edit too.
+describe('archived survives an edit', () => {
+  const occOn = (data: StoreData): Occurrence =>
+    expandRange(itemsOf(data), rootsIn(data), new Date('2026-01-01'), new Date('2026-12-31'))[0]!
+
+  const editFields = (occ: Occurrence, over: Partial<EditFields>): EditFields => {
+    const m = occ.metadata
+    return {
+      title: m.title, tags: m.tags, items: m.items, participants: m.participants,
+      body: m.body ?? '', tracked: false, done: false, priority: null,
+      scheduled: occ.date ? { date: occ.date, time: occ.time ?? '' } : null,
+      duration: '', repeat: null, ...over,
+    }
+  }
+
+  const ARCHIVED_YAML = `---
+title: Project Alpha
+date: "2026-05-01"
+archived: true
+---
+`
+
+  it('editing the title of an archived entry keeps archived: true', () => {
+    const data = add(dataOf([]), 'project-alpha', ARCHIVED_YAML)
+    const occ = occOn(data)
+    const next = applyEdit(data, occ, 'single', editFields(occ, { title: 'Project Beta' }), NEW_TARGET)
+    expect(next.entries.get(k('project-alpha'))?.root.archived).toBe(true)
+  })
+
+  it('an edit to an entry without the key does not add one', () => {
+    const data = add(dataOf([]), 'project-alpha', ALPHA_YAML)
+    const occ = occOn(data)
+    const next = applyEdit(data, occ, 'single', editFields(occ, { title: 'Project Beta' }), NEW_TARGET)
+    expect(serializeOnly(next)).not.toMatch(/archived/)
+  })
+
+  it('a hand-written archived: false survives an edit', () => {
+    const data = add(dataOf([]), 'project-alpha', ALPHA_YAML.replace('date:', 'archived: false\ndate:'))
+    const occ = occOn(data)
+    const next = applyEdit(data, occ, 'single', editFields(occ, { title: 'Project Beta' }), NEW_TARGET)
+    expect(serializeOnly(next)).toMatch(/archived: false/)
   })
 })
