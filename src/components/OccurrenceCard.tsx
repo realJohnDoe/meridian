@@ -74,11 +74,12 @@ const titleCls = (isDone: boolean) =>
  */
 function ParticipantAvatars({ participants, onOpen }: { participants: string[]; onOpen: () => void }) {
   if (!participants.length) return null
-  const shown = participants.slice(0, 3)
+  // A "+1" circle would take the room of the person it stands for.
+  const shown = participants.slice(0, participants.length > 4 ? 3 : 4)
   const hidden = participants.slice(shown.length)
   const avatarCls = cn(
-    'size-5.5 rounded-full border-2 border-card bg-secondary',
-    'flex items-center justify-center text-2xs font-semibold',
+    'size-5.5 rounded-full border-2 border-card group-hover/card:border-accent bg-avatar',
+    'flex items-center justify-center text-2xs font-semibold text-foreground',
   )
   return (
     <div
@@ -87,12 +88,12 @@ function ParticipantAvatars({ participants, onOpen }: { participants: string[]; 
       onClick={onOpen}
     >
       {shown.map((name, i) => (
-        <div key={name} title={name} className={cn(avatarCls, 'text-secondary-foreground', i > 0 && '-ml-2')}>
+        <div key={name} title={name} className={cn(avatarCls, i > 0 && '-ml-2')}>
           {name.trim().split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 2) || '?'}
         </div>
       ))}
       {hidden.length > 0 && (
-        <div title={hidden.join(', ')} className={cn(avatarCls, 'text-muted-foreground -ml-2')}>
+        <div title={hidden.join(', ')} className={cn(avatarCls, '-ml-2')}>
           +{hidden.length}
         </div>
       )}
