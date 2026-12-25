@@ -379,7 +379,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
             >
               <span
                 aria-hidden
-                className="absolute inset-y-0.75 left-0.75 w-[calc((100%-0.75rem)/3)] rounded-full bg-background shadow-(--shadow-card) transition-transform duration-200 ease-out motion-reduce:transition-none"
+                className="absolute inset-y-0.75 left-0.75 w-[calc((100%-0.75rem)/3)] rounded-full border-[1.5px] border-primary-text bg-state-selected transition-transform duration-200 ease-out motion-reduce:transition-none"
                 style={{ transform: `translateX(calc(${ITEM_TYPES.indexOf(itemType)} * (100% + 0.1875rem)))` }}
               />
               {ITEM_TYPES.map(t => (
@@ -387,7 +387,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
                   key={t}
                   value={t}
                   // `relative` paints the label above the pill, which replaces the item's own "on" fill.
-                  className={cn(segmentedItemVariants(), 'relative justify-center capitalize data-[state=on]:bg-transparent data-[state=on]:shadow-none', TYPE_CHIP_ACTIVE_CLS[t])}
+                  className={cn(segmentedItemVariants(), 'relative justify-center capitalize data-[state=on]:bg-transparent data-[state=on]:border-transparent', TYPE_CHIP_ACTIVE_CLS[t])}
                 >
                   {t === 'task' && <CheckSquare size={13} />}
                   {t === 'event' && <CalendarDays size={13} />}

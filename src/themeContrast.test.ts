@@ -160,6 +160,7 @@ const NON_TEXT_FLOOR = 3
 const MARKS = [
   ...HUES.map(h => ({ mark: `mark-${h}`, on: ['card'] })),
   { mark: 'muted-foreground', on: ['card'] }, // a vault without a color
+  { mark: 'primary-text', on: ['background'] }, // selected segment's border on its track
   // The "+" button's ring, against the button inside it and the bar around it.
   ...[1, 2, 3].flatMap(n => ['card', 'search-bar-bg'].map(s => ({ mark: `brand-${n}`, on: [s] }))),
 ]

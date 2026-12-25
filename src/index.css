@@ -1088,6 +1088,26 @@
   background: color-mix(in oklab, var(--secondary), transparent 20%);
 }
 
+/* On the default toast the buttons are accent text buttons, the action (Open,
+   Show) outlined to rank it above the cancel (Undo). Error and warning keep the
+   fill above, as accent text doesn't read on their swatches. Specificity 060
+   outranks Sonner's dark-theme fill on cancel buttons (050). */
+[data-sonner-toast][data-styled='true'][data-sonner-toast]:not([data-type='error'], [data-type='warning']) [data-button][data-button] {
+  background: transparent;
+  color: var(--primary-text);
+  border: 1px solid transparent;
+  font-weight: 600;
+}
+[data-sonner-toast][data-styled='true'][data-sonner-toast]:not([data-type='error'], [data-type='warning']) [data-button][data-button][data-action] {
+  border-color: var(--primary-text);
+}
+[data-sonner-toast][data-styled='true'][data-sonner-toast]:not([data-type='error'], [data-type='warning']) [data-button][data-button]:hover {
+  background: var(--color-state-selected);
+}
+[data-sonner-toast][data-styled='true'][data-sonner-toast]:not([data-type='error'], [data-type='warning']) [data-button][data-button]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
 
 /* ── SWIPE GESTURES — kept: JS-toggled display and CSS-var-driven properties ── */
 /* display:none, not opacity:0: e2e/contrast-sweep.spec.ts's visibleRect()
