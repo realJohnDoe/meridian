@@ -13,7 +13,7 @@ import { Badge } from './primitives/badge'
 import { DimmableCard } from './DimmableCard'
 import { SurfaceButton } from './primitives/surface-button'
 import { cn } from '@/lib/cn'
-import { occBarVariants, HUE_CHIP } from './primitives/occurrence-variants'
+import { HUE_CHIP, HUE_MARK } from './primitives/occurrence-variants'
 
 const EMPTY_LISTED_ON: string[] = []
 
@@ -129,7 +129,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
   const animate = props.animate ?? true
   const hour12   = useStore(s => s.localePrefs.hour12)
   // Coloring and the meta-row chip are two halves of one preference, so both
-  // come from the painter rather than being decided here: by type, the stripe
+  // come from the painter rather than being decided here: by type, the mark
   // says kind/priority and the chip names the vault; by vault, they swap.
   const painter  = useOccPainter()
   const tone     = painter.tone(occ, now)
@@ -200,14 +200,13 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
       />
       {describeParticipants && <span id={participantsId} hidden>Participants: {participants.join(', ')}</span>}
 
-      <span className={cn(occBarVariants({ hue, dimmed }), 'relative z-20')} />
-
       <div className={cn('relative z-20 flex flex-col flex-1 min-w-0 gap-1 py-0.5 pointer-events-none justify-center', dimmed && 'opacity-60')}>
         <div className="flex items-center gap-1.5">
-          {/* Icon / checkbox */}
+          {/* Icon / checkbox / dot: always 20px wide, so titles line up. It
+              carries the card's hue, also when done. */}
           {(() => {
             const showKind = leadingIcon === 'kind' || (leadingIcon === 'both' && !hasTrack)
-            if (showKind) return <span className="shrink-0 w-5 flex items-center justify-center"><KindIcon item={occ} size={13} className="text-muted-foreground" /></span>
+            if (showKind) return <span className={cn('shrink-0 w-5 flex items-center justify-center', HUE_MARK[hue])}><KindIcon item={occ} size={13} /></span>
             if (hasTrack) return (
               <Checkbox
                 aria-label={`Mark ${title || 'task'} done`}
@@ -219,12 +218,16 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
                 className="pointer-events-auto"
                 // Its own hover cue, distinct from the card's background
                 // change, so it reads as "tick off" rather than "open".
-                visualClassName="group-hover:border-task"
+                visualClassName={cn(
+                  HUE_MARK[hue],
+                  'border-current bg-current-tint group-hover:bg-current-tint-hover',
+                  'group-data-[state=checked]:border-current-ticked group-data-[state=checked]:bg-current-ticked',
+                )}
                 onPointerDown={e => e.stopPropagation()}
                 onClick={e => e.stopPropagation()}
               />
             )
-            return null
+            return <span className={cn('shrink-0 w-5 flex justify-center', HUE_MARK[hue])}><span className="size-2.5 rounded-full bg-current" /></span>
           })()}
 
           {/* Title + recurrence icon grouped so repeat stays left-adjacent to text */}
@@ -245,7 +248,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
             more; chips are in priority order, so the trailing backlinks and
             the painter's chip are what get cut. */}
         {showMeta && (
-          <div className="flex gap-1.5 overflow-hidden [mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)]">
+          <div className="flex gap-1.5 pl-6.5 overflow-hidden [mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)]">
             {showDate && dateBadge && <span className={WHEN_CLS}>{dateBadge}</span>}
             {showTime !== 'none' && timeRange && <span className={WHEN_CLS}>{timeRange}</span>}
             {showTime !== 'none' && !timeRange && t && <span className={WHEN_CLS}>{t}</span>}

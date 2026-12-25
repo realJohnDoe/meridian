@@ -118,7 +118,7 @@ export type OccHue =
  * What `OccPainter.tone` reports: an active hue, or one of the two
  * de-emphasized treatments. Not exported — every surface that paints an
  * occurrence now uses `hue` (which outlives completion) plus a separate
- * `dimmed` boolean instead (see `dvBlockVariants`/`occBarVariants` in
+ * `dimmed` boolean instead (see `dvBlockVariants` in
  * `components/primitives/occurrence-variants.ts`), so nothing outside this
  * file names the collapsed type anymore; `tone`/`isPast` in OccurrenceCard.tsx
  * is the one remaining consumer, structurally typed off `OccPainter` itself.
@@ -192,7 +192,7 @@ interface OccChip {
  * also keeps one store subscription per view instead of one per row.
  */
 export interface OccPainter {
-  /** Fill for the card stripe, pill and timed block. */
+  /** Fill for the card mark, pill and timed block. */
   tone: (o: Occurrence, now?: Date) => OccTone
   /** Color ignoring completion — mini-calendar dots, which outlive `done`.
    *  Declared as a property, not a method, so callers can hand it straight to

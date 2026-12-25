@@ -58,10 +58,23 @@ function args(s: string): string[] {
   return [...out, cur.trim()]
 }
 
+/** `oklch(from <base> <l> c h)`, where <l> is a min() or clamp() of `l`. */
+function relativeLightness(base: Oklab, l: string): Oklab {
+  const nums = args(l.slice(l.indexOf('(') + 1, -1)).map(a => {
+    const m = /^(?:calc\()?l(?:\s*\+\s*([\d.]+)\))?$/.exec(a)
+    return m ? base.l + Number(m[1] ?? 0) : Number(a)
+  })
+  if (l.startsWith('min')) return { ...base, l: Math.min(...nums) }
+  const [min = NaN, val = NaN, max = NaN] = nums
+  return { ...base, l: Math.max(min, Math.min(val, max)) }
+}
+
 /** A resolved CSS color, with color-mix(in oklab, …) evaluated per spec (premultiplied). */
 function color(value: string): Oklab {
   const mix = /^color-mix\(\s*in oklab\s*,(.*)\)$/s.exec(value)
   if (!mix) {
+    const rel = /^oklch\(from\s+(.*)\s+((?:clamp|min)\(.*\))\s+c\s+h\)$/s.exec(value)
+    if (rel) return relativeLightness(color(rel[1]!), rel[2]!)
     const c = toOklab(parse(value))
     if (!c) throw new Error(`unparseable color: ${value}`)
     return { ...c, alpha: c.alpha ?? 1 }
@@ -92,7 +105,7 @@ const y = (c: Rgb) => sRGBtoY([c.r, c.g, c.b].map(v => Math.round(Math.min(1, Ma
 /** |Lc| and WCAG 2 ratio of text token on surface token(s), layered bottom → top. */
 function contrast(theme: string, text: string, ...surfaces: string[]): { lc: number; wcag: number } {
   const vars = themeVars(theme)
-  const get = (t: string) => color(resolve(`var(--color-${t})`, vars))
+  const get = (t: string) => color(resolve(`var(--${vars.has(`--color-${t}`) ? 'color-' : ''}${t})`, vars))
   const bg = surfaces.reduce<Rgb | undefined>((under, s) => over(get(s), under ? toOklab(under) : get(s)), undefined)!
   const fg = over(get(text), toOklab(bg))
   return { lc: Math.abs(Math.round(Number(APCAcontrast(y(fg), y(bg))))), wcag: wcagContrast(fg, bg) }
@@ -142,7 +155,24 @@ const rows = THEMES.flatMap(theme => PAIRS.map(p => ({
   target: TARGET[p.role],
 })))
 
+/** Colored marks that aren't text: WCAG 1.4.11's 3:1, enforced. */
+const NON_TEXT_FLOOR = 3
+const MARKS = [
+  ...HUES.map(h => ({ mark: `mark-${h}`, on: ['card'] })),
+  { mark: 'muted-foreground', on: ['card'] }, // a vault without a color
+  // The "+" button's ring, against the button inside it and the bar around it.
+  ...[1, 2, 3].flatMap(n => ['card', 'search-bar-bg'].map(s => ({ mark: `brand-${n}`, on: [s] }))),
+]
+const markRows = THEMES.flatMap(theme => MARKS.map(m => ({
+  key: `${theme}: ${m.mark} on ${m.on.join(' + ')}`,
+  ...contrast(theme, m.mark, ...m.on),
+})))
+
 describe('theme contrast (APCA)', () => {
+  it('every colored mark clears 3:1', () => {
+    expect(markRows.filter(r => r.wcag < NON_TEXT_FLOOR).map(r => `${r.key}: ${r.wcag.toFixed(2)}`)).toEqual([])
+  })
+
   it('every pair clears the absolute floor', () => {
     expect(rows.filter(r => r.lc < (KNOWN_BELOW_FLOOR[r.key] ?? ABSOLUTE_FLOOR)).map(r => `${r.key}: ${r.lc}`)).toEqual([])
   })

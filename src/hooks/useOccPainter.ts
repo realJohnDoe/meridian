@@ -8,7 +8,7 @@ import { useVaultsInView } from './useVaultsInView'
  *
  * Called once per view and then per row, rather than once per occurrence:
  * every colored surface (`OccurrencePill`, `TimedBlock`, `OccurrenceCard`'s
- * stripe, the mini-calendar's dots) is rendered from a `.map()` or a plain
+ * mark, the mini-calendar's dots) is rendered from a `.map()` or a plain
  * render function, where a hook cannot go. One subscription per view also
  * beats one per row in a virtualized list.
  *

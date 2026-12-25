@@ -217,7 +217,6 @@ export default function CoachTour({ isMobile, setSidebarOpen, goTo }: Props) {
               </Button>
             )}
             <Button
-              variant="brand"
               size="sm"
               className="h-8 px-4 text-sm"
               onClick={isLast ? dismiss : advance}

@@ -23,9 +23,9 @@ function AgendaEmptyDayRow({ date, isToday }: Props) {
       <div className={cn('flex justify-center', AGENDA_GUTTER_CLASS)}>
         <DayBadge date={date} isToday={isToday} />
       </div>
-      {/* pl-5: OccurrenceCard's pl-2 + w-1 bar + gap-2, so the text starts
-          where a card's content does. */}
-      <span className="pl-5 text-sm text-muted-foreground">Nothing scheduled</span>
+      {/* pl-8.5: OccurrenceCard's pl-2 + size-5 mark + gap-1.5, so the text
+          starts where a card's title does. */}
+      <span className="pl-8.5 text-sm text-muted-foreground">Nothing scheduled</span>
     </div>
   )
 }

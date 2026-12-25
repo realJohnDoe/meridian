@@ -17,7 +17,7 @@ function DimmableCard({ dimmed, className, children, ...props }: DimmableCardPro
         // ever meant "within this card". Without a stacking context to contain
         // them they resolve against the page, where z-20 outranks the topbar's
         // z-10: under the flow shell the card's *background* slides behind the
-        // topbar correctly while its bar and title paint straight over it.
+        // topbar correctly while its checkbox and title paint straight over it.
         // Isolating makes the whole card participate in the page at one level.
         'relative isolate bg-card border border-input rounded-lg transition-colors hover:bg-accent',
         // Card's own base className always sets shadow-sm (see ui/card.tsx),
