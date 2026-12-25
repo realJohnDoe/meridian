@@ -78,6 +78,9 @@
      scale: 10% subtle, 15% selected, 30% tint (+ the frosted backdrop and the
      underline, which are not fills). Hover on a fill is not a token at all —
      see the `hover-layer` utility below. */
+  /* Participant avatar fill, opaque so overlapping circles hide each other.
+     --primary over --card (--avatar, below), paired with text-chip-tint-foreground. */
+  --color-avatar:                  var(--avatar);
   /* Chip tint — always paired with text-chip-tint-foreground (see badge.tsx) */
   --color-primary-tint:            color-mix(in oklab, var(--primary) 30%, transparent);
   --color-event-tint:              color-mix(in oklab, var(--primary) 30%, transparent);
@@ -342,6 +345,8 @@
   --warning:     var(--priority-3);
   --warning-foreground: var(--ink-dark);
   --ring:        var(--primary);
+  /* Participant circles: the 30% tint step, 15% on light themes (below). */
+  --avatar:      color-mix(in oklab, var(--card), var(--primary) 30%);
   /* shadcn's secondary/accent and the sidebar's accent were byte-identical
      copies of --muted (and the sidebar's accent-foreground of
      --accent-foreground) in every theme — aliased once here for the same
@@ -393,6 +398,7 @@
    one, so it lives here once instead of restated in each of the four
    blocks below. The mark bound is shared for the same reason. */
 .meridian-light, .rose-pine-dawn, .solarized-light, .catppuccin-latte {
+  --avatar: color-mix(in oklab, var(--card), var(--primary) 15%);
   --shadow-float:       0 2px 12px rgba(0,0,0,.18);
   --shadow-card:        0 1px 2px rgba(0,0,0,.06), 0 1px 4px rgba(0,0,0,.04);
   --shadow-inset:       inset 0 1px 2px rgba(0,0,0,.10);

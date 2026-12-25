@@ -214,13 +214,21 @@ describe('OccurrenceCard', () => {
   })
 
   describe('participants', () => {
-    it('shows initials for up to 3 participants and a +N overflow badge beyond that', () => {
-      const occ = makeOcc({ metadata: { fileSlug: 'note', participants: ['Alice', 'Bob', 'Carol', 'Dave'] } })
-      const { container } = render(<OccurrenceCard occ={occ} onOpen={vi.fn()} onToggleDone={vi.fn()} leadingIcon="kind" />)
-      expect(container.querySelector('[title="Alice"]')).toBeInTheDocument()
-      expect(container.querySelector('[title="Bob"]')).toBeInTheDocument()
-      expect(container.querySelector('[title="Carol"]')).toBeInTheDocument()
-      expect(screen.getByText('+1')).toHaveAttribute('title', 'Dave')
+    const renderWith = (participants: string[]) => {
+      const occ = makeOcc({ metadata: { fileSlug: 'note', participants } })
+      return render(<OccurrenceCard occ={occ} onOpen={vi.fn()} onToggleDone={vi.fn()} leadingIcon="kind" />)
+    }
+
+    it('shows all of 4 participants rather than a +1 badge', () => {
+      renderWith(['Alice', 'Bob', 'Carol', 'Dave'])
+      expect(screen.getByTitle('Dave')).toHaveTextContent('D')
+      expect(screen.queryByText('+1')).not.toBeInTheDocument()
+    })
+
+    it('shows 3 participants and a +N overflow badge beyond 4', () => {
+      renderWith(['Alice', 'Bob', 'Carol', 'Dave', 'Erin'])
+      expect(screen.queryByTitle('Dave')).not.toBeInTheDocument()
+      expect(screen.getByText('+2')).toHaveAttribute('title', 'Dave, Erin')
     })
 
     it('describes the card with every participant, and a click on the stack opens the entry', () => {

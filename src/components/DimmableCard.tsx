@@ -19,7 +19,7 @@ function DimmableCard({ dimmed, className, children, ...props }: DimmableCardPro
         // z-10: under the flow shell the card's *background* slides behind the
         // topbar correctly while its checkbox and title paint straight over it.
         // Isolating makes the whole card participate in the page at one level.
-        'relative isolate bg-card border border-input rounded-lg transition-colors hover:bg-accent',
+        'group/card relative isolate bg-card border border-input rounded-lg transition-colors hover:bg-accent',
         // Card's own base className always sets shadow-sm (see ui/card.tsx),
         // so removing the shadow when dimmed needs an explicit shadow-none —
         // tailwind-merge only overrides a utility that's actually present in
