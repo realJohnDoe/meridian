@@ -200,7 +200,7 @@ export default function RepeatDialog({
                 }
               }}
             >
-              <SelectTrigger className="w-full">
+              <SelectTrigger className="w-full" aria-label="Repeat Type">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -217,6 +217,7 @@ export default function RepeatDialog({
               <div className="flex flex-col gap-1.5">
                 <div className="text-2xs font-bold tracking-wider uppercase text-muted-foreground">Repeats every</div>
                 <NumberUnitInput
+                  label="Repeats every"
                   n={intervalNum}
                   onNChange={setIntervalNum}
                   unit={freq}
@@ -312,6 +313,7 @@ export default function RepeatDialog({
                         key={o.id}
                         type="button"
                         onClick={() => setMonthly(o.id)}
+                        aria-pressed={monthly === o.id}
                         className={cn(
                           "px-3 py-2.5 rounded-lg border text-xs text-left transition-all cursor-pointer",
                           monthly === o.id
@@ -362,6 +364,7 @@ export default function RepeatDialog({
                   <Input
                     type="number"
                     placeholder="occurrences"
+                    aria-label="Number of occurrences"
                     min={1}
                     value={endVal}
                     onChange={e => setEndVal(e.target.value)}
@@ -374,6 +377,7 @@ export default function RepeatDialog({
             <div className="flex flex-col gap-1.5">
               <div className="text-2xs font-bold tracking-wider uppercase text-muted-foreground">Repeats every</div>
               <NumberUnitInput
+                label="Repeats every"
                 n={completionNum}
                 onNChange={setCompletionNum}
                 unit={completionUnit}

@@ -322,6 +322,7 @@ function AppMain() {
               <PopoverContent
                 id={isDesktopQuickNav ? 'quickNavPanel' : undefined}
                 align="start"
+                aria-label="Quick date navigation"
                 onCloseAutoFocus={e => {
                   e.preventDefault()
                   toggleButtonRef.current?.focus()

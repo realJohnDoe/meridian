@@ -47,6 +47,7 @@ export default function TimePickerDialog({ open, value, onConfirm, onRemove, onC
           ) : (
             <Input
               type="time"
+              aria-label="Time"
               step={300}
               value={time}
               onChange={(e) => setTime(e.target.value)}

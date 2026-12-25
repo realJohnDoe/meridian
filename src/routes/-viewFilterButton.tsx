@@ -170,7 +170,7 @@ export default function ViewFilterButton() {
           their own, so an 8px bottom on top of that left more space under
           the last row than px-2 leaves to its left. pb-0.5 brings the two
           back in line for the common (nothing expanded) resting state. */}
-      <PopoverContent className="w-64 px-2 pt-2 pb-0.5" align="end">
+      <PopoverContent className="w-64 px-2 pt-2 pb-0.5" align="end" aria-label="Filter">
         <div className="flex items-center px-1 pb-1">
           <span className="flex-1 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
             {flat ? 'Filter by person' : 'Calendars & people'}
