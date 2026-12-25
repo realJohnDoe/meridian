@@ -22,24 +22,24 @@ describe('FloatingComboboxList', () => {
   it('renders nothing until a placement has been measured', () => {
     const { container } = renderList(null)
     expect(container).toBeEmptyDOMElement()
-    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('region')).not.toBeInTheDocument()
   })
 
   it('portals to document.body rather than rendering in place', () => {
     const { container } = renderList(BOTTOM)
-    const list = screen.getByRole('listbox')
+    const list = screen.getByRole('region', { name: 'Suggestions' })
     expect(container).toBeEmptyDOMElement()
     expect(list.parentElement).toBe(document.body)
   })
 
   it('attaches the caller ref to the portaled list', () => {
     const { listRef } = renderList(BOTTOM)
-    expect(listRef.current).toBe(screen.getByRole('listbox'))
+    expect(listRef.current).toBe(screen.getByRole('region', { name: 'Suggestions' }))
   })
 
   it('anchors from the top when opening downward', () => {
     renderList(BOTTOM)
-    const list = screen.getByRole('listbox')
+    const list = screen.getByRole('region', { name: 'Suggestions' })
     expect(list).toHaveAttribute('data-side', 'bottom')
     expect(list.style.top).toBe('120px')
     expect(list.style.bottom).toBe('')
@@ -47,7 +47,7 @@ describe('FloatingComboboxList', () => {
 
   it('anchors from the bottom when opening upward', () => {
     renderList(TOP)
-    const list = screen.getByRole('listbox')
+    const list = screen.getByRole('region', { name: 'Suggestions' })
     expect(list).toHaveAttribute('data-side', 'top')
     expect(list.style.bottom).toBe('80px')
     expect(list.style.top).toBe('')
@@ -55,7 +55,7 @@ describe('FloatingComboboxList', () => {
 
   it('applies the measured horizontal offset and size caps', () => {
     renderList(BOTTOM)
-    const list = screen.getByRole('listbox')
+    const list = screen.getByRole('region', { name: 'Suggestions' })
     expect(list.style.left).toBe('24px')
     expect(list.style.maxWidth).toBe('300px')
     expect(list.style.maxHeight).toBe('200px')
@@ -67,14 +67,14 @@ describe('FloatingComboboxList', () => {
   // renders fine but swallows every click when opened inside a modal.
   it('re-enables pointer events, so selections work inside an open modal', () => {
     renderList(BOTTOM)
-    expect(screen.getByRole('listbox').className).toContain('pointer-events-auto')
+    expect(screen.getByRole('region', { name: 'Suggestions' }).className).toContain('pointer-events-auto')
   })
 
   // Suppressing the default keeps focus on the (never-moving) input, so the
   // combobox does not tear down between mousedown and click.
   it('prevents the default mousedown so focus stays on the input', () => {
     renderList(BOTTOM)
-    const notPrevented = fireEvent.mouseDown(screen.getByRole('listbox'))
+    const notPrevented = fireEvent.mouseDown(screen.getByRole('region', { name: 'Suggestions' }))
     expect(notPrevented).toBe(false)
   })
 

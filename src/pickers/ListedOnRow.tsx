@@ -1,13 +1,11 @@
-import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import type { Roots } from '@/types'
 import type { EntryKey } from '@/fileIO'
 import { fileEntries } from '@/fileOccurrence'
 import { AddChip, TagChip } from '@/components'
-import { Command, CommandInput, CommandList, CommandGroup, CommandItem, CommandEmpty } from '@/components/ui/command'
-import { FloatingComboboxList } from './FloatingComboboxList'
+import { CommandGroup, CommandItem } from '@/components/ui/command'
+import { InlinePicker, NoSuggestions } from './InlinePicker'
 import { rankByQuery } from '@/lib/matching'
-import { useFloatingCombobox } from '@/hooks'
 import { cn } from '@/lib/cn'
 
 interface Props {
@@ -35,58 +33,71 @@ interface Props {
    */
   standalone?:     boolean
   className?:      string
-  /** The picker closed, having picked or not. Its input had the focus. */
+  /** The picker closed, having picked or not. Its input had the focus, which is now the caller's to place. */
   onPickerClose?:  () => void
 }
 
 export default function ListedOnRow({ linkedKeys, entryKey, vaultId, roots, onOpenWikilink, onAdd, onRemove, onCreate, label, standalone, className, onPickerClose }: Props) {
   const canPick = !!entryKey || !!standalone
-  const [pickerOpen,  setPickerOpen]  = useState(false)
-  const [pickerQuery, setPickerQuery] = useState('')
-  function closePicker() {
-    setPickerQuery('')
-    setPickerOpen(false)
-    onPickerClose?.()
-  }
-  const { anchorRef, listRef, placement } = useFloatingCombobox(pickerOpen, open => { if (!open) closePicker() })
-
   const allFiles = fileEntries(roots, vaultId ?? undefined)
   const alreadyLinked = new Set(linkedKeys)
   const candidates = allFiles.filter(e => e.entryKey !== entryKey && !alreadyLinked.has(e.entryKey))
-  const filtered = rankByQuery(pickerQuery, candidates, e => e.title)
 
-  const newListTitle = pickerQuery.trim()
-  // Nothing to offer creating when the vault already holds a file by that
-  // name. Matched against every file, not just the candidates: one already
-  // holding this entry is filtered out of the list, and offering to "create" it
-  // again would put a second file by the same name in the vault.
-  const canCreate = !!onCreate && !!newListTitle
-    && !allFiles.some(e => e.title.toLowerCase() === newListTitle.toLowerCase())
-  // cmdk highlights the first item, so this decides what Enter does. Matches go
-  // first only on a literal hit: `rankByQuery` also matches scattered letters,
-  // and Enter must not put the entry on an unrelated list.
-  const matchesFirst = !!filtered[0]?.title.toLowerCase().includes(newListTitle.toLowerCase())
+  function suggestions(query: string, close: () => void) {
+    const filtered = rankByQuery(query, candidates, e => e.title)
+    const newListTitle = query.trim()
+    // Nothing to offer creating when the vault already holds a file by that
+    // name. Matched against every file, not just the candidates: one already
+    // holding this entry is filtered out of the list, and offering to "create" it
+    // again would put a second file by the same name in the vault.
+    const canCreate = !!onCreate && !!newListTitle
+      && !allFiles.some(e => e.title.toLowerCase() === newListTitle.toLowerCase())
+    // cmdk highlights the first item, so this decides what Enter does. Matches go
+    // first only on a literal hit: `rankByQuery` also matches scattered letters,
+    // and Enter must not put the entry on an unrelated list.
+    const matchesFirst = !!filtered[0]?.title.toLowerCase().includes(newListTitle.toLowerCase())
 
-  function handleSelect(target: EntryKey) {
-    if (!canPick) return
-    onAdd?.(target)
-    closePicker()
-  }
+    function handleSelect(target: EntryKey) {
+      if (!canPick) return
+      onAdd?.(target)
+      close()
+    }
 
-  function handleCreate() {
-    if (!canPick || !canCreate) return
-    onCreate(newListTitle)
-    closePicker()
+    function handleCreate() {
+      if (!canPick || !canCreate) return
+      onCreate(newListTitle)
+      close()
+    }
+
+    const createItem = canCreate && (
+      <CommandItem value={`__create__${newListTitle}`} onSelect={handleCreate}>
+        <Plus size={13} className="shrink-0 opacity-60" />
+        <span className="truncate">Create &quot;<strong>{newListTitle}</strong>&quot;</span>
+      </CommandItem>
+    )
+
+    return (
+      <>
+        {!matchesFirst && createItem}
+        {!canCreate && !filtered.length && <NoSuggestions>{onCreate ? 'No lists yet. Type a name to create one.' : 'No lists found'}</NoSuggestions>}
+        {/* An empty group would leave the listbox without the options ARIA requires. */}
+        {filtered.length > 0 && <CommandGroup>
+          {filtered.slice(0, 8).map(e => (
+            <CommandItem
+              key={e.entryKey}
+              value={e.entryKey}
+              onSelect={() => handleSelect(e.entryKey)}
+            >
+              {e.title}
+            </CommandItem>
+          ))}
+        </CommandGroup>}
+        {matchesFirst && createItem}
+      </>
+    )
   }
 
   if (!linkedKeys.length && !canPick) return null
-
-  const createItem = canCreate && (
-    <CommandItem value={`__create__${newListTitle}`} onSelect={handleCreate}>
-      <Plus size={13} className="shrink-0 opacity-60" />
-      <span className="truncate">Create &quot;<strong>{newListTitle}</strong>&quot;</span>
-    </CommandItem>
-  )
 
   return (
     <div className={cn('flex flex-wrap gap-1.5 items-center', className ?? 'mb-4')}>
@@ -110,41 +121,16 @@ export default function ListedOnRow({ linkedKeys, entryKey, vaultId, roots, onOp
         )
       })}
       {canPick && (
-        <div ref={anchorRef} className="inline-block">
-          {pickerOpen ? (
-            <Command shouldFilter={false} className="contents">
-              <div className="flex items-center rounded-md border border-input bg-background">
-                <CommandInput
-                  wrapperClassName="border-b-0"
-                  placeholder={onCreate ? 'Find or create a list…' : 'Find a list…'}
-                  value={pickerQuery}
-                  onValueChange={setPickerQuery}
-                />
-              </div>
-              <FloatingComboboxList placement={placement} listRef={listRef} className="w-64">
-                <CommandList>
-                  {!matchesFirst && createItem}
-                  {!canCreate && <CommandEmpty>{onCreate ? 'No lists yet. Type a name to create one.' : 'No lists found'}</CommandEmpty>}
-                  <CommandGroup>
-                    {filtered.slice(0, 8).map(e => (
-                      <CommandItem
-                        key={e.entryKey}
-                        value={e.entryKey}
-                        onSelect={() => handleSelect(e.entryKey)}
-                      >
-                        {e.title}
-                      </CommandItem>
-                    ))}
-                  </CommandGroup>
-                  {matchesFirst && createItem}
-                </CommandList>
-              </FloatingComboboxList>
-            </Command>
-          ) : (
-            // Outside <Command>, which would swallow the Enter that opens the picker.
-            <AddChip label="add to list" onClick={() => setPickerOpen(true)} />
-          )}
-        </div>
+        <InlinePicker
+          className="inline-block"
+          trigger={open => <AddChip label="add to list" onClick={open} />}
+          placeholder={onCreate ? 'Find or create a list…' : 'Find a list…'}
+          inputClassName="flex items-center rounded-md"
+          listClassName="w-64"
+          onClose={onPickerClose}
+        >
+          {suggestions}
+        </InlinePicker>
       )}
     </div>
   )

@@ -12,7 +12,7 @@ export type FloatingComboboxPlacement = FloatingPlacement
 // flips above, we also nudge the nearest scroll container so the input lands
 // just above the keyboard, maximizing room for the flipped list (matches the
 // Obsidian wikilink-autocomplete layout this was modeled on).
-export function useFloatingCombobox(open: boolean, onOpenChange: (open: boolean) => void) {
+export function useFloatingCombobox(open: boolean, onDismiss: (reason: 'escape' | 'outside') => void) {
   const anchorRef = useRef<HTMLDivElement>(null)
   const listRef   = useRef<HTMLDivElement>(null)
   const [rawPlacement, setPlacement] = useState<FloatingComboboxPlacement | null>(null)
@@ -76,10 +76,10 @@ export function useFloatingCombobox(open: boolean, onOpenChange: (open: boolean)
     function handlePointerDown(e: MouseEvent) {
       const target = e.target as Node
       if (anchorRef.current?.contains(target) || listRef.current?.contains(target)) return
-      onOpenChange(false)
+      onDismiss('outside')
     }
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') { e.preventDefault(); onOpenChange(false) }
+      if (e.key === 'Escape') { e.preventDefault(); onDismiss('escape') }
     }
     document.addEventListener('mousedown', handlePointerDown)
     // Capture, so an overlay the picker sits in sees the Escape as handled.
@@ -88,7 +88,7 @@ export function useFloatingCombobox(open: boolean, onOpenChange: (open: boolean)
       document.removeEventListener('mousedown', handlePointerDown)
       document.removeEventListener('keydown', handleKeyDown, true)
     }
-  }, [open, onOpenChange])
+  }, [open, onDismiss])
 
   useEffect(() => {
     if (!open) return
