@@ -63,6 +63,12 @@ const TYPE_CHIP_ACTIVE_CLS: Record<string, string> = {
   note:  'data-[state=on]:[&>svg]:text-note',
 }
 
+// The sliding pill in the type's own hue; event's is the accent.
+const TYPE_PILL_CLS: Record<ItemType, string> = {
+  task:  'border-mark-task bg-task-selected',
+  event: 'border-mark-event bg-state-selected',
+  note:  'border-mark-note bg-note-selected',
+}
 
 /**
  * What the editor needs from its controller. `useEntryEditor`'s return value
@@ -379,7 +385,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
             >
               <span
                 aria-hidden
-                className="absolute inset-y-0.75 left-0.75 w-[calc((100%-0.75rem)/3)] rounded-full border-[1.5px] border-primary-text bg-state-selected transition-transform duration-200 ease-out motion-reduce:transition-none"
+                className={cn('absolute inset-y-0.75 left-0.75 w-[calc((100%-0.75rem)/3)] rounded-full border-[1.5px] transition-[transform,background-color,border-color] duration-200 ease-out motion-reduce:transition-none', TYPE_PILL_CLS[itemType])}
                 style={{ transform: `translateX(calc(${ITEM_TYPES.indexOf(itemType)} * (100% + 0.1875rem)))` }}
               />
               {ITEM_TYPES.map(t => (
