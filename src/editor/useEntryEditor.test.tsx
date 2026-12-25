@@ -349,6 +349,52 @@ describe('useEntryEditor', () => {
     expect(onSplitDay[0]?.metadata.duration).toBe('1 hour')
   })
 
+  describe('a second "future" save on a generated occurrence (#1636)', () => {
+    // A generated occurrence has no stored item, so the pinned `ownerId` still
+    // names the capped series; the editor must resolve the live owner the way
+    // the store does, or the untouched repeat carries the cap onto the new
+    // series and the save is dropped by its `startsAfterEnd` guard.
+    const weekly = () => {
+      const series = makeSeries({
+        id: 'series-1', entryKey: testKey('note.md'), date: '2026-05-26', time: null,
+        repeat: { type: 'schedule', freq: 'weekly' },
+      })
+      seedStore([series], makeRoots('note.md', { title: 'Standup' }))
+      return makeOcc({ id: 'occ-1', entryKey: testKey('note.md'), ownerId: 'series-1', date: '2026-06-09', time: null, source: 'generated', metadata: { vaultId: TEST_VAULT, fileSlug: 'note.md', title: 'Standup', done: false } })
+    }
+    const newSeries = () => {
+      const all = useStore.getState().items.filter(isSeries)
+      expect(all).toHaveLength(2)
+      return all.find(s => s.id !== 'series-1')!
+    }
+
+    it('lands the second change on the new series, without an end', () => {
+      const occ = weekly()
+      const { result } = renderHook(() => useEntryEditor(occ, 'future'))
+
+      act(() => { result.current.saveMeta({ ...result.current.entry, priority: 'high' }) })
+      act(() => { result.current.saveMeta({ ...result.current.entry, priority: 'low' }) })
+
+      const next = newSeries()
+      expect(next.date).toBe('2026-06-09')
+      expect(next.metadata.priority).toBe('low')
+      expect('end' in next.repeat && next.repeat.end).toBeFalsy()
+    })
+
+    it('does so when the first save moved the day', () => {
+      const occ = weekly()
+      const { result } = renderHook(() => useEntryEditor(occ, 'future'))
+
+      act(() => { result.current.saveMeta({ ...result.current.entry, scheduled: { date: '2026-06-10', time: '' } }) })
+      act(() => { result.current.saveMeta({ ...result.current.entry, priority: 'low' }) })
+
+      const next = newSeries()
+      expect(next.date).toBe('2026-06-10')
+      expect(next.metadata.priority).toBe('low')
+      expect('end' in next.repeat && next.repeat.end).toBeFalsy()
+    })
+  })
+
   it('a "single" save after a split updates the override instead of adding one', () => {
     // `upsertOverride` matches ownerId *and* id, so a stale ownerId missed the
     // override that was already there and appended a duplicate on its date.

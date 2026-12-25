@@ -4,7 +4,7 @@ export { multidayDisplayTitle, treeHasOccurrences, stableOccId, expandRange, exp
 export { buildItemIndex } from './itemIndex'
 export type { ItemIndex } from './itemIndex'
 export type { StoreData, EditorFields, EditFields, SeriesContext, NewEntryTarget, LinkBreakage } from './storeOps'
-export { entryKeyItems, findSeries, seriesContext, upsertOverride, applyEdit, overridesLostTo, newEntryKey, draftEntryKey, freeEntryKey, moveEntryKey, moveLinkBreakage, toggleDone, excludeOccurrence, hasSiblingOccurrences, setArchived, deletionEndsAfterCompletionSeries, hasOpenAfterCompletionOccurrence, deleteByEntryKey, deleteFollowing, deleteSeries, occFromAppMeta } from './storeOps'
+export { entryKeyItems, findSeries, seriesContext, upsertOverride, applyEdit, overridesLostTo, newEntryKey, draftEntryKey, freeEntryKey, moveEntryKey, moveLinkBreakage, toggleDone, excludeOccurrence, hasSiblingOccurrences, setArchived, deletionEndsAfterCompletionSeries, hasOpenAfterCompletionOccurrence, deleteByEntryKey, deleteFollowing, deleteSeries, occFromAppMeta, withLiveOwner } from './storeOps'
 export { planGroupMove } from './groupMove'
 export type { GroupMove } from './groupMove'
 export { isEntryFinished } from './retention'
