@@ -10,6 +10,18 @@ const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCas
 const wordsOf = (s: string) => fold(s).match(/[\p{L}\p{N}]+/gu) ?? []
 const hasPrefix = (words: string[], q: string) => words.some(w => w.startsWith(q))
 
+/** How far a snippet starts before its first match, so the match stays inside a phone's cut-off edge. */
+const SNIPPET_LEAD = 24
+
+/** `line` from the word start nearest `SNIPPET_LEAD` characters before its first matching word, prefixed `…` when cut. */
+function leadFrom(line: string, qs: string[]): string {
+  const words = [...line.matchAll(/[\p{L}\p{N}]+/gu)]
+  const at = words.find(m => qs.some(q => fold(m[0]).startsWith(q)))?.index ?? 0
+  if (at <= SNIPPET_LEAD) return line
+  const start = words.find(m => m.index >= at - SNIPPET_LEAD)?.index ?? at
+  return `…${line.slice(start)}`
+}
+
 /** Rank 0 title, 1 tag, 2 body: the best field a query word is found in. */
 function fieldRank(q: string, e: SearchableEntry): number {
   if (hasPrefix(wordsOf(e.title), q)) return 0
@@ -35,9 +47,10 @@ export function searchEntries<T extends SearchableEntry>(query: string, entries:
       rank = Math.max(rank, r)
     }
     if (rank < 0) continue
-    const snippet = rank === 2
+    const line = rank === 2
       ? entry.body?.split('\n').find(l => qs.some(q => hasPrefix(wordsOf(l), q)))?.trim()
       : undefined
+    const snippet = line && leadFrom(line, qs)
     hits.push({ hit: { entry, snippet }, rank })
   }
   return hits.sort((a, b) => a.rank - b.rank).map(h => h.hit)
