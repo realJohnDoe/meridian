@@ -4,15 +4,15 @@ import { VAULT_HUE, type OccHue } from '@/occView'
 import type { VaultColor } from '@/vaultRef'
 
 /**
- * Solid fill per hue — the palette in one place. Bars, swatches and
- * mini-calendar dots all paint from this, so a dot always agrees with the
+ * Solid fill per hue — the palette in one place. Swatches and
+ * mini-calendar dots both paint from this, so a dot always agrees with the
  * chip of the day it sits under.
  *
  * `neutral` is `bg-muted-foreground`, not a new token: it is the only
  * colorless fill every theme already guarantees reads against its surfaces
  * (index.css treats muted-foreground-on-background at 4.58:1 as the floor to
  * hold when retuning) — the fill a vault with no color set gets, active or
- * dimmed alike (see `occBarVariants`/`dvBlockVariants` below).
+ * dimmed alike (see `dvBlockVariants` below).
  */
 export const HUE_SOLID: Record<OccHue, string> = {
   event:        'bg-event',
@@ -50,25 +50,19 @@ const TINT_CLASSES = {
 } satisfies Record<OccHue, string>
 
 /**
- * 4px accent bar in agenda cards (OccurrenceCard). Coloured by the
- * occurrence's own hue in every state — same `hue`/`dimmed` split as
- * `dvBlockVariants` (opacity-60, no line-through here since the bar carries
- * no text): a done/past card keeps reading as its own kind/priority/vault,
- * just faded, rather than the bar flipping to a flat neutral that erases it.
+ * Text color per hue for the one mark that colors an `OccurrenceCard`: its
+ * checkbox, dot or kind icon, which draw in `currentcolor`. The mark-* tokens
+ * are the swatches held to 3:1 on a card (index.css).
  */
-export const occBarVariants = cva(
-  'w-1 self-stretch rounded-full shrink-0 min-h-5',
-  {
-    variants: {
-      hue: HUE_SOLID,
-      dimmed: {
-        true:  'opacity-60',
-        false: '',
-      },
-    },
-    defaultVariants: { hue: 'neutral', dimmed: false },
-  },
-)
+export const HUE_MARK: Record<OccHue, string> = {
+  event:        'text-mark-event',
+  'priority-1': 'text-mark-priority-1',
+  'priority-2': 'text-mark-priority-2',
+  'priority-3': 'text-mark-priority-3',
+  task:         'text-mark-task',
+  note:         'text-mark-note',
+  neutral:      'text-muted-foreground',
+}
 
 /**
  * Shared corner radius for every surface in the day/week/month grid views —

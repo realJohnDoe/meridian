@@ -17,11 +17,18 @@ describe('OccurrenceCard', () => {
       expect(screen.getByRole('checkbox', { name: 'Mark Task done' })).toBeInTheDocument()
     })
 
-    it('leadingIcon="checkbox" shows nothing for a non-trackable occurrence', () => {
+    it('leadingIcon="checkbox" shows a dot in the event color for a non-trackable occurrence', () => {
       const occ = makeOcc() // metadata.done undefined -> not trackable
       const { container } = render(<OccurrenceCard occ={occ} onOpen={vi.fn()} onToggleDone={vi.fn()} leadingIcon="checkbox" />)
       expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
       expect(container.querySelector('.lucide-calendar-days, .lucide-file-text, .lucide-square-check-big')).not.toBeInTheDocument()
+      expect(container.querySelector('.text-mark-event > .rounded-full')).toBeInTheDocument()
+    })
+
+    it.each([false, true])('the checkbox carries the priority color (done: %s)', done => {
+      const occ = makeOcc({ metadata: { fileSlug: 'note', title: 'Task', done, priority: 'high' } })
+      render(<OccurrenceCard occ={occ} onOpen={vi.fn()} onToggleDone={vi.fn()} leadingIcon="checkbox" />)
+      expect(screen.getByRole('checkbox').querySelector('.text-mark-priority-1')).toBeInTheDocument()
     })
 
     it('leadingIcon="kind" always shows KindIcon, even for a trackable occurrence', () => {
@@ -161,8 +168,8 @@ describe('OccurrenceCard', () => {
       expect(screen.queryByText('Work')).toBeNull()
       const badge = screen.getByText('High')
       expect(badge).toHaveClass('bg-priority-1-tint', 'border-[var(--chip-border)]')
-      // …and the stripe takes the vault's color, not the priority's.
-      expect(container.querySelector('.bg-note')).not.toBeNull()
+      // …and the mark takes the vault's color, not the priority's.
+      expect(container.querySelector('.text-mark-note')).not.toBeNull()
     })
 
     it('shows no chip when coloring by vault and the task has no priority', () => {
@@ -188,8 +195,8 @@ describe('OccurrenceCard', () => {
       })
       const occ = makeOcc({ metadata: { fileSlug: 'note', title: 'Task', done: false, priority: 'high' } })
       const { container } = render(<OccurrenceCard occ={occ} onOpen={vi.fn()} onToggleDone={vi.fn()} leadingIcon="kind" />)
-      expect(container.querySelector('.bg-muted-foreground')).not.toBeNull()
-      expect(container.querySelector('.bg-priority-1')).toBeNull()
+      expect(container.querySelector('.text-muted-foreground:has(svg)')).not.toBeNull()
+      expect(container.querySelector('.text-mark-priority-1')).toBeNull()
     })
 
     it('leaves the vault-source badge uncolored when the vault has no color', () => {

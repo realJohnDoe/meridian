@@ -10,7 +10,7 @@
  *                                 No raw oklch(…) or #hex in component markup.
  * 4. Spacing/radius             → Tailwind scale snapped to nearest step; no arbitrary px.
  * 5. Kept signatures            → documented @layer components block at bottom of this file.
- *    Current kept set: .swipe-hint/.swipe-row, .meridian-dots, .now-line/.now-dot, .search-bar-wrap (brand CTA glow), .save-btn.
+ *    Current kept set: .swipe-hint/.swipe-row, .meridian-dots, .now-line/.now-dot, .search-bar-wrap, .brand-ring (the icon's ring), .save-btn.
  * 6. @theme + :root tokens below are the design system — extend here, not in components.
  * 7. Tailwind's `dark:` variant is a no-op here — next-themes applies one of ten named
  *    theme classes to <html> (meridian, tokyo-night, catppuccin-latte, …), never the literal
@@ -95,6 +95,9 @@
   /* currentColor resolves where the utility is used, so these follow the text */
   --color-current-hover:           color-mix(in oklab, currentColor 10%, transparent);
   --color-current-tint:            color-mix(in oklab, currentColor 15%, transparent);
+  /* A card checkbox in its hue: hovered, then ticked (border and fill) */
+  --color-current-tint-hover:      color-mix(in oklab, currentColor 30%, transparent);
+  --color-current-ticked:          color-mix(in oklab, currentColor 60%, transparent);
   --color-current-underline:       color-mix(in oklab, currentColor 60%, transparent);
   --color-background-frosted:      color-mix(in oklab, var(--background) 90%, transparent);
   /* On-accent text for solid domain-color chips — each theme picks whichever
@@ -118,6 +121,16 @@
      seven swatches land on the same ink at 30% over --secondary/--card/
      --background in every theme). See each theme block for its pick. */
   --color-chip-tint-foreground: var(--chip-tint-foreground);
+  /* An occurrence's hue as a small mark on a card (checkbox, dot, kind icon).
+     A mark needs 3:1 against the card, which a swatch tuned as a chip fill
+     doesn't always have, so each theme bounds its lightness (--mark-l-*);
+     hue and chroma stay. Checked in src/themeContrast.test.ts. */
+  --color-mark-event:      oklch(from var(--primary) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
+  --color-mark-task:       oklch(from var(--task) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
+  --color-mark-note:       oklch(from var(--note) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
+  --color-mark-priority-1: oklch(from var(--priority-1) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
+  --color-mark-priority-2: oklch(from var(--priority-2) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
+  --color-mark-priority-3: oklch(from var(--priority-3) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
   /* Surface for past/done */
 
   --height-control: var(--control-h);
@@ -231,10 +244,6 @@
   --sidebar-primary-foreground: oklch(1 0 0);
   --sidebar-border: color-mix(in oklab, oklch(0.69 0.03 250), transparent 85%);
   --sidebar-ring:               oklch(0.71 0.20 278);
-
-  /* ── Derived — not authored per-theme ── */
-  --primary-dark:    oklch(0.63 0.20 278);   /* darker shades for gradients (brand button, search bar) */
-  --brand-cyan-dark: oklch(0.68 0.14 208);
 }
 
 /* :root-only. Two kinds of token live here rather than in the grouped
@@ -260,9 +269,8 @@
   /* Search bar surface — subtle primary tint over accent */
   --search-bar-bg: color-mix(in oklab, var(--primary), var(--accent) 92%);
 
-  /* Floating search bar glow — rest and focus-within states */
-  --shadow-float:       0 2px 16px rgba(0,0,0,.55), 0 12px 48px color-mix(in oklab,var(--primary-dark),transparent 72%), 0 0 0 1px color-mix(in oklab,var(--primary),transparent 90%);
-  --shadow-float-focus: 0 2px 16px rgba(0,0,0,.55), 0 14px 52px color-mix(in oklab,var(--primary-dark),transparent 58%), 0 0 0 1px color-mix(in oklab,var(--primary),transparent 75%);
+  /* Floating surfaces: the search bar, the wikilink popup */
+  --shadow-float: 0 2px 16px rgba(0,0,0,.55);
 
   /* Resting card elevation (occurrence/markdown cards). Plain Tailwind
      shadow-sm (black at .1 opacity) reads fine on light surfaces but is
@@ -352,6 +360,17 @@
   --destructive-text:          var(--destructive);
   --note-text:                 var(--note);
   --warning-text:              var(--warning);
+  /* Lightness bounds of --color-mark-*; a theme whose swatches miss 3:1 on its
+     cards narrows them. */
+  --mark-l-min: 0;
+  --mark-l-max: 1;
+  /* The "+" button's ring (.brand-ring), the app's one gradient. Meridian's own
+     themes take the icon's violet → pink → yellow; the others say the same
+     from their own palette (accent, red softened with it, yellow), within the
+     same lightness bounds. */
+  --brand-1: oklch(from var(--primary) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
+  --brand-2: color-mix(in oklab, var(--brand-1) 30%, oklch(from var(--priority-1) min(calc(l + 0.08), 0.85, var(--mark-l-max)) c h));
+  --brand-3: oklch(from var(--priority-3) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
 }
 
 /* Measured with APCA (src/themeContrast.test.ts): --primary as text was Lc
@@ -360,20 +379,22 @@
 .meridian {
   --primary-text: oklch(0.84 0.080 278);
   --destructive-text: oklch(0.79 0.125 22);
+  --brand-1: oklch(0.68 0.20 300);
+  --brand-2: oklch(0.78 0.14 350);
+  --brand-3: oklch(0.86 0.16 85);
 }
 
 /* Light-theme card/float shadows — plain Tailwind shadow-sm reads fine on a
    light surface but is nearly invisible on the dark themes' :root default
-   (see --shadow-float/-focus/--shadow-card there), so light themes need a
+   (see --shadow-float/--shadow-card there), so light themes need a
    visibly different, lower-opacity formula. All four use the exact same
-   one (only var(--primary)/var(--primary-dark) inside it differ, and those
-   already resolve per theme), so it lives here once instead of restated in
-   each of the four blocks below. */
+   one, so it lives here once instead of restated in each of the four
+   blocks below. The mark bound is shared for the same reason. */
 .meridian-light, .rose-pine-dawn, .solarized-light, .catppuccin-latte {
-  --shadow-float:       0 2px 12px rgba(0,0,0,.12), 0 8px 32px color-mix(in oklab,var(--primary-dark),transparent 82%), 0 0 0 1px color-mix(in oklab,var(--primary),transparent 88%);
-  --shadow-float-focus: 0 2px 12px rgba(0,0,0,.14), 0 10px 36px color-mix(in oklab,var(--primary-dark),transparent 72%), 0 0 0 1px color-mix(in oklab,var(--primary),transparent 72%);
+  --shadow-float:       0 2px 12px rgba(0,0,0,.18);
   --shadow-card:        0 1px 2px rgba(0,0,0,.06), 0 1px 4px rgba(0,0,0,.04);
   --shadow-inset:       inset 0 1px 2px rgba(0,0,0,.10);
+  --mark-l-max:         0.6;
 }
 
 /* ── MERIDIAN LIGHT THEME ───────────────────────────────────────── */
@@ -394,6 +415,10 @@
 .meridian-light {
   --note-text:    oklch(0.515 0.092 215);
   --warning-text: oklch(0.525 0.109 82);
+  /* The icon's colours, darkened to keep 3:1 on the light search bar */
+  --brand-1: oklch(0.52 0.22 298);
+  --brand-2: oklch(0.58 0.20 355);
+  --brand-3: oklch(0.62 0.14 65);
   /* Surfaces — 4-step ramp, darkest at the backdrop so it recedes */
   --backdrop:   oklch(0.90  0.015 252);
   --background: oklch(0.945 0.010 252);
@@ -460,17 +485,11 @@
 
   /* Chip border — visible on light surfaces */
   --chip-border: color-mix(in oklab, oklch(0.525 0.038 250), transparent 68%);
-
-  /* Absolute derived tokens */
-  --primary-dark:    oklch(0.45 0.19 278);
-  --brand-cyan-dark: oklch(0.46 0.11 208);
 }
 
 /* ── TOKYO NIGHT THEME ──────────────────────────────────────────── */
 /* Class-scoped override (set by next-themes). Only the authored per-theme
-   tokens are restated; the color-mix derived tokens above re-derive from these.
-   The two absolute derived tokens (--primary-dark, --brand-cyan-dark) are
-   not color-mix based, so they are restated here too. */
+   tokens are restated; the derived tokens above re-derive from these. */
 .tokyo-night {
   --primary-text:     #c9adff;
   --destructive-text: #ff99a9;
@@ -531,10 +550,6 @@
   --sidebar-primary-foreground: #1a1b2e;
   --sidebar-border: color-mix(in oklab, #565f89, transparent 70%);
   --sidebar-ring:               #bb9af7;
-
-  /* Absolute derived tokens */
-  --primary-dark:    #9d7de0;
-  --brand-cyan-dark: #5bb8e8;
 }
 
 /* ── ROSÉ PINE DAWN THEME ───────────────────────────────────────── */
@@ -610,10 +625,6 @@
   --sidebar-border: color-mix(in oklab, #9893a5, transparent 75%);
   --sidebar-ring:               #907aa9;
 
-  /* Absolute derived tokens */
-  --primary-dark:    #7a6496;
-  --brand-cyan-dark: #3d7a86;
-
   --chip-border: color-mix(in oklab, #9893a5, transparent 68%);
 }
 
@@ -652,10 +663,6 @@
   --priority-1-foreground: var(--ink-light);
   --priority-2-foreground: var(--ink-light);
   --priority-3-foreground: var(--ink-light);
-
-  /* Absolute derived tokens — pre-darkened primary/brand-cyan, same for both */
-  --primary-dark:    #5a5fb0;
-  --brand-cyan-dark: #1d8a82;
 }
 
 .solarized-light {
@@ -715,6 +722,7 @@
 
 /* ── SOLARIZED DARK THEME ───────────────────────────────────────── */
 .solarized-dark {
+  --mark-l-min: 0.67;
   --destructive-text: #ffa499;
   --note-text:        #5eccc2;
   --warning-text:     #e2b549;
@@ -767,10 +775,6 @@
   --sidebar-primary-foreground: #fdf6e3;
   --sidebar-border: color-mix(in oklab, #586e75, transparent 70%);
   --sidebar-ring:               #6c71c4;
-
-  /* Elevated surface for past/done bars — this theme's own ramp, so unlike
-     --primary-dark/--brand-cyan-dark (shared above) it isn't shared with
-     .solarized-light. */
 }
 
 /* ── DRACULA THEME ──────────────────────────────────────────────── */
@@ -838,10 +842,6 @@
   --sidebar-primary-foreground: #282a36;
   --sidebar-border: color-mix(in oklab, #6272a4, transparent 70%);
   --sidebar-ring:               #bd93f9;
-
-  /* Absolute derived tokens */
-  --primary-dark:    #a07de0;
-  --brand-cyan-dark: #6dcfe8;
 }
 
 /* ── CATPPUCCIN LATTE THEME ─────────────────────────────────────── */
@@ -925,10 +925,6 @@
 
   /* Chip border — visible on light surfaces */
   --chip-border: color-mix(in oklab, #9ca0b0, transparent 68%);
-
-  /* Absolute derived tokens */
-  --primary-dark:    #7526d3;
-  --brand-cyan-dark: #0f7378;
 }
 
 /* ── CATPPUCCIN MOCHA THEME ─────────────────────────────────────── */
@@ -997,10 +993,6 @@
   --sidebar-primary-foreground: #11111b;
   --sidebar-border: color-mix(in oklab, #6c7086, transparent 70%);
   --sidebar-ring:               #cba6f7;
-
-  /* Absolute derived tokens */
-  --primary-dark:    #a97ee0;
-  --brand-cyan-dark: #5cc9b8;
 }
 
 /* Element resets in @layer base so Tailwind utilities can override them */
@@ -1036,11 +1028,13 @@
 #app{display:flex;min-height:100svh;margin:0 auto;background:var(--background);position:relative}
 
 /* ── SEARCH BAR — brand identity widget ─────────────────────────────────────────────────────── */
-/* .search-bar-wrap kept: :focus-within selector + multi-layer shadow can't be Tailwind utilities */
-.search-bar-wrap{flex:none;display:flex;align-items:center;gap:8px;background:var(--search-bar-bg);border:1px solid color-mix(in oklab,var(--muted-foreground),transparent 82%);border-radius:26px;padding:0 6px 0 14px;height:52px;box-shadow:var(--shadow-float);pointer-events:all;transition:box-shadow .2s,border-color .2s}
-.search-bar-wrap:focus-within{border-color:color-mix(in oklab,var(--primary),transparent 65%);box-shadow:var(--shadow-float-focus)}
-/* Inside the mobile overlay the input sits against a solid bg — drop the glow that bleeds into results */
-.mobile-search-overlay .search-bar-wrap,.mobile-search-overlay .search-bar-wrap:focus-within{box-shadow:none}
+/* .search-bar-wrap kept: the mobile overlay restyles it from an ancestor */
+.search-bar-wrap{flex:none;display:flex;align-items:center;gap:8px;background:var(--search-bar-bg);border:1px solid color-mix(in oklab,var(--muted-foreground),transparent 82%);border-radius:26px;padding:0 6px 0 14px;height:52px;box-shadow:var(--shadow-float);pointer-events:all;transition:border-color .2s}
+.search-bar-wrap:focus-within{border-color:color-mix(in oklab,var(--primary),transparent 40%)}
+/* Inside the mobile overlay the input sits against a solid bg — drop the shadow that bleeds into results */
+.mobile-search-overlay .search-bar-wrap{box-shadow:none}
+/* .brand-ring kept: the "+" button as the icon's ring, two backgrounds clipped to different boxes */
+.brand-ring{border:2.5px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(125deg,var(--brand-1) 25%,var(--brand-2) 50%,var(--brand-3) 80%) border-box}
 
 /* ── DAY VIEW — animated all-day overflow (grid-template-rows transition) ── */
 .dv-adoverflow{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}
