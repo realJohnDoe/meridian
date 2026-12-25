@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { useMediaQuery } from '@/hooks'
+import { useMediaQuery, useReturnFocus } from '@/hooks'
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Drawer, DrawerContent, DrawerTitle, DrawerDescription, DrawerFooter } from '@/components/ui/drawer'
 import { X } from 'lucide-react'
@@ -44,11 +44,12 @@ function ResponsiveModalContent({ className, children }: {
   children: React.ReactNode
 }) {
   const isDesktop = React.use(ModalContext)
+  const returnFocus = useReturnFocus()
   if (!isDesktop) {
-    return <DrawerContent className={cn('pt-3', className)}>{children}</DrawerContent>
+    return <DrawerContent {...returnFocus} className={cn('pt-3', className)}>{children}</DrawerContent>
   }
   return (
-    <DialogContent className={cn('max-w-[calc(100vw-2rem)] rounded-xl sm:max-w-sm p-0 gap-0', className)}>
+    <DialogContent {...returnFocus} className={cn('max-w-[calc(100vw-2rem)] rounded-xl sm:max-w-sm p-0 gap-0', className)}>
       {children}
     </DialogContent>
   )
