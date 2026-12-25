@@ -16,11 +16,13 @@ interface FloatingComboboxListProps {
 export function FloatingComboboxList({ placement, listRef, className, children }: FloatingComboboxListProps) {
   if (!placement) return null
   return createPortal(
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the handler only keeps the focus where it is
     <div
       ref={listRef}
       data-side={placement.side}
-      role="listbox"
-      tabIndex={-1}
+      // A landmark, as the portal puts the list outside the page's own.
+      role="region"
+      aria-label="Suggestions"
       // Keeps focus on the (never-moving) input while clicking a suggestion —
       // same pattern as editor/WikilinkPopup.tsx.
       onMouseDown={e => e.preventDefault()}

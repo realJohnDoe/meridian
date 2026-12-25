@@ -3,7 +3,7 @@
 // apart from `components/`, which can't import `@/calendar`.
 export { default as DatePickerDialog } from './DatePickerDialog'
 export { default as ListedOnRow } from './ListedOnRow'
-export { FloatingComboboxList } from './FloatingComboboxList'
+export { InlinePicker, NoSuggestions } from './InlinePicker'
 export {
   ResponsiveModal,
   ResponsiveModalContent,
