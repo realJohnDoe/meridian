@@ -3,6 +3,8 @@ import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/cn'
 
 interface Props<U extends string> {
+  /** Accessible name of the number field and, suffixed ": unit", of the unit select. */
+  label: string
   n: number
   unit: U
   units: readonly U[]
@@ -19,6 +21,7 @@ interface Props<U extends string> {
  * with a unit Select.
  */
 export function NumberUnitInput<U extends string>({
+  label,
   n,
   unit,
   units,
@@ -32,6 +35,7 @@ export function NumberUnitInput<U extends string>({
       <Input
         type="number"
         min={1}
+        aria-label={label}
         className="w-20"
         value={n === 0 ? '' : n}
         onFocus={(e) => e.target.select()}
@@ -41,7 +45,7 @@ export function NumberUnitInput<U extends string>({
         }}
       />
       <Select value={unit} onValueChange={(v) => onUnitChange(v as U)}>
-        <SelectTrigger className="flex-1">
+        <SelectTrigger className="flex-1" aria-label={`${label}: unit`}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

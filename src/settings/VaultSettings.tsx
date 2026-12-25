@@ -153,7 +153,7 @@ export function VaultSettings({ vault }: Props) {
             label="Name"
             description={`Renaming doesn’t change this ${vaultNoun(vault)}’s URL — bookmarks and links keep working.`}
           >
-            <Input value={name} onChange={e => { setName(e.target.value) }} onBlur={handleNameBlur} />
+            <Input aria-label="Name" value={name} onChange={e => { setName(e.target.value) }} onBlur={handleNameBlur} />
           </SettingsRow>
         )}
 
@@ -320,6 +320,7 @@ export function VaultSettings({ vault }: Props) {
               min={1}
               inputMode="numeric"
               placeholder="Off"
+              aria-label="Auto-archive"
               value={retentionDays}
               onChange={e => { setRetentionDays(e.target.value) }}
               onBlur={handleRetentionDaysBlur}

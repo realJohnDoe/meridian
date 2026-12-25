@@ -68,7 +68,7 @@ export default function GeneralSettings() {
           description="The folder a new entry lands in unless you pick another one on the entry itself."
           control={
             <Select value={defaultVaultId ?? ''} onValueChange={id => setDefaultVault(id)}>
-              <SelectTrigger className="w-auto min-w-36 max-w-56">
+              <SelectTrigger className="w-auto min-w-36 max-w-56" aria-label="New entries go to">
                 <SelectValue placeholder="Select folder…" />
               </SelectTrigger>
               <SelectContent>
