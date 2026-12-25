@@ -73,7 +73,7 @@
  90  ok 60     15.12:1  meridian-light: chip-tint-foreground on card + priority-3-tint
  74  ok 60     11.65:1  meridian-light: chip-tint-foreground on card + primary-tint
  90  ok 60     15.12:1  meridian-light: chip-tint-foreground on card + warning-tint
- 75  ok 60     11.71:1  meridian-light: chip-tint-foreground on avatar
+ 88  ok 60     14.66:1  meridian-light: chip-tint-foreground on avatar
  74  below 75  10.49:1  tokyo-night: foreground on background
  73  below 75   9.72:1  tokyo-night: foreground on card
  73  below 75   9.72:1  tokyo-night: foreground on popover
@@ -149,7 +149,7 @@
  84  ok 60     12.95:1  rose-pine-dawn: chip-tint-foreground on card + priority-3-tint
  78  ok 60     11.73:1  rose-pine-dawn: chip-tint-foreground on card + primary-tint
  84  ok 60     12.95:1  rose-pine-dawn: chip-tint-foreground on card + warning-tint
- 78  ok 60     11.61:1  rose-pine-dawn: chip-tint-foreground on avatar
+ 88  ok 60     13.75:1  rose-pine-dawn: chip-tint-foreground on avatar
  72  below 75   6.03:1  solarized-light: foreground on background
  80  ok 75      6.85:1  solarized-light: foreground on card
  80  ok 75      6.85:1  solarized-light: foreground on popover
@@ -187,7 +187,7 @@
  82  ok 60     14.46:1  solarized-light: chip-tint-foreground on card + priority-3-tint
  78  ok 60     13.57:1  solarized-light: chip-tint-foreground on card + primary-tint
  82  ok 60     14.46:1  solarized-light: chip-tint-foreground on card + warning-tint
- 78  ok 60     13.51:1  solarized-light: chip-tint-foreground on avatar
+ 89  ok 60     16.30:1  solarized-light: chip-tint-foreground on avatar
  67  below 75   8.60:1  solarized-dark: foreground on background
  65  below 75   7.45:1  solarized-dark: foreground on card
  65  below 75   7.45:1  solarized-dark: foreground on popover
@@ -301,7 +301,7 @@
  90  ok 60     14.85:1  catppuccin-latte: chip-tint-foreground on card + priority-3-tint
  71  ok 60     10.71:1  catppuccin-latte: chip-tint-foreground on card + primary-tint
  90  ok 60     14.85:1  catppuccin-latte: chip-tint-foreground on card + warning-tint
- 73  ok 60     11.14:1  catppuccin-latte: chip-tint-foreground on avatar
+ 85  ok 60     13.68:1  catppuccin-latte: chip-tint-foreground on avatar
  81  ok 75     12.14:1  catppuccin-mocha: foreground on background
  80  ok 75     11.34:1  catppuccin-mocha: foreground on card
  80  ok 75     11.34:1  catppuccin-mocha: foreground on popover
