@@ -79,8 +79,8 @@
      underline, which are not fills). Hover on a fill is not a token at all —
      see the `hover-layer` utility below. */
   /* Participant avatar fill, opaque so overlapping circles hide each other.
-     --secondary is all but --card itself. Paired with text-foreground. */
-  --color-avatar:                  color-mix(in oklab, var(--card), var(--foreground) 18%);
+     This is the 30% tint over --card, paired with text-chip-tint-foreground. */
+  --color-avatar:                  color-mix(in oklab, var(--card), var(--primary) 30%);
   /* Chip tint — always paired with text-chip-tint-foreground (see badge.tsx) */
   --color-primary-tint:            color-mix(in oklab, var(--primary) 30%, transparent);
   --color-event-tint:              color-mix(in oklab, var(--primary) 30%, transparent);

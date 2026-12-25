@@ -147,6 +147,7 @@ const PAIRS: Pair[] = [
   { role: 'button', text: 'warning-foreground', on: ['warning'] },
   ...HUES.map(h => ({ role: 'button' as const, text: `${h}-foreground`, on: [h] })),
   ...[...HUES, 'primary', 'warning'].map(h => ({ role: 'chip' as const, text: 'chip-tint-foreground', on: ['card', `${h}-tint`] })),
+  { role: 'chip', text: 'chip-tint-foreground', on: ['avatar'] },
 ]
 
 const rows = THEMES.flatMap(theme => PAIRS.map(p => ({

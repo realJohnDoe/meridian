@@ -79,7 +79,7 @@ function ParticipantAvatars({ participants, onOpen }: { participants: string[]; 
   const hidden = participants.slice(shown.length)
   const avatarCls = cn(
     'size-5.5 rounded-full border-2 border-card group-hover/card:border-accent bg-avatar',
-    'flex items-center justify-center text-2xs font-semibold text-foreground',
+    'flex items-center justify-center text-2xs font-semibold text-chip-tint-foreground',
   )
   return (
     <div
