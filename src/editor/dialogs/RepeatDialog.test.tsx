@@ -4,6 +4,7 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import RepeatDialog from './RepeatDialog'
 import { monthlyWeekdaySpec } from '@/model'
 import { setupStore } from '@/test-utils'
+import { fmtEndDate } from '@/format'
 import type { Repeat, Scheduled } from '@/types'
 
 setupStore()
@@ -130,6 +131,14 @@ describe('RepeatDialog', () => {
     clickSet()
 
     expect(onConfirm).toHaveBeenCalledWith({ ...repeat, end: { type: 'count', occurrences: 5 } })
+  })
+
+  it('shows an "On date" end as a locale date, not the stored YYYY-MM-DD', () => {
+    const repeat: Repeat = { type: 'schedule', freq: 'weekly', interval: 1, byweekday: ['mo'], end: { type: 'until', date: '2030-12-31' } }
+    renderOpen({ repeat, scheduled: { date: '2026-06-15', time: '' } })
+
+    expect(screen.getByText(fmtEndDate('2030-12-31'))).toBeTruthy()
+    expect(screen.queryByText('2030/12/31')).toBeNull()
   })
 
   it('switching end type to "Never" drops the end condition', () => {

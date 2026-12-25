@@ -19,6 +19,7 @@ import { Input, inputVariants } from '@/components/ui/input'
 import { cn } from '@/lib/cn'
 import { NumberUnitInput } from './NumberUnitInput'
 import { DatePickerDialog } from '@/pickers'
+import { fmtEndDate } from '@/format'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -341,7 +342,7 @@ export default function RepeatDialog({
                   >
                     <span>On date</span>
                     <span className="font-mono text-muted-foreground">
-                      {endVal ? endVal.replace(/-/g, '/') : 'Select date'}
+                      {endVal ? fmtEndDate(endVal) : 'Select date'}
                     </span>
                   </button>
                 )}

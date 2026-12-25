@@ -232,7 +232,7 @@ export default function DurationDialog({ open, value, scheduled, itemType, onCon
                     className={cn(inputVariants(), 'w-auto items-center cursor-pointer')}
                     onClick={() => setTimeDlgOpen(true)}
                   >
-                    {endTime || '—'}
+                    {endTime ? fmtEndTime(endTime, hour12) : '—'}
                   </button>
                 )}
                 {hasTime && !isTouch && (
