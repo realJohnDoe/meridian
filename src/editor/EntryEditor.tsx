@@ -21,6 +21,7 @@ import { ListedOnRow } from '@/pickers'
 import FileSourceDialog from './FileSourceDialog'
 import ItemsList from './ItemsList'
 import ParticipantsRow from './ParticipantsRow'
+import { MeanwhileEditor } from '@/prototypeMeanwhile/editors'
 import EntryBody from './EntryBody'
 import { cn } from '@/lib/cn'
 import { itemTypeOf, type EntryState, type ItemType } from './state'
@@ -182,6 +183,11 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
     handleScopeChange(scope)
   }
 
+  const changeParticipants = (ps: string[]) => {
+    const next = { ...entry, participants: ps }
+    setEntry(() => next)
+    saveMeta(next)
+  }
   const allParticipants = useAllParticipants(items, vaultId)
 
   const { item, title, body, scheduled, duration, tracked, repeat, done, items: listItems, participants, priority, editScope } = entry
@@ -433,11 +439,20 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
               </div>
             )}
 
-            <ParticipantsRow participants={participants} onChange={ps => {
-              const next = { ...entry, participants: ps }
-              setEntry(() => next)
-              saveMeta(next)
-            }} allParticipants={allParticipants} />
+            {/* PROTOTYPE (#1657) */}
+            {itemType === 'event'
+              ? (
+                <MeanwhileEditor
+                  entryKey={fileKey ?? null}
+                  date={item?.date}
+                  onlyThisDate={isRecurring && isSingleScope}
+                  title={title}
+                  participants={participants}
+                  onParticipants={changeParticipants}
+                  allParticipants={allParticipants}
+                />
+              )
+              : <ParticipantsRow participants={participants} onChange={changeParticipants} allParticipants={allParticipants} />}
 
             {editScope === 'add' && (
               <div className="mt-3 flex justify-end">

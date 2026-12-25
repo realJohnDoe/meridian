@@ -1,4 +1,4 @@
-import { createRootRoute, Outlet, useNavigate, useRouter, useRouterState } from '@tanstack/react-router'
+import { createRootRoute, retainSearchParams, Outlet, useNavigate, useRouter, useRouterState } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
 import { startOfToday } from 'date-fns'
 import { ThemeProvider, useTheme } from 'next-themes'
@@ -11,10 +11,15 @@ import { flushPendingDelete, onNavigationResolved } from '@/occurrenceActions'
 import { onIdle } from '@/lib/idle'
 import { Toaster } from '@/components/ui/sonner'
 import { Button } from '@/components/primitives/button'
+import { PrototypeBar } from '@/prototypeMeanwhile/PrototypeBar'
+import { isVariant, type Variant } from '@/prototypeMeanwhile/model'
 import { DeviceMoveOffer } from './-deviceMoveOffer'
 import { CenteredMessage } from './-centeredMessage'
 
 export const Route = createRootRoute({
+  // PROTOTYPE (#1657): `?variant=` survives navigation.
+  validateSearch: (s: Record<string, unknown>): { variant?: Variant } => ({ variant: isVariant(s.variant) ? s.variant : undefined }),
+  search: { middlewares: [retainSearchParams(['variant'])] },
   component: Root,
   notFoundComponent: NotFound,
 })
@@ -333,6 +338,7 @@ function Root() {
       <div id="app" className="flex flex-col">
         <Outlet />
       </div>
+      <PrototypeBar />
       <DeviceMoveOffer />
       <Toaster duration={10_000} />
     </ThemeProvider>

@@ -8,6 +8,7 @@ import { useEntryAccess } from '@/hooks'
 import { DayBadge } from './DayBadge'
 import { AGENDA_DAY_GAP, AGENDA_GUTTER_CLASS, AGENDA_ROW_PAD } from './timelineGeometry'
 import SwipeToDeleteRow from './SwipeToDeleteRow'
+import { SplitCards } from '@/prototypeMeanwhile/views'
 import { useFlashClass } from './viewState'
 
 interface Props {
@@ -123,7 +124,8 @@ function AgendaRow({ occ, now, onOpen, onToggleDone, onSwipeDelete, showDate, ba
           it since the card fills this box exactly. So the shadow lives on this
           outer, unclipped box instead, wrapping the actual clip boundary
           (SwipeToDeleteRow owns the inner, clipped one). */}
-      <div className={cn('relative rounded-lg flex-1 min-w-0', !dimmed && 'shadow-(--shadow-card)', flashClass)} data-occ-key={occ.id}>
+      <div className="flex-1 min-w-0">
+      <div className={cn('relative rounded-lg', !dimmed && 'shadow-(--shadow-card)', flashClass)} data-occ-key={occ.id}>
         <SwipeToDeleteRow occ={occ} onSwipeDelete={onSwipeDelete} disabled={isViewOnly}>
           <OccurrenceCard
             occ={occ}
@@ -137,6 +139,8 @@ function AgendaRow({ occ, now, onOpen, onToggleDone, onSwipeDelete, showDate, ba
             showSpanDay
           />
         </SwipeToDeleteRow>
+      </div>
+      <SplitCards occ={occ} onOpen={() => { onOpen(occ) }} />
       </div>
     </div>
   )

@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react'
 import { useStore, NO_PARTICIPANT } from '@/store'
 import { occKind, isArchived } from '@/occView'
 import type { Occurrence } from '@/types'
+import { seenBy, usePrototype } from '@/prototypeMeanwhile/model'
 
 export { NO_PARTICIPANT }
 
@@ -40,12 +41,12 @@ export function hideParticipants(
   // which is what lets `useFilteredOccs` and the agenda's section cache skip
   // work entirely.
   if (Object.keys(hidden).length === 0) return occs
-  return occs.filter(o => {
+  return occs.flatMap(o => {
     const hiddenHere = hidden[o.metadata.vaultId]
-    if (!hiddenHere || hiddenHere.length === 0) return true
-    const ps = o.metadata.participants
-    if (ps.length === 0) return !hiddenHere.includes(NO_PARTICIPANT)
-    return ps.some(p => !hiddenHere.includes(p))
+    if (!hiddenHere || hiddenHere.length === 0) return [o]
+    if (o.metadata.participants.length === 0 && !hiddenHere.includes(NO_PARTICIPANT)) return [o]
+    // PROTOTYPE (#1657): someone in a Meanwhile group sees their own side of it.
+    return seenBy(o, p => !hiddenHere.includes(p)) ?? []
   })
 }
 
@@ -164,15 +165,17 @@ export function useCalendarFilter() {
   const hiddenVaultIds     = useStore(s => s.hiddenVaultIds)
   const hiddenParticipants = useStore(s => s.hiddenParticipants)
   const showTasks          = useStore(s => s.showTasks)
+  const { version }        = usePrototype()
 
   const filterOccs = useCallback<FilterOccs>(
     occs => filterCalendar(occs, hiddenVaultIds, hiddenParticipants, showTasks),
-    [hiddenVaultIds, hiddenParticipants, showTasks],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- PROTOTYPE: the filter reads the groups
+    [hiddenVaultIds, hiddenParticipants, showTasks, version],
   )
 
   const filterKey = useMemo(
-    () => describeFilter(hiddenVaultIds, hiddenParticipants, showTasks),
-    [hiddenVaultIds, hiddenParticipants, showTasks],
+    () => `${describeFilter(hiddenVaultIds, hiddenParticipants, showTasks)}|${version}`,
+    [hiddenVaultIds, hiddenParticipants, showTasks, version],
   )
 
   return { hiddenVaultIds, hiddenParticipants, showTasks, filterOccs, filterKey }

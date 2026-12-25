@@ -57,7 +57,7 @@ export const saveDefaultLists = (vaultId: string, keys: EntryKey[]): void =>
  * loaded.
  */
 export const newEntryVault = (picked?: string | null): string | null =>
-  picked ?? getDefaultVaultId()
+  picked ?? (import.meta.env.DEV ? 'example' : getDefaultVaultId()) // PROTOTYPE (#1657): in-memory only
 
 /** The fields a new entry in `vaultId` starts with. Its default lists are not among them: those are links in other files. */
 export function newEntryFields(vaultId: string | null, title: string, seed?: RouteSeed): EditFields {

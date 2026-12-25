@@ -12,6 +12,7 @@ import { useVaultsInView } from '@/hooks'
 import { cn } from '@/lib/cn'
 import { keyVaultId } from '@/fileIO'
 import type { StoreItem } from '@/types'
+import { allGroupPeople, usePrototype } from '@/prototypeMeanwhile/model'
 import { sortVaults } from '@/storage'
 import type { VaultRef } from '@/vaultRef'
 
@@ -123,7 +124,10 @@ export default function ViewFilterButton() {
   const clearVaultParticipants   = useStore(s => s.clearVaultParticipants)
   const clearViewFilter          = useStore(s => s.clearViewFilter)
 
-  const groups = useVaultGroups(items, vaults)
+  const proto = usePrototype()
+  // PROTOTYPE (#1657): people who are only ever in a group can be filtered too.
+  const groups = useVaultGroups(items, vaults).map(g => g.vault.id !== 'example' ? g
+    : { ...g, participants: [...new Set([...g.participants, ...allGroupPeople(proto)])].sort() })
   const [expanded, setExpanded] = useState<string | null>(null)
 
   // Only count hidden state against vaults that still exist: a vault that

@@ -13,6 +13,7 @@ import { Badge } from './primitives/badge'
 import { DimmableCard } from './DimmableCard'
 import { SurfaceButton } from './primitives/surface-button'
 import { cn } from '@/lib/cn'
+import { CardMeanwhile, useMeanwhile } from '@/prototypeMeanwhile/views'
 import { HUE_CHIP, HUE_MARK } from './primitives/occurrence-variants'
 
 const EMPTY_LISTED_ON: string[] = []
@@ -153,6 +154,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
     setPrevStoreDone(storeDone)
     setIsDone(storeDone)
   }
+  const meanwhile = useMeanwhile(occ) // PROTOTYPE (#1657)
   const title    = (props.showSpanDay && occ.metadata.jsTime
     ? multidayDisplayTitle(occ, occ.metadata.jsTime)
     : undefined) ?? occ.metadata.title
@@ -268,10 +270,11 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
             )}
           </div>
         )}
+        {showTagsParticipants && <CardMeanwhile occ={occ} />}
       </div>
 
       {/* Participant avatar stack on the right */}
-      {showTagsParticipants && (
+      {showTagsParticipants && !(meanwhile.active && meanwhile.variant === 'B') && (
         <div className={cn('relative z-20 flex items-center pointer-events-none', dimmed && 'opacity-60')}>
           <ParticipantAvatars participants={participants} onOpen={onOpen} />
         </div>

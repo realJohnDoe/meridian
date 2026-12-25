@@ -6,6 +6,8 @@ import type { Occurrence } from '@/types'
 import { useOccPainter } from '@/hooks'
 import { dvBlockVariants, occRadius } from '@/components/primitives/occurrence-variants'
 import { isDimmed } from './occSort'
+import { BlockLanes, BlockMeanwhile, useMeanwhile } from '@/prototypeMeanwhile/views'
+import { asideOf } from '@/prototypeMeanwhile/model'
 import { HP, TOP_PAD, blockGeometry } from './timelineGeometry'
 
 // Badges take a second row, so they only render on blocks with an hour of
@@ -79,6 +81,13 @@ export function TimedBlock({ o, dh, colIndex, totalCols, hour12, onOpen, compact
   const badgeWidthGate = durationLabel ? BADGE_WIDTH_GATE : TIME_ONLY_WIDTH_GATE
   const ariaLabel = [o.metadata.title, timeLabel, o.metadata.duration, chip?.label].filter(Boolean).join(', ')
 
+  // PROTOTYPE (#1657)
+  const meanwhile = useMeanwhile(o)
+  const showMeanwhile = meanwhile.active && !compact
+  if (showMeanwhile && meanwhile.variant === 'C' && !asideOf(o)) {
+    return <BlockLanes occ={o} hue={hue} dimmed={dimmed} style={{ top, height, left, width }} onOpen={() => { onOpen(o) }} />
+  }
+
   return (
     <SurfaceButton
       className={cn(
@@ -92,7 +101,7 @@ export function TimedBlock({ o, dh, colIndex, totalCols, hour12, onOpen, compact
         occRadius,
         // Sub-hour blocks bottom out at a 28px floor, which py-2 would overflow
         // on the title's 16px line box alone (8+16+8), clipping its descenders.
-        showBadges ? 'py-2' : 'py-1',
+        showMeanwhile ? 'py-1.5' : showBadges ? 'py-2' : 'py-1',
         // Blocks sit inside a pointer-events-none positioning wrapper (see
         // DayPane) so empty timeline space still click-creates underneath —
         // this opts each block itself back in.
@@ -116,7 +125,8 @@ export function TimedBlock({ o, dh, colIndex, totalCols, hour12, onOpen, compact
       >
         {o.metadata.title}
       </div>
-      {showBadges && (
+      {showMeanwhile && <BlockMeanwhile occ={o} />}
+      {showBadges && !(showMeanwhile && dh < 1.5) && (
         <div className={cn('flex flex-wrap gap-1', badgeWidthGate)}>
           {timeLabel && <span className={eventPillCls}>{timeLabel}</span>}
           {durationLabel && <span className={eventPillCls}>{durationLabel}</span>}

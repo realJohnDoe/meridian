@@ -1,7 +1,7 @@
 import type { StorageBackend, RawFile } from './backend'
 import type { VaultKind } from '@/vaultRef'
 import { generateBigVault, type BigVaultOptions } from './devFixtures/testVaultGen'
-import { buildEntries } from './devFixtures/tutorialVault'
+import { SAMPLE_ENTRIES } from '@/prototypeMeanwhile/model'
 
 /**
  * Dev-only escape hatch for performance testing: serves a generated
@@ -25,7 +25,7 @@ function loadEntries(): Array<{ id: string; content: string }> {
       }
     } catch { /* ignore */ }
   }
-  return buildEntries()
+  return SAMPLE_ENTRIES // PROTOTYPE (#1657)
 }
 
 const ENTRIES = loadEntries()
