@@ -151,6 +151,7 @@ const EXEMPT: Record<string, string> = {
   freeEntryKey: 'pure key allocation — returns a string, never touches metadata',
   moveLinkBreakage: 'read-only count of what a move would break — returns keys and refs',
   overridesLostTo: 'read-only: runs a save on a copy and returns existing objects untouched',
+  withLiveOwner: 'pure lookup — returns the occurrence with only its ownerId re-read',
   groupIntoEntries: 'pure regrouping — carries the same root and item objects into one map, by reference',
 }
 

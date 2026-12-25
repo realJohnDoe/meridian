@@ -557,7 +557,7 @@ export function overridesLostTo(
   fields: EditFields,
 ): OccurrenceEntry<OccurrenceMetadata>[] {
   const entry = data.entries.get(occ.entryKey)
-  const series = entry && findSeries(entry.items, withLiveOwner(entry, occ))
+  const series = entry && findSeries(entry.items, withLiveOwner(entry.items, occ))
   if (!series) return []
   const after = applyEdit(data, occ, scope, fields, { vaultId: parseEntryKey(occ.entryKey).vaultId }, new Set(['scheduled', 'repeat']))
   const kept = new Set(after.entries.get(occ.entryKey)?.items.map(i => i.id))
@@ -958,8 +958,13 @@ function applyFuture(data: StoreData, occ: Occurrence, fields: EditFields, touch
   // time (#1496). An unknown `touched` treats the time as changed, as before.
   const editedTime = scheduled?.time || null
   const legTime = touched && editedTime === (occ.time || null) ? series.time : editedTime
-  if (series.date === occ.date) {
-    return applyAll(data, occ, scheduled ? { ...fields, scheduled: { ...scheduled, time: legTime ?? '' } } : fields, touched)
+  if (series.date >= occ.date) {
+    // A series starting *after* the pinned date is one an earlier save moved
+    // this occurrence onto; the form still shows the old date, which an
+    // untouched `scheduled` must not drag the series back to.
+    const moved = series.date > occ.date && touched && !touched.has('scheduled')
+    const slot = moved ? { date: series.date, time: series.time ?? '' } : scheduled && { ...scheduled, time: legTime ?? '' }
+    return applyAll(data, occ, slot ? { ...fields, scheduled: slot } : fields, touched)
   }
 
   const occDate = occ.date
@@ -1128,7 +1133,7 @@ export function applyEdit(
     const items: Entry['items'] = [freshItem(occ.entryKey, fields, occ.ownerId ?? occ.id)]
     return { ...data, entries: withEntry(data.entries, editedEntry(undefined, occ.entryKey, fields, items)) }
   }
-  const live = withLiveOwner(existing, occ)
+  const live = withLiveOwner(existing.items, occ)
   switch (scope) {
     case 'all':    return applyAll(data, live, fields, touchedKeys)
     case 'single': return applySingle(data, live, fields, touchedKeys)
@@ -1162,18 +1167,26 @@ export function applyEdit(
  * a replayed 'future' save splits the capped series again and writes a dead leg
  * (#1192).
  */
-function withLiveOwner(entry: Entry, occ: Occurrence): Occurrence {
-  const stored = entry.items.find((i): i is OccurrenceEntry<OccurrenceMetadata> => !isSeries(i) && i.id === occ.id)
-  const ownerId = stored ? stored.ownerId : generatedOwner(entry, occ)
+export function withLiveOwner(items: StoreItem[], occ: Occurrence): Occurrence {
+  const stored = items.find((i): i is OccurrenceEntry<OccurrenceMetadata> => !isSeries(i) && i.id === occ.id)
+  const ownerId = stored ? stored.ownerId : generatedOwner(items, occ)
   return ownerId !== occ.ownerId ? { ...occ, ownerId } : occ
 }
 
-function generatedOwner(entry: Entry, occ: Occurrence): string | undefined {
+function generatedOwner(items: StoreItem[], occ: Occurrence): string | undefined {
   const hasDay = (s: RepeatPattern<OccurrenceMetadata>) => seriesHasDay(s.date, s.time, s.repeat, occ.date)
-  const series = entry.items.filter(isSeries)
+  const series = items.filter(isSeries)
   const named = series.find(s => s.id === occ.ownerId)
   if (!named || hasDay(named)) return occ.ownerId
-  return series.find(hasDay)?.id ?? occ.ownerId
+  const owner = series.find(hasDay)
+  if (owner) return owner.id
+  // The leg split off may have moved off this day (the same save changed the
+  // date), so no series has it. The occurrence still left the capped series:
+  // it lies past that series' end, so it belongs to the next one to start.
+  const until = named.repeat.end?.type === 'until' ? named.repeat.end.date : undefined
+  if (!until || occ.date <= until) return occ.ownerId
+  const next = series.filter(s => s !== named && s.date > until).sort((a, b) => a.date.localeCompare(b.date))[0]
+  return next?.id ?? occ.ownerId
 }
 
 // ── Toggle done ───────────────────────────────────────────────────────────────

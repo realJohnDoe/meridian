@@ -1,8 +1,8 @@
 import { startOfToday } from 'date-fns'
 import { toast } from 'sonner'
-import { fmtISO, parseDateString, applyEdit, joinFileMeta, setArchived, deletionEndsAfterCompletionSeries, entryKeyItems, findSeries } from '@/model'
+import { fmtISO, parseDateString, applyEdit, joinFileMeta, setArchived, deletionEndsAfterCompletionSeries, entryKeyItems, findSeries, withLiveOwner } from '@/model'
 import { isSeries, isTracked } from '@/types'
-import type { Occurrence, OccurrenceEntry, OccurrenceMetadata, Repeat, Scheduled, StoreItem, EditScope } from '@/types'
+import type { Occurrence, Repeat, Scheduled, StoreItem, EditScope } from '@/types'
 import type { EditFields } from '@/model'
 import { getSnapshot, getEntries, getItems } from '@/storeBridge'
 import { keyVaultId } from '@/fileIO'
@@ -42,16 +42,10 @@ export function applyScope(
 ): { scheduled: Scheduled | null; repeat: Repeat | null } {
   const allItems = items ?? getItems()
   // Whose series this occurrence belongs to is a question for the store, not
-  // for `item`. An editor pins its occurrence for the whole session, so after
-  // anything re-homes the occurrence — a 'future' save splitting the series is
-  // the one that happens — `item.ownerId` names a series it has left. Reading
-  // it off the live item keeps one answer: `currentFields` already derives the
-  // store's side from that item, so a stale `ownerId` here made base and
-  // current disagree about which series' repeat they were even describing, and
-  // the next repeat edit reported a conflict with nobody.
-  const live = allItems.find((i): i is OccurrenceEntry<OccurrenceMetadata> => !isSeries(i) && i.id === item.id)
-  const ownerId = live?.ownerId ?? item.ownerId
-  const parentSeries = findSeries(allItems, { ...item, ownerId })
+  // for `item`: an editor pins its occurrence for the whole session, so after
+  // a 'future' save splits the series `item.ownerId` names one it has left.
+  // `withLiveOwner` is the store's own answer, stored or generated occurrence.
+  const parentSeries = findSeries(allItems, withLiveOwner(allItems, item))
   const seriesRepeat = parentSeries?.repeat
   const occDate  = item.date || null
   // A record with no time of its own inherits the series', as in expansion.
@@ -134,8 +128,9 @@ function currentFields(item: Occurrence, editScope: EditScope, next: EditFields)
   // values even when opened from an override — otherwise the override's own
   // fields would be written onto the whole series (#1191). `done` stays the
   // occurrence's: a series has none of its own to show.
-  const series = (editScope === 'all' || editScope === 'future') && item.ownerId
-    ? entry.items.find(i => isSeries(i) && i.id === item.ownerId)
+  const ownerId = withLiveOwner(entry.items, item).ownerId
+  const series = (editScope === 'all' || editScope === 'future') && ownerId
+    ? entry.items.find(i => isSeries(i) && i.id === ownerId)
     : undefined
   const metadata = series ? { ...series.metadata, done: (occ ?? item).metadata.done } : occ?.metadata
   if (!metadata) {
@@ -331,7 +326,8 @@ export function deleteNode(
 ): void {
   if (!item) return
   const items     = getItems()
-  const series    = findSeries(items, item)
+  const { ownerId } = withLiveOwner(items, item)
+  const series    = findSeries(items, { ...item, ownerId })
   const slugItems = entryKeyItems(items, item.entryKey)
   const isSelf    = (i: StoreItem) => i.id === item.id
   // Whether the file holds anything beyond this occurrence's own group (its
@@ -342,10 +338,10 @@ export function deleteNode(
   // overrides yet still counts. This decides both whether the lone-standalone
   // shortcut below applies and whether "all occurrences" needs a separate,
   // wider "delete whole file" option next to it.
-  const isOwnGroup = (i: StoreItem) => isSelf(i) || (!!item.ownerId && (isSeries(i) ? i.id === item.ownerId : i.ownerId === item.ownerId))
+  const isOwnGroup = (i: StoreItem) => isSelf(i) || (!!ownerId && (isSeries(i) ? i.id === ownerId : i.ownerId === ownerId))
   const isExcluded = (i: StoreItem) => !isSeries(i) && i.excluded
   const hasOtherContent = slugItems.some(i => !isOwnGroup(i) && !isExcluded(i))
-  const isRecurring = !!item.ownerId
+  const isRecurring = !!ownerId
   const isScheduled = series?.repeat.type === 'schedule'
   const title       = item.metadata.title
   const date        = parseDateString(item.date)
