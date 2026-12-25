@@ -1,4 +1,4 @@
-import { createRouter, RouterProvider } from '@tanstack/react-router'
+import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router'
 import { Profiler } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
@@ -20,6 +20,8 @@ window.addEventListener('vite:preloadError', () => { window.location.reload() })
 
 export const router = createRouter({
   routeTree,
+  // PROTOTYPE (#1657): the single-page phone build is framed, where the URL isn't ours.
+  ...(import.meta.env.MODE === 'phone' && { history: createMemoryHistory({ initialEntries: ['/?variant=A'] }) }),
   basepath: import.meta.env.BASE_URL.replace(/\/$/, '') || '/',
   // Every route match (including root) is wrapped in its own CatchBoundary,
   // so this single fallback catches render-time throws app-wide instead of
