@@ -34,29 +34,14 @@ are specific to this survey:
 
 - **Verification extends to build-time tooling, not just linters.** Compilers and transforms (React Compiler/`babel-plugin-react-compiler`, SWC/Babel plugins, CSS transforms) make claims a lint run never checks. Where a source comment asserts build-time behaviour ("this shape makes the compiler bail out", "this is memoized"), reproduce it: run the repo's own preset over a two-case fixture and diff the output. This is often the highest-yield check in the whole survey, because a build-time regression is invisible to build, lint, and tests alike.
 
-  **The recipe, for this repo specifically** — it took several dead ends to find, and a run that loses its budget to setup will skip the check entirely. Put a driver script in the **repo root** (Node resolves `@babel/core` by walking up from the script, so one under a temp directory cannot see `node_modules`), and note that `reactCompilerPreset()` returns `{ preset, rolldown }` — Babel rejects the wrapper object and wants `.preset`:
-
-  ```js
-  import * as babel from '@babel/core'
-  import { reactCompilerPreset } from '@vitejs/plugin-react'
-  const events = []
-  const { preset } = reactCompilerPreset({ target: '19',      // matches vite.config.ts
-    logger: { logEvent: (file, e) => events.push([file, e]) } })
-  babel.transformSync(src, {
-    filename, presets: [preset], parserOpts: { plugins: ['jsx', 'typescript'] },
-    configFile: false, babelrc: false,
-  })
-  // every e.kind === 'CompileError' is one function the compiler skipped, with its reason
-  ```
-
-  Run it over every non-test `.tsx`/`use*.ts` for a census: the logger names each skipped function and why, per function rather than per file — counting `_c(` in the output misses a skipped component in a file whose siblings compiled. Don't substitute a lint dry-run: on 2026-10-31 `react-hooks/todo` + `rule-suppression` at `error` reported 2 of 6 real bail-outs (#1203). Clean up the driver afterwards.
+  The React Compiler census is a test, `src/reactCompiler.test.ts`: it fails when a file outside its `ALLOWED` set is skipped, so don't rebuild it. It leaves out `components/ui/` and `debug/`; copy its preset call into a throwaway script to look there.
 
 ## Budget
 
 - Skim the full directory tree once so nothing is invisible, then confine close reading to the UI layer.
 - Read closely: the app shell / root layout, the most-imported components and hooks (measure this — don't guess), the 15 largest component files, every file in the shared-components directory, and at least 2–3 representative components from every feature directory that renders UI.
 - **Read the UI toolchain, not just the source:** Tailwind config, global CSS / theme tokens, the shadcn component inventory (`components/ui/` or equivalent) and its divergence from upstream, lint config for React/JSX/a11y/Tailwind rules, and the component-test setup (or its absence). From `package.json`, inventory the **UI-related** dependencies (React ecosystem, radix/shadcn, styling, icons, animation, forms, a11y) and know where each is used — this feeds the Library Fit category.
-- **Run the existing quality gates once** — build, lint, and test — and report each gate's pass/fail status in the coverage statement. Install and generate the gitignored types first, per `## Environment limits` in `docs/agents/survey.md` (`## Environment limits` in `docs/agents/survey.md`).
+- **Run the existing quality gates once** — build, lint, and test — and report each gate's pass/fail status in the coverage statement. Install and generate the gitignored types first, per `## Environment limits` in `docs/agents/survey.md`.
 - **Look at the running app at phone width, in every theme — this survey cannot
   be done from jsdom.** Categories 3 and 2 are largely unreachable without it:
   touch-target size, safe-area insets, hover-only affordances, focus after
@@ -65,17 +50,14 @@ are specific to this survey:
   phone-layout defects of 2026-08/09 (light-theme chip borders, four successive
   passes at chip contrast, low-contrast text tiers across nine themes, banner
   contrast, touching date cells) were all found by hand, by the user, after a UI
-  survey had passed over the same files. `CLAUDE.md`'s "don't proactively drive
-  the dev server" rule does not apply to a survey run, and this is the pass it
-  exempts; until 2026-09-13 this file never asked for it, while `CLAUDE.md` said
-  it did.
+  survey had passed over the same files.
 
   Read `src/__snapshots__/themeContrast.txt` first: each `below` row is a
   candidate, and the phone-pass themes are the two with the most `below` rows.
   `e2e/contrast-sweep.spec.ts` is no bar — it samples 11 routes in their default
   state (no dialog, drawer, search result or selected row) and tolerates 1–3
   violations per theme and route; `e2e/layout-smoke.spec.ts` pins shell geometry
-  plus route coverage. Open dialogs, drawers and selected states yourself. Without `preview_*`
+  plus route coverage. Open dialogs, drawers, popovers and selected states yourself, and in each one run axe, then close it by Escape, Cancel and confirm and read `document.activeElement`. `e2e/a11y.spec.ts` covers resting screens only, and on 2026-12-25 this pass found the run's two top findings. Open every picker from the keyboard with Enter as well as Space. Without `preview_*`
   tooling, drive Chromium per the workshop `surveys` skill (this repo's setup:
   `## Environment limits` in `docs/agents/survey.md`). A touch-target probe must
   count an absolute `::before`/`::after` toward the hit area — `IconButton` and
@@ -163,13 +145,13 @@ Examples (not exhaustive):
 - Raw CSS files or inline `style={{...}}` where Tailwind utilities would suffice — or the reverse: utility-class soup where a shared variant/component is warranted
 - Colour drift: call sites are enforced by `NO_COLOR_ARITHMETIC` in `eslint.config.js`, so census what lint can't see — `index.css`'s derived tokens and distinct opacity levels (vs the last run), tokens identical in every theme, `--*` tokens referenced nowhere
 - Repeated multi-class Tailwind strings that should be a `cva` variant, shared component, or `@apply`-free abstraction. Census: `grep -rhoE 'className="[^"]{30,}"' src --include=*.tsx | sort | uniq -c | sort -rn | awk '$1>=3'`, then per shadcn action/container (`AlertDialogAction`, `AlertDialogContent`, `Button` with `bg-*` overrides) list the distinct className sets — more than one for one role is a candidate
-- Divergence inside `components/ui/` — shadcn primitives locally patched in ways that fork them from upstream without a recorded reason
+- Divergence inside `components/ui/` — shadcn primitives locally patched in ways that fork them from upstream without a recorded reason. `ui.shadcn.com` is blocked in cloud sessions; diff against `raw.githubusercontent.com/shadcn-ui/ui/main/apps/v4/registry/new-york-v4/ui/<file>`
 - Dark-mode/theming gaps — components styled for one scheme only
 - Conditional class logic built by string concatenation where the project's `cn`/`clsx` helper exists
 
 ### 3. UX States & Accessibility
 
-**Scope:** whether the UI communicates state and is usable by everyone — including on mobile. This app is a mobile-focused PWA, so responsive behavior, touch ergonomics, and safe-area handling are primary hunting grounds here, not edge cases. Judgements made by *using* the app rather than reading its code — task flow, mental model, undo and confirmation, whether one operation behaves the same everywhere — belong to [usability.md](usability.md).
+**Scope:** whether the UI communicates state and is usable by everyone — including on mobile. This app is a mobile-focused PWA, so responsive behavior, touch ergonomics, and safe-area handling are primary hunting grounds here, not edge cases. Judgements made by *using* the app rather than reading its code — task flow, mental model, undo and confirmation, whether one operation behaves the same everywhere — belong to the usability survey.
 
 Examples (not exhaustive):
 
