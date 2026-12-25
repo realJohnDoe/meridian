@@ -141,6 +141,19 @@ describe('FileResultsList', () => {
     expect(container.textContent).toContain('keeps tasks as plain')
   })
 
+  it('opens the entry from its snippet, which is not a tab stop', () => {
+    const occ = makeOcc({ entryKey: testKey('note.md'), metadata: { vaultId: TEST_VAULT, fileSlug: 'note.md', title: 'Welcome' } })
+    seedStore([occ], makeRoots('note.md', { title: 'Welcome', body: 'Intro\nkeeps tasks as plain Markdown files' }))
+    const { type, container, onOpen } = renderList()
+
+    type('markdown')
+    const snippet = container.querySelector('mark')?.parentElement
+    expect(snippet).toHaveAttribute('tabindex', '-1')
+    fireEvent.click(snippet!)
+
+    expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ entryKey: occ.entryKey }))
+  })
+
   it('does not match scattered letters', () => {
     const occ = makeOcc({ entryKey: testKey('note.md') })
     seedStore([occ], makeRoots('note.md', { title: 'Book a dentist appointment' }))

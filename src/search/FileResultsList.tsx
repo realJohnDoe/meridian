@@ -4,6 +4,7 @@ import type { Occurrence } from '@/types'
 import { fileEntries } from '@/fileOccurrence'
 import { OccurrenceCard } from '@/components'
 import { VirtualRows } from '@/components/primitives/virtual-rows'
+import { SurfaceButton } from '@/components/primitives/surface-button'
 import { useStore } from '@/store'
 import { useFileOccurrenceMap } from '@/hooks'
 import { EnterHint } from './EnterHint'
@@ -117,11 +118,17 @@ export default function FileResultsList(props: Props) {
               trailing={highlighted && <EnterHint />}
             />
             {snippet && (
-              <div className="truncate px-3 pt-0.5 text-xs text-muted-foreground">
+              // A mouse or touch target only: the card's button is the one tab stop and names the entry.
+              <SurfaceButton
+                tabIndex={-1}
+                aria-hidden
+                className="line-clamp-2 block w-full px-3 pt-0.5 text-xs text-muted-foreground"
+                onClick={() => onOpen(occ)}
+              >
                 {highlightParts(query, snippet).map((part, i) =>
                   // eslint-disable-next-line @eslint-react/no-array-index-key -- static text runs, position is identity
                   i % 2 ? <mark key={i} className="rounded-sm bg-primary-tint text-foreground">{part}</mark> : part)}
-              </div>
+              </SurfaceButton>
             )}
           </div>
         )
