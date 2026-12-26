@@ -71,6 +71,23 @@ describe('AppSidebar — calendar nav', () => {
     expect(screen.getByRole('button', { name: 'Agenda' })).toHaveAttribute('data-active', 'false')
   })
 
+  it.each([
+    ['/', 'Agenda'],
+    ['/calendar/2026-06-15', 'Month'],
+    ['/week/2026-06-15', 'Week'],
+    ['/day/2026-06-15', 'Day'],
+    ['/unscheduled', 'Unscheduled Tasks'],
+    ['/notes', 'Notes'],
+    ['/settings/vaults', 'Settings'],
+    ['/entry/example/01-start-here', undefined],
+  ])('announces the current view on %s', (path, label) => {
+    pathname = path
+    renderSidebar()
+
+    const current = screen.queryAllByRole('button', { current: 'page' })
+    expect(current.map(row => row.textContent)).toEqual(label ? [label] : [])
+  })
+
   it('navigates to Month, carrying the current month', () => {
     renderSidebar()
     fireEvent.click(screen.getByRole('button', { name: 'Month' }))

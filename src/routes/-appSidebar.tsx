@@ -25,11 +25,10 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
-  SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar'
-import { SidebarSeparator } from '@/components/primitives/sidebar'
+import { SidebarMenuButton, SidebarSeparator } from '@/components/primitives/sidebar'
 import { keyRoute } from '@/entryRoute'
 
 /** Mirrors SidebarMenu's own `gap-1`, so a collapsing row can cancel exactly
