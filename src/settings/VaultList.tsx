@@ -1,7 +1,6 @@
 import { Plus } from 'lucide-react'
 import { useStore, vaultLayer } from '@/store'
 import { VaultIcon } from '@/components'
-import { sortVaults } from '@/storage'
 import { SettingsSection, SettingsLinkRow } from './SettingsSection'
 import { vaultSummary, attentionLabel } from './vaultSummary'
 
@@ -28,7 +27,7 @@ export default function VaultList() {
       title="Folders and calendars"
       description="Where your entries live. All of them stay connected and syncing."
     >
-      {sortVaults(vaults).map(vault => {
+      {vaults.map(vault => {
         const attention = syncByVault.get(vault.id)?.needsAttention ?? null
         return (
           <SettingsLinkRow

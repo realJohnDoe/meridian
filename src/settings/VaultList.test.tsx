@@ -72,18 +72,6 @@ describe('VaultList', () => {
     expect(screen.getByRole('link', { name: /Work/ })).not.toHaveTextContent('Signed out')
   })
 
-  it('lists vaults alphabetically by name, regardless of registration order', () => {
-    useStore.setState({ vaults: [GITHUB_VAULT, ICAL_VAULT] })
-    render(<VaultList />)
-
-    const links = screen.getAllByRole('link')
-    expect(links.map(l => l.textContent)).toEqual([
-      expect.stringContaining('Team calendar'),
-      expect.stringContaining('Work'),
-      expect.stringContaining('Add folder or calendar'),
-    ])
-  })
-
   it('names the Markdown file count as a size hint, not for a read-only calendar subscription', () => {
     const key = (slug: string) => entryKey(GITHUB_VAULT.id, slug)
     const entries: Entries = new Map([
