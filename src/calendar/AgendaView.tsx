@@ -353,7 +353,7 @@ export default function AgendaView({ onOpen }: Props) {
               ) : row.kind === 'month' || row.kind === 'week' ? (
                 <AgendaDividerRow variant={row.kind} label={row.label} />
               ) : row.kind === 'day-empty' ? (
-                <AgendaEmptyDayRow date={row.date} isToday={row.isToday} />
+                <AgendaEmptyDayRow date={row.date} isToday={row.isToday} hidden={row.hidden} />
               ) : row.kind === 'overdue-group' ? (
                 // No `now`: an overdue group's representative is an undone task,
                 // whose styling can't change from the clock alone.
