@@ -422,6 +422,9 @@ function seriesMeta(base: Partial<OccurrenceMetadata>, f: EditFields, touched?: 
  * writing `archived: false` would make an unarchived entry read differently
  * from one that was never archived (see `setArchived`).
  *
+ * Carries `retention` forward for the same reason: a registered, non-editable
+ * file-level field, so dropping it here would silently end "Keep".
+ *
  * Strips `touched`'s file-level keys out of `prevRoot.extra` (all three when
  * `touched` is `undefined`) on the same rule `occMeta` applies — see
  * `touchedFileKeys` and data-integrity survey finding #1.
@@ -460,6 +463,7 @@ function editedEntry(
       ...parseEntryKey(key),
       fileConvention: prevRoot?.fileConvention,
       archived: prevRoot?.archived,
+      retention: prevRoot?.retention,
     },
   }
 }
@@ -1355,6 +1359,20 @@ export function setArchived(data: StoreData, entryKey: EntryKey, archived: boole
   if (!entry) return data
   const { archived: _drop, ...unarchived } = entry.root
   const root = archived ? { ...entry.root, archived: true } : unarchived
+  return { ...data, entries: withEntry(data.entries, { ...entry, root }) }
+}
+
+/**
+ * Set or clear `retention: keep` on an entry's file root, exactly as
+ * `setArchived` does for `archived`: choosing the default removes the key.
+ * Setting Keep also drops an unrecognised `retention` value held in `extra`,
+ * which would otherwise shadow it on emit.
+ */
+export function setRetention(data: StoreData, entryKey: EntryKey, keep: boolean): StoreData {
+  const entry = data.entries.get(entryKey)
+  if (!entry) return data
+  const { retention: _drop, ...rest } = entry.root
+  const root = keep ? { ...rest, retention: 'keep' as const, extra: withoutKeys(rest.extra, ['retention']) } : rest
   return { ...data, entries: withEntry(data.entries, { ...entry, root }) }
 }
 

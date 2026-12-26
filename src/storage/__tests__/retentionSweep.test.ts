@@ -81,6 +81,19 @@ describe('sweepRetention', () => {
     expect(next.entries.get(entry.key)?.root.archived).toBe(true)
   })
 
+  it('skips a finished, stale entry set to Keep', async () => {
+    const entry = finishedEntry('kept-task')
+    entry.root.retention = 'keep'
+    seedVault(
+      { id: VAULT, name: 'Work', kind: 'github', github: { owner: 'a', repo: 'b', branch: 'main' }, retentionDays: 7 },
+      [entry],
+      [{ path: 'kept-task.md', lastModified: Date.now() - 30 * DAY_MS }],
+    )
+
+    await sweepRetention(VAULT)
+    expect(commitNextMock).not.toHaveBeenCalled()
+  })
+
   it('does not archive a finished entry that is not old enough', async () => {
     const entry = finishedEntry('recent-task')
     seedVault(

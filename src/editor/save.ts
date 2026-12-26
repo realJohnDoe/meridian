@@ -1,10 +1,10 @@
 import { startOfToday } from 'date-fns'
 import { toast } from 'sonner'
-import { fmtISO, parseDateString, applyEdit, joinFileMeta, setArchived, deletionEndsAfterCompletionSeries, entryKeyItems, findSeries, withLiveOwner } from '@/model'
+import { fmtISO, parseDateString, applyEdit, joinFileMeta, setArchived, setRetention, deletionEndsAfterCompletionSeries, entryKeyItems, findSeries, withLiveOwner } from '@/model'
 import { isSeries, isTracked } from '@/types'
 import type { Occurrence, Repeat, Scheduled, StoreItem, EditScope } from '@/types'
 import type { EditFields } from '@/model'
-import { getSnapshot, getEntries, getItems } from '@/storeBridge'
+import { getSnapshot, getEntries, getItems, getVaults } from '@/storeBridge'
 import { keyVaultId } from '@/fileIO'
 import { fmtShort } from '@/format'
 import type { EntryKey } from '@/fileIO'
@@ -311,10 +311,25 @@ export function saveNode(item: Occurrence | null, editScope: EditScope, fields: 
  * `useEntryEditor`'s Unarchive banner action call this the same way — see
  * `plans/archived-entries.md` PR 2. What actually changes on disk is
  * `setArchived` (`model/storeOps.ts`); this just wires it to `commitNext`.
+ *
+ * Unarchiving also sets `retention: keep` when the entry's vault has
+ * auto-archive on — otherwise the next sweep would archive it again. With it
+ * off there is nothing to override, so nothing extra is written.
  */
 export function archiveEntry(entryKey: EntryKey, archived: boolean): void {
-  const next = setArchived(getSnapshot(), entryKey, archived)
+  let next = setArchived(getSnapshot(), entryKey, archived)
+  if (!archived && hasAutoArchive(keyVaultId(entryKey))) next = setRetention(next, entryKey, true)
   commitNext(next, [entryKey])
+}
+
+/** Whether `vaultId`'s auto-archive sweep is on. */
+function hasAutoArchive(vaultId: string): boolean {
+  return (getVaults().find(v => v.id === vaultId)?.retentionDays ?? 0) > 0
+}
+
+/** Choose "Keep" (true) or the default "Archive after N days" (false) for an entry's auto-archive. */
+export function setEntryRetention(entryKey: EntryKey, keep: boolean): void {
+  commitNext(setRetention(getSnapshot(), entryKey, keep), [entryKey])
 }
 
 export function deleteNode(

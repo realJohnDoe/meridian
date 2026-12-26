@@ -164,6 +164,41 @@ describe('EntryEditor — archived banner', () => {
   })
 })
 
+describe('EntryEditor — When finished row', () => {
+  function RetentionHarness({ occ, roots }: { occ: Occurrence; roots: Roots }) {
+    const hooks = useEntryEditor(occ)
+    return <EntryEditor hooks={hooks} items={[occ]} roots={roots} />
+  }
+  const vault = (retentionDays?: number) => useStore.setState({
+    vaults: [{ id: TEST_VAULT, name: 'Work', kind: 'github', github: { owner: 'a', repo: 'b', branch: 'main' }, retentionDays }],
+  })
+  function setup(retention?: 'keep') {
+    const occ = makeOcc({ id: 'occ-ret', entryKey: testKey('r.md'), metadata: { vaultId: TEST_VAULT, fileSlug: 'r.md', title: 'R' } })
+    seedStore([occ], makeRoots('r.md'))
+    const { vaultId, fileSlug } = occ.metadata
+    const roots: Roots = new Map([[occ.entryKey, { title: 'R', tags: [], items: [], vaultId, fileSlug, ...(retention ? { retention } : {}) }]])
+    render(<RetentionHarness occ={occ} roots={roots} />)
+  }
+
+  it('shows the row with the vault threshold when auto-archive is on', () => {
+    vault(30)
+    setup()
+    expect(screen.getByRole('combobox', { name: 'When finished' })).toHaveTextContent('Archive after 30 days')
+  })
+
+  it('is hidden with auto-archive off, unless the entry is set to Keep', () => {
+    vault(undefined)
+    setup()
+    expect(screen.queryByText('When finished')).not.toBeInTheDocument()
+  })
+
+  it('shows Keep with auto-archive off', () => {
+    vault(undefined)
+    setup('keep')
+    expect(screen.getByRole('combobox', { name: 'When finished' })).toHaveTextContent('Keep')
+  })
+})
+
 // #1120: with genuinely no vault registered (the Tutorial removed, nothing added
 // in its place), a brand-new entry has nowhere to save to. saveNode already
 // refuses that silently (see save.ts) — the fix is showing it rather than
