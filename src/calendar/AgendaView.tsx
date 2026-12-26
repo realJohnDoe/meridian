@@ -6,7 +6,6 @@ import { parseDateString } from '@/model'
 import { useStore } from '@/store'
 import { toggleOccDone, beginSwipeDelete } from '@/occurrenceActions'
 import { VirtualRows } from '@/components/primitives/virtual-rows'
-import { MeridianLine } from './MeridianLine'
 import AgendaHeaderRow from './AgendaHeaderRow'
 import AgendaDividerRow from './AgendaDividerRow'
 import AgendaEmptyDayRow from './AgendaEmptyDayRow'
@@ -14,7 +13,7 @@ import AgendaRow from './AgendaRow'
 import AgendaOverdueGroupRow from './AgendaOverdueGroupRow'
 import AgendaLoadEarlierRow from './AgendaLoadEarlierRow'
 import { computeAgendaScrollRestore, useSaveAgendaScroll, useAnchoredAgendaScroll } from './computeAgendaScrollRestore'
-import { occRowKeyFor, todayStretch } from './agendaSections'
+import { occRowKeyFor } from './agendaSections'
 import { useAgendaSections, estimateRow, type ExtraMetaProbe } from './useAgendaSections'
 import { useVirtualFlip, FLIP_KEY_ATTR } from './useVirtualFlip'
 import { useScrollabilityWarning } from './agendaScrollability'
@@ -160,7 +159,6 @@ export default function AgendaView({ onOpen }: Props) {
   }, [excludeFromAnchor])
 
   const virtualItems = virtualizer.getVirtualItems()
-  const todayRows = useMemo(() => todayStretch(rows), [rows])
 
   // Glide rows between positions when the list's contents change (a task
   // completed, deleted, re-sorted). Keyed on `rows` identity, so scrolling
@@ -339,14 +337,12 @@ export default function AgendaView({ onOpen }: Props) {
           className="pb-24 lg:max-w-3xl lg:mx-auto"
           virtualizer={virtualizer}
           rows={rows}
-          renderRow={(row, vi) => (
+          renderRow={row => (
             // useVirtualFlip animates this inner element, never the positioned
             // one VirtualRows renders above: a WAAPI animation outranks inline
             // style, so gliding the outer div would override the virtualizer's
             // own translateY and stack every row at the top of the list.
-            // flow-root keeps the rows' margins inside it, for MeridianLine.
-            <div {...{ [FLIP_KEY_ATTR]: row.key }} className="relative flow-root">
-              <MeridianLine row={row} index={vi.index} today={todayRows} />
+            <div {...{ [FLIP_KEY_ATTR]: row.key }}>
               {row.kind === 'header' ? (
                 <AgendaHeaderRow
                   label={row.label}

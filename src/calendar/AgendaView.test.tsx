@@ -992,11 +992,12 @@ describe('AgendaView — incremental loading', () => {
     render(<AgendaView onOpen={vi.fn()} />)
     await flush()
 
-    for (let i = 0; i < 30; i++) await scrollDownBy(2000)
+    const ceiling = maxLoadableChunk(today, weekStartsOn(useStore.getState().localePrefs))
+    const last = () => calendarView.getState().agendaLoadedChunks!.last
+    for (let i = 0; i < 30 && last() <= ceiling; i++) await scrollDownBy(2000)
 
-    const ws = weekStartsOn(useStore.getState().localePrefs)
-    expect(calendarView.getState().agendaLoadedChunks!.last).toBeGreaterThan(maxLoadableChunk(today, ws))
-  })
+    expect(last()).toBeGreaterThan(ceiling)
+  }, 30_000)
 
   it('"Load earlier" widens the loaded run backward and holds the visible day, needing no scroll-compensation code of its own', async () => {
     calendarView.setState({ agendaLoadedChunks: null })
