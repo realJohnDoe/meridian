@@ -201,6 +201,19 @@ describe('icsToEntries — RECURRENCE-ID overrides', () => {
     ])
   })
 
+  it('gives a renamed occurrence its own entry and excludes it from the series', () => {
+    const { entries } = icsToEntries(wrap([...master,
+      'BEGIN:VEVENT', 'UID:a@example', 'RECURRENCE-ID:20260810T090000',
+      'DTSTART:20260810T090000', 'SUMMARY:Retro', 'END:VEVENT',
+    ].join('\r\n')))!
+
+    expect(entries.map(frontmatter)).toMatchObject([
+      { title: 'Weekly', instances: [{ date: '2026-08-10', excluded: true }] },
+      { title: 'Retro', date: '2026-08-10', time: '09:00', uid: 'a@example|20260810T090000' },
+    ])
+    expect(entries[1]!.fileSlug).not.toBe(entries[0]!.fileSlug)
+  })
+
   it('folds in an override that appears before its master', () => {
     const result = icsToEntries(wrap([
       'BEGIN:VEVENT', 'UID:a@example', 'RECURRENCE-ID:20260810T090000',
