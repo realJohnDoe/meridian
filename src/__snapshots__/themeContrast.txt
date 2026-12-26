@@ -5,6 +5,8 @@
  76  ok 75     10.67:1  meridian: secondary-foreground on card
  76  ok 75     10.67:1  meridian: sidebar-foreground on sidebar
  95  ok 75     12.97:1  meridian: accent-foreground on accent
+ 94  ok 75     11.70:1  meridian: sidebar-accent-foreground on sidebar + state-selected
+ 93  ok 75     11.30:1  meridian: sidebar-accent-foreground on sidebar + muted-subtle + state-selected
  42  below 45   5.84:1  meridian: muted-foreground on background
  40  below 45   5.10:1  meridian: muted-foreground on card
  39  below 45   4.53:1  meridian: muted-foreground on muted
@@ -43,6 +45,8 @@
  81  ok 75      6.78:1  meridian-light: secondary-foreground on card
  81  ok 75      6.78:1  meridian-light: sidebar-foreground on sidebar
  94  ok 75     10.76:1  meridian-light: accent-foreground on accent
+ 78  ok 75      8.34:1  meridian-light: sidebar-accent-foreground on sidebar + state-selected
+ 78  ok 75      8.44:1  meridian-light: sidebar-accent-foreground on sidebar + muted-subtle + state-selected
  68  ok 45      4.88:1  meridian-light: muted-foreground on background
  75  ok 45      5.41:1  meridian-light: muted-foreground on card
  78  ok 45      5.65:1  meridian-light: muted-foreground on muted
@@ -81,6 +85,8 @@
  58  below 75   7.43:1  tokyo-night: secondary-foreground on card
  58  below 75   7.43:1  tokyo-night: sidebar-foreground on sidebar
  71  below 75   8.50:1  tokyo-night: accent-foreground on accent
+ 68  below 75   7.34:1  tokyo-night: sidebar-accent-foreground on sidebar + state-selected
+ 67  below 75   7.06:1  tokyo-night: sidebar-accent-foreground on sidebar + muted-subtle + state-selected
  43  below 45   5.56:1  tokyo-night: muted-foreground on background
  42  below 45   5.15:1  tokyo-night: muted-foreground on card
  40  below 45   4.50:1  tokyo-night: muted-foreground on muted
@@ -119,6 +125,8 @@
  76  ok 75      5.82:1  rose-pine-dawn: secondary-foreground on card
  76  ok 75      5.82:1  rose-pine-dawn: sidebar-foreground on sidebar
  83  ok 75      7.00:1  rose-pine-dawn: accent-foreground on accent
+ 69  below 75   5.70:1  rose-pine-dawn: sidebar-accent-foreground on sidebar + state-selected
+ 70  below 75   5.78:1  rose-pine-dawn: sidebar-accent-foreground on sidebar + muted-subtle + state-selected
  65  ok 45      4.55:1  rose-pine-dawn: muted-foreground on background
  71  ok 45      5.00:1  rose-pine-dawn: muted-foreground on card
  75  ok 45      5.25:1  rose-pine-dawn: muted-foreground on muted
@@ -157,6 +165,8 @@
  77  ok 75      6.04:1  solarized-light: secondary-foreground on card
  77  ok 75      6.04:1  solarized-light: sidebar-foreground on sidebar
  77  ok 75      6.49:1  solarized-light: accent-foreground on accent
+ 69  below 75   5.75:1  solarized-light: sidebar-accent-foreground on sidebar + state-selected
+ 68  below 75   5.67:1  solarized-light: sidebar-accent-foreground on sidebar + muted-subtle + state-selected
  66  ok 45      4.83:1  solarized-light: muted-foreground on background
  74  ok 45      5.48:1  solarized-light: muted-foreground on card
  71  ok 45      5.20:1  solarized-light: muted-foreground on muted
@@ -195,6 +205,8 @@
  59  below 75   6.59:1  solarized-dark: secondary-foreground on card
  59  below 75   6.59:1  solarized-dark: sidebar-foreground on sidebar
  61  below 75   6.05:1  solarized-dark: accent-foreground on accent
+ 62  below 75   6.42:1  solarized-dark: sidebar-accent-foreground on sidebar + state-selected
+ 61  below 75   6.08:1  solarized-dark: sidebar-accent-foreground on sidebar + muted-subtle + state-selected
  53  ok 45      6.45:1  solarized-dark: muted-foreground on background
  51  ok 45      5.58:1  solarized-dark: muted-foreground on card
  46  ok 45      4.53:1  solarized-dark: muted-foreground on muted
@@ -233,6 +245,8 @@
  78  ok 75      9.85:1  dracula: secondary-foreground on card
  78  ok 75      9.85:1  dracula: sidebar-foreground on sidebar
  95  ok 75     10.55:1  dracula: accent-foreground on accent
+ 94  ok 75     10.19:1  dracula: sidebar-accent-foreground on sidebar + state-selected
+ 93  ok 75      9.56:1  dracula: sidebar-accent-foreground on sidebar + muted-subtle + state-selected
  51  ok 45      6.57:1  dracula: muted-foreground on background
  49  ok 45      5.72:1  dracula: muted-foreground on card
  45  ok 45      4.52:1  dracula: muted-foreground on muted
@@ -271,6 +285,8 @@
  74  below 75   5.70:1  catppuccin-latte: secondary-foreground on card
  74  below 75   5.70:1  catppuccin-latte: sidebar-foreground on sidebar
  82  ok 75      7.39:1  catppuccin-latte: accent-foreground on accent
+ 66  below 75   5.71:1  catppuccin-latte: sidebar-accent-foreground on sidebar + state-selected
+ 67  below 75   5.78:1  catppuccin-latte: sidebar-accent-foreground on sidebar + muted-subtle + state-selected
  66  ok 45      4.78:1  catppuccin-latte: muted-foreground on background
  71  ok 45      5.14:1  catppuccin-latte: muted-foreground on card
  74  ok 45      5.38:1  catppuccin-latte: muted-foreground on muted
@@ -309,6 +325,8 @@
  68  below 75   9.26:1  catppuccin-mocha: secondary-foreground on card
  68  below 75   9.26:1  catppuccin-mocha: sidebar-foreground on sidebar
  76  ok 75      8.69:1  catppuccin-mocha: accent-foreground on accent
+ 75  ok 75      8.37:1  catppuccin-mocha: sidebar-accent-foreground on sidebar + state-selected
+ 74  below 75   7.75:1  catppuccin-mocha: sidebar-accent-foreground on sidebar + muted-subtle + state-selected
  47  ok 45      6.30:1  catppuccin-mocha: muted-foreground on background
  46  ok 45      5.89:1  catppuccin-mocha: muted-foreground on card
  42  below 45   4.51:1  catppuccin-mocha: muted-foreground on muted

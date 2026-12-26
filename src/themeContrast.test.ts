@@ -137,6 +137,9 @@ const PAIRS: Pair[] = [
   ...['background', 'card'].map(s => ({ role: 'body' as const, text: 'secondary-foreground', on: [s] })),
   { role: 'body', text: 'sidebar-foreground', on: ['sidebar'] },
   { role: 'body', text: 'accent-foreground', on: ['accent'] },
+  // The sidebar's active row, on the bare rail and inside its Calendar card.
+  { role: 'body', text: 'sidebar-accent-foreground', on: ['sidebar', 'state-selected'] },
+  { role: 'body', text: 'sidebar-accent-foreground', on: ['sidebar', 'muted-subtle', 'state-selected'] },
   ...['background', 'card', 'muted', 'sidebar'].map(s => ({ role: 'muted' as const, text: 'muted-foreground', on: [s] })),
   { role: 'accent', text: 'primary-text', on: ['background'] },
   { role: 'accent', text: 'primary-text', on: ['card', 'state-subtle'] },

@@ -1,6 +1,10 @@
 /** The sidebar's parts that differ from shadcn's; the rest comes from `components/ui/sidebar`. */
 import { useEffect, type ComponentProps } from 'react'
-import { SidebarProvider as ShadcnSidebarProvider, SidebarSeparator as ShadcnSidebarSeparator } from '../ui/sidebar'
+import {
+  SidebarMenuButton as ShadcnSidebarMenuButton,
+  SidebarProvider as ShadcnSidebarProvider,
+  SidebarSeparator as ShadcnSidebarSeparator,
+} from '../ui/sidebar'
 import { cn } from '@/lib/cn'
 
 /** In a text field Ctrl/Cmd+B is bold. Upstream listens on `window`, one step after `document`. */
@@ -26,4 +30,15 @@ function SidebarSeparator(props: ComponentProps<typeof ShadcnSidebarSeparator>) 
   return <ShadcnSidebarSeparator {...props} className={cn('data-[orientation=horizontal]:w-auto', props.className)} />
 }
 
-export { SidebarProvider, SidebarSeparator }
+// Upstream fills the active row like a hovered one and tells screen readers nothing.
+function SidebarMenuButton({ className, ...props }: ComponentProps<typeof ShadcnSidebarMenuButton>) {
+  return (
+    <ShadcnSidebarMenuButton
+      aria-current={props.isActive ? 'page' : undefined}
+      {...props}
+      className={cn('data-[active=true]:bg-state-selected', className)}
+    />
+  )
+}
+
+export { SidebarMenuButton, SidebarProvider, SidebarSeparator }
