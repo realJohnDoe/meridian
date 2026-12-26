@@ -261,6 +261,8 @@ interface EventGroup {
   uid:       string
   master:    IcsComponent
   overrides: IcsComponent[]
+  /** Dates whose occurrence became its own entry — see `splitRenamed`. */
+  detached?: string[]
 }
 
 /**
@@ -305,6 +307,33 @@ function groupByUid(events: IcsComponent[]): EventGroup[] {
   return [...groups.values()]
 }
 
+/**
+ * Give each renamed occurrence an entry of its own.
+ *
+ * A title belongs to an entry, so an `instances:` child cannot carry one. The
+ * series excludes the original date, and the override becomes a one-off under a
+ * UID of its own — which keeps its fileSlug stable and lets a re-import tell it
+ * apart from the series.
+ */
+function splitRenamed(group: EventGroup): EventGroup[] {
+  const masterTitle = textValue(group.master, 'SUMMARY')?.trim()
+  const kept: IcsComponent[] = []
+  const detached: string[] = []
+  const singles: EventGroup[] = []
+  for (const override of group.overrides) {
+    const title = textValue(override, 'SUMMARY')?.trim()
+    const id = prop(override, 'RECURRENCE-ID')
+    const original = id && parseIcsDateTime(id.value, param(id, 'TZID'))
+    if (!title || title === masterTitle || !original || !readTiming(override)) {
+      kept.push(override)
+      continue
+    }
+    detached.push(localDate(original.when))
+    singles.push({ uid: `${group.uid}|${id.value}`, master: override, overrides: [] })
+  }
+  return [{ ...group, overrides: kept, detached }, ...singles]
+}
+
 function synthesizeGroup(group: EventGroup): SynthesizedEntry | SkippedEvent | null {
   const { master } = group
   const timing = readTiming(master)
@@ -313,7 +342,8 @@ function synthesizeGroup(group: EventGroup): SynthesizedEntry | SkippedEvent | n
   const title = textValue(master, 'SUMMARY')?.trim() || 'Untitled event'
   const body  = textValue(master, 'DESCRIPTION')?.trim() ?? ''
 
-  const instances: InstanceEntry[] = readExdates(master).map(date => ({ date, excluded: true as const }))
+  const instances: InstanceEntry[] = [...readExdates(master), ...(group.detached ?? [])]
+    .map(date => ({ date, excluded: true as const }))
   for (const override of group.overrides) instances.push(...overrideInstances(override))
 
   let repeat: Repeat | undefined
@@ -354,7 +384,7 @@ export function icsToEntries(text: string): IcalSynthesis | null {
   const entries: SynthesizedEntry[] = []
   const seen = new Set<string>()
   const skipped: SkippedEvent[] = []
-  for (const group of groupByUid(components(calendar, 'VEVENT'))) {
+  for (const group of groupByUid(components(calendar, 'VEVENT')).flatMap(splitRenamed)) {
     const entry = synthesizeGroup(group)
     if (entry && !('content' in entry)) skipped.push(entry)
     if (!entry || !('content' in entry)) continue
