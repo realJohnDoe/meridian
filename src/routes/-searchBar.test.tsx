@@ -482,6 +482,21 @@ describe('SearchBar — the options under the Create row', () => {
     expect(navigateMock).toHaveBeenLastCalledWith({ ...newEntryRoute('Call mom', { date: tomorrow, lists: [] }), replace: true })
   })
 
+  it('opens the form from "More details" on phones, replacing the search screen', async () => {
+    setMobile(true)
+    renderSearchBar()
+    await pickTomorrow()
+    fireEvent.click(screen.getByRole('button', { hidden: true, name: 'More details' }))
+    expect(navigateMock).toHaveBeenLastCalledWith({ ...newEntryRoute('Call mom', { date: tomorrow }), replace: true })
+    expect(entry('call-mom')).toBeUndefined()
+  })
+
+  it('leaves "More details" to the "+" on desktop', async () => {
+    renderSearchBar()
+    expect(await screen.findByRole('button', { name: 'add to list' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'More details' })).not.toBeInTheDocument()
+  })
+
   it('forgets what was set once the text is gone', async () => {
     renderSearchBar()
     await pickTomorrow()

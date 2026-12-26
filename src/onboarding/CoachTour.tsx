@@ -75,7 +75,7 @@ export default function CoachTour({ isMobile, setSidebarOpen, goTo }: Props) {
     },
     {
       title: 'Search & create',
-      body: 'Type in the search bar to find any note, event, or task — including undated ones. Press Enter to add what you typed as a new entry, or tap + to fill in its details first.',
+      body: `Type in the search bar to find any note, event, or task — including undated ones. Press Enter to add what you typed as a new entry, or ${isMobile ? 'tap More details' : 'tap +'} to fill in its details first.`,
       before: async () => {
         goTo('/')
         await sleep(150)
