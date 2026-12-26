@@ -7,7 +7,7 @@ import { fmtShort } from './format'
 import { keySlug, keyVaultId } from './fileIO'
 import type { EntryKey } from './fileIO'
 import { DEVICE_REF, isFolderVault } from './vaultRef'
-import { getSnapshot, getSlugSnapshot, getItems, getEntries, getVaults, setData, replaceFavorite } from './storeBridge'
+import { getSnapshot, getSlugSnapshot, getItems, getEntries, getVaults, setData, replaceEntryKey } from './storeBridge'
 import { deleteEntity, moveDeviceEntities } from './persistencePort'
 import { commitNext, commitMove, persistEntries } from './storeCommit'
 
@@ -218,9 +218,9 @@ export async function moveEntryToVault(fromKey: EntryKey, toVaultId: string): Pr
   const toKey = freeEntryKey(snapshot, toVaultId, keySlug(fromKey))
   commitMove(moveEntryKey(snapshot, fromKey, toKey), fromKey, toKey)
   // The entry's identity changed, so anything that stored the old one has to
-  // follow it. Favourites are the only such list: `backlinks` and the
-  // occurrence map are derived and rebuild off the new merge on their own.
-  replaceFavorite(fromKey, toKey)
+  // follow it. Favourites and recents are the only such lists: `backlinks` and
+  // the occurrence map are derived and rebuild off the new merge on their own.
+  replaceEntryKey(fromKey, toKey)
   return toKey
 }
 

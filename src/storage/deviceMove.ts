@@ -3,7 +3,7 @@ import { keyToPath, pathToKey } from '@/fileIO'
 import type { EntryKey } from '@/fileIO'
 import { planGroupMove, serializeEntry } from '@/model'
 import type { GroupMove } from '@/model'
-import { getEntries, getSlugSnapshot, getVaultLayer, replaceFavorite, setData } from '@/storeBridge'
+import { getEntries, getSlugSnapshot, getVaultLayer, replaceEntryKey, setData } from '@/storeBridge'
 import type { Entries } from '@/types'
 import { DEVICE_REF } from '@/vaultRef'
 import { getBackend } from './backends'
@@ -112,7 +112,7 @@ function commitToStore(move: GroupMove, moved: Entries, stored: Entries): Entrie
     next.set(planned.key, edited ?? planned)
   }
   setData(next)
-  for (const [from, to] of move.keys) replaceFavorite(from, to)
+  for (const [from, to] of move.keys) replaceEntryKey(from, to)
   return late
 }
 

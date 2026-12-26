@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useState, type RefObject } from 'react'
 import { Plus } from 'lucide-react'
+import BeforeTyping from './BeforeTyping'
 import CreateOptions, { type CreateOptionsProps } from './CreateOptions'
 import { EnterHint } from './EnterHint'
 import type { Occurrence } from '@/types'
@@ -35,8 +36,8 @@ interface Props {
 }
 
 /**
- * Shared results body for search: a "Create" row (only when there's a query)
- * followed by the file-granular results list. Used by both the desktop popover
+ * Shared results body for search: a "Create" row followed by the file-granular
+ * results list, or `BeforeTyping` while there's no query. Used by both the desktop popover
  * (FilterOverlay) and the mobile full-screen layer (MobileSearchOverlay).
  */
 export default function SearchResults(props: Props) {
@@ -81,6 +82,7 @@ export default function SearchResults(props: Props) {
           which may only hold options. First in the DOM so Tab reaches it before
           the results. */}
       {query && createOptions && <div className="order-2 px-3.5"><CreateOptions {...createOptions} /></div>}
+      {!query && <BeforeTyping onOpen={onOpen} />}
       <div className="contents" id="search-results" role="listbox" aria-label="Search results">
         {query && (
           <div className="order-1 px-3.5 pt-2">
@@ -105,7 +107,7 @@ export default function SearchResults(props: Props) {
 
         <div className="order-3">
           <FileResultsList
-            query={deferredQuery}
+            query={query && deferredQuery}
             onOpen={onOpen}
             scrollRef={scrollRef}
             onResultsChange={setResults}

@@ -105,6 +105,6 @@ export const loadGlobalPrefs = (vaultIds: string[]): void => {
 export const setDefaultVaultId = (id: string | null): void =>
   useStore.getState().setDefaultVaultId(id)
 
-/** Follow a favourited entry that changed key — see `moveEntryToVault`. */
-export const replaceFavorite = (fromKey: EntryKey, toKey: EntryKey): void =>
-  useStore.getState().replaceFavorite(fromKey, toKey)
+/** Follow an entry that changed key — see `moveEntryToVault`. */
+export const replaceEntryKey = (fromKey: EntryKey, toKey: EntryKey): void =>
+  useStore.getState().replaceEntryKey(fromKey, toKey)
