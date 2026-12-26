@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { createRef } from 'react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import SearchResults, { type SearchRow } from './SearchResults'
-import { setupStore, seedStore, makeOcc, makeRoots, testKey } from '@/test-utils'
+import { setupStore, seedStore, makeOcc, makeRoots, testKey, TEST_VAULT } from '@/test-utils'
+import { useStore } from '@/store'
 
 setupStore()
 
@@ -152,5 +153,70 @@ describe('SearchResults', () => {
     type('New idea')
 
     expect(screen.getByRole('option', { name: 'Create "New idea"' }).className).toMatch(/ring-2/)
+  })
+})
+
+describe('SearchResults before typing', () => {
+  function seed() {
+    seedStore(
+      [
+        makeOcc({ entryKey: testKey('a.md'), metadata: { title: 'Alpha' } }),
+        makeOcc({ entryKey: testKey('b.md'), metadata: { title: 'Beta' } }),
+        makeOcc({ entryKey: testKey('c.md'), metadata: { title: 'Gamma' } }),
+      ],
+      new Map([
+        ...makeRoots('a.md', { title: 'Alpha' }),
+        ...makeRoots('b.md', { title: 'Beta', items: ['[[a]]'] }),
+        ...makeRoots('c.md', { title: 'Gamma', items: ['[[a]]'] }),
+      ]),
+    )
+  }
+  const titles = (name: string) =>
+    within(screen.getByRole('region', { name })).getAllByRole('button').map(b => b.getAttribute('aria-label') ?? b.textContent)
+
+  it('shows only the hint when there is nothing to list', () => {
+    renderResults()
+
+    expect(screen.getByText(/Type to find an entry/)).toBeInTheDocument()
+    expect(screen.queryByRole('region')).not.toBeInTheDocument()
+  })
+
+  it('lists recently opened entries newest first, skipping keys that are gone, and opens them', () => {
+    seed()
+    for (const file of ['a.md', 'gone.md', 'c.md']) useStore.getState().addRecent(testKey(file))
+    const { onOpen, onRowsChange } = renderResults()
+
+    expect(titles('Recently opened')).toEqual(['Gamma', 'Alpha'])
+    fireEvent.click(screen.getByRole('button', { name: 'Alpha' }))
+    expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ entryKey: testKey('a.md') }))
+    expect(onRowsChange).toHaveBeenLastCalledWith([], 0)
+  })
+
+  it('lists entries with items, favorites first', () => {
+    seed()
+    useStore.getState().toggleFavorite(testKey('c.md'))
+    renderResults()
+
+    expect(titles('Your lists')).toEqual(['Gamma', 'Beta'])
+  })
+
+  it('leaves out what the view filter hides', () => {
+    seed()
+    useStore.getState().addRecent(testKey('a.md'))
+    useStore.setState({ hiddenVaultIds: [TEST_VAULT] })
+    renderResults()
+
+    expect(screen.queryByRole('region')).not.toBeInTheDocument()
+  })
+
+  it('gives way to the results once something is typed', () => {
+    seed()
+    useStore.getState().addRecent(testKey('a.md'))
+    const { type } = renderResults()
+
+    type('zzz')
+
+    expect(screen.queryByRole('region')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Type to find an entry/)).not.toBeInTheDocument()
   })
 })

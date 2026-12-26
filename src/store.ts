@@ -19,7 +19,7 @@ export const NO_PARTICIPANT = '__no_participant__'
 
 // ── Global (non-vault-scoped) localStorage keys ────────────────────────────
 // Per-vault keys still go through lib/vaultStorage's `${prefix}_${vaultId}`
-// convention; these three are genuinely cross-vault and so carry no vault
+// convention; these are genuinely cross-vault and so carry no vault
 // suffix.
 const FAVORITES_KEY           = 'meridian_favorites_all'
 const HIDDEN_PARTICIPANTS_KEY = 'meridian_hidden_participants'
@@ -27,6 +27,9 @@ const HIDDEN_VAULTS_KEY       = 'meridian_hidden_vaults'
 const DEFAULT_VAULT_KEY       = 'meridian_default_vault'
 const SHOW_TASKS_KEY          = 'meridian_show_tasks_all'
 const COLOR_BY_KEY            = 'meridian_color_by'
+const RECENTS_KEY             = 'meridian_recents'
+/** More than the search screen shows, so hidden, archived and deleted entries don't leave it short. */
+const MAX_RECENTS             = 20
 
 // Legacy per-vault prefixes, read once during migration and then removed.
 const LEGACY_FAVORITES_PREFIX  = 'meridian_favorites'
@@ -380,11 +383,17 @@ interface MeridianStore {
   loadFavorites:    (vaultIds: string[]) => void
   toggleFavorite:   (key: EntryKey) => void
   reorderFavorites: (fromIdx: number, toIdx: number) => void
+
+  // ── Recently opened ──────────────────────────────────────────────
+  /** EntryKeys of the entry pages opened on this device, newest first. */
+  recents:   EntryKey[]
+  addRecent: (key: EntryKey) => void
+
   /**
    * Follow an entry that changed identity — today only a cross-vault move.
-   * Keeps its position in the list; a no-op when it wasn't a favourite.
+   * Keeps its position among the favourites and the recents.
    */
-  replaceFavorite:  (fromKey: EntryKey, toKey: EntryKey) => void
+  replaceEntryKey: (fromKey: EntryKey, toKey: EntryKey) => void
 
   // ── Default participants ──────────────────────────────────────────
   /**
@@ -622,14 +631,22 @@ export const useStore = create<MeridianStore>((set, get) => {
       set({ favorites: next })
     },
 
-    replaceFavorite: (fromKey: EntryKey, toKey: EntryKey) => {
-      const { favorites } = get()
-      const idx = favorites.indexOf(fromKey)
-      if (idx === -1) return
-      const next: EntryKey[] = [...favorites]
-      next[idx] = toKey
-      writeJSON(FAVORITES_KEY, next)
-      set({ favorites: next })
+    recents: readJSON<EntryKey[]>(RECENTS_KEY, []),
+    addRecent: (key: EntryKey) => {
+      const next = [key, ...get().recents.filter(k => k !== key)].slice(0, MAX_RECENTS)
+      writeJSON(RECENTS_KEY, next)
+      set({ recents: next })
+    },
+
+    replaceEntryKey: (fromKey: EntryKey, toKey: EntryKey) => {
+      const swap = (keys: EntryKey[], storageKey: string): EntryKey[] => {
+        if (!keys.includes(fromKey)) return keys
+        const next = keys.map(k => k === fromKey ? toKey : k)
+        writeJSON(storageKey, next)
+        return next
+      }
+      const { favorites, recents } = get()
+      set({ favorites: swap(favorites, FAVORITES_KEY), recents: swap(recents, RECENTS_KEY) })
     },
 
     hiddenVaultIds:     [],

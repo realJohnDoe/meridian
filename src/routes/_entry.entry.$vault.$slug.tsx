@@ -182,6 +182,10 @@ function EntrySlugPage() {
     if (occ?.date && !date) void navigate({ ...entryRoute(occ, scope), replace: true })
   }, [occ, date, scope, navigate])
 
+  const addRecent = useStore(s => s.addRecent)
+  const found     = !!occ
+  useEffect(() => { if (found) addRecent(entryKey) }, [found, entryKey, addRecent])
+
   if (vaultLoading && !occ) return <EntrySkeleton />
   if (!occ) return (
     <div className="flex flex-col px-3.5 pt-4 lg:max-w-3xl lg:mx-auto w-full">
