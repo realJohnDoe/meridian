@@ -1,10 +1,6 @@
 import { Archive, Trash2 } from 'lucide-react'
-import {
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogFooter,
-} from '@/components/ui/alert-dialog'
-import { buttonVariants } from '@/components/ui/button'
+import { AlertDialogFooter } from '@/components/ui/alert-dialog'
+import { AlertDialogAction, AlertDialogCancel } from '@/components/primitives/alert-dialog'
 
 interface Props {
   onClose: () => void
@@ -24,11 +20,12 @@ interface Props {
 export default function DeleteDialogFooter(props: Props) {
   const { onClose, onDelete, onArchive } = props
   return (
-    <AlertDialogFooter className="gap-2 sm:gap-0">
-      <AlertDialogCancel onClick={onClose} className="mt-0">Cancel</AlertDialogCancel>
+    <AlertDialogFooter>
+      <AlertDialogCancel onClick={onClose}>Cancel</AlertDialogCancel>
       {onArchive && (
         <AlertDialogAction
-          className={buttonVariants({ variant: 'outline', className: 'gap-1.5 text-foreground' })}
+          variant="outline"
+          className="gap-1.5"
           onClick={onArchive}
         >
           <Archive size={13} />
@@ -37,7 +34,8 @@ export default function DeleteDialogFooter(props: Props) {
       )}
       {onDelete && (
         <AlertDialogAction
-          className={buttonVariants({ variant: 'destructive', className: 'gap-1.5' })}
+          variant="destructive"
+          className="gap-1.5"
           onClick={onDelete}
         >
           <Trash2 size={13} />

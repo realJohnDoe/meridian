@@ -313,7 +313,8 @@ export default [
               // primitive layers — always allowed as deep imports.
               except: protected_ === 'components'
                 ? ['./index.ts', './index.tsx', './ui', './primitives']
-                : ['./index.ts', './index.tsx'],
+                // components/ui/sidebar.tsx imports use-mobile by path, as the shadcn CLI wrote it.
+                : ['./index.ts', './index.tsx', ...(protected_ === 'hooks' ? ['./use-mobile.ts'] : [])],
               message: `Import from @/${protected_} barrel (index.ts), not from its internals.`,
             })),
             // UI components must not import from @/storage at all (barrel or internals).
@@ -466,11 +467,20 @@ export default [
     ignores: ['src/components/ui/**', 'src/debug/**', 'src/**/*.test.ts'],
     rules: { 'no-restricted-syntax': ['error', ...NO_COLOR_ARITHMETIC, ...NO_FILL_AS_TEXT] },
   },
-  // shadcn writes `import * as React from "react"` even where React is only
-  // used for types; keep the components/ui/ mirror byte-identical to upstream.
+  // components/ui/ is byte-identical to what the shadcn CLI writes, so the rules
+  // upstream's own style breaks are off there; a wrapper in
+  // components/primitives/ is where to fix what actually matters to the app.
   {
     files: ['src/components/ui/**'],
-    rules: { '@typescript-eslint/consistent-type-imports': 'off' },
+    rules: {
+      '@typescript-eslint/consistent-type-imports': 'off',
+      '@eslint-react/dom-no-missing-button-type': 'off',
+      '@eslint-react/no-context-provider': 'off',
+      '@eslint-react/no-nested-component-definitions': 'off',
+      '@eslint-react/no-unstable-context-value': 'off',
+      '@eslint-react/no-use-context': 'off',
+      'react-hooks/purity': 'off',
+    },
   },
 
   // Within a module, relative imports into its own subdirectories (e.g.

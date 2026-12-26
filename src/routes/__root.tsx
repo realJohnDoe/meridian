@@ -9,7 +9,7 @@ import { requestScrollToToday, getCurrentDate, setCurrentDate, resetCalendarOnVa
 import { flushActiveAutoSave } from '@/autoSaveFlushPort'
 import { flushPendingDelete, onNavigationResolved } from '@/occurrenceActions'
 import { onIdle } from '@/lib/idle'
-import { Toaster } from '@/components/ui/sonner'
+import { Toaster } from '@/components/primitives/toaster'
 import { Button } from '@/components/primitives/button'
 import { DeviceMoveOffer } from './-deviceMoveOffer'
 import { CenteredMessage } from './-centeredMessage'

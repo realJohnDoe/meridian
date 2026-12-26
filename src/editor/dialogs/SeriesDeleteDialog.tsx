@@ -1,12 +1,5 @@
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogDescription,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
-import { ConfirmDialogContent } from '@/components/primitives/confirm-dialog-content'
-import { buttonVariants } from '@/components/ui/button'
+import { AlertDialog, AlertDialogDescription, AlertDialogTitle } from '@/components/ui/alert-dialog'
+import { ConfirmDialogContent, AlertDialogAction, AlertDialogHeader } from '@/components/primitives/alert-dialog'
 import { Notice } from '@/components/primitives/notice'
 import type { SeriesSheetConfig } from '@/editor/save'
 import DeleteDialogFooter from './DeleteDialogFooter'
@@ -34,7 +27,8 @@ export default function SeriesDeleteDialog({ config, onClose }: Props) {
           {config?.options.map(opt => (
             <div key={opt.label} className="flex flex-col gap-1">
               <AlertDialogAction
-                className={buttonVariants({ variant: 'destructive', className: 'w-full' })}
+                variant="destructive"
+                className="w-full"
                 onClick={() => { opt.onClick(); onClose() }}
               >
                 {opt.label}

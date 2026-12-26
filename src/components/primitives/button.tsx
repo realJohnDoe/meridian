@@ -1,24 +1,45 @@
 /**
- * Button — a memo-friendly wrapper over `components/ui/button`.
- *
- * `components/ui/button.tsx` defaults `asChild` via a destructured parameter
- * (`asChild = false`). That shape (an AssignmentPattern inside a destructured
- * parameter) makes babel-plugin-react-compiler bail out of optimizing the
- * whole component, silently — no build or lint error, just no memoization.
- * See OccurrenceCard.tsx for the full rationale.
- *
- * `components/ui/` is a faithful shadcn mirror (CLAUDE.md; only the shadcn
- * CLI writes there), so patching `button.tsx` directly would make `shadcn
- * diff` report a permanent divergence. This wrapper is a plain pass-through
- * with no destructured defaults of its own, so it compiles cleanly — use it
- * instead of importing `components/ui/button` directly wherever a component
- * needs to be memoizable.
+ * Button: the shadcn button in the app's look. `components/ui/button.tsx` is an
+ * exact copy of the registry's, so everything of ours is the class map below,
+ * merged over upstream's.
  */
-import { Button as ShadcnButton } from '../ui/button'
-import type { ButtonProps } from '../ui/button'
+import type * as React from 'react'
+import { cva, type VariantProps } from 'class-variance-authority'
+import { Button as ShadcnButton, buttonVariants as shadcnButtonVariants } from '../ui/button'
+import { cn } from '@/lib/cn'
 
-function Button(props: ButtonProps) {
-  return <ShadcnButton {...props} />
+const overrides = cva('shrink transition-colors [&_svg]:size-4', {
+  variants: {
+    variant: {
+      default: '',
+      destructive: 'text-destructive-foreground focus-visible:ring-ring-tint',
+      outline: 'border-input shadow-none',
+      secondary: '',
+      ghost: '',
+      link: '',
+    },
+    // Upstream narrows a button that holds an icon; ours stay the same width.
+    size: {
+      default: 'has-[>svg]:px-4',
+      sm: 'gap-2 has-[>svg]:px-3',
+      lg: 'px-8 has-[>svg]:px-8',
+      icon: '',
+    },
+  },
+  defaultVariants: { variant: 'default', size: 'default' },
+})
+
+type ButtonVariants = VariantProps<typeof overrides>
+
+/** The button's classes, for something that has to look like one but isn't a `Button`. */
+function buttonVariants(props: ButtonVariants) {
+  return cn(shadcnButtonVariants(props), overrides(props))
 }
 
-export { Button }
+type ButtonProps = React.ComponentProps<'button'> & ButtonVariants & { asChild?: boolean }
+
+function Button({ className, ...props }: ButtonProps) {
+  return <ShadcnButton {...props} className={cn(overrides(props), className)} />
+}
+
+export { Button, buttonVariants }

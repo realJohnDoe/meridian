@@ -2,17 +2,9 @@ import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { ArrowRightLeft } from 'lucide-react'
 import { Button } from '@/components/primitives/button'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
-import { ConfirmDialogContent } from '@/components/primitives/confirm-dialog-content'
-import { Checkbox } from '@/components/ui/checkbox'
+import { AlertDialog, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle } from '@/components/ui/alert-dialog'
+import { ConfirmDialogContent, AlertDialogAction, AlertDialogCancel, AlertDialogHeader } from '@/components/primitives/alert-dialog'
+import { Checkbox } from '@/components/primitives/checkbox'
 import { useStore } from '@/store'
 import { removeVault } from '@/storage'
 import { previewVaultCopy, copyVaultInto } from './vaultIcs'

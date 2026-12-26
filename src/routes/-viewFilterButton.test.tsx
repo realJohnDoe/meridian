@@ -61,7 +61,8 @@ describe('ViewFilterButton', () => {
     expect(screen.queryByText('Alice')).not.toBeInTheDocument()
   })
 
-  it('renders the mixed vault checkbox as indeterminate with a dash glyph, not a checkmark', () => {
+  // The dash itself is CSS on that state (primitives/checkbox.tsx).
+  it('renders the mixed vault checkbox as indeterminate, not checked', () => {
     useStore.setState({
       vaults: [VAULT_A, VAULT_B],
       items: [occIn(VAULT_A.id, 'a', ['Alice']), occIn(VAULT_A.id, 'b', ['Bob']), occIn(VAULT_B.id, 'c', ['Carol'])],
@@ -72,7 +73,6 @@ describe('ViewFilterButton', () => {
 
     const familyCheckbox = within(vaultRow('Family')).getByRole('checkbox')
     expect(familyCheckbox).toHaveAttribute('data-state', 'indeterminate')
-    expect(within(vaultRow('Family')).getByRole('checkbox').querySelector('.lucide-minus')).toBeTruthy()
 
     const workCheckbox = within(vaultRow('Work')).getByRole('checkbox')
     expect(workCheckbox).toHaveAttribute('data-state', 'checked')

@@ -1,14 +1,6 @@
 import { ArrowRightLeft } from 'lucide-react'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
-import { ConfirmDialogContent } from '@/components/primitives/confirm-dialog-content'
+import { AlertDialog, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle } from '@/components/ui/alert-dialog'
+import { ConfirmDialogContent, AlertDialogAction, AlertDialogCancel, AlertDialogHeader } from '@/components/primitives/alert-dialog'
 
 /** What the editor knows about a move the user has asked for but not confirmed. */
 export interface PendingMove {

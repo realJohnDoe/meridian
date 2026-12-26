@@ -6,7 +6,7 @@ import { Button } from '@/components/primitives/button'
 import { IconButton } from '@/components/primitives/icon-button'
 import { Collapsible, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { CollapsibleBody } from '@/components/primitives/collapsible-body'
-import { Input } from '@/components/ui/input'
+import { Input } from '@/components/primitives/input'
 import { useStore } from '@/store'
 import {
   syncToBackend, renameVault, setVaultColor, setVaultRetentionDays, startGitHubSignIn,

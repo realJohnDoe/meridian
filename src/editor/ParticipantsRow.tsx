@@ -1,6 +1,7 @@
 import { Users } from 'lucide-react'
 import { AddChip, TagChip } from '@/components'
-import { CommandGroup, CommandItem } from '@/components/ui/command'
+import { CommandGroup } from '@/components/ui/command'
+import { CommandItem } from '@/components/primitives/command-item'
 import { InlinePicker, NoSuggestions } from '@/pickers'
 
 const EMPTY_PARTICIPANTS: string[] = []

@@ -10,6 +10,7 @@ import { reactCompilerPreset } from '@vitejs/plugin-react'
  * try/finally; build, lint and tests don't notice. This census runs the same
  * preset vite.config.ts uses over first-party source and pins the files that
  * bail out to the documented `useVirtualizer` (incompatible-library) skips.
+ * `components/ui/` is left out: it is shadcn's code, never edited here.
  */
 
 const SRC = __dirname

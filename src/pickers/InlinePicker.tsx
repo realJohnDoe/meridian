@@ -1,5 +1,6 @@
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { Command, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
+import { Command, CommandInput, CommandList } from '@/components/ui/command'
+import { CommandItem } from '@/components/primitives/command-item'
 import { useFloatingCombobox } from '@/hooks'
 import { cn } from '@/lib/cn'
 import { FloatingComboboxList } from './FloatingComboboxList'
@@ -49,9 +50,17 @@ export function InlinePicker({ trigger, children, placeholder, className, inputC
     <div ref={anchorRef} className={className}>
       {open ? (
         <Command shouldFilter={false} className="contents">
-          <div className={cn('border border-input bg-background', inputClassName)}>
+          {/* CommandInput takes no className for the box around its input. */}
+          <div
+            className={cn(
+              'border border-input bg-background',
+              '**:data-[slot=command-input-wrapper]:h-auto **:data-[slot=command-input-wrapper]:border-b-0',
+              inputClassName,
+            )}
+          >
             <CommandInput
-              wrapperClassName="border-b-0"
+              // text-base below sm: iOS Safari auto-zooms on focus of inputs under 16px
+              className="text-base sm:text-sm"
               placeholder={placeholder}
               value={query}
               onValueChange={setQuery}
@@ -59,7 +68,7 @@ export function InlinePicker({ trigger, children, placeholder, className, inputC
             />
           </div>
           <FloatingComboboxList placement={placement} listRef={listRef} className={listClassName}>
-            <CommandList>{children(query, () => { close() })}</CommandList>
+            <CommandList className="max-h-64">{children(query, () => { close() })}</CommandList>
           </FloatingComboboxList>
         </Command>
       ) : (

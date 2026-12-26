@@ -1,5 +1,6 @@
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Input } from '@/components/ui/input'
+import { Select, SelectValue } from '@/components/ui/select'
+import { SelectContent, SelectItem, SelectTrigger } from '@/components/primitives/select'
+import { Input } from '@/components/primitives/input'
 import { cn } from '@/lib/cn'
 
 interface Props<U extends string> {

@@ -12,11 +12,13 @@ import { badgeVariants } from '@/components/primitives/badge'
 import { PRIORITY_CLASS } from '@/components/primitives/occurrence-variants'
 import { Button } from '@/components/primitives/button'
 import { Notice } from '@/components/primitives/notice'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { ToggleGroup, ToggleGroupItem } from '@/components/primitives/toggle-group'
 import { segmentedGroupVariants, segmentedItemVariants } from './segmentedGroup'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Card, CardContent } from '@/components/ui/card'
+import { Checkbox } from '@/components/primitives/checkbox'
+import { Select, SelectValue } from '@/components/ui/select'
+import { SelectContent, SelectItem, SelectTrigger } from '@/components/primitives/select'
+import { CardContent } from '@/components/ui/card'
+import { Card } from '@/components/primitives/card'
 import { ListedOnRow } from '@/pickers'
 import FileSourceDialog from './FileSourceDialog'
 import ItemsList from './ItemsList'
@@ -302,8 +304,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
               aria-label={`Mark ${title || 'task'} done`}
               checked={done}
               onCheckedChange={() => handleDoneToggle()}
-              className="mt-1"
-              visualClassName="size-6"
+              className="mt-1 size-6"
             />
           )}
           <div className="flex-1 min-w-0">

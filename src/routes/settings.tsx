@@ -4,7 +4,7 @@ import { createFileRoute, Outlet, useNavigate, useRouter, useRouterState } from 
 import { ArrowLeft } from 'lucide-react'
 import { useStore } from '@/store'
 import { IconButton } from '@/components/primitives/icon-button'
-import { SidebarProvider } from '@/components/ui/sidebar'
+import { SidebarProvider } from '@/components/primitives/sidebar'
 import AppSidebar from './-appSidebar'
 import { TopbarShell } from './-topbarShell'
 import { TopbarLabel } from './-topbarLabel'

@@ -3,9 +3,8 @@ import { useStore } from '@/store'
 import { isFolderVault } from '@/vaultRef'
 import { VaultIcon } from './vaultIcon'
 import { cn } from '@/lib/cn'
-import {
-  Select, SelectContent, SelectItem, SelectTrigger,
-} from './ui/select'
+import { Select } from './ui/select'
+import { SelectContent, SelectItem, SelectTrigger } from './primitives/select'
 
 interface Props {
   vaultId: string | null
@@ -62,7 +61,7 @@ export default function VaultChip({ vaultId, onChange, className }: Props) {
   return (
     <Select value={vault.id} onValueChange={onChange}>
       <SelectTrigger
-        className={cn(base, 'h-auto hover:bg-muted [&>svg]:hidden')}
+        className={cn(base, 'hover:bg-muted [&>svg]:hidden')}
         aria-label={`Folder: ${vault.name}. Change which folder this entry is in`}
       >
         <VaultIcon kind={vault.kind} className="size-3 stroke-[1.7] shrink-0" />

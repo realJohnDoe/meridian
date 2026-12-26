@@ -2,8 +2,9 @@ import { useMemo, useState } from 'react'
 import { Funnel, ChevronRight } from 'lucide-react'
 import { useStore, NO_PARTICIPANT } from '@/store'
 import { Button } from '@/components/primitives/button'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
+import { Checkbox } from '@/components/primitives/checkbox'
+import { Popover, PopoverTrigger } from '@/components/ui/popover'
+import { PopoverContent } from '@/components/primitives/popover'
 import { Collapsible } from '@/components/ui/collapsible'
 import { CollapsibleBody } from '@/components/primitives/collapsible-body'
 import { IconButton } from '@/components/primitives/icon-button'
@@ -95,7 +96,7 @@ function PersonRow({
     // reaches ~40px via `before:-inset-3`, and a shorter row would let
     // neighbouring rows' zones overlap and mis-tap the wrong person.
     <label className="flex items-center gap-2 cursor-pointer px-1 py-3">
-      <Checkbox checked={checked} onCheckedChange={onToggle} visualClassName="size-4" />
+      <Checkbox checked={checked} onCheckedChange={onToggle} className="size-4" />
       <span className={cn('text-sm truncate', italic && 'text-muted-foreground italic')}>{label}</span>
     </label>
   )
@@ -232,7 +233,7 @@ export default function ViewFilterButton() {
                       onCheckedChange={() => state === 'some'
                         ? clearVaultParticipants(group.vault.id)
                         : toggleVaultHidden(group.vault.id)}
-                      visualClassName="size-4"
+                      className="size-4"
                     />
                     <VaultIcon kind={group.vault.kind} className="size-3.5 stroke-[1.7] shrink-0 text-muted-foreground" />
                     <span className="text-sm truncate">{group.vault.name}</span>
@@ -272,7 +273,7 @@ export default function ViewFilterButton() {
                       onCheckedChange={() => state === 'some'
                         ? clearVaultParticipants(group.vault.id)
                         : toggleVaultHidden(group.vault.id)}
-                      visualClassName="size-4"
+                      className="size-4"
                     />
                     <VaultIcon kind={group.vault.kind} className="size-3.5 stroke-[1.7] shrink-0 text-muted-foreground" />
                     <span className="text-sm truncate">{group.vault.name}</span>

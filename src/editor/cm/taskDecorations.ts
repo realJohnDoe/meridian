@@ -6,7 +6,7 @@ import {
 } from '@codemirror/view'
 import { syntaxTree } from '@codemirror/language'
 import { createElement } from 'react'
-import { Checkbox } from '@/components/ui/checkbox'
+import { Checkbox } from '@/components/primitives/checkbox'
 import { focusedCursorLines, visibleLineRanges } from './viewUtils'
 import { buildTaskLineMap } from './taskLines'
 import { ReactWidget } from './ReactWidget'
@@ -23,13 +23,10 @@ class CheckboxWidget extends ReactWidget {
   protected override get inline() { return true }
 
   renderReact() {
-    // inline-flex (not the component's default block-level `flex`) so the
-    // checkbox flows inline with the text/chips that follow it on the line.
     return createElement(Checkbox, {
       checked: this.done,
       onCheckedChange: this.onToggle,
-      className: 'inline-flex align-middle mr-1',
-      visualClassName: 'size-4',
+      className: 'size-4 align-middle mr-1',
     })
   }
 

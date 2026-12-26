@@ -28,7 +28,7 @@ describe('OccurrenceCard', () => {
     it.each([false, true])('the checkbox carries the priority color (done: %s)', done => {
       const occ = makeOcc({ metadata: { fileSlug: 'note', title: 'Task', done, priority: 'high' } })
       render(<OccurrenceCard occ={occ} onOpen={vi.fn()} onToggleDone={vi.fn()} leadingIcon="checkbox" />)
-      expect(screen.getByRole('checkbox').querySelector('.text-mark-priority-1')).toBeInTheDocument()
+      expect(screen.getByRole('checkbox').closest('.text-mark-priority-1')).toBeInTheDocument()
     })
 
     it('leadingIcon="kind" always shows KindIcon, even for a trackable occurrence', () => {

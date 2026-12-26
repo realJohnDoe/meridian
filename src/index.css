@@ -1,11 +1,15 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* See 7 below. */
+@custom-variant dark (&:is(.dark *));
+
 /*
  * STYLING CONVENTION
  * ──────────────────
  * 1. One-off structural/layout  → inline Tailwind utilities; no bespoke class.
- * 2. Repeated variant patterns  → cva in src/components/ui/ (see badge.tsx, button.tsx).
+ * 2. Repeated variant patterns  → cva in src/components/primitives/ (see badge.tsx, button.tsx).
+ *                                 src/components/ui/ is what the shadcn CLI wrote; never edit it.
  * 3. Colors                     → semantic tokens only (bg-card, text-muted-foreground…).
  *                                 No raw oklch(…) or #hex in component markup.
  * 4. Spacing/radius             → Tailwind scale snapped to nearest step; no arbitrary px.
@@ -14,9 +18,10 @@
  * 6. @theme + :root tokens below are the design system — extend here, not in components.
  * 7. Tailwind's `dark:` variant is a no-op here — next-themes applies one of ten named
  *    theme classes to <html> (meridian, tokyo-night, catppuccin-latte, …), never the literal
- *    `.dark` class the variant matches, and there is no `@custom-variant dark` override below.
- *    A `dark:` utility copied from shadcn's upstream registry silently does nothing; a
- *    theme-specific adjustment belongs in that theme's own custom-property block instead.
+ *    `.dark` class that shadcn's `@custom-variant dark` below matches. Keep that line: Tailwind's
+ *    default is the OS color scheme, which would switch on the `dark:` utilities in
+ *    src/components/ui/ in whichever theme is active. A theme-specific adjustment belongs in
+ *    that theme's own custom-property block instead.
  */
 
 /* ── THEME TOKENS → Tailwind utilities ──────────────────────── */
@@ -104,6 +109,12 @@
   --color-current-tint-hover:      color-mix(in oklab, currentColor 30%, transparent);
   --color-current-ticked:          color-mix(in oklab, currentColor 60%, transparent);
   --color-current-underline:       color-mix(in oklab, currentColor 60%, transparent);
+  /* The restyled shadcn controls (components/primitives/) */
+  --color-state-selected-hover:    color-mix(in oklab, var(--primary) 25%, transparent);
+  --color-task-ticked:             color-mix(in oklab, var(--task) 60%, transparent);
+  --color-border-subtle:           color-mix(in oklab, var(--border) 50%, transparent);
+  --color-border-card:             color-mix(in oklab, var(--border) 60%, transparent);
+  --color-ring-tint:               color-mix(in oklab, var(--ring) 50%, transparent);
   --color-background-frosted:      color-mix(in oklab, var(--background) 90%, transparent);
   /* On-accent text for solid domain-color chips — each theme picks whichever
      of its two ink colors (--ink-light/--ink-dark) contrasts best against
@@ -1116,6 +1127,14 @@
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+
+/* ── SHADCN PARTS WITH NO className OF THEIR OWN ── */
+/* components/ui/'s content components render their own overlay, and the sidebar
+   its own drawer. Unlayered, so these beat upstream's utilities. */
+[data-slot='alert-dialog-overlay'], [data-slot='dialog-overlay'], [data-slot='sheet-overlay'] { @apply bg-black/80; }
+[data-slot='drawer-overlay'] { @apply bg-black/70; }
+[data-slot='alert-dialog-overlay'], [data-slot='alert-dialog-content'] { @apply z-critical; }
+[data-slot='sidebar'][data-mobile] { @apply border-sidebar-border; }
 
 /* ── SWIPE GESTURES — kept: JS-toggled display and CSS-var-driven properties ── */
 /* display:none, not opacity:0: e2e/contrast-sweep.spec.ts's visibleRect()

@@ -1,7 +1,7 @@
 import { Profiler } from 'react'
 import { recordRender } from '@/lib/perfJournal'
 import { createFileRoute, Outlet } from '@tanstack/react-router'
-import { SidebarProvider } from '@/components/ui/sidebar'
+import { SidebarProvider } from '@/components/primitives/sidebar'
 import AppSidebar from './-appSidebar'
 
 export const Route = createFileRoute('/_entry')({
@@ -10,8 +10,8 @@ export const Route = createFileRoute('/_entry')({
 
 /**
  * `SidebarProvider` renders the same nav rail the calendar views dock beside
- * — off-canvas below `lg` (1024px, see `SIDEBAR_MOBILE_QUERY` in
- * components/ui/sidebar.tsx), fixed open beside the content at/above it. It
+ * — off-canvas below `lg` (1024px, see `useIsMobile` in
+ * hooks/use-mobile.ts), fixed open beside the content at/above it. It
  * imposes no height of its own (`flex min-h-svh w-full`, no `overflow`), so
  * it doesn't fight this shell's document-flow invariant the way `_app`'s
  * `max-h-svh` clip would — the sidebar is viewport-`fixed` internally, and

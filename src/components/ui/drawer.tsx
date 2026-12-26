@@ -1,21 +1,33 @@
-import * as React from 'react'
-import { Drawer as DrawerPrimitive } from 'vaul'
-import { cn } from '@/lib/cn'
+"use client"
 
-function Drawer({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
+import * as React from "react"
+import { cn } from "cn"
+import { Drawer as DrawerPrimitive } from "vaul"
+
+function Drawer({
+  ...props
+}: React.ComponentProps<typeof DrawerPrimitive.Root>) {
   return <DrawerPrimitive.Root data-slot="drawer" {...props} />
 }
-function DrawerTrigger({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Trigger>) {
+
+function DrawerTrigger({
+  ...props
+}: React.ComponentProps<typeof DrawerPrimitive.Trigger>) {
   return <DrawerPrimitive.Trigger data-slot="drawer-trigger" {...props} />
 }
-function DrawerPortal({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Portal>) {
+
+function DrawerPortal({
+  ...props
+}: React.ComponentProps<typeof DrawerPrimitive.Portal>) {
   return <DrawerPrimitive.Portal data-slot="drawer-portal" {...props} />
 }
-function DrawerClose({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Close>) {
+
+function DrawerClose({
+  ...props
+}: React.ComponentProps<typeof DrawerPrimitive.Close>) {
   return <DrawerPrimitive.Close data-slot="drawer-close" {...props} />
 }
 
-// ── Overlay ─────────────────────────────────────────────────────
 function DrawerOverlay({
   className,
   ...props
@@ -23,66 +35,65 @@ function DrawerOverlay({
   return (
     <DrawerPrimitive.Overlay
       data-slot="drawer-overlay"
-      className={cn('fixed inset-0 z-50 bg-black/70', className)}
+      className={cn(
+        "fixed inset-0 z-50 bg-black/50 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
+        className
+      )}
       {...props}
     />
   )
 }
 
-// ── Content ──────────────────────────────────────────────────────
-// Centered and width-capped to match the app shell (430 px).
-// Includes a drag handle for mobile swipe-to-dismiss affordance.
-// Capped to the dynamic viewport height and split into a fixed drag handle
-// plus a scrollable body: content taller than the screen (a long form, a
-// vault list that grows with each added vault) used to push its top past the
-// top of the viewport with nothing able to scroll it back into view, because
-// a position:fixed sheet with no height cap just keeps growing. `min-h-0` on
-// the scroll region is required for it to actually shrink inside the flex
-// column instead of forcing the column itself to grow past `max-h`.
 function DrawerContent({
   className,
   children,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Content>) {
   return (
-    <DrawerPortal>
+    <DrawerPortal data-slot="drawer-portal">
       <DrawerOverlay />
       <DrawerPrimitive.Content
         data-slot="drawer-content"
         className={cn(
-          'fixed bottom-0 left-1/2 z-50 -translate-x-1/2',
-          'w-full max-w-md lg:max-w-lg max-h-[85dvh] flex flex-col',
-          'bg-background border-t border-border rounded-t-3xl',
-          'pb-6 focus:outline-hidden',
-          className,
+          "group/drawer-content fixed z-50 flex h-auto flex-col bg-background",
+          "data-[vaul-drawer-direction=top]:inset-x-0 data-[vaul-drawer-direction=top]:top-0 data-[vaul-drawer-direction=top]:mb-24 data-[vaul-drawer-direction=top]:max-h-[80vh] data-[vaul-drawer-direction=top]:rounded-b-lg data-[vaul-drawer-direction=top]:border-b",
+          "data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:mt-24 data-[vaul-drawer-direction=bottom]:max-h-[80vh] data-[vaul-drawer-direction=bottom]:rounded-t-lg data-[vaul-drawer-direction=bottom]:border-t",
+          "data-[vaul-drawer-direction=right]:inset-y-0 data-[vaul-drawer-direction=right]:right-0 data-[vaul-drawer-direction=right]:w-3/4 data-[vaul-drawer-direction=right]:border-l data-[vaul-drawer-direction=right]:sm:max-w-sm",
+          "data-[vaul-drawer-direction=left]:inset-y-0 data-[vaul-drawer-direction=left]:left-0 data-[vaul-drawer-direction=left]:w-3/4 data-[vaul-drawer-direction=left]:border-r data-[vaul-drawer-direction=left]:sm:max-w-sm",
+          className
         )}
         {...props}
       >
-        <div className="mx-auto mt-2 h-1 w-24 shrink-0 rounded-full bg-muted" />
-        <div className="min-h-0 overflow-y-auto overscroll-contain">
-          {children}
-        </div>
+        <div className="mx-auto mt-4 hidden h-2 w-[100px] shrink-0 rounded-full bg-muted group-data-[vaul-drawer-direction=bottom]/drawer-content:block" />
+        {children}
       </DrawerPrimitive.Content>
     </DrawerPortal>
   )
 }
 
-// ── Layout helpers ───────────────────────────────────────────────
-const DrawerHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div data-slot="drawer-header" className={cn('flex flex-col', className)} {...props} />
-)
-DrawerHeader.displayName = 'DrawerHeader'
+function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="drawer-header"
+      className={cn(
+        "flex flex-col gap-0.5 p-4 group-data-[vaul-drawer-direction=bottom]/drawer-content:text-center group-data-[vaul-drawer-direction=top]/drawer-content:text-center md:gap-1.5 md:text-left",
+        className
+      )}
+      {...props}
+    />
+  )
+}
 
-const DrawerFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div
-    data-slot="drawer-footer"
-    className={cn('flex items-center justify-between px-4 pt-4', className)}
-    {...props}
-  />
-)
-DrawerFooter.displayName = 'DrawerFooter'
+function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="drawer-footer"
+      className={cn("mt-auto flex flex-col gap-2 p-4", className)}
+      {...props}
+    />
+  )
+}
 
-// ── Title ────────────────────────────────────────────────────────
 function DrawerTitle({
   className,
   ...props
@@ -90,17 +101,12 @@ function DrawerTitle({
   return (
     <DrawerPrimitive.Title
       data-slot="drawer-title"
-      className={cn(
-        'text-2xs font-bold tracking-[.07em] uppercase text-muted-foreground',
-        'px-4.5 pt-1 pb-2',
-        className,
-      )}
+      className={cn("font-semibold text-foreground", className)}
       {...props}
     />
   )
 }
 
-// ── Description (sr-only by default) ────────────────────────────
 function DrawerDescription({
   className,
   ...props
@@ -108,7 +114,7 @@ function DrawerDescription({
   return (
     <DrawerPrimitive.Description
       data-slot="drawer-description"
-      className={cn('sr-only', className)}
+      className={cn("text-sm text-muted-foreground", className)}
       {...props}
     />
   )
@@ -116,10 +122,10 @@ function DrawerDescription({
 
 export {
   Drawer,
-  DrawerTrigger,
   DrawerPortal,
-  DrawerClose,
   DrawerOverlay,
+  DrawerTrigger,
+  DrawerClose,
   DrawerContent,
   DrawerHeader,
   DrawerFooter,

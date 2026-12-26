@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@/components/primitives/button'
-import { Input } from '@/components/ui/input'
+import { Input } from '@/components/primitives/input'
 import { addIcalVault, previewIcalFeed, type ConnectedVault, type SkippedEvent } from '@/storage'
 import { SkippedEvents } from './SkippedEvents'
 

@@ -1,11 +1,6 @@
 import type { ReactNode } from 'react'
-import {
-  AlertDialog,
-  AlertDialogDescription,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
-import { ConfirmDialogContent } from '@/components/primitives/confirm-dialog-content'
+import { AlertDialog, AlertDialogDescription, AlertDialogTitle } from '@/components/ui/alert-dialog'
+import { ConfirmDialogContent, AlertDialogHeader } from '@/components/primitives/alert-dialog'
 import DeleteDialogFooter from './DeleteDialogFooter'
 
 interface Props {
