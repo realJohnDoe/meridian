@@ -2,7 +2,7 @@ import { useReducer, useState } from 'react'
 import { Info } from 'lucide-react'
 import type { Repeat, Scheduled } from '@/types'
 import type { RepeatForm, RepeatFormContext, RepeatFormFreq, ScheduleFreq, MonthlyMode, RepeatEndType, DurationUnit } from '@/model'
-import { parseDateString, weekStartsOn, monthlyWeekdaySpec, repeatToForm, formToRepeat, defaultMonths } from '@/model'
+import { parseDateString, weekStartsOn, monthlyWeekdaySpec, repeatToForm, formToRepeat, defaultMonths, repeatUntil } from '@/model'
 import { useStore } from '@/store'
 import { useResetOnChange } from '@/hooks'
 import {
@@ -390,7 +390,7 @@ export default function RepeatDialog({
         </div>
 
         <ResponsiveModalActions
-          onRemove={() => { onRemove(); onClose() }}
+          onRemove={repeat ? () => { onRemove(); onClose() } : undefined}
           onCancel={onClose}
           onSet={handleSet}
           setDisabled={endIncomplete}
@@ -403,7 +403,7 @@ export default function RepeatDialog({
           initialDate={endVal}
           min={scheduled?.date}
           onConfirm={setEndVal}
-          onRemove={() => setEndVal('')}
+          onRemove={repeatUntil(repeat) ? () => setEndVal('') : undefined}
           onClose={() => setEndCalOpen(false)}
           forceDialog
         />

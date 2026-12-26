@@ -134,36 +134,34 @@ function ResponsiveModalDescription({ children }: { children: React.ReactNode })
 // Separator + Remove / Cancel / Set row — same layout in both modes.
 
 interface ResponsiveModalActionsProps {
-  onRemove: () => void
+  /** Omit when there is no saved value: the Remove button is then not rendered. */
+  onRemove?: () => void
   onCancel: () => void
   /** Omit for pickers that confirm on selection: the Set button is then not rendered. */
   onSet?: () => void
+  /** Replaces "Remove", in neutral colours, for a choice that deletes nothing. */
   removeLabel?: string
   setDisabled?: boolean
 }
 
-// `removeLabel` takes its default via `??` in the body rather than as a
-// destructured-parameter default — that shape makes
-// babel-plugin-react-compiler silently skip memoizing this component. See
-// OccurrenceCard.tsx for the full rationale.
-function ResponsiveModalActions(props: ResponsiveModalActionsProps) {
-  const { onRemove, onCancel, onSet, setDisabled } = props
-  const removeLabel = props.removeLabel ?? 'Remove'
+function ResponsiveModalActions({ onRemove, onCancel, onSet, removeLabel, setDisabled }: ResponsiveModalActionsProps) {
   const isDesktop = React.use(ModalContext)
   return (
     <>
       <Separator />
-      <div className={cn('flex items-center justify-between px-4 pt-4', isDesktop && 'pb-4')}>
-        <Button
-          variant="outline"
-          size="sm"
-          className="text-destructive-text border-destructive hover:bg-background hover-layer hover:text-destructive-text"
-          onClick={onRemove}
-        >
-          <X size={13} />
-          {removeLabel}
-        </Button>
-        <div className="flex gap-2">
+      <div className={cn('flex items-center px-4 pt-4', isDesktop && 'pb-4')}>
+        {onRemove && (
+          <Button
+            variant="outline"
+            size="sm"
+            className={cn(!removeLabel && 'text-destructive-text border-destructive hover:bg-background hover-layer hover:text-destructive-text')}
+            onClick={onRemove}
+          >
+            <X size={13} />
+            {removeLabel ?? 'Remove'}
+          </Button>
+        )}
+        <div className="ml-auto flex gap-2">
           <Button variant="outline" size="sm" onClick={onCancel}>Cancel</Button>
           {onSet && <Button size="sm" disabled={setDisabled} onClick={onSet}>Set</Button>}
         </div>

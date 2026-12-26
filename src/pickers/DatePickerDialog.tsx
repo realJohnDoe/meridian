@@ -19,7 +19,10 @@ interface Props {
   /** ISO "YYYY-MM-DD" of the currently scheduled date, or "" if unset */
   initialDate: string
   onConfirm: (dateStr: string) => void
-  onRemove: () => void
+  /** Omit when no date is saved. */
+  onRemove?: () => void
+  /** See `ResponsiveModalActions`. */
+  removeLabel?: string
   onClose: () => void
   /** ISO bounds, inclusive: days outside them are greyed out and can't be set. */
   min?: string
@@ -29,7 +32,7 @@ interface Props {
   forceDialog?: boolean
 }
 
-export default function DatePickerDialog({ open, initialDate, onConfirm, onRemove, onClose, min, max, forceDialog }: Props) {
+export default function DatePickerDialog({ open, initialDate, onConfirm, onRemove, removeLabel, onClose, min, max, forceDialog }: Props) {
   const ws       = useCalendarWeekStartsOn()
   const today    = startOfToday()
   const tomorrow = addDays(today, 1)
@@ -119,7 +122,8 @@ export default function DatePickerDialog({ open, initialDate, onConfirm, onRemov
         </div>
 
         <ResponsiveModalActions
-          onRemove={() => { onRemove(); onClose() }}
+          onRemove={onRemove && (() => { onRemove(); onClose() })}
+          removeLabel={removeLabel}
           onCancel={onClose}
         />
 
