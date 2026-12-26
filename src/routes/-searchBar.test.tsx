@@ -448,9 +448,16 @@ describe('SearchBar — the options under the Create row', () => {
   it('takes the date off', async () => {
     renderSearchBar()
     fireEvent.click(await screen.findByRole('button', { name: /^Date: / }))
-    fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
+    fireEvent.click(screen.getByRole('button', { name: 'No date' }))
     pressEnter()
     expect(entry('call-mom')?.items).toMatchObject([{ date: '' }])
+  })
+
+  it('offers no "No date" when there is none to take off', async () => {
+    renderSearchBar({ itemType: 'task', date: null })
+    fireEvent.click(await screen.findByRole('button', { name: /^Date: / }))
+    expect(screen.getByRole('button', { name: 'Today' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'No date' })).not.toBeInTheDocument()
   })
 
   it('offers no date for a note', async () => {

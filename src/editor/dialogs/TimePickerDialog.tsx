@@ -21,7 +21,8 @@ interface Props {
   open: boolean
   value: string
   onConfirm: (hhmm: string) => void
-  onRemove: () => void
+  /** Omit when no time is saved: `value` may be only the wheels' default. */
+  onRemove?: () => void
   onClose: () => void
 }
 
@@ -57,7 +58,7 @@ export default function TimePickerDialog({ open, value, onConfirm, onRemove, onC
         </div>
 
         <ResponsiveModalActions
-          onRemove={() => { onRemove(); onClose() }}
+          onRemove={onRemove && (() => { onRemove(); onClose() })}
           onCancel={onClose}
           onSet={() => { onConfirm(time); onClose() }}
         />

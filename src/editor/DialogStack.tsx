@@ -33,7 +33,7 @@ export default function DialogStack({ entry, handlers }: Props) {
         // onto the earlier leg is the usual one (see `startsAfterEnd`).
         max={repeatUntil(entry.repeat)}
         onConfirm={onDateConfirm}
-        onRemove={onDateRemove}
+        onRemove={entry.scheduled ? onDateRemove : undefined}
         onClose={onClose}
       />
 
@@ -48,7 +48,7 @@ export default function DialogStack({ entry, handlers }: Props) {
         open={activeDialog === 'dlgTime'}
         value={entry.scheduled?.time || ''}
         onConfirm={onTimeConfirm}
-        onRemove={onTimeRemove}
+        onRemove={entry.scheduled?.time ? onTimeRemove : undefined}
         onClose={onClose}
       />
 

@@ -65,3 +65,16 @@ describe('DatePickerDialog shortcuts', () => {
     expect(onClose).toHaveBeenCalledOnce()
   })
 })
+
+describe('DatePickerDialog remove button', () => {
+  it('is drawn only when the caller can remove, under the label it gives', () => {
+    const props = { open: true, initialDate: '2026-03-02', onConfirm: vi.fn(), onClose: vi.fn() }
+    const { rerender } = render(<DatePickerDialog {...props} />)
+    expect(screen.queryByRole('button', { name: 'Remove' })).not.toBeInTheDocument()
+
+    const onRemove = vi.fn()
+    rerender(<DatePickerDialog {...props} onRemove={onRemove} removeLabel="No date" />)
+    fireEvent.click(screen.getByRole('button', { name: 'No date' }))
+    expect(onRemove).toHaveBeenCalledOnce()
+  })
+})

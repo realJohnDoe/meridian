@@ -53,7 +53,7 @@ export default function PriorityDrawer({ open, value, onSelect, onClose }: Props
         </div>
 
         <ResponsiveModalActions
-          onRemove={() => { onSelect(null); onClose() }}
+          onRemove={value ? () => { onSelect(null); onClose() } : undefined}
           onCancel={onClose}
           onSet={() => { onSelect(pending); onClose() }}
         />

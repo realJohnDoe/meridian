@@ -56,7 +56,8 @@ export default function CreateOptions({ seed, destination, onChange, focusInput 
         open={dateOpen}
         initialDate={seed.date === undefined ? fmtISO(today) : seed.date ?? ''}
         onConfirm={date => { onChange({ date }) }}
-        onRemove={() => { onChange({ date: null }) }}
+        onRemove={seed.date === null ? undefined : () => { onChange({ date: null }) }}
+        removeLabel="No date"
         onClose={() => {
           // eslint-disable-next-line @eslint-react/dom-no-flush-sync -- the dialog must have closed first: an open one pulls the focus back
           flushSync(() => { setDateOpen(false) })

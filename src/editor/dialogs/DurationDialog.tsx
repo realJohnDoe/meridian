@@ -256,7 +256,7 @@ export default function DurationDialog({ open, value, scheduled, itemType, onCon
         </div>
 
         <ResponsiveModalActions
-          onRemove={() => { onRemove(); onClose() }}
+          onRemove={value ? () => { onRemove(); onClose() } : undefined}
           onCancel={onClose}
           onSet={handleSet}
           setDisabled={tab === 'endDate' ? !computedDuration : n < 1}
@@ -267,7 +267,7 @@ export default function DurationDialog({ open, value, scheduled, itemType, onCon
       open={dateDlgOpen}
       initialDate={endDate || scheduled?.date || ''}
       onConfirm={(d) => setEndDate(d)}
-      onRemove={() => setEndDate('')}
+      onRemove={value ? () => setEndDate('') : undefined}
       onClose={() => setDateDlgOpen(false)}
       forceDialog
     />
@@ -275,7 +275,7 @@ export default function DurationDialog({ open, value, scheduled, itemType, onCon
       open={timeDlgOpen}
       value={endTime || '09:00'}
       onConfirm={(t) => setEndTime(t)}
-      onRemove={() => setEndTime('')}
+      onRemove={value ? () => setEndTime('') : undefined}
       onClose={() => setTimeDlgOpen(false)}
     />
     </>

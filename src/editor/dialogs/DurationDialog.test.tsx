@@ -29,6 +29,12 @@ describe('DurationDialog presets', () => {
     expect(onConfirm).toHaveBeenCalledWith('45 minutes')
     expect(onClose).toHaveBeenCalled()
   })
+
+  // The wheels start on a default, which is not a saved value.
+  it('offers no Remove while the entry has no duration', () => {
+    renderOpen()
+    expect(screen.queryByRole('button', { name: 'Remove' })).not.toBeInTheDocument()
+  })
 })
 
 describe('DurationDialog end time button', () => {
