@@ -882,6 +882,11 @@ export function stableOccId(key: string): string {
   return `occ:${key}`
 }
 
+/** The id expansion gives the occurrence a series generates at `date`/`time`. */
+export function generatedOccId(seriesId: string, date: string, time: string | null): string {
+  return stableOccId(`${seriesId}|${date}|${time ?? ''}`)
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // EXPANDRANGE  (main-app entry point — takes StoreItem[])
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1001,7 +1006,7 @@ export function expandRange(
         entryKey: series.entryKey,
         id:      override
           ? override.id
-          : stableOccId(`${series.id}|${occ.date}|${occ.time ?? ''}`),
+          : generatedOccId(series.id, occ.date, occ.time),
         ownerId: series.id,
         metadata: { ...joinFileMeta(series.entryKey, occMeta, roots), jsTime },
       })
@@ -1260,7 +1265,7 @@ export function firstOccurrenceFrom(
         jsTime:   occ.jsTime,
         source:   occ.source,
         entryKey: s.entryKey,
-        id:       override ? override.id : stableOccId(`${s.id}|${occ.date}|${occ.time ?? ''}`),
+        id:       override ? override.id : generatedOccId(s.id, occ.date, occ.time),
         ownerId:  s.id,
         metadata: occMeta,
       }

@@ -321,6 +321,81 @@ describe('useEntryEditor', () => {
     expect(new Set(persistence.writes).size).toBe(1)
   })
 
+  describe('after adding a repeat on the same screen (#1686)', () => {
+    const DAY = '2026-12-28'
+    const key = testKey('note.md')
+    const opened = () => {
+      const occ = makeOcc({ id: 'occ-1', entryKey: key, date: DAY, time: null, metadata: { vaultId: TEST_VAULT, fileSlug: 'note.md', title: 'Standup', done: false } })
+      seedStore([occ], makeRoots('note.md', { title: 'Standup' }))
+      return renderHook(() => useEntryEditor(occ)).result
+    }
+    const created = (itemType: 'task' | 'event') => () =>
+      renderHook(() => useEntryEditor(null, 'all', 'Standup', { date: DAY, itemType })).result
+    const file = () => [...persistence.contentByKey.values()].at(-1) ?? ''
+
+    it.each([
+      ['a new task', created('task')],
+      ['a new event', created('event')],
+      ['an existing entry', opened],
+    ])('%s keeps the fields set after it, and the repeat can be removed again', (_, open) => {
+      const result = open()
+      const dialogs = () => result.current.dialogHandlers
+      act(() => { dialogs().onRepeatConfirm({ type: 'schedule', freq: 'weekly' }) })
+      act(() => { dialogs().onTimeConfirm('09:00') })
+      act(() => { dialogs().onDurConfirm('2 hours') })
+      act(() => { dialogs().onPriority('high') })
+      act(() => { dialogs().onDateConfirm('2026-12-29') })
+
+      expect(result.current.entry).toMatchObject({
+        repeat: { type: 'schedule', freq: 'weekly' }, scheduled: { date: '2026-12-29', time: '09:00' }, duration: '2 hours', priority: 'high',
+      })
+      for (const line of ['freq: weekly', 'time: 09:00', 'duration: 2 hours', 'priority: high', 'date: 2026-12-29']) expect(file()).toContain(line)
+
+      act(() => { dialogs().onRepeatRemove() })
+      act(() => { dialogs().onTimeConfirm('10:00') })
+      expect(result.current.entry).toMatchObject({ repeat: null, scheduled: { date: '2026-12-29', time: '10:00' } })
+      expect(file()).not.toContain('repeat')
+      expect(file()).toContain('time: 10:00')
+      expect(useStore.getState().items).toHaveLength(1)
+    })
+
+    it('a draft created as a series keeps the fields set after its repeat is removed', () => {
+      const { result } = renderHook(() => useEntryEditor(null, 'all', '', { date: DAY }))
+      act(() => { result.current.dialogHandlers.onRepeatConfirm({ type: 'schedule', freq: 'weekly' }) })
+      act(() => { result.current.setEntry(prev => ({ ...prev, title: 'Standup' })) })
+      act(() => { result.current.saveMeta(result.current.entry) })
+      act(() => { result.current.dialogHandlers.onRepeatRemove() })
+      act(() => { result.current.dialogHandlers.onTimeConfirm('09:00') })
+
+      expect(result.current.entry).toMatchObject({ repeat: null, scheduled: { date: DAY, time: '09:00' } })
+      expect(file()).not.toContain('repeat')
+      expect(file()).toContain('time: 09:00')
+    })
+
+    it('two edits to "this occurrence" land on one override', () => {
+      const result = opened()
+      act(() => { result.current.dialogHandlers.onRepeatConfirm({ type: 'schedule', freq: 'weekly' }) })
+      act(() => { result.current.handleScopeChange('single') })
+      act(() => { result.current.dialogHandlers.onPriority('high') })
+      act(() => { result.current.dialogHandlers.onDurConfirm('2 hours') })
+
+      const children = useStore.getState().items.filter(i => !isSeries(i))
+      expect(children).toHaveLength(1)
+      expect(children[0]).toMatchObject({ date: DAY, metadata: { priority: 'high', duration: '2 hours' } })
+    })
+
+    it('deleting only the first occurrence keeps the series', () => {
+      const result = created('task')()
+      act(() => { result.current.dialogHandlers.onRepeatConfirm({ type: 'schedule', freq: 'weekly' }) })
+      act(() => { result.current.handleDelete() })
+      act(() => { result.current.dialogHandlers.seriesSheetConfig?.options[0]?.onClick() })
+
+      const items = useStore.getState().items
+      expect(items.filter(isSeries)).toHaveLength(1)
+      expect(items.filter(i => !isSeries(i))).toMatchObject([{ date: DAY, excluded: true }])
+    })
+  })
+
   it('retargeting a brand-new entry swaps its default participants for the new vault\'s', () => {
     localStorage.setItem(`meridian_default_participants_${TEST_VAULT}`, JSON.stringify(['Ana']))
     localStorage.setItem('meridian_default_participants_other', JSON.stringify(['Ben']))
