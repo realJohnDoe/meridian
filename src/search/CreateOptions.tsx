@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
-import { CalendarDays } from 'lucide-react'
+import { CalendarDays, SquarePen } from 'lucide-react'
 import { AddChip } from '@/components'
 import type { RouteSeed } from '@/entryRoute'
 import type { EntryKey } from '@/fileIO'
@@ -22,6 +22,8 @@ export interface CreateOptionsProps {
   onChange: (choice: Pick<RouteSeed, 'date' | 'time' | 'lists'>, title?: string) => void
   /** Puts the focus back in the search field, so Enter adds the entry. */
   focusInput: () => void
+  /** Opens the full form with what has been typed and set. Omitted where the search bar's "+" stays in reach. */
+  onMoreDetails?: () => void
 }
 
 /** The date and time typed in `query`, to set with one tap. Enter alone leaves the text as it is: "Read Monday magazine" is a title. */
@@ -49,7 +51,7 @@ function TypedDateChip({ query, seed, onChange, focusInput }: Omit<CreateOptions
 
 /** The line under the Create row: the date and lists the entry gets, each changeable before adding it. */
 export default function CreateOptions(props: CreateOptionsProps) {
-  const { seed, destination, onChange, focusInput } = props
+  const { seed, destination, onChange, focusInput, onMoreDetails } = props
   const roots = useStore(s => s.roots)
   const today = useToday()
   const [dateOpen, setDateOpen] = useState(false)
@@ -84,6 +86,7 @@ export default function CreateOptions(props: CreateOptionsProps) {
         onRemove={key => { setLists(lists.filter(k => k !== key)) }}
         onPickerClose={focusInput}
       />
+      {onMoreDetails && <AddChip icon={SquarePen} label="More details" onClick={onMoreDetails} />}
       <DatePickerDialog
         open={dateOpen}
         initialDate={seed.date === undefined ? fmtISO(today) : seed.date ?? ''}

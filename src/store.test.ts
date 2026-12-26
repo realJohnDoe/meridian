@@ -22,7 +22,7 @@ import { parseToStoreItems, toggleDone, excludeOccurrence, expandRange } from '@
 import type { StoreData } from '@/model'
 import { entryKey } from '@/fileIO'
 import type { Entries, Occurrence, Roots, StoreItem } from '@/types'
-import { deriveViews } from '@/store'
+import { deriveViews, useStore } from '@/store'
 
 const VAULT = 'test-vault'
 
@@ -98,5 +98,19 @@ describe('deriveViews', () => {
     const alphaBefore = prev.items.filter(i => i.entryKey === alphaKey)
     expect(alphaItems).toHaveLength(alphaBefore.length)
     alphaBefore.forEach((item, i) => expect(alphaItems[i]).toBe(item))
+  })
+})
+
+describe('recents', () => {
+  const a = entryKey(VAULT, 'a'), b = entryKey(VAULT, 'b'), c = entryKey(VAULT, 'c')
+
+  it('keeps the newest first, once each, and follows a moved entry along with the favorites', () => {
+    useStore.setState({ recents: [], favorites: [a] })
+    for (const key of [a, b, a]) useStore.getState().addRecent(key)
+    expect(useStore.getState().recents).toEqual([a, b])
+
+    useStore.getState().replaceEntryKey(a, c)
+
+    expect(useStore.getState()).toMatchObject({ recents: [c, b], favorites: [c] })
   })
 })

@@ -296,6 +296,8 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
               destination: where,
               onChange: handleChoice,
               focusInput: () => { (overlayInputRef.current ?? inputRef.current)?.focus() },
+              // The phone's full-screen search covers the "+".
+              onMoreDetails: isMobile ? () => { openForm(filterQuery) } : undefined,
             }}
             inputRef={overlayInputRef}
             highlightedIndex={highlightedIndex}

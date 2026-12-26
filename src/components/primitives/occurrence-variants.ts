@@ -11,8 +11,7 @@ import type { VaultColor } from '@/vaultRef'
  * `neutral` is `bg-muted-foreground`, not a new token: it is the only
  * colorless fill every theme already guarantees reads against its surfaces
  * (index.css treats muted-foreground-on-background at 4.58:1 as the floor to
- * hold when retuning) — the fill a vault with no color set gets, active or
- * dimmed alike (see `dvBlockVariants` below).
+ * hold when retuning) — the fill a vault with no color set gets.
  */
 export const HUE_SOLID: Record<OccHue, string> = {
   event:        'bg-event',
@@ -81,22 +80,33 @@ export const HUE_MARK: Record<OccHue, string> = {
  */
 export const occRadius = 'rounded-[4px]'
 
+/** Fill of a done/past block: its hue's tint, hover included (see `dvBlockVariants`). */
+const DIMMED_FILL = {
+  event:        'bg-event-tint hover:bg-event-tint',
+  task:         'bg-task-tint hover:bg-task-tint',
+  'priority-1': 'bg-priority-1-tint hover:bg-priority-1-tint',
+  'priority-2': 'bg-priority-2-tint hover:bg-priority-2-tint',
+  'priority-3': 'bg-priority-3-tint hover:bg-priority-3-tint',
+  note:         'bg-note-tint hover:bg-note-tint',
+  neutral:      'bg-muted-foreground-tint hover:bg-muted-foreground-tint',
+} satisfies Record<OccHue, string>
+
 /**
  * DayView item colouring — all-day pills (bordered=false) and timed event
- * blocks (bordered=true) share the same solid fill, coloured by the
- * occurrence's own hue in every state (`hue`, from `OccPainter.hue`, which
- * — unlike `OccPainter.tone` — outlives completion). past/done items dim
- * rather than losing their colour to a flat neutral fill: `opacity-60`
- * fades the whole block toward the page background, the same fade
- * `OccurrenceCard` applies to its own content, plus a line-through. A flat
- * neutral swap (an earlier version of this) reads as a different,
- * disconnected block rather than a de-emphasized version of the same one.
+ * blocks (bordered=true) share the same fill, coloured by the occurrence's
+ * own hue in every state (`hue`, from `OccPainter.hue`, which — unlike
+ * `OccPainter.tone` — outlives completion). Active items are solid; past/done
+ * ones take the hue's tint with `text-chip-tint-foreground` (`HUE_CHIP`'s
+ * pairing) plus a line-through. Fading with opacity instead put the title
+ * below 4.5:1. A flat neutral swap (an earlier version of this) reads as a
+ * different, disconnected block rather than a de-emphasized version of the
+ * same one.
  */
 export const dvBlockVariants = cva('', {
   variants: {
     hue: TINT_CLASSES,
     dimmed: {
-      true:  'opacity-60 line-through',
+      true:  'line-through',
       false: '',
     },
     bordered: {
@@ -104,6 +114,11 @@ export const dvBlockVariants = cva('', {
       false: '',
     },
   },
+  compoundVariants: Object.entries(DIMMED_FILL).map(([hue, fill]) => ({
+    hue: hue as OccHue,
+    dimmed: true,
+    class: [fill, 'text-chip-tint-foreground hover:text-chip-tint-foreground'],
+  })),
   defaultVariants: { hue: 'neutral', dimmed: false, bordered: false },
 })
 
