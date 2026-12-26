@@ -1,4 +1,4 @@
-import { CheckSquare, CalendarDays, FileText } from 'lucide-react'
+import { Circle, CircleCheck, CalendarDays, FileText } from 'lucide-react'
 import { isTracked } from '@/types'
 
 /** Minimal shape satisfied by both Occurrence and StoreItem. */
@@ -15,8 +15,9 @@ interface Props {
 
 /**
  * Renders the canonical type icon for any item or occurrence.
- * Logic mirrors occKind(): task (done tracked) → CheckSquare,
- * event (has date) → CalendarDays, note → FileText.
+ * Logic mirrors occKind(): task (open tracked) → Circle, task (done tracked) →
+ * CircleCheck, event (has date) → CalendarDays, note → FileText. The task
+ * icons match the agenda's round checkbox, so a task reads the same in search.
  * Treats undefined item as a note.
  *
  * `size` takes its default via `??` in the body rather than as a
@@ -27,8 +28,10 @@ interface Props {
 export default function KindIcon(props: Props) {
   const { item, className } = props
   const size = props.size ?? 13
-  if (isTracked(item))
-    return <CheckSquare size={size} className={className} />
+  if (isTracked(item)) {
+    const Icon = item?.metadata.done ? CircleCheck : Circle
+    return <Icon size={size} className={className} />
+  }
   if (item?.date)
     return <CalendarDays size={size} className={className} />
   return <FileText size={size} className={className} />
