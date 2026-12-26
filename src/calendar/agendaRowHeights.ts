@@ -74,9 +74,8 @@ export type ExtraMetaProbe = (o: Occurrence) => boolean
  * row and was estimated without one is 18px short, and the virtualizer can
  * only discover that once the row is mounted: it corrects the size after the
  * fact, shifting everything below it in a frame the user sees. Under the
- * default `colorBy: 'type'` with two or more visible vaults, *every* card
- * carries a vault chip — so a probe that couldn't see the chip made that miss
- * the norm rather than the exception.
+ * default `colorBy: 'type'` with two or more visible vaults, every card from a
+ * non-default vault carries a vault chip, which the probe therefore has to see.
  */
 function hasMetaRow(r: Extract<AgendaRow, { kind: 'occ' }>, extraMeta: ExtraMetaProbe): boolean {
   return r.showDate || !!r.occ.time || !!r.occ.metadata.duration || extraMeta(r.occ)

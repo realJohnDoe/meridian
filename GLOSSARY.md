@@ -288,7 +288,8 @@ automatically.
 ### OccPainter
 `colorBy` plus the vault list, bound into the three things a view needs per
 occurrence: its tone, its hue (dots, which outlive `done`), and its one chip —
-the vault's name when coloring by type, the priority when coloring by vault.
+the vault's name when coloring by type (none for the default vault), the priority
+when coloring by vault.
 Built once per view because every call site is a loop, where a hook cannot go.
 → `occView.ts` · `OccPainter`, `makeOccPainter`, `OccChip`
 → `hooks/useOccPainter.ts` · `useOccPainter`

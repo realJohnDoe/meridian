@@ -216,6 +216,12 @@ describe('makeOccPainter', () => {
       expect(painter.chip(occ)).toEqual({ kind: 'vault', label: 'Home', hue: undefined })
     })
 
+    it('leaves the default vault unnamed', () => {
+      const unnamed = makeOccPainter({ colorBy: 'type', vaults: VAULTS, defaultVaultId: TEST_VAULT })
+      expect(unnamed.chip(task())).toBeNull()
+      expect(unnamed.hasChip(task())).toBe(false)
+    })
+
     it('drops the chip while only one vault is on screen', () => {
       const solo = makeOccPainter({ colorBy: 'type', vaults: VAULTS, hiddenVaultIds: ['other-vault'] })
       expect(solo.chip(task())).toBeNull()
