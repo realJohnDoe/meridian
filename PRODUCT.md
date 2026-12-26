@@ -68,3 +68,5 @@ Meridian does not try to out-note Obsidian.
 Target: WCAG 2.2 AA for all work, plus the repository's APCA contrast checks in every theme (`src/themeContrast.test.ts`, `e2e/contrast-sweep.spec.ts`). This is a goal, not a conformance claim.
 
 **Settled: no visible cue for priority besides colour** (WCAG 1.4.1 exception). Flags, glyphs and `!` marks add clutter and no colour-blind user has asked. Don't report or fix it until one does. Screen readers should still get the level in words.
+
+**Settled: white text on indigo in Meridian Dark** (about 3.25:1, below WCAG AA's 4.5:1). Dark text scores higher but reads worse in practice; see the comment on `--primary-foreground` in `src/index.css`. Don't report or fix it.
