@@ -6,7 +6,7 @@ import type { RouteSeed } from '@/entryRoute'
 import type { EntryKey } from '@/fileIO'
 import { useToday } from '@/hooks'
 import { fmtISO } from '@/model'
-import { newEntryLists, newEntryVault } from '@/newEntry'
+import { createEntry, newEntryFields, newEntryLists, newEntryVault } from '@/newEntry'
 import { DatePickerDialog, ListedOnRow } from '@/pickers'
 import { useStore } from '@/store'
 
@@ -52,6 +52,11 @@ export default function CreateOptions({ seed, destination, onChange, focusInput,
         roots={roots}
         onAdd={key => { setLists([...lists, key]) }}
         onRemove={key => { setLists(lists.filter(k => k !== key)) }}
+        // A list is a plain note, as in the editor. Undoing the task keeps it.
+        onCreate={title => {
+          const name = title.trim()
+          if (name) setLists([...lists, createEntry(newEntryFields(vaultId, name, { itemType: 'note' }), vaultId)])
+        }}
         onPickerClose={focusInput}
       />
       {onMoreDetails && <AddChip icon={SquarePen} label="More details" onClick={onMoreDetails} />}
