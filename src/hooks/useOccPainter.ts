@@ -12,7 +12,7 @@ import { useVaultsInView } from './useVaultsInView'
  * render function, where a hook cannot go. One subscription per view also
  * beats one per row in a virtualized list.
  *
- * Memoized on the three values it reads, all of which are replaced rather than
+ * Memoized on the four values it reads, all of which are replaced rather than
  * mutated — so the returned painter keeps its identity while they
  * do, and callers can put it straight in a `useMemo`/`useCallback` dep list.
  */
@@ -20,8 +20,9 @@ export function useOccPainter(): OccPainter {
   const colorBy        = useStore(s => s.colorBy)
   const vaults         = useVaultsInView()
   const hiddenVaultIds = useStore(s => s.hiddenVaultIds)
+  const defaultVaultId = useStore(s => s.defaultVaultId)
   return useMemo(
-    () => makeOccPainter({ colorBy, vaults, hiddenVaultIds }),
-    [colorBy, vaults, hiddenVaultIds],
+    () => makeOccPainter({ colorBy, vaults, hiddenVaultIds, defaultVaultId }),
+    [colorBy, vaults, hiddenVaultIds, defaultVaultId],
   )
 }
