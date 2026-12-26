@@ -115,7 +115,7 @@ export default function AppSidebar() {
                       <SidebarMenuButton
                         isActive={active}
                         onClick={onClick}
-                        className="gap-3.5 px-3 py-3 h-auto text-sm font-medium rounded-none"
+                        className="gap-3.5 px-3 py-3 h-auto text-sm font-medium rounded-none focus-visible:ring-inset"
                       >
                         <Icon className="size-5 stroke-[1.7] shrink-0" />
                         {label}
@@ -214,7 +214,7 @@ export default function AppSidebar() {
                     <SidebarMenuButton
                       isActive={active}
                       onClick={onClick}
-                      className="gap-3.5 px-5 py-3 h-auto text-sm font-medium rounded-none"
+                      className="gap-3.5 px-5 py-3 h-auto text-sm font-medium rounded-none focus-visible:ring-inset"
                     >
                       <Icon className="size-4.5 stroke-[1.7] shrink-0" />
                       {label}
@@ -240,7 +240,7 @@ export default function AppSidebar() {
                   <SidebarMenuButton
                     isActive={pathname.startsWith('/settings')}
                     onClick={() => { close(); void navigate({ to: '/settings' }) }}
-                    className="gap-3.5 px-5 h-auto py-3 text-sm font-medium rounded-none"
+                    className="gap-3.5 px-5 h-auto py-3 text-sm font-medium rounded-none focus-visible:ring-inset"
                   >
                     <Settings2 className="size-4.5 stroke-[1.7] shrink-0" />
                     Settings

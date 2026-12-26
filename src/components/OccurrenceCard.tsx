@@ -193,7 +193,13 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
       style={animate ? { animation: 'fadeUp .16s ease both', animationDelay: 'var(--stagger, 0s)' } : undefined}
     >
       <SurfaceButton
-        className="absolute inset-0 z-0 rounded-lg"
+        // The ring is inset because the swipe row clips anything outside, and
+        // z-10 lifts it over the dim scrim. A selected search option already
+        // has its wrapper's ring.
+        className={cn(
+          'absolute inset-0 z-0 rounded-lg focus-visible:z-10 focus-visible:ring-inset focus-visible:ring-ring',
+          props.option?.selected && 'focus-visible:ring-0',
+        )}
         aria-label={title}
         {...(props.option && { role: 'option', id: props.option.id, 'aria-selected': props.option.selected })}
         onClick={onOpen}
