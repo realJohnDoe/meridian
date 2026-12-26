@@ -4,25 +4,54 @@ import { CalendarDays, SquarePen } from 'lucide-react'
 import { AddChip } from '@/components'
 import type { RouteSeed } from '@/entryRoute'
 import type { EntryKey } from '@/fileIO'
+import { addDays, fmtDay, sameDay } from '@/format'
 import { useToday } from '@/hooks'
-import { fmtISO } from '@/model'
+import { fmtISO, formatHHMM, parseDateString } from '@/model'
 import { createEntry, newEntryFields, newEntryLists, newEntryVault } from '@/newEntry'
 import { DatePickerDialog, ListedOnRow } from '@/pickers'
 import { useStore } from '@/store'
+import { typedDate } from './typedDate'
 
 export interface CreateOptionsProps {
+  /** The text typed so far, which may name a date. */
+  query: string
   seed: RouteSeed
   /** Where an entry started from `seed` is filed, e.g. "today". */
   destination: string
-  onChange: (choice: Pick<RouteSeed, 'date' | 'lists'>) => void
+  /** `title` replaces the typed text. */
+  onChange: (choice: Pick<RouteSeed, 'date' | 'time' | 'lists'>, title?: string) => void
   /** Puts the focus back in the search field, so Enter adds the entry. */
   focusInput: () => void
   /** Opens the full form with what has been typed and set. Omitted where the search bar's "+" stays in reach. */
   onMoreDetails?: () => void
 }
 
+/** The date and time typed in `query`, to set with one tap. Enter alone leaves the text as it is: "Read Monday magazine" is a title. */
+function TypedDateChip({ query, seed, onChange, focusInput }: Omit<CreateOptionsProps, 'destination'>) {
+  const today = useToday()
+  const hour12 = useStore(s => s.localePrefs.hour12)
+  const typed = typedDate(query, today)
+  if (!typed) return null
+  const { title, time } = typed
+  const date = typed.date ?? seed.date ?? fmtISO(today)
+  const day = parseDateString(date)!
+  const dayLabel = sameDay(day, today) ? 'Today' : sameDay(day, addDays(today, 1)) ? 'Tomorrow' : fmtDay(day)
+  const label = time ? `${dayLabel}, ${formatHHMM(time, hour12)}` : dayLabel
+  return (
+    <AddChip
+      label={label}
+      name={`Set date: ${label}`}
+      onClick={() => {
+        onChange({ date, ...(time && { time }) }, title)
+        focusInput()
+      }}
+    />
+  )
+}
+
 /** The line under the Create row: the date and lists the entry gets, each changeable before adding it. */
-export default function CreateOptions({ seed, destination, onChange, focusInput, onMoreDetails }: CreateOptionsProps) {
+export default function CreateOptions(props: CreateOptionsProps) {
+  const { seed, destination, onChange, focusInput, onMoreDetails } = props
   const roots = useStore(s => s.roots)
   const today = useToday()
   const [dateOpen, setDateOpen] = useState(false)
@@ -41,7 +70,10 @@ export default function CreateOptions({ seed, destination, onChange, focusInput,
       {/* A note has no date. */}
       {seed.itemType === 'note'
         ? <span>{destination}</span>
-        : <AddChip icon={CalendarDays} label={destination} name={`Date: ${destination}`} onClick={() => setDateOpen(true)} />}
+        : <>
+            <AddChip icon={CalendarDays} label={destination} name={`Date: ${destination}`} onClick={() => setDateOpen(true)} />
+            <TypedDateChip {...props} />
+          </>}
       <ListedOnRow
         standalone
         label=""
@@ -64,7 +96,7 @@ export default function CreateOptions({ seed, destination, onChange, focusInput,
         open={dateOpen}
         initialDate={seed.date === undefined ? fmtISO(today) : seed.date ?? ''}
         onConfirm={date => { onChange({ date }) }}
-        onRemove={seed.date === null ? undefined : () => { onChange({ date: null }) }}
+        onRemove={seed.date === null ? undefined : () => { onChange({ date: null, time: undefined }) }}
         removeLabel="No date"
         onClose={() => {
           // eslint-disable-next-line @eslint-react/dom-no-flush-sync -- the dialog must have closed first: an open one pulls the focus back

@@ -121,6 +121,29 @@ test('create: a phone sets the date and list in the search screen, and Undo take
 })
 
 for (const width of [390, 1440]) {
+  test(`create: a typed date is set by keyboard alone at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await addLocalVault(page, { 'trip.md': note('Trip', 'Packing.') })
+    await page.goto('/')
+    const search = page.getByRole('combobox', { name: 'Search or create…' }).last()
+    await expect(card(page, 'New entry')).toBeVisible()
+    await page.keyboard.press('/')
+    await expect(search).toBeFocused()
+    await page.keyboard.type('Call plumber tomorrow 3pm')
+
+    const suggestion = page.getByRole('button', { name: /^Set date: Tomorrow, / })
+    await expect(suggestion).toBeVisible()
+    for (let i = 0; i < 12 && !await suggestion.evaluate(e => e === document.activeElement); i++) await page.keyboard.press('Tab')
+    await page.keyboard.press('Enter')
+    await expect(search).toBeFocused()
+    await expect(search).toHaveValue('Call plumber')
+    await page.keyboard.press('Enter')
+
+    await expect.poll(() => readVaultFile(page, 'call-plumber.md')).toMatch(new RegExp(`${isoDay(1)}[^]*15:00`))
+  })
+}
+
+for (const width of [390, 1440]) {
   test(`create: the date and list are set by keyboard alone at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await addLocalVault(page, { 'trip.md': note('Trip', 'Packing.') })
