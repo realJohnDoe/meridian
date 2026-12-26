@@ -48,7 +48,9 @@ export const RIGHT_PAD = 8            // px breathing room to the right edge of 
 // RIGHT_PAD above: DayPane's all-day strip has no per-day columns to line
 // up, so it keeps using that arbitrary breathing-room value instead.
 export const COL_RIGHT_PAD = 2
-const COL_GAP = 6                     // px gap between simultaneous (colliding) event columns — `1.5` step
+export const COL_GAP = 6              // px gap between simultaneous (colliding) event columns — `1.5` step
+export const MIN_COL_WIDTH = 50       // px below which a week view block's title stops being readable
+export const MORE_WIDTH = 24          // px of the week view's "+N" strip — WCAG 2.5.8's minimum target
 export const TOP_PAD = 8              // px headroom above 0:00 so its label isn't clipped — `2` step
 export const BOTTOM_PAD = 8           // px breathing room below 24:00 — `2` step
 export const DEFAULT_SCROLL_HOUR = 7  // hour scrolled into view on mount
@@ -96,10 +98,11 @@ export function formatHourBoundary(h: number, hour12: boolean): string {
  * a positioned container that already carries those insets (DayPane's hour-
  * cells container, or a week view's single day column). That's what lets the
  * same geometry serve a 1-column-wide day pane and an N-column-wide week
- * pane without TimedBlock itself knowing which one it's in.
+ * pane without TimedBlock itself knowing which one it's in. `reserve` is px
+ * left free at the right edge (the week view's "+N" strip).
  */
-export function blockGeometry(colIndex: number, totalCols: number): { left: string; width: string } {
-  const colWidth = `(100% - ${(totalCols - 1) * COL_GAP}px) / ${totalCols}`
+export function blockGeometry(colIndex: number, totalCols: number, reserve = 0): { left: string; width: string } {
+  const colWidth = `(100% - ${(totalCols - 1) * COL_GAP + reserve}px) / ${totalCols}`
   const left = `calc(${colIndex} * ((${colWidth}) + ${COL_GAP}px))`
   const width = `calc(${colWidth})`
   return { left, width }

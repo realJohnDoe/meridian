@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { computeColumns } from './computeColumns'
+import { computeColumns, capColumns } from './computeColumns'
 import type { Occurrence } from '@/types'
 import { testKey, TEST_VAULT } from '@/test-utils'
 
@@ -91,5 +91,29 @@ describe('computeColumns', () => {
     expect(cols).toHaveLength(2)
     expect(cols[0]!.map(e => e.occ.id)).toEqual(['a', 'c'])
     expect(cols[1]!.map(e => e.occ.id)).toEqual(['b', 'd'])
+  })
+})
+
+describe('capColumns', () => {
+  const at = (id: string, h: number) => makeOcc({ id, jsTime: new Date(2026, 5, 15, h), duration: '1h' })
+  const four = () => computeColumns([at('a', 9), at('b', 9), at('c', 9), at('d', 9), at('e', 14)])
+
+  it('caps nothing before the width is measured', () => {
+    expect(capColumns(four(), 0)).toMatchObject({ shown: { length: 5 }, hidden: [] })
+  })
+
+  it('leaves a cluster alone when every column stays readable', () => {
+    expect(capColumns(four(), 220).hidden).toEqual([])
+  })
+
+  it('keeps what fits beside a "+N" strip, and counts the rest', () => {
+    const { shown, hidden } = capColumns(four(), 107) // a day column on a 390px phone
+    expect(shown.map(e => [e.occ.id, e.totalCols, e.reserve])).toEqual([['a', 1, 30], ['e', 1, undefined]])
+    expect(hidden).toMatchObject([{ count: 3 }])
+  })
+
+  it('gives separate stretches of hidden events their own "+N"', () => {
+    const cols = computeColumns([at('a', 9), at('b', 9), at('c', 9), at('d', 14), at('e', 14), at('f', 14)])
+    expect(capColumns(cols, 107).hidden.map(r => r.count)).toEqual([2, 2])
   })
 })
