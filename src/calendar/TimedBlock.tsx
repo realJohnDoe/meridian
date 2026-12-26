@@ -3,6 +3,7 @@ import { formatDurationChip, fmtDuration, fmtMeanwhile } from '@/format'
 import { SurfaceButton } from '@/components/primitives/surface-button'
 import { cn } from '@/lib/cn'
 import type { Occurrence } from '@/types'
+import { shownAs } from '@/occView'
 import { useOccPainter } from '@/hooks'
 import { dvBlockVariants, occRadius } from '@/components/primitives/occurrence-variants'
 import { isDimmed } from './occSort'
@@ -79,7 +80,8 @@ export function TimedBlock({ o, dh, colIndex, totalCols, reserve, hour12, onOpen
   const hue = painter.hue(o)
   const dimmed = isDimmed(o)
 
-  const groups = (!compact && o.metadata.meanwhile) || []
+  const shown = shownAs(o)
+  const groups = (!compact && shown.meanwhile) || []
   // Groups win over the badges: the timeline already shows the time. Padding
   // gives way next, then lines: groups that don't get their own share the last
   // one, or the title's in a block with room for nothing else.
@@ -95,7 +97,7 @@ export function TimedBlock({ o, dh, colIndex, totalCols, reserve, hour12, onOpen
   // the second in half.
   const titleLines = Math.max(1, Math.floor((height - (relaxed ? 16 : 8)) / 16))
   const badgeWidthGate = durationLabel ? BADGE_WIDTH_GATE : TIME_ONLY_WIDTH_GATE
-  const ariaLabel = [o.metadata.title, timeLabel, o.metadata.duration, chip?.label, fmtMeanwhile(groups)].filter(Boolean).join(', ')
+  const ariaLabel = [shown.title, timeLabel, o.metadata.duration, chip?.label, fmtMeanwhile(groups)].filter(Boolean).join(', ')
 
   return (
     <SurfaceButton
@@ -132,7 +134,7 @@ export function TimedBlock({ o, dh, colIndex, totalCols, reserve, hour12, onOpen
         )}
         style={compact ? { WebkitLineClamp: Math.min(titleLines, 2) } : undefined}
       >
-        {o.metadata.title}
+        {shown.title}
         {groups.length > 0 && lineCount === 0 && (
           <span className="font-normal"> {fmtMeanwhile(groups)}</span>
         )}

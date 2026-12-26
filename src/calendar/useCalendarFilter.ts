@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react'
 import { useStore, NO_PARTICIPANT } from '@/store'
 import { occKind, isArchived } from '@/occView'
+import { seenBy } from './seenBy'
 import type { Occurrence } from '@/types'
 
 export { NO_PARTICIPANT }
@@ -27,7 +28,8 @@ export type FilterOccs = (occs: Occurrence[]) => Occurrence[]
  * a different person — hiding one must leave the other checked. An occurrence
  * survives when *any* of its participants is still visible in its own vault;
  * one with no participants at all is governed by that vault's `NO_PARTICIPANT`
- * row.
+ * row. One whose visible people are only in a `meanwhile` group survives too,
+ * shown from their side: see `seenBy`.
  *
  * State is "hidden", not "shown", so an attendee who appears for the first time
  * (a new invitee on a synced calendar, a name typed into a fresh entry) is
@@ -40,12 +42,9 @@ export function hideParticipants(
   // which is what lets `useFilteredOccs` and the agenda's section cache skip
   // work entirely.
   if (Object.keys(hidden).length === 0) return occs
-  return occs.filter(o => {
+  return occs.flatMap(o => {
     const hiddenHere = hidden[o.metadata.vaultId]
-    if (!hiddenHere || hiddenHere.length === 0) return true
-    const ps = o.metadata.participants
-    if (ps.length === 0) return !hiddenHere.includes(NO_PARTICIPANT)
-    return ps.some(p => !hiddenHere.includes(p))
+    return hiddenHere?.length ? seenBy(o, hiddenHere) ?? [] : o
   })
 }
 

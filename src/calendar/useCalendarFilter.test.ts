@@ -258,6 +258,13 @@ describe('isHiddenByFilter / showHiddenOcc', () => {
     expect(useStore.getState().showTasks).toBe(true)
   })
 
+  it('is false for an event whose group holds someone shown', () => {
+    useStore.setState({ hiddenParticipants: { [TEST_VAULT]: ['Alex', 'Mia'] } })
+    const karate = (...group: string[]) => makeOcc({ metadata: { participants: ['Alex'], meanwhile: [{ participants: group }] } })
+    expect(isHiddenByFilter(karate('Sam', 'Mia'))).toBe(false)
+    expect(isHiddenByFilter(karate('Mia'))).toBe(true)
+  })
+
   it('does not blame the filter for an archived entry', () => {
     onlyAlice()
     expect(isHiddenByFilter(makeOcc({ metadata: { archived: true } }))).toBe(false)

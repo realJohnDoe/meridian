@@ -209,6 +209,50 @@ test('create: leaving an entry the filter hides offers to show it', async ({ pag
   await expect(card(page, 'Buy stamps')).toBeVisible()
 })
 
+test('filter: an event reads from the side of the person shown, and its file does not change', async ({ page }) => {
+  const karate = `---
+title: Karate
+date: "${isoDay(0)}"
+time: "16:00"
+duration: 1h
+participants: [Alex]
+meanwhile:
+  - participants: [Sam, Mia]
+---
+`
+  await addLocalVault(page, { 'karate.md': karate })
+  await page.goto('/')
+  await expect(card(page, 'Karate')).toBeVisible()
+  await card(page, 'Filter calendars and people').click()
+  await page.getByRole('checkbox', { name: 'Alex' }).click()
+  await page.getByRole('checkbox', { name: 'Mia' }).click()
+  await page.keyboard.press('Escape')
+
+  const withMia = page.locator('[data-occ-key]').filter({ hasText: /With Mia/ })
+  for (const route of ['/day/', '/week/', '/calendar/']) {
+    await page.goto(route + isoDay(0))
+    await expect(withMia).toBeVisible()
+  }
+  await page.goto('/')
+  await expect(withMia).toContainText('Meanwhile Karate: Alex')
+  await card(page, 'With Mia').click()
+  await expect(title(page)).toHaveValue('Karate')
+  await card(page, 'Back').click()
+
+  await withMia.locator('.swipe-row').evaluate(row => {
+    const touch = (type: string, clientX: number) => row.dispatchEvent(new TouchEvent(type, {
+      cancelable: true, touches: [new Touch({ identifier: 1, target: row, clientX, clientY: 0 })],
+    }))
+    touch('touchstart', 300)
+    touch('touchmove', 100)
+    touch('touchend', 100)
+  })
+  await expect(withMia).toHaveCount(0)
+  await card(page, 'Undo').click()
+  await expect(withMia).toBeVisible()
+  expect(await readVaultFile(page, 'karate.md')).toBe(karate)
+})
+
 /**
  * The clock is paused before typing, so the editor's debounced autosave can
  * never fire: only a flush on the way out can get the edit to disk. (Reload,

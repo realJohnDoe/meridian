@@ -5,6 +5,7 @@ import { cn } from '@/lib/cn'
 import type { Occurrence, EditScope } from '@/types'
 import { fmtT, fmtISO, parseDurationDays, dayRange } from '@/model'
 import { sameDay, fmtShort } from '@/format'
+import { shownAs } from '@/occView'
 import { sortOccs, isDimmed } from './occSort'
 import { OccurrencePill } from './OccurrencePill'
 import { AllDayOverflowToggle, ALL_DAY_THRESHOLD } from './AllDayOverflowToggle'
@@ -193,7 +194,7 @@ function LiveWeekAllDayStrip({ days, clockValue, onOpen, allDayExpanded, setAllD
         entryKey={b.occ.entryKey}
         hue={painter.hue(dayEndOcc)}
         dimmed={isDimmed(dayEndOcc)}
-        title={b.occ.metadata.title}
+        title={shownAs(b.occ).title}
         occId={b.occ.id}
         onClick={() => onOpen(b.occ)}
         continuesLeft={b.continuesLeft}
@@ -210,7 +211,7 @@ function LiveWeekAllDayStrip({ days, clockValue, onOpen, allDayExpanded, setAllD
       entryKey={o.entryKey}
       hue={painter.hue(o)}
       dimmed={isDimmed(o)}
-      title={o.metadata.title}
+      title={shownAs(o).title}
       occId={o.id}
       onClick={() => onOpen(o)}
       className="px-1.5 text-xs w-full"

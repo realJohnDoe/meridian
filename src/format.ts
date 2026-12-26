@@ -201,9 +201,14 @@ export function fmtMeanwhile(groups: MeanwhileGroup[] | undefined): string | und
   return groups?.length ? `Meanwhile ${groups.map(fmtMeanwhileGroup).join(' · ')}` : undefined
 }
 
+/** "Mia", "Ben and Mia", "Ben, Kim and Mia". */
+export function joinNames(names: string[]): string {
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names.join('')
+}
+
 /** A `meanwhile` group as text: "Sam with Mia", "Football: Sam with Ben and Mia". */
-export function fmtMeanwhileGroup({ title, participants: [first, ...rest] }: MeanwhileGroup): string {
-  const others = rest.length > 1 ? `${rest.slice(0, -1).join(', ')} and ${rest.at(-1)}` : rest[0]
-  const people = others ? `${first} with ${others}` : first
-  return title ? `${title}: ${people}` : `${people}`
+export function fmtMeanwhileGroup({ title, participants: [first = '', ...rest] }: MeanwhileGroup): string {
+  const people = rest.length ? `${first} with ${joinNames(rest)}` : first
+  // An event without people of its own can be the other side of a `seenAs`.
+  return [title, people].filter(Boolean).join(': ')
 }

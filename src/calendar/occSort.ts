@@ -1,6 +1,6 @@
 import { parseDurationDays, fmtT } from '@/model'
 import type { Occurrence } from '@/types'
-import { occKind, occState } from '@/occView'
+import { occKind, occState, shownAs } from '@/occView'
 
 const _prioOrder: Record<string, number> = { high: 0, medium: 1, low: 2 }
 
@@ -73,7 +73,7 @@ export function occSortKey(o: Occurrence, now: Date): SortKey {
     typeKey:  typeKey(o),
     prioKey:  priorityRank(o.metadata.priority),
     jsTimeMs: o.metadata.jsTime?.getTime() ?? 0,
-    title:    o.metadata.title || '',
+    title:    shownAs(o).title || '',
   }
 }
 

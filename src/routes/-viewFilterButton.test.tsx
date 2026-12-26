@@ -48,6 +48,17 @@ describe('ViewFilterButton', () => {
     expect(screen.queryByText('Family')).not.toBeInTheDocument()
   })
 
+  it('lists someone who is only in a meanwhile group, and hides them', () => {
+    const karate = occIn(VAULT_A.id, 'karate', ['Alex'])
+    karate.metadata.meanwhile = [{ participants: ['Sam'] }]
+    useStore.setState({ vaults: [VAULT_A], items: [karate] })
+    render(<ViewFilterButton />)
+    openPopover()
+
+    fireEvent.click(screen.getByLabelText('Sam'))
+    expect(useStore.getState().hiddenParticipants).toEqual({ [VAULT_A.id]: ['Sam'] })
+  })
+
   it('shows one row per vault, each collapsed by default, once two vaults have participants', () => {
     useStore.setState({
       vaults: [VAULT_A, VAULT_B],

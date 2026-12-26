@@ -288,7 +288,15 @@ export function isSeries(item: StoreItem): item is StoreSeries {
  * An expanded occurrence produced by expandRange.
  * Carries AppMetadata (OccurrenceMetadata + FileMetadata joined in).
  */
-export type Occurrence = OccurrenceEntry<AppMetadata>
+export type Occurrence = OccurrenceEntry<AppMetadata> & {
+  /**
+   * What to show instead of the same fields in `metadata`, when the people
+   * filter shows the event from a `meanwhile` group's side. Display only:
+   * read it through `shownAs` (occView.ts). `metadata` stays what the file
+   * says, so an action on this occurrence can't save the wrong title.
+   */
+  seenAs?: Pick<AppMetadata, 'title' | 'participants' | 'meanwhile'>
+}
 export type EditScope = 'single' | 'future' | 'all' | 'add'
 const EDIT_SCOPES: EditScope[] = ['single', 'future', 'all', 'add']
 export function isEditScope(s: unknown): s is EditScope {
