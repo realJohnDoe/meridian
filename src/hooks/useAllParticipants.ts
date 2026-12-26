@@ -9,8 +9,9 @@ export function useAllParticipants(items: StoreItem[], vaultId: string | null) {
     const set = new Set<string>()
     for (const item of items) {
       if (keyVaultId(item.entryKey) !== vaultId) continue
-      const { participants, meanwhile = [] } = item.metadata
-      for (const p of [...participants, ...meanwhile.flatMap(g => g.participants)]) {
+      const { participants, meanwhile } = item.metadata
+      // Not a destructuring default: the React Compiler can't compile one here.
+      for (const p of participants.concat(meanwhile?.flatMap(g => g.participants) ?? [])) {
         const trimmed = p.trim()
         if (trimmed) set.add(trimmed)
       }
