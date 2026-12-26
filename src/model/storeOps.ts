@@ -416,6 +416,12 @@ function seriesMeta(base: Partial<OccurrenceMetadata>, f: EditFields, touched?: 
  * saved — the exact class of loss finding #8 was about, reintroduced one
  * layer up if this line is ever dropped.
  *
+ * Carries `archived` forward for the same reason again: it is a registered
+ * field, so it is not in `extra`, and it is not an editable field either. An
+ * absent key stays absent (`prevRoot?.archived` is `undefined`, never `false`):
+ * writing `archived: false` would make an unarchived entry read differently
+ * from one that was never archived (see `setArchived`).
+ *
  * Strips `touched`'s file-level keys out of `prevRoot.extra` (all three when
  * `touched` is `undefined`) on the same rule `occMeta` applies — see
  * `touchedFileKeys` and data-integrity survey finding #1.
@@ -453,6 +459,7 @@ function editedEntry(
       // routing would then silently fall back to the wrong vault.
       ...parseEntryKey(key),
       fileConvention: prevRoot?.fileConvention,
+      archived: prevRoot?.archived,
     },
   }
 }
