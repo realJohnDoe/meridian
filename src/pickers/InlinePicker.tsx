@@ -1,9 +1,11 @@
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { Command, CommandInput, CommandList } from '@/components/ui/command'
 import { CommandItem } from '@/components/primitives/command-item'
-import { useFloatingCombobox } from '@/hooks'
+import { useFloatingCombobox, useMediaQuery } from '@/hooks'
 import { cn } from '@/lib/cn'
 import { FloatingComboboxList } from './FloatingComboboxList'
+import { ResponsiveModal, ResponsiveModalContent, ResponsiveModalDescription, ResponsiveModalTitle } from './responsive-modal'
 
 interface Props {
   /** The closed state: a button that calls `open`. */
@@ -27,28 +29,74 @@ export function NoSuggestions({ children }: { children: ReactNode }) {
   return <CommandItem disabled className="justify-center py-6 text-muted-foreground data-[disabled=true]:opacity-100">{children}</CommandItem>
 }
 
-/** A button that turns into a search input with a floating list of suggestions. */
+/**
+ * A button that turns into a search input with a floating list of suggestions.
+ * On a phone both are in a sheet instead: a list floating beside an inline input
+ * jumps from below it to above when the keyboard opens.
+ */
 export function InlinePicker({ trigger, children, placeholder, className, inputClassName, listClassName, onInputKeyDown, onClose }: Props) {
   const [state, setState] = useState<'closed' | 'open' | 'refocus'>('closed')
   const [query, setQuery] = useState('')
   const open = state === 'open'
+  // The width at which ResponsiveModal turns into a drawer.
+  const sheet = useMediaQuery('(max-width: 767px)')
 
   function close(refocus = true) {
-    setState(refocus && !onClose ? 'refocus' : 'closed')
+    // Flushed, as an open sheet pulls the focus back from where `onClose` puts it.
+    // The sheet returns the focus itself; only the inline input has to.
+    // eslint-disable-next-line @eslint-react/dom-no-flush-sync
+    flushSync(() => { setState(refocus && !onClose && !sheet ? 'refocus' : 'closed') })
     setQuery('')
     onClose?.()
   }
   // A click elsewhere keeps the focus wherever it landed.
-  const { anchorRef, listRef, placement } = useFloatingCombobox(open, reason => { close(reason === 'escape') })
+  const { anchorRef, listRef, placement } = useFloatingCombobox(open && !sheet, reason => { close(reason === 'escape') })
 
   // The button only exists again once the input is gone.
   useEffect(() => {
     if (state === 'refocus') anchorRef.current?.querySelector('button')?.focus()
   }, [state, anchorRef])
 
+  const input = (
+    <CommandInput
+      // text-base below sm: iOS Safari auto-zooms on focus of inputs under 16px
+      className="text-base sm:text-sm"
+      placeholder={placeholder}
+      value={query}
+      onValueChange={setQuery}
+      onKeyDown={e => { onInputKeyDown?.(e, query, () => { close() }) }}
+    />
+  )
+  const suggestions = () => children(query, () => { close() })
+  // Outside <Command>, which would swallow the Enter that opens the picker.
+  const button = trigger(() => { setState('open') })
+
   return (
     <div ref={anchorRef} className={className}>
-      {open ? (
+      {sheet ? (
+        <>
+          {button}
+          <ResponsiveModal open={open} onOpenChange={next => { if (!next) close() }} autoFocusDrawer repositionInputs={false}>
+            {/* A fixed height, so typing doesn't resize the sheet, taken from the
+                viewport the keyboard leaves visible. */}
+            <ResponsiveModalContent
+              className={cn(
+                'pb-0 [&>div:first-child]:mb-2 [&>div:last-child]:flex-1',
+                'data-[vaul-drawer-direction=bottom]:top-[calc(var(--vv-top,0px)+var(--vv-height,100svh)*0.15)]',
+                'data-[vaul-drawer-direction=bottom]:bottom-auto data-[vaul-drawer-direction=bottom]:mt-0',
+                'data-[vaul-drawer-direction=bottom]:h-[calc(var(--vv-height,100svh)*0.85)]',
+              )}
+            >
+              <ResponsiveModalTitle className="sr-only">{placeholder}</ResponsiveModalTitle>
+              <ResponsiveModalDescription>Type to search, then pick a suggestion.</ResponsiveModalDescription>
+              <Command shouldFilter={false} className="bg-transparent">
+                {input}
+                <CommandList className="max-h-none min-h-0 flex-1">{suggestions()}</CommandList>
+              </Command>
+            </ResponsiveModalContent>
+          </ResponsiveModal>
+        </>
+      ) : open ? (
         <Command shouldFilter={false} className="contents">
           {/* CommandInput takes no className for the box around its input. */}
           <div
@@ -58,23 +106,13 @@ export function InlinePicker({ trigger, children, placeholder, className, inputC
               inputClassName,
             )}
           >
-            <CommandInput
-              // text-base below sm: iOS Safari auto-zooms on focus of inputs under 16px
-              className="text-base sm:text-sm"
-              placeholder={placeholder}
-              value={query}
-              onValueChange={setQuery}
-              onKeyDown={e => { onInputKeyDown?.(e, query, () => { close() }) }}
-            />
+            {input}
           </div>
           <FloatingComboboxList placement={placement} listRef={listRef} className={listClassName}>
-            <CommandList className="max-h-64">{children(query, () => { close() })}</CommandList>
+            <CommandList className="max-h-64">{suggestions()}</CommandList>
           </FloatingComboboxList>
         </Command>
-      ) : (
-        // Outside <Command>, which would swallow the Enter that opens the picker.
-        trigger(() => { setState('open') })
-      )}
+      ) : button}
     </div>
   )
 }
