@@ -34,6 +34,8 @@ interface TimedBlockProps {
   dh: number
   colIndex: number
   totalCols: number
+  /** px left free at the right edge — see blockGeometry. */
+  reserve?: number
   hour12: boolean
   onOpen: (o: Occurrence) => void
   /** Wraps the title instead of truncating it — the week view's columns are
@@ -45,12 +47,12 @@ interface TimedBlockProps {
 // clock), not a pane-frozen clockValue a caller might have on hand — see
 // DayPane's AllDayItem for the fuller rationale (painting doesn't need the
 // same non-live-clock fallback sortOccs relies on).
-export function TimedBlock({ o, dh, colIndex, totalCols, hour12, onOpen, compact }: TimedBlockProps) {
+export function TimedBlock({ o, dh, colIndex, totalCols, reserve, hour12, onOpen, compact }: TimedBlockProps) {
   const h   = (o.metadata.jsTime?.getHours() ?? 0) + (o.metadata.jsTime?.getMinutes() ?? 0) / 60
   const top = h * HP + TOP_PAD + 1
   const height = Math.max(dh * HP - 4, 28)
 
-  const { left, width } = blockGeometry(colIndex, totalCols)
+  const { left, width } = blockGeometry(colIndex, totalCols, reserve)
 
   // Locale-aware start time and a "until HH:MM (1 hour)" duration chip, instead
   // of the old `10:00 · 1h` line.
