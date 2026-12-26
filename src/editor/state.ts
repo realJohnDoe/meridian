@@ -35,6 +35,7 @@ export const ENTRY_DEFAULT: EntryState = {
   tags: [],
   items: [],
   participants: [],
+  meanwhile: [],
   priority: null,
   editScope: 'all',
 }

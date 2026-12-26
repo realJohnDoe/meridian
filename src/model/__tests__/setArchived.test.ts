@@ -98,7 +98,7 @@ describe('archived survives an edit', () => {
   const editFields = (occ: Occurrence, over: Partial<EditFields>): EditFields => {
     const m = occ.metadata
     return {
-      title: m.title, tags: m.tags, items: m.items, participants: m.participants,
+      title: m.title, tags: m.tags, items: m.items, participants: m.participants, meanwhile: m.meanwhile ?? [],
       body: m.body ?? '', tracked: false, done: false, priority: null,
       scheduled: occ.date ? { date: occ.date, time: occ.time ?? '' } : null,
       duration: '', repeat: null, ...over,

@@ -9,7 +9,8 @@ export function useAllParticipants(items: StoreItem[], vaultId: string | null) {
     const set = new Set<string>()
     for (const item of items) {
       if (keyVaultId(item.entryKey) !== vaultId) continue
-      for (const p of item.metadata.participants) {
+      const { participants, meanwhile = [] } = item.metadata
+      for (const p of [...participants, ...meanwhile.flatMap(g => g.participants)]) {
         const trimmed = p.trim()
         if (trimmed) set.add(trimmed)
       }

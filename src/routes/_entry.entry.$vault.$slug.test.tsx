@@ -263,7 +263,7 @@ describe('_entry/entry/$vault/$slug — the open occurrence stays the one that w
   function save(occ: Occurrence, scope: EditScope, over: Partial<EditFields>) {
     const m = occ.metadata
     const fields: EditFields = {
-      title: m.title, body: m.body ?? '', tags: m.tags, items: m.items, participants: m.participants,
+      title: m.title, body: m.body ?? '', tags: m.tags, items: m.items, participants: m.participants, meanwhile: m.meanwhile ?? [],
       tracked: true, done: m.done ?? false, priority: null, duration: '', repeat: null,
       scheduled: { date: occ.date, time: '' }, ...over,
     }

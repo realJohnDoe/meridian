@@ -23,7 +23,7 @@ import { ListedOnRow } from '@/pickers'
 import FileSourceDialog from './FileSourceDialog'
 import ItemsList from './ItemsList'
 import { setEntryRetention } from './save'
-import ParticipantsRow from './ParticipantsRow'
+import PeopleRows from './PeopleRows'
 import EntryBody from './EntryBody'
 import { cn } from '@/lib/cn'
 import { itemTypeOf, type EntryState, type ItemType } from './state'
@@ -187,7 +187,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
 
   const allParticipants = useAllParticipants(items, vaultId)
 
-  const { item, title, body, scheduled, duration, tracked, repeat, done, items: listItems, participants, priority, editScope } = entry
+  const { item, title, body, scheduled, duration, tracked, repeat, done, items: listItems, participants, meanwhile, priority, editScope } = entry
 
   // A blank new draft opens ready to type; existing or title-prefilled entries don't steal focus.
   // Held in a mount ref rather than an exhaustive-deps suppression, which makes
@@ -445,11 +445,21 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
               </div>
             )}
 
-            <ParticipantsRow participants={participants} onChange={ps => {
-              const next = { ...entry, participants: ps }
-              setEntry(() => next)
-              saveMeta(next)
-            }} allParticipants={allParticipants} />
+            <PeopleRows
+              participants={participants}
+              meanwhile={meanwhile}
+              allParticipants={allParticipants}
+              canAddGroup={itemType === 'event'}
+              onChange={patch => {
+                const next = { ...entry, ...patch }
+                setEntry(() => next)
+                saveMeta(next)
+              }}
+              onTitleChange={groups => {
+                setEntry(prev => ({ ...prev, meanwhile: groups }))
+                if (editScope !== 'add') scheduleAutoSave(viewRef.current?.state.doc.toString().trimEnd() ?? '')
+              }}
+            />
 
             {editScope === 'add' && (
               <div className="mt-3 flex justify-end">

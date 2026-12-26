@@ -61,7 +61,7 @@ function formFor(occ: Occurrence, data: StoreData, scope: EditScope): EditFields
   const series = itemsOf(data).find(i => 'repeat' in i && i.id === occ.ownerId)
   const m = series && scope !== 'single' ? { ...occ.metadata, ...series.metadata, done: occ.metadata.done } : occ.metadata
   return {
-    title: m.title, tags: m.tags, items: m.items, participants: m.participants,
+    title: m.title, tags: m.tags, items: m.items, participants: m.participants, meanwhile: m.meanwhile ?? [],
     body: m.body ?? '', tracked: m.done !== undefined, done: m.done ?? false,
     priority: m.priority ?? null,
     scheduled: scope === 'all' && series ? { date: series.date, time: series.time ?? '' } : { date: occ.date, time: occ.time ?? '' },

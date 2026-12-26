@@ -7,7 +7,7 @@
  * No store / React / fileIO dependencies — shared by the main app and the debug view.
  */
 
-import type { StoreItem, Occurrence, OccurrenceMetadata, Priority, Repeat, Roots, EditScope, OccurrenceEntry, RepeatPattern, Entry, Entries } from '@/types'
+import type { StoreItem, Occurrence, OccurrenceMetadata, Priority, Repeat, Roots, EditScope, OccurrenceEntry, RepeatPattern, Entry, Entries, MeanwhileGroup } from '@/types'
 import { isSeries, isStandaloneOcc } from '@/types'
 import { titleToSlug, entryKey as makeEntryKey, parseEntryKey } from '@/fileIO'
 import type { EntryKey } from '@/fileIO'
@@ -240,6 +240,7 @@ export interface EditorFields {
   tags:         string[]
   items:        string[]
   participants: string[]
+  meanwhile:    MeanwhileGroup[]
   tracked:      boolean
   done:         boolean
   priority:     Priority | null
@@ -295,7 +296,7 @@ function withoutKeys(extra: Record<string, unknown> | undefined, keys: readonly 
  * value for, given which `EditFields` this save touched.
  *
  * `undefined` (the "unknown, treat everything as changed" default — see
- * `TouchedKeys`) strips all four, which is every caller's old behaviour before
+ * `TouchedKeys`) strips all five, which is every caller's old behaviour before
  * this distinction existed. `done` maps from *either* `tracked` or `done`:
  * `occMeta` derives the typed field from both together
  * (`f.tracked ? f.done : undefined`), so a save that touched either one is
@@ -303,9 +304,10 @@ function withoutKeys(extra: Record<string, unknown> | undefined, keys: readonly 
  * under it (data-integrity survey, finding #1).
  */
 function touchedOccKeys(touched: TouchedKeys): readonly string[] {
-  if (!touched) return ['participants', 'duration', 'priority', 'done']
+  if (!touched) return ['participants', 'meanwhile', 'duration', 'priority', 'done']
   const keys: string[] = []
   if (touched.has('participants'))                   keys.push('participants')
+  if (touched.has('meanwhile'))                       keys.push('meanwhile')
   if (touched.has('duration'))                        keys.push('duration')
   if (touched.has('priority'))                        keys.push('priority')
   if (touched.has('tracked') || touched.has('done'))  keys.push('done')
@@ -360,7 +362,7 @@ export function occFromAppMeta(m: Partial<OccurrenceMetadata>): OccurrenceMetada
  * Build occurrence-level metadata from editor fields.
  * File-level fields (title/tags/items/body) never appear here — they go to roots.
  *
- * Strips `touched`'s registry keys out of `base.extra` (all four when
+ * Strips `touched`'s registry keys out of `base.extra` (all five when
  * `touched` is `undefined` — see `TouchedKeys`): a malformed known field
  * (e.g. `duration: [1, 2]`) is preserved in `extra` under its own key, and
  * that stale raw value must not shadow a value the editor just wrote for the
@@ -369,10 +371,18 @@ export function occFromAppMeta(m: Partial<OccurrenceMetadata>): OccurrenceMetada
  * function used to strip all four unconditionally, so renaming a title alone
  * deleted an unrelated hand-authored `tags`/`done`/`priority`.
  */
-function occMeta(base: Partial<OccurrenceMetadata>, f: EditFields, touched?: TouchedKeys): OccurrenceMetadata {
+function occMeta(
+  base: Partial<OccurrenceMetadata>, f: EditFields, touched?: TouchedKeys,
+  /** The series' metadata, when building one of its occurrences. */
+  series?: OccurrenceMetadata,
+): OccurrenceMetadata {
   return {
     ...(base as OccurrenceMetadata),
     participants: f.participants,
+    // Untouched, the node's own groups stand: a generated occurrence's form
+    // may be older than them. `[]` is written only to clear the series' groups.
+    meanwhile:    touched && !touched.has('meanwhile') ? base.meanwhile
+      : f.meanwhile.length > 0 ? f.meanwhile : series?.meanwhile && [],
     duration:     f.duration || undefined,
     priority:     f.priority ?? undefined,
     done:         f.tracked ? f.done : undefined,
@@ -631,7 +641,7 @@ function applyFieldsToItem(item: StoreItem, fields: EditFields, touched?: Touche
  * reason `occMeta` gives.
  */
 function inheritChanges(child: OccurrenceMetadata, from: OccurrenceMetadata, to: OccurrenceMetadata): OccurrenceMetadata {
-  const moved = (['participants', 'duration', 'priority'] as const)
+  const moved = (['participants', 'meanwhile', 'duration', 'priority'] as const)
     .filter(k => !deepEqual(from[k], to[k]) && deepEqual(child[k], from[k]))
   if (moved.length === 0) return child
   return { ...child, ...Object.fromEntries(moved.map(k => [k, to[k]])), extra: withoutKeys(child.extra, moved) }
@@ -887,7 +897,7 @@ function applySingle(data: StoreData, occ: Occurrence, fields: EditFields, touch
   const inherited = baseSeries?.metadata ?? occFromAppMeta(occ.metadata)
   const stored = items.find(i => !isSeries(i) && i.id === occ.id)
   // A stored record's own metadata comes first: `EditFields` doesn't name every
-  // field (`meanwhile`, `timezone`), and rebuilding those from the series, or
+  // field (`timezone`), and rebuilding those from the series, or
   // from the occurrence as the editor opened it, would undo what this date says.
   const base = stored?.metadata ?? inherited
   const newDate = scheduled?.date ?? ''
@@ -917,7 +927,7 @@ function applySingle(data: StoreData, occ: Occurrence, fields: EditFields, touch
     // with the pre-move occurrence (a debounced autosave queued before the
     // move re-rendered), which patches the same row and finds the stub present.
     items = dropExclusionStub(items, occ.ownerId, newDate, newTime)
-    items = upsertOverride(items, occ, { date: newDate, time: ownTime, metadata: occMeta(base, fields, touched) })
+    items = upsertOverride(items, occ, { date: newDate, time: ownTime, metadata: occMeta(base, fields, touched, baseSeries?.metadata) })
     const stubId = stableOccId(`${occ.ownerId}|excluded|${occ.date}|${occ.time ?? ''}`)
     if (items.some(i => i.id === stubId)) return commit(items)
     return commit(addItem(items, {
@@ -936,7 +946,7 @@ function applySingle(data: StoreData, occ: Occurrence, fields: EditFields, touch
     items = dropExclusionStub(items, occ.ownerId, newDate, newTime)
   }
 
-  return commit(upsertOverride(items, occ, { date: newDate, time: ownTime, metadata: occMeta(base, fields, touched) }))
+  return commit(upsertOverride(items, occ, { date: newDate, time: ownTime, metadata: occMeta(base, fields, touched, baseSeries?.metadata) }))
 }
 
 /**
@@ -1093,7 +1103,7 @@ function applyAdd(data: StoreData, occ: Occurrence, fields: EditFields, touched?
     entryKey: occ.entryKey,
     id:      crypto.randomUUID(),
     ownerId: occ.ownerId,
-    metadata: { ...occMeta(base, fields, touched), done: fields.tracked ? false : undefined },
+    metadata: { ...occMeta(base, fields, touched, baseSeries?.metadata), done: fields.tracked ? false : undefined },
   }
   return commit(addItem(items, newOcc))
 }

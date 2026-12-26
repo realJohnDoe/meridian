@@ -44,7 +44,7 @@ describe('items flow through expansion', () => {
       title:        'Weekly Standup',
       tags:         ['work'],
       items:        ['[[project-alpha]]'],
-      participants: [],
+      participants: [], meanwhile: [],
       body:         '',
       tracked:      true,
       done:         false,
