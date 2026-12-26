@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import type { Occurrence, Priority } from '@/types'
+import type { MeanwhileGroup, Occurrence, Priority } from '@/types'
 import { fmtISO } from '@/model'
 import { addDays } from '@/format'
 import {
@@ -203,6 +203,7 @@ function singlePassRowKeys(
 }
 
 interface OccOpts {
+  meanwhile?: MeanwhileGroup[]
   time?: string | null
   done?: boolean
   priority?: Priority
@@ -226,6 +227,7 @@ function occ(id: string, date: string, opts: OccOpts = {}): Occurrence {
       tags: [],
       items: [],
       participants: opts.participants ?? [],
+      ...(opts.meanwhile ? { meanwhile: opts.meanwhile } : null),
       ...(opts.done !== undefined ? { done: opts.done } : null),
       ...(opts.priority !== undefined ? { priority: opts.priority } : null),
       ...(opts.duration !== undefined ? { duration: opts.duration } : null),
@@ -931,6 +933,18 @@ describe('estimateRow', () => {
     expect(first.kind === 'occ' && first.badge).toBeTruthy()
     expect(second.kind === 'occ' && second.badge).toBeNull()
     expect(estimateRow(first, noExtra) - estimateRow(second, noExtra)).toBe(12)
+  })
+
+  it('adds a line per meanwhile group', () => {
+    const meanwhile = [{ participants: ['sam'] }, { participants: ['kim'] }]
+    const { rows } = compute(null, [
+      occ('first', '2026-06-16'),
+      occ('plain', '2026-06-16', { meanwhile }),
+      occ('timed', '2026-06-16', { time: '11:00', meanwhile }),
+    ], [group(occ('late', '2026-06-10', { done: false, meanwhile }))])
+    expect(estimateRow(rowFor(rows, 'plain'), noExtra)).toBe(84)
+    expect(estimateRow(rowFor(rows, 'timed'), noExtra)).toBe(109)
+    expect(estimateRow(rows.find(r => r.kind === 'overdue-group')!, noExtra)).toBe(109)
   })
 
   it('takes the meta height for a row whose only meta content is a chip or a backlink', () => {

@@ -40,6 +40,13 @@ const DAY_GAP_H = 12
 // OVERDUE_GROUP_H: the same card as ROW_H_META — an overdue group row always
 // shows its oldest date, so its meta row is never absent.
 const OVERDUE_GROUP_H = 73
+// MEANWHILE_LINE_H: one text-xs line (16) per `meanwhile` group, each truncated
+// to a single line. MEANWHILE_GAP_H: their box's py-0.5.
+const MEANWHILE_LINE_H = 16
+const MEANWHILE_GAP_H = 4
+// PLAIN_SLACK_H: what a plain card's min-h-11 leaves around its title line, which
+// the first group line uses up before the card grows.
+const PLAIN_SLACK_H = 2
 
 /**
  * The two inputs to `OccurrenceCard`'s meta row that a row list can't see,
@@ -79,6 +86,9 @@ export function estimateRow(r: AgendaRow, extraMeta: ExtraMetaProbe): number {
   if (r.kind === 'month') return MONTH_H
   if (r.kind === 'week') return WEEK_H
   if (r.kind === 'day-empty') return EMPTY_H
-  if (r.kind === 'overdue-group') return OVERDUE_GROUP_H
-  return (hasMetaRow(r, extraMeta) ? ROW_H_META : ROW_H_PLAIN) + (r.badge ? DAY_GAP_H : 0)
+  const groups = r.occ.metadata.meanwhile?.length ?? 0
+  const groupsH = groups && MEANWHILE_GAP_H + groups * MEANWHILE_LINE_H
+  if (r.kind === 'overdue-group') return OVERDUE_GROUP_H + groupsH
+  const card = hasMetaRow(r, extraMeta) ? ROW_H_META + groupsH : ROW_H_PLAIN + (groups && groupsH - PLAIN_SLACK_H)
+  return card + (r.badge ? DAY_GAP_H : 0)
 }

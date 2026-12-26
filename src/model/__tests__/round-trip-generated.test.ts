@@ -103,7 +103,7 @@ const anyValueArb: fc.Arbitrary<FieldValue> = fc.oneof(
 )
 
 const RESERVED = new Set([
-  'title', 'tags', 'items', 'archived', 'done', 'participants', 'priority', 'duration', 'timezone',
+  'title', 'tags', 'items', 'archived', 'done', 'participants', 'meanwhile', 'priority', 'duration', 'timezone',
   'date', 'time', 'repeat', 'excluded', 'instances', 'defaults', 'body',
 ])
 const keyArb = fc.stringMatching(/^[a-z]{3,10}$/).filter(k => !RESERVED.has(k))
@@ -122,6 +122,13 @@ const unknownFieldsArb: fc.Arbitrary<Field[]> = fc
 // expected to survive via `extra`, not to be coerced or dropped.
 
 interface FieldSpec { key: string; value: fc.Arbitrary<FieldValue> }
+
+/** 0-2 groups, some with a title and an unknown key, any scalar possibly a tricky one. */
+const groupsArb = fc.array(
+  fc.tuple(maybe(scalarTextArb), fc.array(scalarTextArb, { minLength: 1, maxLength: 2 }), maybe(scalarTextArb)),
+  { maxLength: 2 },
+).map(groups => `[${groups.map(([title, people, note]) =>
+  `{${note ? `note: ${note}, ` : ''}participants: [${people.join(', ')}]${title ? `, title: ${title}` : ''}}`).join(', ')}]`)
 
 const OCC_FIELD_SPECS: FieldSpec[] = [
   // No explicit-null ("clear") branch: an unedited round trip can't express
@@ -143,6 +150,10 @@ const OCC_FIELD_SPECS: FieldSpec[] = [
   { key: 'duration', value: fc.oneof(scalarTextArb.map(scalar), fc.constantFrom('[1, 2]', '{a: 1}').map(scalar)) },
   { key: 'timezone', value: scalarTextArb.map(scalar) },
   { key: 'participants', value: fc.oneof(flowArrayArb.map(scalar), fc.constant(q('not-a-list')).map(scalar)) },
+  { key: 'meanwhile', value: fc.oneof(
+      groupsArb.map(scalar),
+      fc.constantFrom('0700', q('not-a-list'), '[{title: x}]', '[[a]]').map(scalar), // malformed
+    ) },
 ]
 
 const FILE_FIELD_SPECS: FieldSpec[] = [

@@ -10,7 +10,7 @@
 import type { StoreItem, Occurrence, OccurrenceMetadata, Priority, Repeat, Roots, EditScope, OccurrenceEntry, RepeatPattern, Entry, Entries } from '@/types'
 import { isSeries, isStandaloneOcc } from '@/types'
 import { titleToSlug, entryKey as makeEntryKey, parseEntryKey } from '@/fileIO'
-import type { EntryKey, RawScalar } from '@/fileIO'
+import type { EntryKey } from '@/fileIO'
 import { dayBefore } from './dateUtils'
 import { stableOccId, ruleStartDate, seriesHasDay } from './expansion'
 import { followDate, repeatUntil } from './repeat'
@@ -340,10 +340,11 @@ function mergeOccMeta(
 }
 
 /** Extract OccurrenceMetadata from expanded AppMetadata (strips file-level fields). */
-export function occFromAppMeta(m: { done?: boolean; participants?: string[]; priority?: Priority; duration?: string; timezone?: string; extra?: Record<string, unknown>; sources?: Record<string, RawScalar> }): OccurrenceMetadata {
+export function occFromAppMeta(m: Partial<OccurrenceMetadata>): OccurrenceMetadata {
   return {
     done:         m.done,
     participants: m.participants ?? [],
+    meanwhile:    m.meanwhile,
     priority:     m.priority,
     duration:     m.duration,
     timezone:     m.timezone,
@@ -883,12 +884,16 @@ function applySingle(data: StoreData, occ: Occurrence, fields: EditFields, touch
     ({ ...data, entries: withEntry(data.entries, editedEntry(entry, entry.key, fields, items, touched)) })
   let items: Entry['items'] = entry.items
   const baseSeries = findSeries(items, occ)
-  const base = baseSeries?.metadata ?? occFromAppMeta(occ.metadata)
+  const inherited = baseSeries?.metadata ?? occFromAppMeta(occ.metadata)
+  const stored = items.find(i => !isSeries(i) && i.id === occ.id)
+  // A stored record's own metadata comes first: `EditFields` doesn't name every
+  // field (`meanwhile`, `timezone`), and rebuilding those from the series, or
+  // from the occurrence as the editor opened it, would undo what this date says.
+  const base = stored?.metadata ?? inherited
   const newDate = scheduled?.date ?? ''
   const newTime = scheduled?.date ? scheduled.time || null : null
   // The form shows a record without a time at the series' time. Writing that
   // back would pin it there when the series later moves.
-  const stored = items.find(i => !isSeries(i) && i.id === occ.id)
   const ownTime = stored && !stored.time && newTime === baseSeries?.time ? null : newTime
 
   if (repeat && !occ.ownerId) {
@@ -923,7 +928,7 @@ function applySingle(data: StoreData, occ: Occurrence, fields: EditFields, touch
       entryKey: occ.entryKey,
       id:       stubId,
       ownerId:  occ.ownerId,
-      metadata: base,
+      metadata: inherited,
     }))
   }
 
@@ -1388,9 +1393,9 @@ export function setRetention(data: StoreData, entryKey: EntryKey, keep: boolean)
  * root's provenance and the map key must be incapable of disagreeing. Every
  * other field, including `extra` and `fileConvention`, is carried over
  * verbatim: a move is not an edit of the file's contents. The one exception is
- * participants, which are a vault's own address book (its default participants
- * and the suggestions all come from it) and so are cleared rather than leaked
- * into the target vault.
+ * people (participants and `meanwhile` groups), which are a vault's own address
+ * book (its default participants and the suggestions all come from it) and so
+ * are cleared rather than leaked into the target vault.
  *
  * **No other file is touched, by design.** Wikilinks are per vault and stored
  * bare, so the links pointing at this entry from its old vault — and the links
@@ -1407,7 +1412,9 @@ export function moveEntryKey(data: StoreData, fromKey: EntryKey, toKey: EntryKey
   next.set(toKey, {
     key:   toKey,
     root:  { ...entry.root, ...parseEntryKey(toKey) },
-    items: mapItems(entry.items, i => ({ ...i, entryKey: toKey, metadata: { ...i.metadata, participants: [] } })),
+    items: mapItems(entry.items, i => ({ ...i, entryKey: toKey, metadata: {
+      ...i.metadata, participants: [], meanwhile: undefined, extra: withoutKeys(i.metadata.extra, ['meanwhile']),
+    } })),
   })
   return { ...data, entries: next }
 }

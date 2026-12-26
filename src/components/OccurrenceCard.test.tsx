@@ -248,6 +248,23 @@ describe('OccurrenceCard', () => {
       expect(onOpen).toHaveBeenCalledOnce()
     })
 
+    it('shows a line per meanwhile group and names them in the description, only when asked to', () => {
+      const occ = makeOcc({ metadata: { fileSlug: 'note', participants: ['Alex'], meanwhile: [
+        { participants: ['Sam', 'Mia'] },
+        { title: 'Football', participants: ['Kim', 'Ben', 'Jo'] },
+      ] } })
+      const card = (showMeanwhile: boolean) =>
+        <OccurrenceCard occ={occ} onOpen={vi.fn()} onToggleDone={vi.fn()} leadingIcon="kind" showMeanwhile={showMeanwhile} />
+      const { rerender } = render(card(true))
+      const button = screen.getByRole('button', { name: occ.metadata.title })
+      expect(button).toHaveAccessibleDescription(
+        'Participants: Alex Meanwhile Sam with Mia Meanwhile Football: Kim with Ben and Jo')
+
+      rerender(card(false))
+      expect(screen.queryByText('Meanwhile')).not.toBeInTheDocument()
+      expect(button).toHaveAccessibleDescription('Participants: Alex')
+    })
+
     it('hides participant avatars and listed-on chips when showTagsParticipants is false', () => {
       const occ = makeOcc({ metadata: { fileSlug: 'note', participants: ['Alice'] } })
       const { container } = render(

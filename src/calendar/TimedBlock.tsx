@@ -1,5 +1,5 @@
 import { fmtT } from '@/model'
-import { formatDurationChip, fmtDuration } from '@/format'
+import { formatDurationChip, fmtDuration, fmtMeanwhile } from '@/format'
 import { SurfaceButton } from '@/components/primitives/surface-button'
 import { cn } from '@/lib/cn'
 import type { Occurrence } from '@/types'
@@ -23,6 +23,11 @@ const EVENT_BADGE_MIN_HOURS = 1
 // only generates what it can see in the source.
 const BADGE_WIDTH_GATE = '@max-[280px]:hidden'      // start time + duration chip
 const TIME_ONLY_WIDTH_GATE = '@max-[96px]:hidden'   // start-time chip alone
+// Block heights, in px: the title line, a `meanwhile` line, and the badge row.
+const TITLE_H = 16
+const MEANWHILE_H = 14
+const BADGE_ROW_H = 14
+const GAP_H = 4
 // Ghost pill for the time/duration badges: a translucent tint of the block's
 // own foreground ink (bg-current), so it contrasts on every block state/theme
 // without hardcoding a surface color the way Badge's `tag` variant does.
@@ -38,7 +43,8 @@ interface TimedBlockProps {
   onOpen: (o: Occurrence) => void
   /** Wraps the title instead of truncating it — the week view's columns are
    * too narrow to fit most titles on one line, so they wrap onto a second
-   * rather than clipping. Unset (truncate) for the day view's wider blocks. */
+   * rather than clipping. It also leaves out `meanwhile` groups. Unset
+   * (truncate) for the day view's wider blocks. */
   compact?: boolean
 }
 // painter.hue(o)/isDimmed(o) intentionally keep occState's default (true wall
@@ -71,13 +77,23 @@ export function TimedBlock({ o, dh, colIndex, totalCols, hour12, onOpen, compact
   const hue = painter.hue(o)
   const dimmed = isDimmed(o)
 
-  const showBadges = dh >= EVENT_BADGE_MIN_HOURS
+  const groups = (!compact && o.metadata.meanwhile) || []
+  // Groups win over the badges: the timeline already shows the time. Padding
+  // gives way next, then lines: groups that don't get their own share the last
+  // one, or the title's in a block with room for nothing else.
+  const relaxedH = 16 + TITLE_H + GAP_H + groups.length * MEANWHILE_H
+  const relaxed = dh >= EVENT_BADGE_MIN_HOURS && (groups.length === 0 || relaxedH <= height)
+  const showBadges = relaxed && (groups.length === 0 || relaxedH + GAP_H + BADGE_ROW_H <= height)
+  const lineCount = Math.min(groups.length, Math.floor((height - 8 - TITLE_H) / MEANWHILE_H))
+  const groupLines = lineCount > 0
+    ? [...groups.slice(0, lineCount - 1).map(g => fmtMeanwhile([g])), fmtMeanwhile(groups.slice(lineCount - 1))]
+    : []
   // Whole 16px title lines that fit between the block's vertical padding (8 or
   // 4px per side), so a short block truncates to one line instead of cutting
   // the second in half.
-  const titleLines = Math.max(1, Math.floor((height - (showBadges ? 16 : 8)) / 16))
+  const titleLines = Math.max(1, Math.floor((height - (relaxed ? 16 : 8)) / 16))
   const badgeWidthGate = durationLabel ? BADGE_WIDTH_GATE : TIME_ONLY_WIDTH_GATE
-  const ariaLabel = [o.metadata.title, timeLabel, o.metadata.duration, chip?.label].filter(Boolean).join(', ')
+  const ariaLabel = [o.metadata.title, timeLabel, o.metadata.duration, chip?.label, fmtMeanwhile(groups)].filter(Boolean).join(', ')
 
   return (
     <SurfaceButton
@@ -88,11 +104,11 @@ export function TimedBlock({ o, dh, colIndex, totalCols, hour12, onOpen, compact
         // that gap lands between the title and the badge row, and its 8px is
         // what pushed a 1h block's content (8+16+8+14+8 = 54px) past the 52px
         // it has to render in. At gap-1 that comes to 50px and fits.
-        '@container absolute flex flex-col items-start gap-1 px-2 text-xs font-medium overflow-hidden transition-colors',
+        '@container absolute flex flex-col items-start px-2 text-xs font-medium overflow-hidden transition-colors',
         occRadius,
         // Sub-hour blocks bottom out at a 28px floor, which py-2 would overflow
         // on the title's 16px line box alone (8+16+8), clipping its descenders.
-        showBadges ? 'py-2' : 'py-1',
+        relaxed ? 'py-2 gap-1' : 'py-1 gap-0',
         // Blocks sit inside a pointer-events-none positioning wrapper (see
         // DayPane) so empty timeline space still click-creates underneath —
         // this opts each block itself back in.
@@ -115,7 +131,16 @@ export function TimedBlock({ o, dh, colIndex, totalCols, hour12, onOpen, compact
         style={compact ? { WebkitLineClamp: Math.min(titleLines, 2) } : undefined}
       >
         {o.metadata.title}
+        {groups.length > 0 && lineCount === 0 && (
+          <span className="font-normal"> {fmtMeanwhile(groups)}</span>
+        )}
       </div>
+      {groupLines.length > 0 && (
+        <div className="w-full shrink-0 font-normal leading-3.5">
+          {/* eslint-disable-next-line @eslint-react/no-array-index-key -- a static list whose lines may repeat */}
+          {groupLines.map((line, i) => <div key={i} className="truncate">{line}</div>)}
+        </div>
+      )}
       {showBadges && (
         <div className={cn('flex flex-wrap gap-1', badgeWidthGate)}>
           {timeLabel && <span className={eventPillCls}>{timeLabel}</span>}

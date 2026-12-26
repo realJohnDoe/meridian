@@ -1,12 +1,12 @@
 import { useId, useState, type ReactNode } from 'react'
 import { List, Repeat2 } from 'lucide-react'
 import { isTracked } from '@/types'
-import type { Occurrence } from '@/types'
+import type { MeanwhileGroup, Occurrence } from '@/types'
 import KindIcon from './KindIcon'
 import { fmtT, parseDateString, multidayDisplayTitle } from '@/model'
 import { fmtShort } from '@/format'
 import { useStore } from '@/store'
-import { formatDurationChip, fmtDuration, durationToEndDateTime, fmtEndTime } from '@/format'
+import { formatDurationChip, fmtDuration, durationToEndDateTime, fmtEndTime, fmtMeanwhileGroup } from '@/format'
 import { useOccPainter } from '@/hooks'
 import { Checkbox } from './primitives/checkbox'
 import { Badge } from './primitives/badge'
@@ -16,6 +16,7 @@ import { cn } from '@/lib/cn'
 import { HUE_CHIP, HUE_MARK } from './primitives/occurrence-variants'
 
 const EMPTY_LISTED_ON: string[] = []
+const EMPTY_MEANWHILE: MeanwhileGroup[] = []
 
 interface OccurrenceCardProps {
   occ: Occurrence
@@ -42,6 +43,8 @@ interface OccurrenceCardProps {
   showDate?: boolean
   /** Show tags, topics, and participants in the meta row (default: true). */
   showTagsParticipants?: boolean
+  /** Show a line per `meanwhile` group under the meta row (default: false). */
+  showMeanwhile?: boolean
   /** Titles of files that link to this entry (backlinks). Computed by the caller. */
   listedOn?: string[]
   /**
@@ -164,6 +167,9 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
   const participants = occ.metadata.participants
   const participantsId = useId()
   const describeParticipants = showTagsParticipants && participants.length > 0
+  const meanwhile    = (props.showMeanwhile && occ.metadata.meanwhile) || EMPTY_MEANWHILE
+  const meanwhileId  = useId()
+  const describedBy  = cn(describeParticipants && participantsId, meanwhile.length > 0 && meanwhileId)
   const rawDuration  = occ.metadata.duration
   const durationLabel = rawDuration
     ? (occ.time
@@ -192,7 +198,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
     <DimmableCard
       data-testid="entry-card"
       dimmed={dimmed}
-      className="flex items-stretch gap-2 pl-2 pr-3.5 py-2 min-h-11"
+      className="flex flex-wrap items-stretch gap-x-2 pl-2 pr-3.5 py-2 min-h-11"
       style={animate ? { animation: 'fadeUp .16s ease both', animationDelay: 'var(--stagger, 0s)' } : undefined}
     >
       <SurfaceButton
@@ -206,7 +212,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
         aria-label={title}
         {...(props.option && { role: 'option', id: props.option.id, 'aria-selected': props.option.selected })}
         onClick={onOpen}
-        aria-describedby={describeParticipants ? participantsId : undefined}
+        aria-describedby={describedBy || undefined}
       />
       {describeParticipants && <span id={participantsId} hidden>Participants: {participants.join(', ')}</span>}
 
@@ -287,6 +293,20 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
         </div>
       )}
       {props.trailing}
+
+      {/* Wrapped onto a line of its own, so it runs under the avatars. One
+          truncated line per group lets the agenda estimate the height
+          (MEANWHILE_LINE_H in agendaRowHeights.ts). */}
+      {meanwhile.length > 0 && (
+        <div id={meanwhileId} className={cn('relative z-20 basis-full min-w-0 pl-6.5 py-0.5 text-xs text-secondary-foreground pointer-events-none', faded)}>
+          {meanwhile.map((g, i) => (
+            // eslint-disable-next-line @eslint-react/no-array-index-key -- a static list whose lines may repeat
+            <div key={i} className="truncate">
+              <span className="text-muted-foreground">Meanwhile</span> {fmtMeanwhileGroup(g)}
+            </div>
+          ))}
+        </div>
+      )}
     </DimmableCard>
   )
 }
