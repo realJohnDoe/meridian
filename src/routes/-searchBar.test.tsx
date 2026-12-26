@@ -453,6 +453,20 @@ describe('SearchBar — the options under the Create row', () => {
     expect(entry('call-mom')?.items).toMatchObject([{ date: '' }])
   })
 
+  it('creates a list from the picker and files the entry on it', async () => {
+    // jsdom has no layout: the suggestions only appear with a rect, and cmdk needs scrollIntoView.
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 100, 200, 30))
+    Element.prototype.scrollIntoView = () => {}
+    renderSearchBar()
+    fireEvent.click(await screen.findByRole('button', { name: 'add to list' }))
+    fireEvent.change(await screen.findByPlaceholderText('Find or create a list…'), { target: { value: 'Groceries' } })
+    fireEvent.click((await screen.findByText('Groceries')).closest('[cmdk-item]')!)
+    expect(entry('groceries')?.root.items).toEqual([])
+    expect(input()).toHaveFocus()
+    pressEnter()
+    expect(entry('groceries')?.root.items).toEqual(['[[call-mom]]'])
+  })
+
   it('offers no "No date" when there is none to take off', async () => {
     renderSearchBar({ itemType: 'task', date: null })
     fireEvent.click(await screen.findByRole('button', { name: /^Date: / }))
