@@ -129,7 +129,8 @@ async function publishVaults(persisted: VaultRef[], prefer?: string | null): Pro
   // The layer too: an entry written a moment ago may not have its row yet.
   const device = !persisted.some(isFolderVault) || hasRows || getVaultLayer(DEVICE_REF.id).size > 0
   const vaults = [...(exampleRemoved ? [] : [EXAMPLE_REF]), ...(device ? [DEVICE_REF] : []), ...persisted]
-  setStoreState({ vaults })
+  // The one display order, by name: every list of vaults reads it from here.
+  setStoreState({ vaults: [...vaults].sort((a, b) => a.name.localeCompare(b.name)) })
   // Favourites and the view filter span every registered vault at once, so the
   // registered set changing is exactly when they must be re-read.
   loadGlobalPrefs(vaults.map(r => r.id))
@@ -747,14 +748,4 @@ export async function removeVault(id: string): Promise<void> {
     console.error('[vault] removeVault failed:', e)
     notifyError('Could not remove folder or calendar', e)
   }
-}
-
-
-/**
- * The one ordering for a list of vaults, shared so Settings' vault list and
- * the topbar view filter's calendar tree never drift apart the way they used
- * to (alphabetical in one, registration order in the other).
- */
-export function sortVaults(vaults: VaultRef[]): VaultRef[] {
-  return [...vaults].sort((a, b) => a.name.localeCompare(b.name))
 }
