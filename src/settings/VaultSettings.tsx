@@ -313,7 +313,7 @@ export function VaultSettings({ vault }: Props) {
         {isFolderVault(vault) && (
           <SettingsRow
             label="Auto-archive"
-            description="Archive entries automatically once every item is finished and the file hasn't changed for this many days. Leave blank to turn it off."
+            description="Archive entries automatically once every item is finished and the file hasn't changed for this many days. An entry can be set to Keep to skip this. Leave blank to turn it off."
           >
             <Input
               type="number"

@@ -132,6 +132,7 @@ const OPERATIONS: Record<string, (data: StoreData) => StoreData> = {
   // property test's own way of confirming that spread is real and not, say,
   // a field-by-field reconstruction that happens to list `extra` today.
   setArchived: d => storeOps.setArchived(d, [...rootsIn(d).keys()][0]!, true),
+  setRetention: d => storeOps.setRetention(d, [...rootsIn(d).keys()][0]!, true),
 }
 
 /**

@@ -15,7 +15,7 @@ const PRIORITIES: readonly Priority[] = ['high', 'medium', 'low']
 // `level` distinguishes file-level fields (on the root, shared by all
 // occurrences) from occurrence-level fields (per series/occurrence).
 
-export type InlineFieldKind = 'string' | 'boolean' | 'priority' | 'stringArray'
+export type InlineFieldKind = 'string' | 'boolean' | 'priority' | 'retention' | 'stringArray'
 
 interface InlineFieldSpec {
   key:    keyof (FileMetadata & OccurrenceMetadata)
@@ -33,6 +33,7 @@ const INLINE_FIELDS: readonly InlineFieldSpec[] = [
   // `false` must read back identically as "not archived" AND still round-trip
   // a hand-written `false` — see FileMetadata.archived's doc comment.
   { key: 'archived',     kind: 'boolean',     level: 'file' },
+  { key: 'retention',    kind: 'retention',   level: 'file' },
   { key: 'done',         kind: 'boolean',     level: 'occurrence' },
   { key: 'participants', kind: 'stringArray', level: 'occurrence', required: true },
   { key: 'priority',     kind: 'priority',    level: 'occurrence' },
@@ -375,6 +376,7 @@ function parseInlineField(spec: FieldShape, raw: unknown): unknown {
     // original value into `extra` so it still round-trips (health survey
     // finding #1).
     case 'boolean':     return typeof raw === 'boolean' ? raw : undefined
+    case 'retention':   return raw === 'keep' ? raw : undefined
     case 'priority':    return typeof raw === 'string' && (PRIORITIES as readonly string[]).includes(raw) ? raw : undefined
     // Each element is coerced independently, same rule as the `string` kind
     // below: a bare number/boolean is text that happens to look like one and
@@ -424,6 +426,7 @@ function malformedKnownFields(
     const malformed = spec.kind === 'string'      ? scalarToString(raw) === undefined
       : spec.kind === 'stringArray' ? !Array.isArray(raw) || raw.some(el => scalarToString(el) === undefined)
       : spec.kind === 'boolean'     ? typeof raw !== 'boolean'
+      : spec.kind === 'retention'   ? raw !== 'keep'
       : !(PRIORITIES as readonly unknown[]).includes(raw)
     if (malformed) out[spec.key] = raw
   }

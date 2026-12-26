@@ -20,6 +20,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { ListedOnRow } from '@/pickers'
 import FileSourceDialog from './FileSourceDialog'
 import ItemsList from './ItemsList'
+import { setEntryRetention } from './save'
 import ParticipantsRow from './ParticipantsRow'
 import EntryBody from './EntryBody'
 import { cn } from '@/lib/cn'
@@ -230,6 +231,16 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
   // `effectiveKey` is still undefined for a brand-new, never-saved entry
   // (which can't be archived yet either).
   const archived = !!(effectiveKey && roots.get(effectiveKey)?.archived)
+
+  // "When finished" is file-level, so it sits below the items rather than in
+  // the occurrence card. Offered only for a saved entry, and only where it can
+  // matter: auto-archive is on, or the entry is already set to Keep.
+  const retentionDays = useStore(s => s.vaults.find(v => v.id === vaultId)?.retentionDays) ?? 0
+  const savedRoot = effectiveKey ? roots.get(effectiveKey) : undefined
+  const keep = savedRoot?.retention === 'keep'
+  const showRetention = !!savedRoot && (retentionDays > 0 || keep)
+  const retentionLabelId = useId()
+  const archiveLabel = retentionDays > 0 ? `Archive after ${retentionDays} ${retentionDays === 1 ? 'day' : 'days'}` : 'Archive'
 
   return (
     <section className="flex-1 min-h-0 flex flex-col">
@@ -465,6 +476,23 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
           onOpenWikilink={openWikilink}
           onToggleDone={handleToggleDoneBacklink}
         />
+
+        {showRetention && effectiveKey && (
+          <div className="mt-4 flex items-center justify-between gap-3">
+            <span id={retentionLabelId} className="text-sm text-muted-foreground">When finished</span>
+            <Select value={keep ? 'keep' : 'archive'} onValueChange={v => setEntryRetention(effectiveKey, v === 'keep')}>
+              <SelectTrigger aria-labelledby={retentionLabelId} className="!h-11 w-auto min-w-0 gap-1.5">
+                <SelectValue>{keep ? 'Keep' : archiveLabel}</SelectValue>
+              </SelectTrigger>
+              <SelectContent align="end">
+                <SelectItem value="archive">{archiveLabel}</SelectItem>
+                <SelectItem value="keep">
+                  Keep <span className="text-xs text-muted-foreground">Never archived automatically</span>
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        )}
 
       </div></div>
 

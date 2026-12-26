@@ -8,7 +8,7 @@
  */
 import { describe, it, expect } from 'vitest'
 import { parseToStoreItems } from '@/model/storeItems'
-import { applyEdit, setArchived } from '@/model/storeOps'
+import { applyEdit, setArchived, setRetention } from '@/model/storeOps'
 import type { EditFields, StoreData } from '@/model/storeOps'
 import { dataOf, itemsOf, NEW_TARGET, rootsIn, serializeOnly } from './helpers'
 import { entryKey } from '@/fileIO'
@@ -124,6 +124,29 @@ archived: true
     const occ = occOn(data)
     const next = applyEdit(data, occ, 'single', editFields(occ, { title: 'Project Beta' }), NEW_TARGET)
     expect(serializeOnly(next)).not.toMatch(/archived/)
+  })
+
+  it('editing the title keeps retention: keep', () => {
+    const data = add(dataOf([]), 'project-alpha', ALPHA_YAML.replace('date:', 'retention: keep\ndate:'))
+    const occ = occOn(data)
+    const next = applyEdit(data, occ, 'single', editFields(occ, { title: 'Project Beta' }), NEW_TARGET)
+    expect(next.entries.get(k('project-alpha'))?.root.retention).toBe('keep')
+    expect(serializeOnly(next)).toMatch(/retention: keep/)
+  })
+
+  it('setRetention writes keep and choosing Archive removes the key', () => {
+    const data = add(dataOf([]), 'project-alpha', ALPHA_YAML)
+    const kept = setRetention(data, k('project-alpha'), true)
+    expect(serializeOnly(kept)).toMatch(/retention: keep/)
+    expect(serializeOnly(setRetention(kept, k('project-alpha'), false))).not.toMatch(/retention/)
+  })
+
+  it('an unrecognised retention value round-trips and is not typed', () => {
+    const data = add(dataOf([]), 'project-alpha', ALPHA_YAML.replace('date:', 'retention: delete\ndate:'))
+    expect(data.entries.get(k('project-alpha'))?.root.retention).toBeUndefined()
+    expect(serializeOnly(data)).toMatch(/retention: delete/)
+    expect(serializeOnly(setRetention(data, k('project-alpha'), true))).toMatch(/retention: keep/)
+    expect(serializeOnly(setRetention(data, k('project-alpha'), true))).not.toMatch(/delete/)
   })
 
   it('a hand-written archived: false survives an edit', () => {

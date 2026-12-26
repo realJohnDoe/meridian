@@ -73,6 +73,15 @@ export interface FileMetadata {
    */
   archived?: boolean
   /**
+   * `'keep'` exempts the entry from the auto-archive sweep (`retentionSweep`).
+   * Absent means the default; choosing "Archive" removes the key. An enum
+   * rather than a boolean because `retention: delete` is a planned follow-up;
+   * any other value is not typed here but round-trips through `extra`
+   * (`malformedKnownFields`). Deliberately not `archived: false`, which is
+   * documented as equivalent to an absent key.
+   */
+  retention?: 'keep'
+  /**
    * Which vault this file came from. Runtime-only, never serialized — in the
    * same family as `fileConvention` below, and likewise absent from
    * `INLINE_FIELDS` (model/fieldRegistry.ts), so `collapseToYaml` never emits

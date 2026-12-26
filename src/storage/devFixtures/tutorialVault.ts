@@ -371,6 +371,8 @@ decides whether it's a note, event, or task (see [[everything-is-a-list]]).
 - \`title\` — display name
 - \`items\` — list members: linked entries or checkbox subtasks
 - \`tags\` — free-text labels
+- \`archived\` — \`true\` hides the entry from the calendar and search
+- \`retention\` — \`keep\` stops auto-archive from archiving a finished entry
 
 **Scheduling (makes it an event)**
 - \`date\` — \`YYYY-MM-DD\`

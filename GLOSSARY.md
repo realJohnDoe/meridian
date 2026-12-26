@@ -116,7 +116,8 @@ other.
 ### retentionDays
 Per-vault auto-archive threshold, in days. An entry archives once every item
 is finished (see `archived` below) and its file's `lastModified` is older
-than this. `undefined` means the sweep is off. Folders only.
+than this, unless it is set to `retention: keep` (see `retention` below).
+`undefined` means the sweep is off. Folders only.
 → `vaultRef.ts` · `VaultRefBase`
 → `storage/retentionSweep.ts` · `sweepRetention`
 
@@ -181,6 +182,14 @@ on emission, and only while it still agrees with the typed value — so an edite
 field discards its own. Unknown keys don't appear here; theirs ride in `extra`.
 → `types.ts` · `FileMetadata`, `OccurrenceMetadata`
 → `model/collapse.ts` · `authoredOrTyped`
+
+### retention
+A file-level field. `keep` exempts the entry from the auto-archive sweep;
+absent is the default (archive after `retentionDays`). Unarchiving sets it when
+the vault's auto-archive is on. An enum, not a boolean, so `delete` can follow;
+unrecognised values round-trip through `extra`. Not `archived: false`.
+→ `types.ts` · `FileMetadata`
+→ `model/storeOps.ts` · `setRetention`
 
 ### archived
 A file-level flag hiding the entry from every calendar surface and search. An

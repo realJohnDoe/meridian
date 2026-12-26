@@ -36,7 +36,7 @@ export async function sweepRetention(vaultId: string): Promise<void> {
 
   const keys: EntryKey[] = []
   for (const [key, entry] of getVaultLayer(vaultId)) {
-    if (isArchived(entry.root)) continue
+    if (isArchived(entry.root) || entry.root.retention === 'keep') continue
     // Absent lastModified — a cache row from before 4b, or a file the
     // backend never reported a modification date for — never archives.
     // Fails safe: see RawFile.lastModified's doc comment.

@@ -469,6 +469,18 @@ describe('archiveEntry', () => {
 
     expect(useStore.getState().roots.get(testKey('solo'))?.archived).toBeUndefined()
     expect(persistence.contentByKey.get(testKey('solo'))).not.toContain('archived')
+    expect(persistence.contentByKey.get(testKey('solo'))).not.toContain('retention')
+  })
+
+  it('unarchiving sets retention: keep when the vault has auto-archive on', () => {
+    useStore.setState({ vaults: [{ id: TEST_VAULT, name: 'Work', kind: 'github', github: { owner: 'a', repo: 'b', branch: 'main' }, retentionDays: 30 }] })
+    const occ = makeOcc({ entryKey: testKey('solo'), metadata: { vaultId: TEST_VAULT, fileSlug: 'solo', title: 'Solo note', archived: true } })
+    seedStore([occ], makeRoots('solo', { title: 'Solo note', archived: true }))
+
+    archiveEntry(testKey('solo'), false)
+
+    expect(useStore.getState().roots.get(testKey('solo'))?.retention).toBe('keep')
+    expect(persistence.contentByKey.get(testKey('solo'))).toContain('retention: keep')
   })
 })
 
