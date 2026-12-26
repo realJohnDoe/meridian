@@ -45,10 +45,10 @@ function newEntryDate(currentDate: string) {
 }
 
 /** Where the entry goes, then the lists it joins, for the Create row's accessible name. */
-function createHint(seed: RouteSeed, roots: Roots) {
+function createHint(seed: RouteSeed, where: string, roots: Roots) {
   const vaultId = newEntryVault(seed.vault)
   const lists = vaultId ? newEntryLists(vaultId, roots, seed).map(key => roots.get(key)!.title) : []
-  return [`Adds to ${destination(seed)}`, ...lists].join(' · ')
+  return [`Adds to ${where}`, ...lists].join(' · ')
 }
 
 /** `newEntrySeed`: see `ViewChrome`. */
@@ -145,7 +145,8 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
   const [choice, setChoice] = useState(NO_CHOICE)
   if (!filterQuery.trim() && choice !== NO_CHOICE) setChoice(NO_CHOICE)
 
-  function handleChoice(next: RouteSeed) {
+  function handleChoice(next: RouteSeed, title?: string) {
+    if (title !== undefined) setQuery(title)
     setChoice(prev => ({ ...prev, ...next }))
     // Setting up a new entry picks its row, even where the text names an existing one.
     setPickedId('search-option-create')
@@ -154,7 +155,8 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
   // One seed for the Create row and for the entry, so the two can't disagree.
   const date = newEntryDate(currentDate)
   const seed = useMemo(() => ({ ...(newEntrySeed ?? { date }), ...choice }), [newEntrySeed, date, choice])
-  const hint = useStore(s => searchOpen ? createHint(seed, s.roots) : undefined)
+  const where = destination(seed, useStore(s => s.localePrefs.hour12))
+  const hint = useStore(s => searchOpen ? createHint(seed, where, s.roots) : undefined)
 
   const openForm = useCallback((title: string, replace = true) => {
     void navigate({
@@ -289,8 +291,9 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
             onCreate={handleCreate}
             createHint={hint}
             createOptions={{
+              query: filterQuery,
               seed,
-              destination: destination(seed),
+              destination: where,
               onChange: handleChoice,
               focusInput: () => { (overlayInputRef.current ?? inputRef.current)?.focus() },
             }}

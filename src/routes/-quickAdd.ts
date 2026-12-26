@@ -5,7 +5,7 @@ import type { RouteSeed } from '@/entryRoute'
 import { keyVaultId } from '@/fileIO'
 import { fmtDay, sameDay } from '@/format'
 import { useOpenEntry } from '@/hooks'
-import { parseDateString } from '@/model'
+import { formatHHMM, parseDateString } from '@/model'
 import { addEntry } from '@/newEntry'
 import { holdWhileFocused } from '@/occurrenceActions'
 import { lastWrite } from '@/persistencePort'
@@ -13,11 +13,12 @@ import { useStore } from '@/store'
 import { getFom } from '@/storeBridge'
 
 /** Where an entry started from `seed` is filed, as the Create row and the toast name it. */
-export function destination({ itemType, date }: RouteSeed): string {
+export function destination({ itemType, date, time }: RouteSeed, hour12: boolean): string {
   if (itemType === 'note') return 'Notes'
   if (date === null) return 'Unscheduled Tasks'
   const day = date ? parseDateString(date) : null
-  return !day || sameDay(day, new Date()) ? 'today' : fmtDay(day)
+  const dayName = !day || sameDay(day, new Date()) ? 'today' : fmtDay(day)
+  return time ? `${dayName}, ${formatHHMM(time, hour12)}` : dayName
 }
 
 const MAX_TITLE = 40
@@ -57,7 +58,7 @@ export function useQuickAdd(): (title: string, seed: RouteSeed) => boolean {
     if (!added) return false
     const { key, undo } = added
     flashEntry(key)
-    const where = destination(seed)
+    const where = destination(seed, useStore.getState().localePrefs.hour12)
 
     // A sandbox entry is never stored, so it isn't "saved". A write that failed
     // has its own error toast.
