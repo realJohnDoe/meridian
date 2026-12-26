@@ -25,7 +25,7 @@ test('entries and the links between them survive a reload', async ({ page }) => 
   await create(page, 'Errands')
   await create(page, 'Call the plumber')
   await create(page, 'Buy stamps')
-  await expect(page.getByText('Only on this device.')).toBeVisible()
+  await expect(page.getByText('Only in this browser. Clearing its data deletes this.')).toBeVisible()
   await button(page, 'add to list').click()
   await page.getByPlaceholder('Find or create a list…').fill('Errands')
   await page.getByRole('option', { name: /Errands/ }).first().click()

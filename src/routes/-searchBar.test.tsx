@@ -521,6 +521,19 @@ describe('SearchBar — the toast after adding', () => {
     expect(entry('inbox')?.root.items).toEqual(['[[other]]', '[[later]]'])
   })
 
+  it('says once that entries kept on this device live in the browser', async () => {
+    useStore.setState({ vaults: [{ id: TEST_VAULT, name: 'This device', kind: 'device' }] })
+    renderSearchBar()
+    pressEnter()
+    const hint = 'Kept only in this browser until you connect a folder.'
+    expect(await screen.findByText(hint)).toBeInTheDocument()
+    cleanup()
+    renderSearchBar()
+    pressEnter()
+    expect(await screen.findByRole('button', { name: 'Open' })).toBeInTheDocument()
+    expect(screen.queryByText(hint)).not.toBeInTheDocument()
+  })
+
   it('cuts a long title short in the toast', async () => {
     searchMock.mockReturnValue({ sq: 'x'.repeat(100) })
     renderSearchBar()

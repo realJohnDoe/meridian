@@ -1072,6 +1072,10 @@
   border-radius: var(--radius);
   font-family: var(--font);
 }
+/* Sonner colours a description for its dark theme, unreadable on a light card. */
+[data-sonner-toast][data-styled='true'][data-sonner-toast] [data-description] {
+  color: inherit;
+}
 
 /* Error toast — same solid destructive swatch + paired ink as the
    destructive button variant (button.tsx), instead of a one-off mixed
