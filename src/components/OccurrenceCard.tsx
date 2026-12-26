@@ -62,8 +62,8 @@ interface OccurrenceCardProps {
   trailing?: ReactNode
 }
 
-const titleCls = (isDone: boolean) =>
-  cn('text-sm font-medium truncate text-foreground', isDone && 'line-through')
+// Done and past cards fade by colour, not opacity, which put text below 4.5:1.
+const FADED_CLS = 'text-muted-foreground'
 
 /**
  * The stack sits above the card's full-bleed button, so it takes pointer
@@ -72,7 +72,7 @@ const titleCls = (isDone: boolean) =>
  * It is hidden from assistive tech: keyboard and screen-reader users reach the
  * entry through that button, which names every participant in its description.
  */
-function ParticipantAvatars({ participants, onOpen }: { participants: string[]; onOpen: () => void }) {
+function ParticipantAvatars({ participants, dimmed, onOpen }: { participants: string[]; dimmed: boolean; onOpen: () => void }) {
   if (!participants.length) return null
   // A "+1" circle would take the room of the person it stands for.
   const shown = participants.slice(0, participants.length > 4 ? 3 : 4)
@@ -80,6 +80,8 @@ function ParticipantAvatars({ participants, onOpen }: { participants: string[]; 
   const avatarCls = cn(
     'size-5.5 rounded-full border-2 border-card group-hover/card:border-accent bg-avatar',
     'flex items-center justify-center text-2xs font-semibold text-chip-tint-foreground',
+    // Opaque, so stacked circles don't show through each other.
+    dimmed && ['bg-card ring-1 ring-inset ring-input', FADED_CLS],
   )
   return (
     <div
@@ -180,6 +182,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
   })()
 
   const dimmed  = isDone || isPast
+  const faded   = dimmed && FADED_CLS
 
   const hasDateTimeContent  = (showDate && !!dateBadge) || (showTime !== 'none' && (!!t || !!durationLabel))
   const hasTagsContent      = showTagsParticipants && listedOn.length > 0
@@ -207,7 +210,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
       />
       {describeParticipants && <span id={participantsId} hidden>Participants: {participants.join(', ')}</span>}
 
-      <div className={cn('relative z-20 flex flex-col flex-1 min-w-0 gap-1 py-0.5 pointer-events-none justify-center', dimmed && 'opacity-60')}>
+      <div className="relative z-20 flex flex-col flex-1 min-w-0 gap-1 py-0.5 pointer-events-none justify-center">
         <div className="flex items-center gap-1.5">
           {/* Icon / checkbox / dot: always 20px wide, so titles line up. It
               carries the card's hue, also when done. */}
@@ -240,7 +243,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
 
           {/* Title + recurrence icon grouped so repeat stays left-adjacent to text */}
           <div className="flex items-center gap-2 flex-1 min-w-0">
-            <span className={titleCls(isDone)}>{title}</span>
+            <span className={cn('text-sm font-medium truncate text-foreground', isDone && 'line-through', faded)}>{title}</span>
             {!!occ.ownerId && (
               <Repeat2 size={11} className="stroke-muted-foreground fill-none shrink-0" />
             )}
@@ -257,12 +260,12 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
             the painter's chip are what get cut. */}
         {showMeta && (
           <div className="flex gap-1.5 pl-6.5 overflow-hidden [mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)]">
-            {showDate && dateBadge && <span className={WHEN_CLS}>{dateBadge}</span>}
-            {showTime !== 'none' && timeRange && <span className={WHEN_CLS}>{timeRange}</span>}
-            {showTime !== 'none' && !timeRange && t && <span className={WHEN_CLS}>{t}</span>}
-            {showTime !== 'none' && !timeRange && durationLabel && <span className={WHEN_CLS}>{durationLabel}</span>}
+            {showDate && dateBadge && <span className={cn(WHEN_CLS, faded)}>{dateBadge}</span>}
+            {showTime !== 'none' && timeRange && <span className={cn(WHEN_CLS, faded)}>{timeRange}</span>}
+            {showTime !== 'none' && !timeRange && t && <span className={cn(WHEN_CLS, faded)}>{t}</span>}
+            {showTime !== 'none' && !timeRange && durationLabel && <span className={cn(WHEN_CLS, faded)}>{durationLabel}</span>}
             {showTagsParticipants && listedOn.map((label, i) => (
-              <span key={label} className={LIST_CLS}>
+              <span key={label} className={cn(LIST_CLS, faded)}>
                 {i === 0 && <span>in</span>}
                 <List size={12} className="shrink-0 text-muted-foreground" aria-hidden />
                 {label}
@@ -279,8 +282,8 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
 
       {/* Participant avatar stack on the right */}
       {showTagsParticipants && (
-        <div className={cn('relative z-20 flex items-center pointer-events-none', dimmed && 'opacity-60')}>
-          <ParticipantAvatars participants={participants} onOpen={onOpen} />
+        <div className="relative z-20 flex items-center pointer-events-none">
+          <ParticipantAvatars participants={participants} dimmed={dimmed} onOpen={onOpen} />
         </div>
       )}
       {props.trailing}
