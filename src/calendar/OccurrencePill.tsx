@@ -13,9 +13,8 @@ interface OccurrencePillProps {
    *  this outlives completion, so a done/past pill still paints with it
    *  (see `dimmed`) instead of losing its colour to a flat neutral fill. */
   hue: OccHue
-  /** True for a done task or a past event. Fades the pill toward the page
-   *  background (`opacity-60`, the same fade `OccurrenceCard` gives its own
-   *  content) and strikes the title through, without changing `hue`. */
+  /** True for a done task or a past event. Swaps the solid fill for the hue's
+   *  tint and strikes the title through, without changing `hue`. */
   dimmed?: boolean
   title: string
   /** The occurrence's id, on an interactive pill — how leaving its entry finds this pill again. */

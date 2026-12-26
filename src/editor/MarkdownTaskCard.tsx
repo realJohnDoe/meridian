@@ -42,7 +42,7 @@ export default function MarkdownTaskCard({
 
   return (
     <DimmableCard dimmed={done} className="flex items-stretch gap-2 pl-2 pr-2.5 py-2">
-      <div className={cn('relative z-20 flex flex-1 min-w-0 items-center gap-1.5 py-0.5', done && 'opacity-60')}>
+      <div className="relative z-20 flex flex-1 min-w-0 items-center gap-1.5 py-0.5">
         <Checkbox
           aria-label={`Mark ${text || 'task'} done`}
           checked={done}
@@ -59,7 +59,7 @@ export default function MarkdownTaskCard({
             aria-label="Task text"
             // leading-5 fixes line-height in px (not em) so the row doesn't grow when the
             // font bumps to 16px on mobile — see text-base comment below.
-            className="flex-1 text-base sm:text-sm leading-5 font-medium"
+            className={cn('flex-1 text-base sm:text-sm leading-5 font-medium', done && 'text-muted-foreground')}
             value={editValue}
             onChange={e => onEditChange?.(e.target.value)}
             onBlur={onEditCommit}
@@ -71,7 +71,7 @@ export default function MarkdownTaskCard({
         ) : onClickText ? (
           <button
             type="button"
-            className={cn('flex-1 min-w-0 text-left text-sm leading-5 font-medium truncate cursor-text', done ? 'line-through' : 'text-foreground')}
+            className={cn('flex-1 min-w-0 text-left text-sm leading-5 font-medium truncate cursor-text', done ? 'line-through text-muted-foreground' : 'text-foreground')}
             onClick={e => {
               caretOffsetRef.current = caretOffsetFromPoint(e.clientX, e.clientY)
               onClickText()
@@ -80,7 +80,7 @@ export default function MarkdownTaskCard({
             {text}
           </button>
         ) : (
-          <span className={cn('flex-1 text-sm leading-5 font-medium truncate', done ? 'line-through' : 'text-foreground')}>
+          <span className={cn('flex-1 text-sm leading-5 font-medium truncate', done ? 'line-through text-muted-foreground' : 'text-foreground')}>
             {text}
           </span>
         )}

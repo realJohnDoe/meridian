@@ -88,8 +88,8 @@ import { APCAcontrast, sRGBtoY } from 'apca-w3'
  *      sampled background before computing the ratio — same math the browser
  *      used to paint it.
  *
- * Known gap, not attempted here: an ancestor's `opacity-<n>` (past/done
- * occurrence cards use `opacity-60`) dims what's actually painted on screen
+ * Known gap, not attempted here: an ancestor's `opacity-<n>` (month view's
+ * other-month cells use `opacity-25`) dims what's actually painted on screen
  * below the element's own computed `color`, and this reads computed `color`
  * rather than diffing the two screenshots pixel-for-pixel to recover it — so
  * a dimmed element's reported ratio can read slightly better than what a user
