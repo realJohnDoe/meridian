@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import {
-  completeGitHubSignIn, pendingJoinRepo, startGitHubSignIn, fetchInstalledRepos, addGitHubVaultOAuth, reauthGitHubVault,
+  completeGitHubSignIn, pendingJoinRepo, pendingReconnectVaultId, startGitHubSignIn, fetchInstalledRepos, addGitHubVaultOAuth, reauthGitHubVault,
   OAuthCallbackError, GITHUB_APP_INSTALL_URL,
   type InstalledRepo, type OAuthTokens,
 } from '@/storage'
@@ -55,8 +55,9 @@ function AuthCallbackPage() {
   const search: { code?: string; state?: string; error?: string } = Route.useSearch()
   const navigate = useNavigate()
   const [phase, setPhase] = useState<Phase>({ kind: 'exchanging' })
-  // Read during the first render, before the effect below clears it.
+  // Read during the first render, before the effect below clears them.
   const [joinRepo] = useState(pendingJoinRepo)
+  const [reconnectVaultId] = useState(pendingReconnectVaultId)
   const loadProgress = useStore(s => s.vaultLoadProgress)
 
   // The OAuth exchange runs exactly once against the params this page was
@@ -194,9 +195,10 @@ function AuthCallbackPage() {
   if (phase.kind === 'error') {
     return (
       <CenteredMessage title="Sign-in failed" description={phase.message}>
-        {joinRepo
-          ? <Button onClick={() => navigate({ to: '/join/$owner/$repo', params: joinRepo })}>Try again</Button>
-          : <Button onClick={() => navigate({ to: '/' })}>Back to Meridian</Button>}
+        <Button onClick={() => void (joinRepo
+          ? navigate({ to: '/join/$owner/$repo', params: joinRepo })
+          : startGitHubSignIn(reconnectVaultId ? { reconnectVaultId } : undefined))}>Try again</Button>
+        <Button variant="ghost" onClick={() => void navigate({ to: '/' })}>Back to Meridian</Button>
       </CenteredMessage>
     )
   }

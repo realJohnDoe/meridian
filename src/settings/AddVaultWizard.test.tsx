@@ -172,6 +172,17 @@ describe('AddVaultWizard — iCal step', () => {
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Check calendar' })); await Promise.resolve() })
 
     expect(screen.getByText('Not found')).toBeInTheDocument()
+
+    const field = screen.getByRole('textbox', { name: 'Calendar address' })
+    expect(screen.getByRole('alert')).toHaveTextContent('Not found')
+    expect(field).toHaveFocus()
+    expect(field).toHaveAttribute('aria-invalid', 'true')
+    expect(field).toHaveAccessibleDescription('Not found')
+
+    fireEvent.change(field, { target: { value: 'https://example.com/other.ics' } })
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(field).toHaveAttribute('aria-invalid', 'false')
+    expect(field).not.toHaveAttribute('aria-describedby')
     expect(screen.queryByText(/events found/)).not.toBeInTheDocument()
   })
 

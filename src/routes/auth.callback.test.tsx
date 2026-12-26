@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import { useStore } from '@/store'
 import { setupStore } from '@/test-utils'
 
-const { navigateMock, completeGitHubSignIn, fetchInstalledRepos, addGitHubVaultOAuth, reauthGitHubVault, pendingJoinRepo, startGitHubSignIn, searchMock, OAuthCallbackError } =
+const { navigateMock, completeGitHubSignIn, fetchInstalledRepos, addGitHubVaultOAuth, reauthGitHubVault, pendingJoinRepo, pendingReconnectVaultId, startGitHubSignIn, searchMock, OAuthCallbackError } =
   vi.hoisted(() => ({
     navigateMock: vi.fn(),
     completeGitHubSignIn: vi.fn(),
@@ -14,6 +14,7 @@ const { navigateMock, completeGitHubSignIn, fetchInstalledRepos, addGitHubVaultO
     addGitHubVaultOAuth: vi.fn(),
     reauthGitHubVault: vi.fn(),
     pendingJoinRepo: vi.fn<() => { owner: string; repo: string } | undefined>(),
+    pendingReconnectVaultId: vi.fn<() => string | undefined>(),
     startGitHubSignIn: vi.fn(),
     // Typed so the createFileRoute mock's useSearch does not return `any`.
     searchMock: vi.fn<() => { code?: string; state?: string; error?: string }>(),
@@ -40,6 +41,7 @@ vi.mock('@/storage', () => ({
   addGitHubVaultOAuth,
   reauthGitHubVault,
   pendingJoinRepo,
+  pendingReconnectVaultId,
   startGitHubSignIn,
   OAuthCallbackError,
   GITHUB_APP_INSTALL_URL: 'https://github.com/apps/test-app/installations/new',
@@ -71,6 +73,7 @@ beforeEach(() => {
   addGitHubVaultOAuth.mockResolvedValue(undefined)
   reauthGitHubVault.mockResolvedValue(undefined)
   pendingJoinRepo.mockReturnValue(undefined)
+  pendingReconnectVaultId.mockReturnValue(undefined)
 })
 
 describe('auth.callback — validateSearch', () => {
@@ -329,6 +332,26 @@ describe('auth.callback — failure', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Back to Meridian' }))
 
     expect(navigateMock).toHaveBeenCalledWith({ to: '/' })
+  })
+
+  it('retries a sign-in by starting a new one', async () => {
+    completeGitHubSignIn.mockRejectedValue(new OAuthCallbackError('nope'))
+    render(<AuthCallbackPage />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
+
+    expect(startGitHubSignIn).toHaveBeenCalledExactlyOnceWith(undefined)
+  })
+
+  // Without the id the retry would add a new folder instead.
+  it('retries a reconnect as a reconnect', async () => {
+    pendingReconnectVaultId.mockReturnValue('v1')
+    completeGitHubSignIn.mockRejectedValue(new OAuthCallbackError('nope'))
+    render(<AuthCallbackPage />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
+
+    expect(startGitHubSignIn).toHaveBeenCalledExactlyOnceWith({ reconnectVaultId: 'v1' })
   })
 
   // The effect's `cancelled` guard. Deliberately uses the single-repo case:

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { Button } from '@/components/primitives/button'
 import { Input } from '@/components/primitives/input'
 import { addIcalVault, previewIcalFeed, type ConnectedVault, type SkippedEvent } from '@/storage'
@@ -19,6 +19,8 @@ export default function IcalStep({ onBack, onDone }: { onBack: () => void; onDon
   const [feedError, setFeedError] = useState<string | null>(null)
   const [preview,   setPreview]   = useState<FeedPreview | null>(null)
   const [adding,    setAdding]    = useState(false)
+  const urlRef = useRef<HTMLInputElement>(null)
+  const errorId = useId()
 
   /**
    * Fetch the feed and show what it holds *before* the vault is created. A
@@ -38,6 +40,8 @@ export default function IcalStep({ onBack, onDone }: { onBack: () => void; onDon
       setFeedName(current => current.trim().length > 0 ? current : result.name ?? 'Calendar')
     } catch (e) {
       setFeedError(e instanceof TypeError ? "Couldn't reach that address — check it's an iCal (.ics) link." : e instanceof Error ? e.message : 'Could not read that calendar.')
+      // The focused button was disabled while checking, which dropped focus.
+      urlRef.current?.focus()
     }
     setChecking(false)
   }
@@ -53,16 +57,22 @@ export default function IcalStep({ onBack, onDone }: { onBack: () => void; onDon
       <div className="flex flex-col gap-4">
         <h2 className="px-1 text-sm font-semibold text-foreground">Subscribe to a calendar</h2>
 
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium">Calendar address</span>
-          <Input
-            value={feedUrl}
-            onChange={e => { setFeedUrl(e.target.value); setPreview(null); setFeedError(null) }}
-            placeholder="https://calendar.google.com/calendar/ical/…/basic.ics"
-            autoComplete="off"
-            spellCheck={false}
-          />
-        </label>
+        <div className="flex flex-col gap-1.5">
+          <label className="flex flex-col gap-1.5">
+            <span className="text-sm font-medium">Calendar address</span>
+            <Input
+              ref={urlRef}
+              value={feedUrl}
+              onChange={e => { setFeedUrl(e.target.value); setPreview(null); setFeedError(null) }}
+              placeholder="https://calendar.google.com/calendar/ical/…/basic.ics"
+              autoComplete="off"
+              spellCheck={false}
+              aria-invalid={feedError !== null}
+              aria-describedby={feedError ? errorId : undefined}
+            />
+          </label>
+          {feedError && <p id={errorId} role="alert" className="text-xs text-destructive-text">{feedError}</p>}
+        </div>
         <p className="text-xs text-muted-foreground">
           In Google Calendar this is <em>Settings → Integrate calendar → Secret address in iCal
           format</em>; in Outlook, <em>Publish a calendar → ICS</em>. Treat it like a password —
@@ -73,8 +83,6 @@ export default function IcalStep({ onBack, onDone }: { onBack: () => void; onDon
           don&rsquo;t allow browsers to read these addresses directly. The address and its events
           pass through that server; nothing is stored there.
         </p>
-
-        {feedError && <p className="text-xs text-destructive-text">{feedError}</p>}
 
         {preview && (
           <div className="rounded-lg border border-border p-3 text-xs">
