@@ -35,7 +35,14 @@ describe('OccurrenceCard', () => {
       const occ = makeOcc({ metadata: { fileSlug: 'note', title: 'Task', done: false } })
       const { container } = render(<OccurrenceCard occ={occ} onOpen={vi.fn()} onToggleDone={vi.fn()} leadingIcon="kind" />)
       expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
-      expect(container.querySelector('.lucide-square-check-big')).toBeInTheDocument()
+      expect(container.querySelector('.lucide-circle')).toBeInTheDocument()
+    })
+
+    it.each([[false, 'lucide-circle'], [true, 'lucide-circle-check']])('leadingIcon="kind" shows a round task icon (done: %s)', (done, icon) => {
+      const occ = makeOcc({ metadata: { fileSlug: 'note', title: 'Task', done } })
+      const { container } = render(<OccurrenceCard occ={occ} onOpen={vi.fn()} onToggleDone={vi.fn()} leadingIcon="kind" />)
+      expect(container.querySelector(`.${icon}`)).toBeInTheDocument()
+      expect(container.querySelector('.lucide-square-check-big')).not.toBeInTheDocument()
     })
 
     it('leadingIcon="both" shows the checkbox for a trackable occurrence', () => {
