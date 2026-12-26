@@ -178,7 +178,8 @@ export function typeHue(o: Occurrence): OccHue {
 /**
  * The one chip an occurrence surface shows beside its title, or `null`.
  * Which one it is follows from `colorBy` alone: coloring by type leaves the
- * vault unsaid, so the chip names the vault; coloring by vault leaves priority
+ * vault unsaid, so the chip names the vault — unless it is the default one,
+ * which an unchipped card stands for; coloring by vault leaves priority
  * unsaid, so the chip names the priority. Both halves of that swap are decided
  * in `OccPainter.chip` so no component has to branch on the preference.
  */
@@ -223,10 +224,12 @@ export interface OccPainterOptions {
   /** Vaults hidden by the view filter; they only decide whether the vault
    *  chip is worth showing, never how anything is colored. */
   hiddenVaultIds?: readonly string[]
+  /** Where new entries go. Its occurrences get no vault chip. */
+  defaultVaultId?: string | null
 }
 
 export function makeOccPainter(
-  { colorBy, vaults, hiddenVaultIds = [] }: OccPainterOptions,
+  { colorBy, vaults, hiddenVaultIds = [], defaultVaultId }: OccPainterOptions,
 ): OccPainter {
   const byId = new Map(vaults.map(v => [v.id, v]))
   // With one vault on screen the chip would sit on every card saying nothing.
@@ -248,7 +251,7 @@ export function makeOccPainter(
     if (colorBy === 'vault') {
       return occKind(o) === 'task' && o.metadata.priority ? 'priority' : null
     }
-    if (!multiVault) return null
+    if (!multiVault || o.metadata.vaultId === defaultVaultId) return null
     return byId.has(o.metadata.vaultId) ? 'vault' : null
   }
 

@@ -151,6 +151,7 @@ describe('OccurrenceCard', () => {
 
     it('styles the vault-source badge with the vault color when one is set', () => {
       useStore.setState({
+        defaultVaultId: 'other-vault',
         vaults: [
           { id: TEST_VAULT, name: 'Work', kind: 'local', color: 'blue' },
           { id: 'other-vault', name: 'Home', kind: 'local' },
@@ -208,6 +209,7 @@ describe('OccurrenceCard', () => {
 
     it('leaves the vault-source badge uncolored when the vault has no color', () => {
       useStore.setState({
+        defaultVaultId: 'other-vault',
         vaults: [
           { id: TEST_VAULT, name: 'Work', kind: 'local' },
           { id: 'other-vault', name: 'Home', kind: 'local' },
