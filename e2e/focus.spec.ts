@@ -147,6 +147,41 @@ test('touch: closing a drawer returns focus to the control that opened it', asyn
   await context.close()
 })
 
+/**
+ * Radix sends Escape and outside presses to the top layer only if every dialog shares one
+ * `@radix-ui/react-dismissable-layer`. Vaul (the drawer) brings its own dependency on it, so
+ * when this fails after a dependency bump, look for two copies with `pnpm why @radix-ui/react-dismissable-layer` and merge them with `pnpm dedupe`.
+ */
+test('touch: closing a picker opened from a drawer leaves the drawer open', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  const page = await context.newPage()
+  await addLocalVault(page, { 'one.md': TIMED })
+  await page.goto(`/entry/${VAULT_ID}/one`)
+  // By slot, not role: the open picker hides the drawer from the accessibility tree.
+  const drawer = page.locator('[data-slot="drawer-content"]')
+  const picker = page.locator('[data-slot="dialog-content"]')
+  for (const [name, tab, openers] of [
+    ['Duration', 'End date & time', [/^\d+\/\d+/, /^\d+:\d\d/]],
+    ['Repeat', 'On date', [/^On date.*Select date/]],
+  ] as const) {
+    await chip(page, name).tap()
+    await drawer.getByText(tab).tap()
+    for (const opener of openers) {
+      for (const close of ['Cancel', 'Escape'] as const) {
+        await drawer.getByRole('button', { name: opener }).tap()
+        await expect(picker).toBeVisible()
+        if (close === 'Escape') await page.keyboard.press('Escape')
+        else await picker.getByRole('button', { name: close, exact: true }).tap()
+        await expect(picker).toHaveCount(0)
+        await expect(drawer).toHaveAttribute('data-state', 'open')
+      }
+    }
+    await drawer.getByRole('button', { name: 'Cancel', exact: true }).tap()
+    await expect(drawer).toHaveCount(0)
+  }
+  await context.close()
+})
+
 test('touch: opening an entry focuses no text field', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
   const page = await context.newPage()
