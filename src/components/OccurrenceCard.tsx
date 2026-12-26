@@ -7,6 +7,7 @@ import { fmtT, parseDateString, multidayDisplayTitle } from '@/model'
 import { fmtShort } from '@/format'
 import { useStore } from '@/store'
 import { formatDurationChip, fmtDuration, durationToEndDateTime, fmtEndTime, fmtMeanwhileGroup } from '@/format'
+import { shownAs } from '@/occView'
 import { useOccPainter } from '@/hooks'
 import { Checkbox } from './primitives/checkbox'
 import { Badge } from './primitives/badge'
@@ -158,16 +159,17 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
     setPrevStoreDone(storeDone)
     setIsDone(storeDone)
   }
+  const shown    = shownAs(occ)
   const title    = (props.showSpanDay && occ.metadata.jsTime
     ? multidayDisplayTitle(occ, occ.metadata.jsTime)
-    : undefined) ?? occ.metadata.title
+    : undefined) ?? shown.title
 
   const t            = fmtT(occ.time, hour12)
   const hasTrack     = isTracked(occ)
-  const participants = occ.metadata.participants
+  const participants = shown.participants
   const participantsId = useId()
   const describeParticipants = showTagsParticipants && participants.length > 0
-  const meanwhile    = (props.showMeanwhile && occ.metadata.meanwhile) || EMPTY_MEANWHILE
+  const meanwhile    = (props.showMeanwhile && shown.meanwhile) || EMPTY_MEANWHILE
   const meanwhileId  = useId()
   const describedBy  = cn(describeParticipants && participantsId, meanwhile.length > 0 && meanwhileId)
   const rawDuration  = occ.metadata.duration

@@ -24,7 +24,9 @@ export default function BeforeTyping({ onOpen }: { onOpen: (occ: Occurrence) => 
   // `fileEntries` leaves out the archived ones.
   const entries = fileEntries(roots)
   const occs    = entries.flatMap(e => occByKey.get(e.entryKey) ?? [])
-  const shown   = new Map(hideParticipants(hideVaults(occs, hiddenVaultIds), hiddenParticipants).map(o => [o.entryKey, o]))
+  // The entries as they are, not as the filter's people see them (`seenAs`).
+  const visible = new Set(hideParticipants(hideVaults(occs, hiddenVaultIds), hiddenParticipants).map(o => o.entryKey))
+  const shown   = new Map(occs.filter(o => visible.has(o.entryKey)).map(o => [o.entryKey, o]))
   const recent  = recents.flatMap(key => shown.get(key) ?? []).slice(0, MAX_RECENT)
   const rank    = (i: number) => i < 0 ? favorites.length : i
   const lists   = entries

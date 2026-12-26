@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
-import { setupStore, seedStore, makeOcc, makeRoots, testKey } from '@/test-utils'
+import { setupStore, seedStore, makeOcc, makeRoots, testKey, TEST_VAULT } from '@/test-utils'
+import { useStore } from '@/store'
 import { fmtISO, OVERDUE_LOOKBACK_DAYS } from '@/model'
 import { addDays } from '@/format'
 import { useAgendaSections } from './useAgendaSections'
@@ -196,6 +197,25 @@ describe('useAgendaSections', () => {
     // …while every untouched row is the very same object, so AgendaRow's
     // memo skips it instead of re-rendering the rest of the vault.
     expect(result.current.rows.find(r => r.kind === 'occ' && r.occ.id === 'future-1')).toBe(futureRowBefore)
+  })
+
+  it('shows an edited meanwhile group at once under a people filter, keeping the other rows', () => {
+    const karate = (id: string, group: string[]) => makeOcc({
+      id, entryKey: testKey(id), metadata: { participants: ['Alex'], meanwhile: [{ participants: group }] },
+    })
+    const other = karate('other', ['Sam', 'Mia'])
+    const roots = new Map([...makeRoots('edited'), ...makeRoots('other')])
+    useStore.setState({ hiddenParticipants: { [TEST_VAULT]: ['Alex', 'Mia', 'Ben'] } })
+    seedStore([karate('edited', ['Sam', 'Mia']), other], roots)
+    const { result } = renderHook(() => useAgendaSections(TODAY, NOW))
+    const occs = () => new Map(result.current.rows.flatMap(r => r.kind === 'occ' ? [[r.occ.id, r.occ]] : []))
+    const before = occs()
+    expect(before.get('edited')?.seenAs?.title).toBe('With Mia')
+
+    act(() => { seedStore([karate('edited', ['Sam', 'Ben']), other], roots) })
+
+    expect(occs().get('edited')?.seenAs?.title).toBe('With Ben')
+    expect(occs().get('other')).toBe(before.get('other'))
   })
 
   describe('anchor', () => {

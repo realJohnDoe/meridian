@@ -234,6 +234,13 @@ own people stay in `participants`. A group has no time of its own.
 → `types.ts` · `MeanwhileGroup`, `OccurrenceMetadata`
 → `format.ts` · `fmtMeanwhileGroup`
 
+### seenAs
+The title, people and groups shown for an occurrence when the people filter
+leaves only one of its `meanwhile` groups: "With Mia" instead of "Karate".
+→ `types.ts` · `Occurrence`
+→ `calendar/seenBy.ts` · `seenBy`
+→ `occView.ts` · `shownAs`
+
 ### tracked
 An item whose `done` field is *present* — i.e. a task. A presence check, not
 truthiness: `done: false` is still tracked.

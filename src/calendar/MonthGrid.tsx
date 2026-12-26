@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { differenceInCalendarDays } from 'date-fns'
 import { useStore } from '@/store'
-import type { OccPainter } from '@/occView'
+import { shownAs, type OccPainter } from '@/occView'
 import type { Occurrence } from '@/types'
 
 import { parseDurationDays, parseMonth, dayRange } from '@/model'
@@ -92,7 +92,7 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
             entryKey={o.entryKey}
             hue={painter.hue(o)}
             dimmed={isDimmed(o)}
-            title={o.metadata.title}
+            title={shownAs(o).title}
             occId={o.id}
             onClick={onOpenEntry && (() => onOpenEntry(o))}
             className={cn('px-0.5 sm:px-1.5 py-px text-3xs sm:text-xs w-full', onOpenEntry && 'pointer-events-auto')}
@@ -282,7 +282,7 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClic
                       entryKey={b.occ.entryKey}
                       hue={painter.hue(dayEndOcc)}
                       dimmed={isDimmed(dayEndOcc)}
-                      title={b.occ.metadata.title}
+                      title={shownAs(b.occ).title}
                       continuesLeft={b.continuesLeft}
                       continuesRight={b.continuesRight}
                       chevronHiddenOnMobile

@@ -48,6 +48,9 @@ function useVaultGroups(items: StoreItem[], vaults: VaultRef[]): VaultGroup[] {
         if (trimmed) { bucket.names.add(trimmed); any = true }
       }
       if (!any) bucket.unassigned = true
+      for (const g of item.metadata.meanwhile ?? []) {
+        for (const p of g.participants) if (p.trim()) bucket.names.add(p.trim())
+      }
     }
     // Driven by `vaults`, not by the map: a registered vault with no entries
     // yet must still be listed, or there would be no way to un-hide it.

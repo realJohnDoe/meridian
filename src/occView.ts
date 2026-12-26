@@ -19,6 +19,11 @@ export function occKind(occ: Occurrence): 'event' | 'task' | 'note' {
   return isTracked(occ) ? 'task' : occ.date ? 'event' : 'note'
 }
 
+/** The title and people to show for an occurrence — see `Occurrence.seenAs`. */
+export function shownAs(occ: Occurrence): NonNullable<Occurrence['seenAs']> {
+  return occ.seenAs ?? occ.metadata
+}
+
 /** True when the occurrence belongs to a recurring series (has an ownerId). */
 export function occIsRecur(occ: Occurrence): boolean {
   return !!occ.ownerId

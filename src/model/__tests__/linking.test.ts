@@ -801,7 +801,7 @@ function occKey(occ: Occurrence) {
     date:     occ.date,
     time:     occ.time,
     source:   occ.source,
-    ownerId:  (occ as Occurrence & { ownerId?: string }).ownerId,
+    ownerId:  occ.ownerId,
     done:     occ.metadata.done,
     title:    occ.metadata.title,
     priority: occ.metadata.priority,

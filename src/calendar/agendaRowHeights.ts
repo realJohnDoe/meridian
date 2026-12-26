@@ -1,4 +1,5 @@
 import type { Occurrence } from '@/types'
+import { shownAs } from '@/occView'
 import type { AgendaRow } from './agendaSections'
 
 // Size estimates for the virtualizer. Real sizes are measured after render
@@ -86,7 +87,7 @@ export function estimateRow(r: AgendaRow, extraMeta: ExtraMetaProbe): number {
   if (r.kind === 'month') return MONTH_H
   if (r.kind === 'week') return WEEK_H
   if (r.kind === 'day-empty') return EMPTY_H
-  const groups = r.occ.metadata.meanwhile?.length ?? 0
+  const groups = shownAs(r.occ).meanwhile?.length ?? 0
   const groupsH = groups && MEANWHILE_GAP_H + groups * MEANWHILE_LINE_H
   if (r.kind === 'overdue-group') return OVERDUE_GROUP_H + groupsH
   const card = hasMetaRow(r, extraMeta) ? ROW_H_META + groupsH : ROW_H_PLAIN + (groups && groupsH - PLAIN_SLACK_H)

@@ -17,7 +17,7 @@ import {
   addDays, addWeeks, addMonths, addYears, addHours, addMinutes, startOfDay, endOfDay,
   differenceInCalendarDays,
 } from 'date-fns'
-import type { Repeat, StoreItem, StoreSeries, StoreOcc, OccurrenceMetadata, AppMetadata, Roots, OccurrenceEntry } from '@/types'
+import type { Repeat, StoreItem, StoreSeries, StoreOcc, OccurrenceMetadata, AppMetadata, Roots, Occurrence, OccurrenceEntry } from '@/types'
 import { scalarToString } from './fieldRegistry'
 import type { EffectiveNode } from './inheritance'
 import { fmtISO, fmtT, parseDateString, parseDateTime } from './dateUtils'
@@ -81,7 +81,7 @@ function sameCalendarDay(a: Date, b: Date): boolean {
  * events so callers can fall back to the original title.
  */
 export function multidayDisplayTitle(
-  occ: OccurrenceEntry<AppMetadata>,
+  occ: Occurrence,
   viewDate: Date,
 ): string | undefined {
   const days = parseDurationDays(occ.metadata.duration) ?? 0
@@ -89,7 +89,7 @@ export function multidayDisplayTitle(
   const startD = parseDateString(occ.date)
   if (!startD) return undefined
   const dayIdx = differenceInCalendarDays(viewDate, startD) + 1
-  return `${occ.metadata.title} (Day ${dayIdx}/${days})`
+  return `${(occ.seenAs ?? occ.metadata).title} (Day ${dayIdx}/${days})`
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

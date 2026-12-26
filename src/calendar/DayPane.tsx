@@ -3,7 +3,7 @@ import { startOfDay } from 'date-fns'
 import { useStore } from '@/store'
 import { cn } from '@/lib/cn'
 import type { Occurrence, EditScope } from '@/types'
-import type { OccPainter } from '@/occView'
+import { shownAs, type OccPainter } from '@/occView'
 import { multidayDisplayTitle, fmtT, parseDateString, parseDurationDays, dayRange } from '@/model'
 import { sameDay, addDays, fmtMeanwhile } from '@/format'
 import { sortOccs, isDimmed } from './occSort'
@@ -48,8 +48,8 @@ function renderAllDayItem(
       entryKey={o.entryKey}
       hue={painter.hue(o)}
       dimmed={isDimmed(o)}
-      title={multidayDisplayTitle(o, dvMidnight) ?? o.metadata.title}
-      note={fmtMeanwhile(o.metadata.meanwhile)}
+      title={multidayDisplayTitle(o, dvMidnight) ?? shownAs(o).title}
+      note={fmtMeanwhile(shownAs(o).meanwhile)}
       occId={o.id}
       onClick={() => onOpen(o)}
       continuesLeft={!!startD && startD < dvMidnight}
