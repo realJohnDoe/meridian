@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { test, expect } from '@playwright/test'
-import { addLocalVault } from './localVault'
+import { addLocalVault, readVaultFile, VAULT_ID } from './localVault'
 
 /** The inline pickers by real key presses, which `fireEvent.click` can't stand in for. */
 test('inline pickers open by keyboard and give the focus back', async ({ page }) => {
@@ -52,4 +52,35 @@ test('inline pickers open by keyboard and give the focus back', async ({ page })
   await expect(page.getByPlaceholder('Find or create a list…')).toBeFocused()
   await page.getByPlaceholder('Title').click()
   await expect(page.getByPlaceholder('Title')).toBeFocused()
+})
+
+test('on a phone the pickers open in a sheet that gives the focus back', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  const page = await context.newPage()
+  await addLocalVault(page, { 'plan.md': '---\ntitle: Plan\n---\n', 'other.md': '---\ntitle: Other\nparticipants: [Alice]\n---\n' })
+  await page.goto(`/entry/${VAULT_ID}/plan`)
+
+  const person = page.getByRole('button', { name: 'person', exact: true })
+  const sheet = page.locator('[data-slot="drawer-content"]')
+  const input = page.getByPlaceholder('Name…')
+
+  await person.tap()
+  await expect(input).toBeFocused()
+  await sheet.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)))
+  // The input stays put whatever the list holds.
+  const before = await input.boundingBox()
+  await input.fill('zzz')
+  expect(await input.boundingBox()).toEqual(before)
+  const { violations } = await new AxeBuilder({ page }).include('[data-slot="drawer-content"]').analyze()
+  expect(violations.map(v => v.id)).toEqual([])
+
+  await page.keyboard.press('Escape')
+  await expect(sheet).toHaveCount(0)
+  await expect(person).toBeFocused()
+
+  await person.tap()
+  await page.getByRole('option', { name: 'Alice', exact: true }).tap()
+  await expect(sheet).toHaveCount(0)
+  await expect.poll(() => readVaultFile(page, 'plan.md')).toContain('Alice')
+  await context.close()
 })
