@@ -13,7 +13,7 @@ interface Props {
  * has anything scheduled (see the day-by-day walk in agendaSections.ts). The
  * month divider is the bigger, bolder of the two so the hierarchy reads at a
  * glance while scrolling past long empty stretches. Labels line up with the
- * cards, clear of the meridian line in the gutter.
+ * cards.
  */
 function AgendaDividerRow({ variant, label }: Props) {
   // pb-2, not pb-1: a divider always precedes a day's own weekday/day-number
