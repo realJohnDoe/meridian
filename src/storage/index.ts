@@ -15,7 +15,7 @@ setEntityPersistence({
 export {
   restoreVaults, setDefaultVault, reconnectVault,
   addLocalVault, addGitHubVaultOAuth, reauthGitHubVault, addIcalVault, addExampleVault, removeVault, renameVault,
-  setVaultColor, setVaultRetentionDays, onVaultChanged, sortVaults,
+  setVaultColor, setVaultRetentionDays, onVaultChanged,
   type ConnectedVault,
 } from './vaultRegistry'
 

@@ -318,7 +318,7 @@ describe('restoreVaults — nothing registered', () => {
     await restoreVaults()
 
     expect(getMountedVaultIds().sort()).toEqual(['_device', 'example'])
-    expect(storeState.vaults.map(v => v.id)).toEqual(['example', '_device'])
+    expect(storeState.vaults.map(v => v.id)).toEqual(['_device', 'example'])
     expect(storeState.defaultVaultId).toBe('_device')
     expect(metaStore.get('vaults')).toBeUndefined()
     expect(storeState.vaultLoading).toBe(false) // reset in the outer finally
@@ -963,7 +963,7 @@ describe('addExampleVault', () => {
     await addExampleVault()
 
     expect(getMountedVaultIds()).toEqual(['_device', 'example'])
-    expect(storeState.vaults.map(v => v.id)).toEqual(['example', '_device'])
+    expect(storeState.vaults.map(v => v.id)).toEqual(['_device', 'example'])
     expect(storeState.vaults.some(v => v.id === 'example')).toBe(true)
     expect(metaStore.get('exampleVaultRemoved')).toBe(false)
   })
@@ -1056,7 +1056,7 @@ describe('the device vault', () => {
     storeState.defaultVaultId = '_device'
     cacheConfig.rows.set('_device', [{ path: 'a.md', content: 'a' }])
     await restoreVaults()
-    expect(vaultIds()).toEqual(['_device', LOCAL_REF.id])
+    expect(vaultIds()).toEqual([LOCAL_REF.id, '_device'])
     expect(storeState.layers.get('_device')?.size).toBe(1)
     expect(storeState.defaultVaultId).toBe(LOCAL_REF.id)
   })
@@ -1099,7 +1099,7 @@ describe('the device vault', () => {
     // Connecting the first folder still hides the Tutorial.
     expect((await connectFolder())?.tutorialHidden).toBe(true)
 
-    expect(vaultIds()).toEqual(['_device', 'my-vault'])
+    expect(vaultIds()).toEqual(['my-vault', '_device'])
     expect(storeState.layers.get('_device')?.size).toBe(1)
     expect(storeState.defaultVaultId).toBe('my-vault')
     expect(metaStore.get('vaults')).toEqual([expect.objectContaining({ id: 'my-vault' })])
@@ -1118,6 +1118,17 @@ describe('the device vault', () => {
 // ── renameVault ──────────────────────────────────────────────────────────
 
 describe('renameVault', () => {
+  it('keeps the vault list sorted by name, not registration order', async () => {
+    metaStore.set('vaults', [LOCAL_REF, GITHUB_REF])
+    await restoreVaults()
+
+    await renameVault(LOCAL_REF.id, 'Aardvark')
+
+    const names = storeState.vaults.map(v => v.name)
+    expect(names[0]).toBe('Aardvark')
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)))
+  })
+
   it('changes the name but leaves the id, so URLs and cache keys survive', async () => {
     metaStore.set('vaults', [LOCAL_REF])
     await restoreVaults()
