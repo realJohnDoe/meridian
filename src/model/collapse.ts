@@ -1,6 +1,6 @@
-import type { OccurrenceMetadata, FileMetadata, OccurrenceEntry, Entry } from '@/types'
+import type { OccurrenceMetadata, MeanwhileGroup, FileMetadata, OccurrenceEntry, Entry } from '@/types'
 import { isSeries, isStandaloneOcc } from '@/types'
-import { OCCURRENCE_FIELDS, FILE_LEVEL_SPECS, STRUCTURAL_KEYS, inlineFieldEqual, absentFieldValue, deepEqual } from './fieldRegistry'
+import { OCCURRENCE_FIELDS, FILE_LEVEL_SPECS, STRUCTURAL_KEYS, inlineFieldEqual, absentFieldValue, deepEqual, groupsToYaml } from './fieldRegistry'
 import type { RawScalar } from '@/fileIO'
 import { saveFile } from './inheritance'
 
@@ -276,7 +276,9 @@ function occMetaToYaml(
     // holds something — an override that untracked itself. YAML's word for that
     // is `null`, which this format already uses the same way for unknown keys
     // (see unknown-keys.test.ts's "keeps an explicit null and an empty list").
-    result[spec.key] = v === undefined ? null : authoredOrTyped(spec, v, m.sources)
+    result[spec.key] = v === undefined ? null
+      : spec.kind === 'groups' ? groupsToYaml(v as MeanwhileGroup[])
+      : authoredOrTyped(spec, v, m.sources)
   }
   emitExtra(m.extra, baseline.extra, result)
   return result

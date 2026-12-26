@@ -1,10 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import type { Occurrence, Priority } from '@/types'
+import type { MeanwhileGroup, Occurrence, Priority } from '@/types'
 import { fmtISO } from '@/model'
 import { addDays } from '@/format'
 import {
   computeAgendaSections,
-  todayStretch,
   type AgendaChunkOccs, type AgendaSectionCache, type Section, type AgendaRow,
 } from './agendaSections'
 import { estimateRow, type ExtraMetaProbe } from './agendaRowHeights'
@@ -203,6 +202,7 @@ function singlePassRowKeys(
 }
 
 interface OccOpts {
+  meanwhile?: MeanwhileGroup[]
   time?: string | null
   done?: boolean
   priority?: Priority
@@ -226,6 +226,7 @@ function occ(id: string, date: string, opts: OccOpts = {}): Occurrence {
       tags: [],
       items: [],
       participants: opts.participants ?? [],
+      ...(opts.meanwhile ? { meanwhile: opts.meanwhile } : null),
       ...(opts.done !== undefined ? { done: opts.done } : null),
       ...(opts.priority !== undefined ? { priority: opts.priority } : null),
       ...(opts.duration !== undefined ? { duration: opts.duration } : null),
@@ -784,30 +785,6 @@ describe('computeAgendaSections — month/week dividers', () => {
   })
 })
 
-describe('todayStretch', () => {
-  it('runs from today’s badge to the next day’s, across the dividers in between', () => {
-    const { rows } = compute(null, [occ('next', '2026-07-02')], baseGroups())
-    const { from, to } = todayStretch(rows)
-    expect(rows[from]).toMatchObject({ kind: 'day-empty', dateKey: '2026-06-15' })
-    expect(rows[to]).toMatchObject({ kind: 'occ', dateKey: '2026-07-02' })
-    // Weeks of June 22 and 29, then July.
-    expect(rows.slice(from + 1, to).map(r => r.kind)).toEqual(['week', 'week', 'month'])
-  })
-
-  it('covers all of today’s own rows', () => {
-    const { rows } = compute(null, [occ('a', '2026-06-15'), occ('b', '2026-06-15'), occ('next', '2026-06-16')], noGroups)
-    const { from, to } = todayStretch(rows)
-    expect(rows.slice(from, to).map(r => r.dateKey)).toEqual(['2026-06-15', '2026-06-15'])
-  })
-
-  it('runs to the end when no later day follows, and is empty when today is not listed', () => {
-    const { rows } = compute(null, [], noGroups)
-    expect(todayStretch(rows).to).toBe(rows.length)
-    const elsewhere = compute(null, [], noGroups, TODAY, NOW, noFilter, new Date(2026, 5, 20)).rows
-    expect(todayStretch(elsewhere)).toEqual({ from: elsewhere.length, to: elsewhere.length })
-  })
-})
-
 describe('computeAgendaSections — anchor', () => {
   it('defaults to today, preserving the overdue-preferring scroll target', () => {
     const { goToRowIndex, rows } = compute(null, baseOccs(), baseGroups())
@@ -931,6 +908,18 @@ describe('estimateRow', () => {
     expect(first.kind === 'occ' && first.badge).toBeTruthy()
     expect(second.kind === 'occ' && second.badge).toBeNull()
     expect(estimateRow(first, noExtra) - estimateRow(second, noExtra)).toBe(12)
+  })
+
+  it('adds a line per meanwhile group', () => {
+    const meanwhile = [{ participants: ['sam'] }, { participants: ['kim'] }]
+    const { rows } = compute(null, [
+      occ('first', '2026-06-16'),
+      occ('plain', '2026-06-16', { meanwhile }),
+      occ('timed', '2026-06-16', { time: '11:00', meanwhile }),
+    ], [group(occ('late', '2026-06-10', { done: false, meanwhile }))])
+    expect(estimateRow(rowFor(rows, 'plain'), noExtra)).toBe(84)
+    expect(estimateRow(rowFor(rows, 'timed'), noExtra)).toBe(109)
+    expect(estimateRow(rows.find(r => r.kind === 'overdue-group')!, noExtra)).toBe(109)
   })
 
   it('takes the meta height for a row whose only meta content is a chip or a backlink', () => {

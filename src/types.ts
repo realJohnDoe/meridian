@@ -145,6 +145,19 @@ export interface FileMetadata {
  */
 export type FileFields = Omit<FileMetadata, 'vaultId' | 'fileSlug' | 'fileConvention'>
 
+/** People who are together elsewhere while the event happens. */
+export interface MeanwhileGroup {
+  title?:       string
+  participants: string[]
+  /**
+   * What the two fields above can't give back on a save: keys the model has no
+   * name for, and a `title`/`participants` whose authored form differs from its
+   * typed one (`title: 2024`). These win on emission, so code that writes one of
+   * the two typed fields must drop it from here.
+   */
+  extra?:       Record<string, unknown>
+}
+
 /**
  * Occurrence-level fields — persisted per series or occurrence.
  * Raw store items (StoreItem) carry this type; it has no file-level fields.
@@ -152,6 +165,8 @@ export type FileFields = Omit<FileMetadata, 'vaultId' | 'fileSlug' | 'fileConven
 export interface OccurrenceMetadata {
   done?:        boolean
   participants: string[]
+  /** `[]` is "no groups", which an override can say against its series; absent inherits. */
+  meanwhile?:   MeanwhileGroup[]
   priority?:    Priority
   duration?:    string
   timezone?:    string

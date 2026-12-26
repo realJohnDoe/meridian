@@ -105,6 +105,7 @@ function AgendaOverdueGroupRow({ occ, count, oldest, onOpen, onToggleDone, onSwi
             showDate
             listedOn={listedOn}
             animate={false}
+            showMeanwhile
           />
         </SwipeToDeleteRow>
       </div>

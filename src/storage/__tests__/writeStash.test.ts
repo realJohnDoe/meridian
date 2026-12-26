@@ -17,6 +17,7 @@ import { DeviceBackend } from '@/storage/deviceBackend'
 import { useStore } from '@/store'
 import { setStoreState } from '@/storeBridge'
 import { warn } from '@/storage/notifications'
+import { syncStateFor } from '@/storage/syncState'
 
 vi.mock('@/storage/notifications', () => ({ warn: vi.fn(), notify: vi.fn(), notifyError: vi.fn() }))
 
@@ -183,7 +184,7 @@ describe('the device vault', () => {
     unmountAllBackends()
     setStoreState({ vaults: [DEVICE_REF] })
   })
-  afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers() })
+  afterEach(() => { vi.unstubAllGlobals() })
 
   it('drops the row on delete, before and after its backend is mounted, and takes the entry back', async () => {
     for (const mount of [() => {}, () => { mountBackend(new DeviceBackend()) }]) {
@@ -211,9 +212,8 @@ describe('the device vault', () => {
 
   it('reports nothing waiting to sync, and schedules no push', async () => {
     mountBackend(new DeviceBackend())
-    vi.useFakeTimers({ toFake: ['setTimeout'] })
     await writeEntityToCache(DKEY, 'body')
-    expect(vi.getTimerCount()).toBe(0)
+    expect(syncStateFor(D).pushTimer).toBeNull()
     expect(useStore.getState().syncByVault.get(D)).toMatchObject({ dirtyCount: 0, readOnly: false })
   })
 

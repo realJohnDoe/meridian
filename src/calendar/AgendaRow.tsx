@@ -135,6 +135,8 @@ function AgendaRow({ occ, now, onOpen, onToggleDone, onSwipeDelete, showDate, ba
             listedOn={listedOn}
             animate={false}
             showSpanDay
+            // An undated entry (badge 'none') has no "while".
+            showMeanwhile={badge.kind !== 'none'}
           />
         </SwipeToDeleteRow>
       </div>

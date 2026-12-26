@@ -1,4 +1,4 @@
-import type { StoreItem, StoreOcc, StoreSeries, Roots, Occurrence, FileMetadata } from '@/types'
+import type { StoreItem, StoreOcc, OccurrenceMetadata, StoreSeries, Roots, Occurrence, FileMetadata } from '@/types'
 import { isSeries } from '@/types'
 import { expandWithMultiday } from './expansion'
 import { buildItemIndex, type ItemIndex } from './itemIndex'
@@ -39,9 +39,14 @@ export interface ExpansionCache {
   allOccs: Occurrence[]
 }
 
+/** The metadata `hasSameStructure` ignores, so the fast path has to overlay it. */
+function nonStructural({ done, priority, participants, meanwhile }: OccurrenceMetadata) {
+  return { done, priority, participants, meanwhile }
+}
+
 /**
  * Returns true when `a` and `b` have the same scheduling structure — i.e. only
- * non-structural metadata (done, priority, participants) changed between them.
+ * non-structural metadata (see `nonStructural`) changed between them.
  * When true the caller can skip re-running expandWithMultiday and instead
  * overlay the new metadata values directly onto the cached expansion result.
  *
@@ -96,7 +101,7 @@ export function hasSameStructure(a: StoreItem[], b: StoreItem[]): boolean {
 /**
  * Computes the expansion result for the given inputs, reusing `prev` when the
  * scheduling structure is unchanged instead of re-running expandWithMultiday.
- * When only non-structural metadata (done, priority, participants) changed,
+ * When only non-structural metadata (see `nonStructural`) changed,
  * the new values are overlaid directly onto the cached occurrences. When the
  * structure changed, only the changed entries are re-expanded (see
  * `reexpandChangedEntries`).
@@ -150,7 +155,7 @@ export function computeExpansionCache(
     // Overrides of a changed series, keyed by their own id (which is what
     // occurrences generated from an override carry as `occ.id` — see
     // expandRange). occFromAppMeta/occMeta (storeOps.ts) always set
-    // done/priority/participants explicitly on an override, even to
+    // the `nonStructural` fields explicitly on an override, even to
     // `undefined`, so an override's metadata fully replaces the series'
     // rather than falling back to it field-by-field — same as the
     // `{ ...series.metadata, ...override.metadata }` merge expandRange
@@ -184,16 +189,8 @@ export function computeExpansionCache(
         metadata: {
           ...occ.metadata,
           ...(changedFile ? { title: changedFile.title, tags: changedFile.tags, items: changedFile.items, body: changedFile.body } : null),
-          ...(changedSeries ? {
-            done:         override ? override.metadata.done : changedSeries.metadata.done,
-            priority:     override ? override.metadata.priority : changedSeries.metadata.priority,
-            participants: override ? override.metadata.participants : changedSeries.metadata.participants,
-          } : null),
-          ...(changedItem ? {
-            done:         changedItem.metadata.done,
-            priority:     changedItem.metadata.priority,
-            participants: changedItem.metadata.participants,
-          } : null),
+          ...(changedSeries ? nonStructural((override ?? changedSeries).metadata) : null),
+          ...(changedItem ? nonStructural(changedItem.metadata) : null),
         },
       }
     })

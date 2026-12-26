@@ -379,6 +379,8 @@ decides whether it's a note, event, or task (see [[everything-is-a-list]]).
 - \`time\` — \`HH:mm\`
 - \`duration\` — e.g. \`30m\`, \`1h\`, \`2d\`
 - \`participants\` — list of names
+- \`meanwhile\` — who is together elsewhere during the event: a list of groups,
+  each with \`participants\` and an optional \`title\`
 - \`repeat\` — recurrence block (see [[recurring-events]])
 
 **Task**

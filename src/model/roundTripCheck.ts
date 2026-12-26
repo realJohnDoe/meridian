@@ -55,11 +55,12 @@ const FRONTMATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?[\s\S]*$/
  * its raw `.source` (the original characters) instead of its parsed JS value,
  * so a value a save silently reformats — a big integer rounded, a leading
  * zero or `+` dropped, a quoted string unquoted — differs from its own source
- * even though both parse to the same JS value.
+ * even though both parse to the same JS value. Mapping keys are sorted: key
+ * order is not something a save promises to keep (see AGENTS.md's non-goals).
  */
 function sourceOf(node: unknown): string {
   if (isScalar(node)) return node.source ?? JSON.stringify(node.toJSON())
-  if (isMap(node)) return `{${node.items.map(p => `${String(p.key)}:${sourceOf(p.value)}`).join(',')}}`
+  if (isMap(node)) return `{${node.items.map(p => `${String(p.key)}:${sourceOf(p.value)}`).sort().join(',')}}`
   if (isSeq(node)) return `[${node.items.map(sourceOf).join(',')}]`
   return JSON.stringify(node)
 }

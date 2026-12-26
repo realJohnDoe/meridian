@@ -5,7 +5,7 @@ import { cn } from '@/lib/cn'
 import type { Occurrence, EditScope } from '@/types'
 import type { OccPainter } from '@/occView'
 import { multidayDisplayTitle, fmtT, parseDateString, parseDurationDays, dayRange } from '@/model'
-import { sameDay, addDays } from '@/format'
+import { sameDay, addDays, fmtMeanwhile } from '@/format'
 import { sortOccs, isDimmed } from './occSort'
 import { OccurrencePill } from './OccurrencePill'
 import { AllDayOverflowToggle } from './AllDayOverflowToggle'
@@ -49,6 +49,7 @@ function renderAllDayItem(
       hue={painter.hue(o)}
       dimmed={isDimmed(o)}
       title={multidayDisplayTitle(o, dvMidnight) ?? o.metadata.title}
+      note={fmtMeanwhile(o.metadata.meanwhile)}
       occId={o.id}
       onClick={() => onOpen(o)}
       continuesLeft={!!startD && startD < dvMidnight}

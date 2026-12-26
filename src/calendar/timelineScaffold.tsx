@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
+import { useCallback, useLayoutEffect, useRef, type MouseEvent, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { occRadius } from '@/components/primitives/occurrence-variants'
 import {
@@ -17,8 +17,8 @@ import {
 //   HourStripes      — the same striped background with none of the per-hour
 //     button DOM, for a carousel pane that isn't live (see DayPane/WeekPane's
 //     `live` prop) — one set per *pane*, not per column.
-//   NowLine          — the current-time indicator and today's quarter-hour
-//     dots, positioned by the caller's own container.
+//   NowLine          — the current-time indicator, positioned by the caller's
+//     own container.
 //
 // The split is by *arity*, which is what actually differs between the panes: a
 // day view is one timeline column, a week view is several. Passing an `isWeek`
@@ -195,8 +195,6 @@ export function HourStripes() {
   )
 }
 
-const QUARTER = HP / 4
-
 interface NowLineProps {
   now: Date
   /**
@@ -215,10 +213,7 @@ interface NowLineProps {
   right?: number
 }
 
-/**
- * Today's marks on the timeline: the meridian line, one dot on every quarter
- * hour, and the current-time indicator at `now`'s position on it.
- */
+/** The current-time indicator, at `now`'s position on the timeline. */
 export function NowLine(props: NowLineProps) {
   // Defaults read in the body, not destructured in the signature — a default
   // in a destructured parameter makes the React Compiler silently skip
@@ -228,15 +223,8 @@ export function NowLine(props: NowLineProps) {
   const right = props.right ?? 0
   const nh = props.now.getHours() + props.now.getMinutes() / 60
   return (
-    <>
-      {/* A dot sits in the middle of its tile, so half a tile up puts it on the quarter. */}
-      <div
-        className="meridian-dots -translate-x-1/2"
-        style={{ top: TOP_PAD - QUARTER / 2, height: HOURS * HP, left, '--dot-tile': `${QUARTER}px` } as CSSProperties}
-      />
-      <div className="now-line" style={{ top: nh * HP + TOP_PAD, left, right }}>
-        <div className="now-dot" />
-      </div>
-    </>
+    <div className="now-line" style={{ top: nh * HP + TOP_PAD, left, right }}>
+      <div className="now-dot" />
+    </div>
   )
 }

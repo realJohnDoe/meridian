@@ -66,3 +66,5 @@ Meridian does not try to out-note Obsidian.
 ## Accessibility & Inclusion
 
 Target: WCAG 2.2 AA for all work, plus the repository's APCA contrast checks in every theme (`src/themeContrast.test.ts`, `e2e/contrast-sweep.spec.ts`). This is a goal, not a conformance claim.
+
+**Settled: no visible cue for priority besides colour** (WCAG 1.4.1 exception). Flags, glyphs and `!` marks add clutter and no colour-blind user has asked. Don't report or fix it until one does. Screen readers should still get the level in words.

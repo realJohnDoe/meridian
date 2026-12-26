@@ -170,10 +170,13 @@ test('touch: closing a picker opened from a drawer leaves the drawer open', asyn
       for (const close of ['Cancel', 'Escape'] as const) {
         await drawer.getByRole('button', { name: opener }).tap()
         await expect(picker).toBeVisible()
+        // For a few milliseconds after the picker mounts, Radix still sends Escape to the drawer. The tap
+        // on Cancel waits for the opening animation by itself; a key press has to be told to.
+        await picker.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)))
         if (close === 'Escape') await page.keyboard.press('Escape')
         else await picker.getByRole('button', { name: close, exact: true }).tap()
-        await expect(picker).toHaveCount(0)
-        await expect(drawer).toHaveAttribute('data-state', 'open')
+        await expect(picker, `${opener} picker after ${close}`).toHaveCount(0)
+        await expect(drawer, `drawer after ${close} in ${opener} picker`).toHaveAttribute('data-state', 'open')
       }
     }
     await drawer.getByRole('button', { name: 'Cancel', exact: true }).tap()

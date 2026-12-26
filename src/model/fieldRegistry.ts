@@ -6,7 +6,7 @@
 // duration and roundTripCheck. Deliberately NOT exported from model/index.ts:
 // this is the domain core's internals, not its public surface.
 
-import type { FileMetadata, FileFields, OccurrenceMetadata, Priority } from '@/types'
+import type { FileMetadata, FileFields, MeanwhileGroup, OccurrenceMetadata, Priority } from '@/types'
 import { isRawScalar, rawScalarValue } from '@/fileIO'
 import type { KeyRole, KeyRoles, RawScalar } from '@/fileIO'
 
@@ -15,7 +15,7 @@ const PRIORITIES: readonly Priority[] = ['high', 'medium', 'low']
 // `level` distinguishes file-level fields (on the root, shared by all
 // occurrences) from occurrence-level fields (per series/occurrence).
 
-export type InlineFieldKind = 'string' | 'boolean' | 'priority' | 'retention' | 'stringArray'
+export type InlineFieldKind = 'string' | 'boolean' | 'priority' | 'retention' | 'stringArray' | 'groups'
 
 interface InlineFieldSpec {
   key:    keyof (FileMetadata & OccurrenceMetadata)
@@ -36,6 +36,7 @@ const INLINE_FIELDS: readonly InlineFieldSpec[] = [
   { key: 'retention',    kind: 'retention',   level: 'file' },
   { key: 'done',         kind: 'boolean',     level: 'occurrence' },
   { key: 'participants', kind: 'stringArray', level: 'occurrence', required: true },
+  { key: 'meanwhile',    kind: 'groups',      level: 'occurrence' },
   { key: 'priority',     kind: 'priority',    level: 'occurrence' },
   { key: 'duration',     kind: 'string',      level: 'occurrence' },
   { key: 'timezone',     kind: 'string',      level: 'occurrence' },
@@ -213,6 +214,8 @@ export function structuralShapeErrors(node: Record<string, unknown>, at = ''): s
  *    hand-written `title: "yes"` keeps its quotes. Only scalars qualify;
  *    `tags:`/`items:`/`participants:` are sequences and fall back to `plain`,
  *    so element formatting inside them is still normalised.
+ *  - `meanwhile` is a registry key but `opaque`: a group may hold keys of its
+ *    own, and those are preserved like any other unknown key.
  *  - Everything else is `opaque`: Meridian has no name for it, so no part of
  *    it may be reformatted.
  */
@@ -220,6 +223,7 @@ export const yamlKeyRole: KeyRoles = (key): KeyRole =>
   key === 'defaults'          ? 'node'
   : key === 'instances'       ? 'nodeList'
   : STRUCTURAL_KEYS.has(key)  ? 'plain'
+  : key === 'meanwhile'       ? 'opaque'
   : RESERVED_KEYS.has(key)    ? 'leaf'
   : 'opaque'
 
@@ -227,7 +231,7 @@ export const yamlKeyRole: KeyRoles = (key): KeyRole =>
  * Split a node's raw fields into the values the registry logic reads and the
  * sources behind them.
  *
- * Only reserved keys are unwrapped: an unknown key's `RawScalar` has to stay
+ * `opaque` keys are not unwrapped: an unknown key's `RawScalar` has to stay
  * where it is, because `extra` carries it through the pipeline verbatim and
  * `emitExtra` writes it straight back out. A registry key's does not — its
  * typed value is what the store holds, so the source is set aside in `sources`
@@ -244,7 +248,7 @@ function splitSources(fields: Record<string, unknown>): {
   let sources: Record<string, RawScalar> | undefined
   const plain: Record<string, unknown> = {}
   for (const [k, v] of Object.entries(fields)) {
-    if (isRawScalar(v) && RESERVED_KEYS.has(k)) {
+    if (isRawScalar(v) && yamlKeyRole(k) !== 'opaque') {
       plain[k] = v.value
       ;(sources ??= {})[k] = v
     } else {
@@ -335,6 +339,7 @@ export function unknownKeys(fields: Record<string, unknown>): Record<string, unk
  * are unaffected.
  */
 export function inlineFieldEqual(kind: InlineFieldKind, a: unknown, b: unknown): boolean {
+  if (kind === 'groups') return deepEqual(a, b)
   if (kind === 'stringArray') return JSON.stringify(a) === JSON.stringify(b)
   if (kind === 'string') return scalarToString(a) === scalarToString(b)
   return a === b
@@ -351,6 +356,31 @@ export function scalarToString(v: unknown): string | undefined {
   if (typeof v === 'string') return v
   if (typeof v === 'number' || typeof v === 'boolean') return String(v)
   return undefined
+}
+
+/** One `meanwhile:` element, or undefined when it isn't a list of people with an optional title. */
+function parseGroup(raw: unknown): MeanwhileGroup | undefined {
+  if (!isMapping(raw) || !Array.isArray(raw.participants) || raw.participants.length === 0) return undefined
+  const participants = raw.participants.map(p => scalarToString(rawScalarValue(p)))
+  if (!participants.every(p => p !== undefined)) return undefined
+  const rawTitle = rawScalarValue(raw.title) ?? undefined
+  const title = scalarToString(rawTitle)
+  if (rawTitle !== undefined && title === undefined) return undefined
+  const typed: MeanwhileGroup = title === undefined ? { participants } : { title, participants }
+  const extra = Object.entries(raw).filter(([k, v]) => !deepEqual(v, (typed as unknown as Record<string, unknown>)[k]))
+  return extra.length > 0 ? { ...typed, extra: Object.fromEntries(extra) } : typed
+}
+
+/** Every group of a `meanwhile:` value, or undefined when any of it can't be read. */
+function parseGroups(raw: unknown): MeanwhileGroup[] | undefined {
+  if (!Array.isArray(raw)) return undefined
+  const groups = raw.map(parseGroup)
+  return groups.every(g => g !== undefined) ? groups : undefined
+}
+
+/** The YAML form of a `meanwhile` value — the inverse of `parseGroups`. */
+export function groupsToYaml(groups: MeanwhileGroup[]): Record<string, unknown>[] {
+  return groups.map(({ extra, ...typed }) => ({ ...typed, ...extra }))
 }
 
 /** Coerce a raw YAML value to the typed value for `spec`. */
@@ -386,6 +416,7 @@ function parseInlineField(spec: FieldShape, raw: unknown): unknown {
     case 'stringArray': return Array.isArray(raw)
       ? raw.map(scalarToString).filter((s): s is string => s !== undefined)
       : (spec.required ? [] : undefined)
+    case 'groups':      return parseGroups(raw)
     case 'string':      return scalarToString(raw) ?? (spec.required ? '' : undefined)
   }
 }
@@ -422,9 +453,10 @@ function malformedKnownFields(
   const out: Record<string, unknown> = {}
   for (const spec of specs) {
     const raw = fields[spec.key]
-    if (raw === undefined || raw === null) continue
+    if ((rawScalarValue(raw) ?? null) === null) continue
     const malformed = spec.kind === 'string'      ? scalarToString(raw) === undefined
       : spec.kind === 'stringArray' ? !Array.isArray(raw) || raw.some(el => scalarToString(el) === undefined)
+      : spec.kind === 'groups'      ? parseGroups(raw) === undefined
       : spec.kind === 'boolean'     ? typeof raw !== 'boolean'
       : spec.kind === 'retention'   ? raw !== 'keep'
       : !(PRIORITIES as readonly unknown[]).includes(raw)

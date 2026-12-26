@@ -17,6 +17,8 @@ interface OccurrencePillProps {
    *  tint and strikes the title through, without changing `hue`. */
   dimmed?: boolean
   title: string
+  /** Follows the title in a lighter weight, truncated with it. */
+  note?: string
   /** The occurrence's id, on an interactive pill — how leaving its entry finds this pill again. */
   occId?: string
   /** Present -> an interactive SurfaceButton. Absent -> a plain, non-interactive
@@ -57,7 +59,7 @@ interface OccurrencePillProps {
  * width so `truncate` still applies once the title itself is the long side.
  */
 export function OccurrencePill({
-  entryKey, hue, dimmed, title, occId, onClick, continuesLeft, continuesRight,
+  entryKey, hue, dimmed, title, note, occId, onClick, continuesLeft, continuesRight,
   chevronHiddenOnMobile, style, className,
 }: OccurrencePillProps) {
   const chevronCls = chevronHiddenOnMobile ? 'hidden sm:block' : undefined
@@ -65,7 +67,7 @@ export function OccurrencePill({
   const content = (
     <>
       {continuesLeft && <ContinuationChevron side="left" className={chevronCls} />}
-      <span className="flex-1 truncate min-w-0">{title}</span>
+      <span className="flex-1 truncate min-w-0">{title}{note && <span className="font-normal"> {note}</span>}</span>
       {continuesRight && <ContinuationChevron side="right" className={chevronCls} />}
     </>
   )
@@ -84,7 +86,7 @@ export function OccurrencePill({
 
   if (onClick) {
     return (
-      <SurfaceButton className={cls} style={style} onClick={onClick} aria-label={title} data-occ-key={occId}>
+      <SurfaceButton className={cls} style={style} onClick={onClick} aria-label={note ? `${title}, ${note}` : title} data-occ-key={occId}>
         {content}
       </SurfaceButton>
     )

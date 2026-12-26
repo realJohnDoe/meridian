@@ -1,6 +1,6 @@
 import { addDays, addWeeks, addMonths, addYears, addMinutes, getDate, isSameDay, differenceInDays, differenceInMinutes, differenceInCalendarMonths, differenceInCalendarYears } from 'date-fns'
 import { parseDateString, parseDateTime, fmtISO, parseDuration, serialiseDuration, formatHHMM } from '@/model'
-import type { Scheduled } from '@/types'
+import type { MeanwhileGroup, Scheduled } from '@/types'
 
 export { addDays, isSameDay as sameDay }
 
@@ -194,4 +194,16 @@ export function formatDurationChip(duration: string, scheduled: Scheduled, hour1
   const p = parseDuration(duration)
   if (!p || p.unit === 'minutes' || p.unit === 'hours') return display
   return `until ${fmtEndDate(durationToEndDate(scheduled.date, duration))} (${display})`
+}
+
+/** Every `meanwhile` group on one line, for a spot without room for a line each. */
+export function fmtMeanwhile(groups: MeanwhileGroup[] | undefined): string | undefined {
+  return groups?.length ? `Meanwhile ${groups.map(fmtMeanwhileGroup).join(' · ')}` : undefined
+}
+
+/** A `meanwhile` group as text: "Sam with Mia", "Football: Sam with Ben and Mia". */
+export function fmtMeanwhileGroup({ title, participants: [first, ...rest] }: MeanwhileGroup): string {
+  const others = rest.length > 1 ? `${rest.slice(0, -1).join(', ')} and ${rest.at(-1)}` : rest[0]
+  const people = others ? `${first} with ${others}` : first
+  return title ? `${title}: ${people}` : `${people}`
 }

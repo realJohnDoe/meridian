@@ -1,4 +1,4 @@
-import { useMemo, useState, type Dispatch, type SetStateAction } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { differenceInCalendarDays } from 'date-fns'
 import { useStore } from '@/store'
 import { cn } from '@/lib/cn'
@@ -12,12 +12,13 @@ import { useExpandWithMultiday } from './useExpandWithMultiday'
 import { useToday, useOccPainter } from '@/hooks'
 import { useFilteredOccs } from './useCalendarFilter'
 import { useNow } from './useNow'
-import { computeColumns } from './computeColumns'
+import { computeColumns, capColumns } from './computeColumns'
 import { computeMultidayLanes, compactRowLanes } from './computeMultidayLanes'
 import { TimedBlock } from './TimedBlock'
+import { occRadius } from '@/components/primitives/occurrence-variants'
 import { useCalendarWeekStartsOn } from './calendarLocale'
 import { daysFrom, weekNumberFor, weekStartFor } from './weekRange'
-import { GUTTER, COL_RIGHT_PAD, BADGE_CLASS, BADGE_H } from './timelineGeometry'
+import { GUTTER, COL_RIGHT_PAD, BADGE_CLASS, BADGE_H, HP, TOP_PAD, MORE_WIDTH } from './timelineGeometry'
 import { TimelineScroller, HourCells, HourStripes, NowLine } from './timelineScaffold'
 
 // Fixed row height for the all-day strip's bars/pills — unlike MonthGrid's
@@ -308,6 +309,7 @@ interface LiveWeekDayColumnsProps {
   now: Date
   onCreate?: (date: Date, time: string, duration: string) => void
   onOpen: (occ: Occurrence, scope?: EditScope) => void
+  onDayClick: (date: Date) => void
   hour12: boolean
 }
 
@@ -317,7 +319,7 @@ interface LiveWeekDayColumnsProps {
 // than a hook call inside WeekPane itself: TimelineScroller has to stay the
 // same instance across a live/skeleton toggle, so the occurrence-dependent
 // content around it has to live in components that mount/unmount on their own.
-function LiveWeekDayColumns({ days, clockValue, today, now, onCreate, onOpen, hour12 }: LiveWeekDayColumnsProps) {
+function LiveWeekDayColumns({ days, clockValue, today, now, onCreate, onOpen, onDayClick, hour12 }: LiveWeekDayColumnsProps) {
   const items = useStore(s => s.items)
   const roots = useStore(s => s.roots)
   const { from, to } = dayRange(days[0]!, days.at(-1)!)
@@ -341,6 +343,18 @@ function LiveWeekDayColumns({ days, clockValue, today, now, onCreate, onOpen, ho
     return colsByDay
   }, [wOccs, clockValue])
 
+  // How many colliding events fit side by side depends on the real column width.
+  const rowRef = useRef<HTMLDivElement>(null)
+  const [dayWidth, setDayWidth] = useState(0)
+  useLayoutEffect(() => {
+    const row = rowRef.current!
+    const measure = () => setDayWidth((row.firstElementChild as HTMLElement).offsetWidth)
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(row)
+    return () => ro.disconnect()
+  }, [days.length])
+
   return (
     // Day columns — each one is its own positioning context for its hour
     // cells and event blocks, so TimedBlock's column-relative geometry needs
@@ -348,11 +362,11 @@ function LiveWeekDayColumns({ days, clockValue, today, now, onCreate, onOpen, ho
     // "columns" are overlapping events within one day; here they're the days
     // themselves). That's also why HourCells and NowLine are repeated per
     // day here and rendered once there.
-    <div className="absolute inset-y-0 flex gap-0.5 divide-x divide-border" style={{ left: GUTTER, right: COL_RIGHT_PAD }}>
+    <div ref={rowRef} className="absolute inset-y-0 flex gap-0.5 divide-x divide-border" style={{ left: GUTTER, right: COL_RIGHT_PAD }}>
       {days.map(d => {
         const dKey = fmtISO(d)
         const isToday = sameDay(d, today)
-        const cols = colsByDay.get(dKey) ?? []
+        const { shown, hidden } = capColumns(colsByDay.get(dKey) ?? [], dayWidth)
         // Hoisted out of the hourAriaLabel closure below, which HourCells
         // calls once per hour cell: fmtShort is an Intl date format, and
         // leaving it inside meant 7 columns × HOURS × PANE_COUNT panes of
@@ -374,18 +388,40 @@ function LiveWeekDayColumns({ days, clockValue, today, now, onCreate, onOpen, ho
             {isToday && <NowLine now={now} />}
 
             {/* Timed event blocks for this day */}
-            {cols.flat().map(({ occ, dh, colIndex, totalCols }) => (
+            {shown.map(({ occ, dh, colIndex, totalCols, reserve }) => (
               <TimedBlock
                 key={occ.id}
                 o={occ}
                 dh={dh}
                 colIndex={colIndex}
                 totalCols={totalCols}
+                reserve={reserve}
                 hour12={hour12}
                 onOpen={onOpen}
                 compact
               />
             ))}
+
+            {/* The events that didn't fit; the day view has room for them. */}
+            {hidden.map(({ startMs, endMs, count }) => {
+              const from = new Date(startMs)
+              return (
+                <button
+                  key={startMs}
+                  type="button"
+                  className={cn('absolute right-0 flex items-start justify-center pt-1 bg-muted text-2xs font-semibold text-muted-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', occRadius)}
+                  style={{
+                    top: (from.getHours() + from.getMinutes() / 60) * HP + TOP_PAD + 1,
+                    height: ((endMs - startMs) / 3_600_000) * HP - 4,
+                    width: MORE_WIDTH,
+                  }}
+                  onClick={() => onDayClick(d)}
+                  aria-label={`${count} more on ${dayLabel}`}
+                >
+                  +{count}
+                </button>
+              )
+            })}
           </div>
         )
       })}
@@ -515,6 +551,7 @@ export default function WeekPane(props: Props) {
             now={now}
             onCreate={onCreate}
             onOpen={onOpen}
+            onDayClick={onDayClick}
             hour12={hour12}
           />
         ) : (

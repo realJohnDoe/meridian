@@ -1,7 +1,41 @@
 import { parseDurationHours } from '@/model'
 import type { Occurrence } from '@/types'
+import { COL_GAP, MIN_COL_WIDTH, MORE_WIDTH, HP } from './timelineGeometry'
 
-export interface LayoutEvent { occ: Occurrence; dh: number; endMs: number; colIndex: number; totalCols: number }
+export interface LayoutEvent { occ: Occurrence; dh: number; endMs: number; colIndex: number; totalCols: number; reserve?: number }
+
+/** A stretch of the timeline whose extra events sit behind one "+N". */
+export interface HiddenRun { startMs: number; endMs: number; count: number }
+
+/**
+ * Caps a day's columns at what stays readable in `width` px. A cluster that
+ * doesn't fit keeps its first columns, gives up a strip for "+N", and reports
+ * the rest as runs of overlapping events. A width of 0 (not measured) caps
+ * nothing.
+ */
+export function capColumns(cols: LayoutEvent[][], width: number): { shown: LayoutEvent[]; hidden: HiddenRun[] } {
+  const fit = (w: number) => Math.max(1, Math.floor((w + COL_GAP) / (MIN_COL_WIDTH + COL_GAP)))
+  const shown: LayoutEvent[] = []
+  const rest: LayoutEvent[] = []
+  for (const ev of cols.flat()) {
+    if (!width || ev.totalCols <= fit(width)) { shown.push(ev); continue }
+    const max = fit(width - MORE_WIDTH - COL_GAP)
+    if (ev.colIndex < max) shown.push({ ...ev, totalCols: max, reserve: MORE_WIDTH + COL_GAP })
+    else rest.push(ev)
+  }
+
+  const hidden: HiddenRun[] = []
+  const start = (ev: LayoutEvent) => ev.occ.metadata.jsTime?.getTime() ?? 0
+  for (const ev of rest.sort((a, b) => start(a) - start(b))) {
+    // A block is never drawn shorter than 28px, so neither is its time here.
+    const endMs = Math.max(ev.endMs, start(ev) + (28 / HP) * 3_600_000)
+    const last = hidden.at(-1)
+    if (last && start(ev) < last.endMs) {
+      last.endMs = Math.max(last.endMs, endMs); last.count++
+    } else hidden.push({ startMs: start(ev), endMs, count: 1 })
+  }
+  return { shown, hidden }
+}
 
 /**
  * Greedy column-packing: returns columns of layout-annotated events.

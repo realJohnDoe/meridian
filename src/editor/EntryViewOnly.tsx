@@ -9,7 +9,7 @@ import { VaultChip } from '@/components'
 import EntryBody from './EntryBody'
 import { isSafeUrl } from './urlSafety'
 import { fmtT, parseDateString } from '@/model'
-import { fmtShort, formatDurationChip, fmtDuration } from '@/format'
+import { fmtShort, formatDurationChip, fmtDuration, fmtMeanwhileGroup } from '@/format'
 import { useStore } from '@/store'
 import { resolveWikilink } from '@/wikilinks'
 import { newEntryRoute, keyRoute } from '@/entryRoute'
@@ -51,7 +51,7 @@ export default function EntryViewOnly({ occ, vault, items, roots }: Props) {
   const navigate = useNavigate()
   const viewRef  = useRef<EditorView | null>(null)
 
-  const { title, participants, duration, extra } = occ.metadata
+  const { title, participants, meanwhile, duration, extra } = occ.metadata
   const location  = extraString(extra, 'location')
   const url       = extraString(extra, 'url')
   const organizer = extraString(extra, 'organizer')
@@ -93,6 +93,17 @@ export default function EntryViewOnly({ occ, vault, items, roots }: Props) {
           {durationBadge && <Badge variant="tag">{durationBadge}</Badge>}
           {participants.map(p => <Badge key={p} variant="tag">{p}</Badge>)}
         </div>
+
+        {!!meanwhile?.length && (
+          <div className="flex flex-col gap-1 mb-4 text-sm text-foreground">
+            {meanwhile.map((g, i) => (
+              // eslint-disable-next-line @eslint-react/no-array-index-key -- a static list whose lines may repeat
+              <span key={i} className="break-words">
+                <span className="text-muted-foreground">Meanwhile</span> {fmtMeanwhileGroup(g)}
+              </span>
+            ))}
+          </div>
+        )}
 
         {(location || url || organizer || attendees.length > 0) && (
           <div className="flex flex-col gap-1.5 mb-4 text-xs text-muted-foreground">

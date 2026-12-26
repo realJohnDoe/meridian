@@ -14,7 +14,7 @@
  *                                 No raw oklch(…) or #hex in component markup.
  * 4. Spacing/radius             → Tailwind scale snapped to nearest step; no arbitrary px.
  * 5. Kept signatures            → documented @layer components block at bottom of this file.
- *    Current kept set: .swipe-hint/.swipe-row, .meridian-dots, .now-line/.now-dot, .search-bar-wrap, .brand-ring (the icon's ring), .save-btn.
+ *    Current kept set: .swipe-hint/.swipe-row, .now-line/.now-dot, .search-bar-wrap, .brand-ring (the icon's ring), .save-btn.
  * 6. @theme + :root tokens below are the design system — extend here, not in components.
  * 7. Tailwind's `dark:` variant is a no-op here — next-themes applies one of ten named
  *    theme classes to <html> (meridian, tokyo-night, catppuccin-latte, …), never the literal
@@ -1154,23 +1154,10 @@
 .swipe-hint.active{display:flex}
 .swipe-row{transform:translateX(var(--swipe-x,0px))}
 
-/* ── MERIDIAN LINE — the icon's dots, kept ── */
-/* A run of dots down its box, in `currentcolor`. `round` stretches the tiles to
-   a whole number, so no dot is cut whatever the height; a box shorter than one
-   tile draws nothing (the ::before's height), rather than a squashed dot. */
-.meridian-dots{position:absolute;width:5px;pointer-events:none;--dot-tile:.75rem;color:color-mix(in oklab, var(--muted-foreground), transparent 45%)}
-.meridian-dots[data-today]{color:var(--primary)}
-.meridian-dots::before{
-  content:'';display:block;
-  height:100%;height:min(100%, 100 * round(down, 100%, var(--dot-tile)));
-  background:currentcolor;
-  mask:radial-gradient(circle, #000 1.75px, transparent 2.25px) center top / 100% var(--dot-tile) round;
-}
-
 /* ── CURRENT-TIME LINE — functional indicator, kept ── */
 /* The accent colour, not red, which means overdue and high priority. A thin gap
    in the background colour keeps it visible across blocks of its own colour,
-   and the ring is the icon's, sitting on the meridian line. */
+   and the ring is the icon's. */
 /* Horizontal span comes from the NowLine component (calendar/timelineScaffold.tsx),
    not from here: the day and week views hang the line off different
    containers, and the inset that separates them is GUTTER — a JS constant in

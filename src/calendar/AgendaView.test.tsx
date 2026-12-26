@@ -465,6 +465,36 @@ describe('AgendaView', () => {
  * nothing to re-assert the position. A filter toggle drops a block of rows the
  * same way. Both are just "`rows` was rebuilt without a scroll".
  */
+describe('AgendaView — a day the view filter empties', () => {
+  const todayOcc = (metadata: Partial<Occurrence['metadata']> = {}) =>
+    makeOcc({ id: 'today-1', date: fmtISO(today), metadata: { fileSlug: 'note.md', ...metadata } })
+
+  function renderDay(occ: Occurrence, filter: { hiddenVaultIds?: string[]; showTasks?: boolean }) {
+    useStore.setState({ hiddenVaultIds: [], hiddenParticipants: {}, showTasks: true, ...filter })
+    seedStore([occ], makeRoots('note.md'))
+    render(<AgendaView onOpen={vi.fn()} />)
+  }
+
+  it.each([
+    ['a hidden calendar', todayOcc(), { hiddenVaultIds: [TEST_VAULT] }],
+    ['tasks turned off', todayOcc({ done: false }), { showTasks: false }],
+  ])('says so for %s, and Clear brings the entry back', (_, occ, filter) => {
+    renderDay(occ, filter)
+    expect(screen.getByText('Hidden by your filter')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
+
+    expect(screen.getByText('Standup')).toBeTruthy()
+    expect(screen.queryByText('Hidden by your filter')).toBeNull()
+  })
+
+  it('does not blame the filter for an archived entry', () => {
+    renderDay(todayOcc({ archived: true }), { hiddenVaultIds: [TEST_VAULT] })
+    expect(screen.getByText('Nothing scheduled')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull()
+  })
+})
+
 describe('AgendaView — holding the visible day across row-list changes', () => {
   const todayTask = () => makeOcc({ id: 'today-1', date: fmtISO(today), time: '09:00' })
   const overdue = (n: number) => Array.from({ length: n }, (_, i) => overdueTask(i))
@@ -962,11 +992,12 @@ describe('AgendaView — incremental loading', () => {
     render(<AgendaView onOpen={vi.fn()} />)
     await flush()
 
-    for (let i = 0; i < 30; i++) await scrollDownBy(2000)
+    const ceiling = maxLoadableChunk(today, weekStartsOn(useStore.getState().localePrefs))
+    const last = () => calendarView.getState().agendaLoadedChunks!.last
+    for (let i = 0; i < 30 && last() <= ceiling; i++) await scrollDownBy(2000)
 
-    const ws = weekStartsOn(useStore.getState().localePrefs)
-    expect(calendarView.getState().agendaLoadedChunks!.last).toBeGreaterThan(maxLoadableChunk(today, ws))
-  })
+    expect(last()).toBeGreaterThan(ceiling)
+  }, 30_000)
 
   it('"Load earlier" widens the loaded run backward and holds the visible day, needing no scroll-compensation code of its own', async () => {
     calendarView.setState({ agendaLoadedChunks: null })

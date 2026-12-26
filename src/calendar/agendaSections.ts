@@ -1,6 +1,7 @@
 import type { Occurrence } from '@/types'
 import { fmtISO } from '@/model'
 import { sameDay, addDays, fmtTopBarMonth, fmtTopBarWeek } from '@/format'
+import { isArchived } from '@/occView'
 import { CHUNK_DAYS, chunkIndexFor, chunkRange } from './agendaChunks'
 import { weekStartFor, weekNumberFor } from './weekRange'
 import { sortOccs } from './occSort'
@@ -33,8 +34,10 @@ export type AgendaRow =
       badge: { date: Date; isToday: boolean } | null
     }
   // A day forced into existence purely as a scroll target (the anchor day,
-  // or today under the default anchor) with nothing scheduled on it.
-  | { kind: 'day-empty'; key: string; dateKey: string; date: Date; isToday: boolean }
+  // or today under the default anchor) with nothing to show on it.
+  // `hidden` holds what the view filter keeps off that day; empty when nothing
+  // is scheduled at all.
+  | { kind: 'day-empty'; key: string; dateKey: string; date: Date; isToday: boolean; hidden: Occurrence[] }
   // One overdue series (or standalone task), collapsed to a single row — see
   // overduePool.ts's OverdueGroup. The only row kind whose occurrence is a
   // *representative* rather than the row's whole content: the group's other
@@ -46,23 +49,6 @@ export type AgendaRow =
       /** `occ.metadata.jsTime` — the oldest overdue instant in the group. */
       oldest: Date
     }
-
-/** Whether this row carries a day badge, i.e. is its day's first. */
-export function startsDay(r: AgendaRow): boolean {
-  return r.kind === 'day-empty' || (r.kind === 'occ' && r.badge !== null)
-}
-
-/**
- * The rows from today's badge (`from`) to the next day's (`to`), dividers in
- * between included. Both are past the end when today isn't in the list.
- */
-export interface TodayStretch { from: number; to: number }
-
-export function todayStretch(rows: AgendaRow[]): TodayStretch {
-  const orEnd = (i: number) => (i < 0 ? rows.length : i)
-  const from = orEnd(rows.findIndex(r => startsDay(r) && 'isToday' in r && r.isToday))
-  return { from, to: orEnd(rows.findIndex((r, i) => i > from && startsDay(r))) }
-}
 
 export type Section =
   | { kind: 'day'; key: string; dateKey: string; date: Date; isToday: boolean; items: Occurrence[]; rows: AgendaRow[] }
@@ -133,11 +119,14 @@ function buildOverdueSection(groups: OverdueGroup[], todayKey: string, collapsed
 /**
  * A single day's rendered rows: its occurrences with a gutter badge on the
  * first one, or — when the day was forced into existence with nothing
- * scheduled (see buildBucket) — one 'day-empty' row carrying the badge alone.
+ * to show (see buildBucket) — one 'day-empty' row carrying the badge.
+ * `raw` is the day before filtering; archived entries in it don't count as
+ * hidden by the filter.
  */
-function dayRows(items: Occurrence[], dateKey: string, date: Date, isToday: boolean): AgendaRow[] {
+function dayRows(items: Occurrence[], raw: Occurrence[], dateKey: string, date: Date, isToday: boolean): AgendaRow[] {
   if (items.length === 0) {
-    return [{ kind: 'day-empty', key: `e|${dateKey}`, dateKey, date, isToday }]
+    const hidden = raw.filter(o => !isArchived(o.metadata))
+    return [{ kind: 'day-empty', key: `e|${dateKey}`, dateKey, date, isToday, hidden }]
   }
   return items.map((o, i) => ({
     kind: 'occ', key: occRowKey(dateKey, o), dateKey, occ: o, showDate: false, isToday,
@@ -235,7 +224,7 @@ function buildBucket(b: DayBucket, ctx: BuildCtx): DayBucket {
     // anchor always needs a section to scroll to (identical to the today case
     // when anchor is today, the default).
     section: items.length || b.key === ctx.anchorKey
-      ? { kind: 'day', key: b.key, dateKey: b.key, date: b.date, isToday, items, rows: dayRows(items, b.key, b.date, isToday) }
+      ? { kind: 'day', key: b.key, dateKey: b.key, date: b.date, isToday, items, rows: dayRows(items, b.occs, b.key, b.date, isToday) }
       : null,
   }
 }
