@@ -5,7 +5,7 @@ import { MeridianLine } from './MeridianLine'
 import type { AgendaRow } from './agendaSections'
 
 const day = (isToday: boolean): AgendaRow =>
-  ({ kind: 'day-empty', key: 'e', dateKey: '', date: new Date(2026, 5, 15), isToday })
+  ({ kind: 'day-empty', key: 'e', dateKey: '', date: new Date(2026, 5, 15), isToday, hidden: [] })
 const week: AgendaRow = { kind: 'week', key: 'w', dateKey: '', label: '' }
 const today = { from: 1, to: 3 }
 
