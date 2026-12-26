@@ -183,6 +183,12 @@ describe('single-writer editor invariants', () => {
           const written = persistence.contentByKey.get(testKey('plants'))
           if (written === undefined) return // nothing was saved; nothing to regress
           const named = new Set(ops.map(o => o.target))
+          // A completed standalone given a repeat starts over: a series has no
+          // `done` of its own (`seriesMeta`). Removing the repeat and setting one
+          // again takes the fixture's occurrence through exactly that.
+          const labels = ops.map(o => o.label)
+          const removedAt = labels.indexOf('repeat:remove')
+          if (removedAt >= 0 && labels.includes('repeat:3 days', removedAt)) named.add('done')
           for (const [field, marker] of Object.entries(WATCHED) as Array<[Watched, string]>) {
             if (named.has(field)) continue
             expect(written, `${field} moved; sequence: ${ops.map(o => o.label).join(' → ')}`).toContain(marker)

@@ -12,7 +12,7 @@ import { isSeries, isStandaloneOcc } from '@/types'
 import { titleToSlug, entryKey as makeEntryKey, parseEntryKey } from '@/fileIO'
 import type { EntryKey, RawScalar } from '@/fileIO'
 import { dayBefore } from './dateUtils'
-import { stableOccId, ruleStartDate, seriesHasDay } from './expansion'
+import { generatedOccId, stableOccId, ruleStartDate, seriesHasDay } from './expansion'
 import { followDate, repeatUntil } from './repeat'
 import { deepEqual } from './fieldRegistry'
 import { resolveWikilink, buildResolveIndex, parseWikilinks, unwrapRef } from '../wikilinks'
@@ -568,7 +568,7 @@ export function overridesLostTo(
   fields: EditFields,
 ): OccurrenceEntry<OccurrenceMetadata>[] {
   const entry = data.entries.get(occ.entryKey)
-  const series = entry && findSeries(entry.items, withLiveOwner(entry.items, occ))
+  const series = entry && findSeries(entry.items, liveOccurrence(entry.items, occ))
   if (!series) return []
   const after = applyEdit(data, occ, scope, fields, { vaultId: parseEntryKey(occ.entryKey).vaultId }, new Set(['scheduled', 'repeat']))
   const kept = new Set(after.entries.get(occ.entryKey)?.items.map(i => i.id))
@@ -1144,7 +1144,7 @@ export function applyEdit(
     const items: Entry['items'] = [freshItem(occ.entryKey, fields, occ.ownerId ?? occ.id)]
     return { ...data, entries: withEntry(data.entries, editedEntry(undefined, occ.entryKey, fields, items)) }
   }
-  const live = withLiveOwner(existing.items, occ)
+  const live = liveOccurrence(existing.items, occ)
   switch (scope) {
     case 'all':    return applyAll(data, live, fields, touchedKeys)
     case 'single': return applySingle(data, live, fields, touchedKeys)
@@ -1154,7 +1154,8 @@ export function applyEdit(
 }
 
 /**
- * `occ` with its `ownerId` re-read from the store.
+ * `occ` as the store holds it now: its `ownerId` re-read, and its identity too
+ * when its repeat was added or removed since.
  *
  * An editor pins the occurrence it opened for the whole session (see
  * `EntryReady` in `routes/_entry.entry.$vault.$slug.tsx`, and `applySingle`'s
@@ -1177,9 +1178,24 @@ export function applyEdit(
  * series no longer has the day, the owner is whichever series does — otherwise
  * a replayed 'future' save splits the capped series again and writes a dead leg
  * (#1192).
+ *
+ * Adding a repeat turns a standalone into a series under the same id, and
+ * removing one turns it back, so an occurrence pinned before either names a
+ * node of the other kind and every scope would match nothing: the edit was
+ * silently lost (#1686). It then stands for the series' first occurrence, under
+ * the id expansion gives that one, or for the standalone the series became.
  */
-export function withLiveOwner(items: StoreItem[], occ: Occurrence): Occurrence {
+export function liveOccurrence(items: StoreItem[], occ: Occurrence): Occurrence {
   const stored = items.find((i): i is OccurrenceEntry<OccurrenceMetadata> => !isSeries(i) && i.id === occ.id)
+  if (!stored) {
+    const node = items.find(i => i.id === (occ.ownerId ?? occ.id))
+    if (node && isSeries(node) && !occ.ownerId) {
+      return { ...occ, id: generatedOccId(node.id, node.date, node.time), ownerId: node.id, date: node.date, time: node.time, source: 'generated' }
+    }
+    if (node && !isSeries(node)) {
+      return { ...occ, id: node.id, ownerId: undefined, date: node.date, time: node.time, source: 'explicit' }
+    }
+  }
   const ownerId = stored ? stored.ownerId : generatedOwner(items, occ)
   return ownerId !== occ.ownerId ? { ...occ, ownerId } : occ
 }

@@ -82,7 +82,11 @@ export function useEntryEditor(
   // file. Not necessarily `titleToSlug(entry.title)`: a title that slugifies onto a
   // slug another file already owns gets placed on a free one instead. Kept in state
   // (not a ref) because it feeds the favourite button and the "listed on" target.
-  const [createdKey, setCreatedKey] = useState<EntryKey | null>(null)
+  //
+  // Held as the occurrence it created, pinned like `initialOcc`: the same row as
+  // `createdItemRef`, which a render may not read.
+  const [createdItem, setCreatedItem] = useState<Occurrence | null>(null)
+  const createdKey = createdItem?.entryKey ?? null
 
   // Once a brand-new item's first save creates its file, this holds the resulting
   // occurrence so later commits in the same session upsert onto it (see commitEntry)
@@ -104,24 +108,9 @@ export function useEntryEditor(
    *
    * `initialOcc` is pinned for the session on purpose (see `createdItemRef`),
    * and that is safe here for the same reason it is safe in `applyScope`,
-   * which this calls: ownership and metadata are re-read from `storeItems`,
-   * so only the occurrence's *identity* comes from the pinned value.
+   * which this calls: `liveOccurrence` finds what became of it in `storeItems`.
+   * `createdItem` is pinned the same way.
    */
-  /**
-   * The occurrence a brand-new entry's first save created, resolved from state
-   * rather than from `createdItemRef`, which a render may not read. Same row
-   * either way; the ref exists for the imperative paths that need it within
-   * the tick that created it, before this render happens.
-   */
-  const createdItem = useMemo(
-    () => {
-      // eslint-disable-next-line @typescript-eslint/no-meaningless-void-operator -- dependency read, not a discarded call
-      void storeItems // re-resolve when the store moves, not only when the key lands
-      return createdKey ? (getFom().get(createdKey) ?? null) : null
-    },
-    [createdKey, storeItems],
-  )
-
   const view = useMemo(
     () => {
       const item = initialOcc ?? createdItem
@@ -274,9 +263,9 @@ export function useEntryEditor(
     if (key === null) return null
     trackSave(key)
     flushLinksRef.current(keySlug(key))
-    setCreatedKey(key)
     if (draftId) rememberDraftFile(draftId, key)
     createdItemRef.current = getFom().get(key) ?? null
+    setCreatedItem(createdItemRef.current)
     // The edits are in the store now, so the view carries them and the set
     // starts empty again. Deliberately *after* `createdItemRef`, which is what
     // switches `view` off `newEntryView` and onto the store's own row — clear

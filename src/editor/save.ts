@@ -1,6 +1,6 @@
 import { startOfToday } from 'date-fns'
 import { toast } from 'sonner'
-import { fmtISO, parseDateString, applyEdit, joinFileMeta, setArchived, setRetention, deletionEndsAfterCompletionSeries, entryKeyItems, findSeries, withLiveOwner } from '@/model'
+import { fmtISO, parseDateString, applyEdit, joinFileMeta, setArchived, setRetention, deletionEndsAfterCompletionSeries, entryKeyItems, findSeries, liveOccurrence } from '@/model'
 import { isSeries, isTracked } from '@/types'
 import type { Occurrence, Repeat, Scheduled, StoreItem, EditScope } from '@/types'
 import type { EditFields } from '@/model'
@@ -44,12 +44,13 @@ export function applyScope(
   // Whose series this occurrence belongs to is a question for the store, not
   // for `item`: an editor pins its occurrence for the whole session, so after
   // a 'future' save splits the series `item.ownerId` names one it has left.
-  // `withLiveOwner` is the store's own answer, stored or generated occurrence.
-  const parentSeries = findSeries(allItems, withLiveOwner(allItems, item))
+  // `liveOccurrence` is the store's own answer, stored or generated occurrence.
+  const live = liveOccurrence(allItems, item)
+  const parentSeries = findSeries(allItems, live)
   const seriesRepeat = parentSeries?.repeat
-  const occDate  = item.date || null
+  const occDate  = live.date || null
   // A record with no time of its own inherits the series', as in expansion.
-  const occTime  = item.time || parentSeries?.time || null
+  const occTime  = live.time || parentSeries?.time || null
   const rootDate = parentSeries ? parentSeries.date : occDate
   const rootTime = parentSeries ? parentSeries.time : occTime
   if (scope === 'single') return { scheduled: occDate ? { date: occDate, time: occTime || '' } : null, repeat: null }
@@ -119,20 +120,21 @@ function currentFields(item: Occurrence, editScope: EditScope, next: EditFields)
   const entry = getEntries().get(item.entryKey)
   if (!entry) return next
 
-  const live = entry.items.find(i => !isSeries(i) && i.id === item.id)
+  const live = liveOccurrence(entry.items, item)
+  const stored = entry.items.find(i => i.id === live.id)
   // An excluded row is a deleted occurrence — never live state to read back.
   // Its stale date/done would otherwise win every field this save didn't
   // itself touch.
-  const occ = live && !isSeries(live) && !live.excluded ? live : undefined
+  const occ = stored && !isSeries(stored) && !stored.excluded ? stored : undefined
   // At scope all/future the form edits the series, so it shows the series'
   // values even when opened from an override — otherwise the override's own
   // fields would be written onto the whole series (#1191). `done` stays the
   // occurrence's: a series has none of its own to show.
-  const ownerId = withLiveOwner(entry.items, item).ownerId
+  const { ownerId } = live
   const series = (editScope === 'all' || editScope === 'future') && ownerId
     ? entry.items.find(i => isSeries(i) && i.id === ownerId)
     : undefined
-  const metadata = series ? { ...series.metadata, done: (occ ?? item).metadata.done } : occ?.metadata
+  const metadata = series ? { ...series.metadata, done: (occ ?? live).metadata.done } : occ?.metadata
   if (!metadata) {
     return { ...next, title: entry.root.title, body: entry.root.body ?? '', tags: [...entry.root.tags], items: [...entry.root.items] }
   }
@@ -140,7 +142,7 @@ function currentFields(item: Occurrence, editScope: EditScope, next: EditFields)
   // A one-entry Roots map: `joinFileMeta` only ever looks up this key, and
   // building it here keeps the store's full roots map out of this path.
   const joined = joinFileMeta(item.entryKey, metadata, new Map([[item.entryKey, entry.root]]))
-  return editFieldsOf(entryFromOccurrence({ ...(occ ?? item), metadata: joined }, editScope, getItems()))
+  return editFieldsOf(entryFromOccurrence({ ...(occ ?? live), metadata: joined }, editScope, getItems()))
 }
 
 /**
@@ -333,16 +335,17 @@ export function setEntryRetention(entryKey: EntryKey, keep: boolean): void {
 }
 
 export function deleteNode(
-  item:             Occurrence | null,
+  pinned:           Occurrence | null,
   navigateBack:     () => void,
   onShowSeries?:    (config: SeriesSheetConfig) => void,
   onHideSeries?:    () => void,
   onConfirmSingle?: (title: string, onConfirm: () => void, onArchive: () => void) => void,
 ): void {
-  if (!item) return
+  if (!pinned) return
   const items     = getItems()
-  const { ownerId } = withLiveOwner(items, item)
-  const series    = findSeries(items, { ...item, ownerId })
+  const item      = liveOccurrence(items, pinned)
+  const { ownerId } = item
+  const series    = findSeries(items, item)
   const slugItems = entryKeyItems(items, item.entryKey)
   const isSelf    = (i: StoreItem) => i.id === item.id
   // Whether the file holds anything beyond this occurrence's own group (its
@@ -365,25 +368,21 @@ export function deleteNode(
   function hideSheet() { onHideSeries?.() }
 
   function excludeThis() {
-    if (!item) return
     deleteOccurrenceWithUndo(item)
     hideSheet(); navigateBack()
   }
   // Only reachable when isRecurring (see the `options` construction below),
   // so `series` is never undefined here.
   function deleteAllOfSeries() {
-    if (!item) return
     if (hasOtherContent) deleteSeriesWithUndo(item)
     else deleteWholeFileWithUndo(item.entryKey, title)
     hideSheet(); navigateBack()
   }
   function deleteFuture() {
-    if (!item) return
     deleteFutureWithUndo(item)
     hideSheet(); navigateBack()
   }
   function deleteWholeFile() {
-    if (!item) return
     deleteWholeFileWithUndo(item.entryKey, title)
     hideSheet(); navigateBack()
   }
@@ -393,7 +392,6 @@ export function deleteNode(
   // DeleteDialog and SeriesDeleteDialog). The entry stays open, now showing
   // EntryEditor's archived banner.
   function archiveThis() {
-    if (!item) return
     archiveEntry(item.entryKey, true)
   }
 
