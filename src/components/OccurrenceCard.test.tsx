@@ -238,9 +238,16 @@ describe('OccurrenceCard', () => {
       expect(screen.getByText('+2')).toHaveAttribute('title', 'Dave, Erin')
     })
 
+    it('describes date, time and priority even when neither date nor time is drawn', () => {
+      const occ = makeOcc({ metadata: { fileSlug: 'note', title: 'Task', done: false, priority: 'high', duration: '30 minutes' } })
+      render(<OccurrenceCard occ={occ} onOpen={vi.fn()} onToggleDone={vi.fn()} leadingIcon="kind" showTime="none" />)
+      expect(screen.getByRole('button', { name: 'Task' }))
+        .toHaveAccessibleDescription(`${fmtShort(parseDateString(occ.date)!)}, 09:00 – 09:30, High priority`)
+    })
+
     it('describes the card with every participant, and a click on the stack opens the entry', () => {
       const onOpen = vi.fn()
-      const occ = makeOcc({ metadata: { fileSlug: 'note', participants: ['Alice', 'Bob', 'Carol', 'Dave'] } })
+      const occ = makeOcc({ date: '', time: '', metadata: { fileSlug: 'note', participants: ['Alice', 'Bob', 'Carol', 'Dave'] } })
       render(<OccurrenceCard occ={occ} onOpen={onOpen} onToggleDone={vi.fn()} leadingIcon="kind" />)
       expect(screen.getByRole('button', { name: occ.metadata.title }))
         .toHaveAccessibleDescription('Participants: Alice, Bob, Carol, Dave')
@@ -249,7 +256,7 @@ describe('OccurrenceCard', () => {
     })
 
     it('shows a line per meanwhile group and names them in the description, only when asked to', () => {
-      const occ = makeOcc({ metadata: { fileSlug: 'note', participants: ['Alex'], meanwhile: [
+      const occ = makeOcc({ date: '', time: '', metadata: { fileSlug: 'note', participants: ['Alex'], meanwhile: [
         { participants: ['Sam', 'Mia'] },
         { title: 'Football', participants: ['Kim', 'Ben', 'Jo'] },
       ] } })

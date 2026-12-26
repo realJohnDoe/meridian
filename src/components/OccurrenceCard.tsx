@@ -8,6 +8,7 @@ import { fmtShort } from '@/format'
 import { useStore } from '@/store'
 import { formatDurationChip, fmtDuration, durationToEndDateTime, fmtEndTime, fmtMeanwhileGroup } from '@/format'
 import { useOccPainter } from '@/hooks'
+import { PRIORITY_LABELS } from '@/occView'
 import { Checkbox } from './primitives/checkbox'
 import { Badge } from './primitives/badge'
 import { DimmableCard } from './DimmableCard'
@@ -165,11 +166,9 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
   const t            = fmtT(occ.time, hour12)
   const hasTrack     = isTracked(occ)
   const participants = occ.metadata.participants
-  const participantsId = useId()
-  const describeParticipants = showTagsParticipants && participants.length > 0
+  const priority     = occ.metadata.priority
   const meanwhile    = (props.showMeanwhile && occ.metadata.meanwhile) || EMPTY_MEANWHILE
   const meanwhileId  = useId()
-  const describedBy  = cn(describeParticipants && participantsId, meanwhile.length > 0 && meanwhileId)
   const rawDuration  = occ.metadata.duration
   const durationLabel = rawDuration
     ? (occ.time
@@ -181,16 +180,28 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
   // common reason the meta row overflowed its single line.
   const end       = occ.time && rawDuration ? durationToEndDateTime(occ.date, occ.time, rawDuration) : null
   const timeRange = t && end?.date === occ.date ? `${t} – ${fmtEndTime(end.time, hour12)}` : null
+  const times     = (timeRange ? [timeRange] : [t, durationLabel]).filter(Boolean)
 
   const dateBadge = (() => {
     const d = parseDateString(occ.date)
     return d ? fmtShort(d) : occ.date
   })()
 
+  // What a screen reader hears after the title. Date and time are in it even
+  // when `showDate`/`showTime` leave them undrawn.
+  const description = [
+    dateBadge,
+    ...times,
+    priority && `${PRIORITY_LABELS[priority]} priority`,
+    showTagsParticipants && participants.length > 0 && `Participants: ${participants.join(', ')}`,
+  ].filter(Boolean).join(', ')
+  const descriptionId = useId()
+  const describedBy   = cn(description && descriptionId, meanwhile.length > 0 && meanwhileId)
+
   const dimmed  = isDone || isPast
   const faded   = dimmed && FADED_CLS
 
-  const hasDateTimeContent  = (showDate && !!dateBadge) || (showTime !== 'none' && (!!t || !!durationLabel))
+  const hasDateTimeContent  = (showDate && !!dateBadge) || (showTime !== 'none' && times.length > 0)
   const hasTagsContent      = showTagsParticipants && listedOn.length > 0
   const showMeta            = hasDateTimeContent || hasTagsContent || !!chip
 
@@ -214,7 +225,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
         onClick={onOpen}
         aria-describedby={describedBy || undefined}
       />
-      {describeParticipants && <span id={participantsId} hidden>Participants: {participants.join(', ')}</span>}
+      {description && <span id={descriptionId} hidden>{description}</span>}
 
       <div className="relative z-20 flex flex-col flex-1 min-w-0 gap-1 py-0.5 pointer-events-none justify-center">
         <div className="flex items-center gap-1.5">
@@ -267,9 +278,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
         {showMeta && (
           <div className="flex gap-1.5 pl-6.5 overflow-hidden [mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)]">
             {showDate && dateBadge && <span className={cn(WHEN_CLS, faded)}>{dateBadge}</span>}
-            {showTime !== 'none' && timeRange && <span className={cn(WHEN_CLS, faded)}>{timeRange}</span>}
-            {showTime !== 'none' && !timeRange && t && <span className={cn(WHEN_CLS, faded)}>{t}</span>}
-            {showTime !== 'none' && !timeRange && durationLabel && <span className={cn(WHEN_CLS, faded)}>{durationLabel}</span>}
+            {showTime !== 'none' && times.map(x => <span key={x} className={cn(WHEN_CLS, faded)}>{x}</span>)}
             {showTagsParticipants && listedOn.map((label, i) => (
               <span key={label} className={cn(LIST_CLS, faded)}>
                 {i === 0 && <span>in</span>}
