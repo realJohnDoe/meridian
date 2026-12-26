@@ -242,6 +242,44 @@ for (const way of ['Back', 'hiding the page'] as const) {
   })
 }
 
+for (const itemType of ['task', 'event']) {
+  test(`create: a new ${itemType} keeps what is set after its repeat`, async ({ page }) => {
+    await addLocalVault(page)
+    await page.goto(`/entry/new?vault=${VAULT_ID}&itemType=${itemType}&date=2026-12-28`)
+    await title(page).fill('Standup')
+    // The bug needs the file to exist before the repeat is set.
+    await expect(page.getByRole('status')).toHaveText('Saved')
+    const chip = (label: string) => page.getByRole('button', { name: new RegExp(`^${label}`) })
+    const dialog = page.getByRole('dialog')
+    const set = async (label: string, pick?: string) => {
+      await chip(label).click()
+      if (pick) await dialog.getByRole('button', { name: pick }).click()
+      await dialog.getByRole('button', { name: 'Set', exact: true }).click()
+      await expect(dialog).toHaveCount(0)
+      await expect(chip(label), `${label} chip`).toHaveAttribute('aria-pressed', 'true')
+    }
+    const file = () => readVaultFile(page, 'standup.md')
+
+    await set('Repeat')
+    await set('Time')
+    await set('Duration')
+    if (itemType === 'task') await set('Priority', 'High')
+    await chip('Date').click()
+    await dialog.getByRole('button', { name: /December 29/ }).click()
+
+    await expect.poll(file).toContain('date: 2026-12-29')
+    for (const line of ['repeat:', 'time: 09:00', 'duration:', ...(itemType === 'task' ? ['priority: high'] : [])]) {
+      expect(await file()).toContain(line)
+    }
+
+    await chip('Repeat').click()
+    await dialog.getByRole('button', { name: 'Remove' }).click()
+    await expect.poll(file).not.toContain('repeat:')
+    await expect(chip('Repeat')).toHaveAttribute('aria-pressed', 'false')
+    expect(await file()).toContain('time: 09:00')
+  })
+}
+
 test('complete: ticking one occurrence of a recurring task leaves its neighbours open', async ({ page }) => {
   const day = (offset: number) => {
     const d = new Date()
