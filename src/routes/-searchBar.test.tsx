@@ -482,6 +482,71 @@ describe('SearchBar — the options under the Create row', () => {
     expect(navigateMock).toHaveBeenLastCalledWith({ ...newEntryRoute('Call mom', { date: tomorrow, lists: [] }), replace: true })
   })
 
+  describe('a date typed in the text', () => {
+    const suggestion = (name: string | RegExp = /^Set date: /) => screen.queryByRole('button', { name })
+    const type = async (text: string) => {
+      fireEvent.change(input(), { target: { value: text } })
+      await screen.findByTestId('search-overlay')
+    }
+
+    beforeEach(() => { useStore.getState().setLocalePrefs({ hour12: true }) })
+
+    it('is set with one tap, which takes it out of the title', async () => {
+      renderSearchBar()
+      await type('Call plumber tomorrow 3pm')
+      fireEvent.click(suggestion(/^Set date: Tomorrow, 3:00\sPM$/)!)
+      expect(input()).toHaveFocus()
+      expect(input()).toHaveValue('Call plumber')
+      expect(suggestion()).not.toBeInTheDocument()
+      expect(screen.getByTestId('overlay-hint')).toHaveTextContent(`Adds to ${fmtDay(addDays(new Date(), 1))}, 3:00 PM`)
+      pressEnter()
+      expect(entry('call-plumber')).toMatchObject({ root: { title: 'Call plumber' }, items: [{ date: tomorrow, time: '15:00' }] })
+      expect(await screen.findByText(/^Saved “Call plumber” to .*, 3:00\sPM$/)).toBeInTheDocument()
+    })
+
+    it('stays in the title on Enter alone', async () => {
+      renderSearchBar()
+      await type('Read Monday magazine')
+      expect(suggestion()).toBeInTheDocument()
+      pressEnter()
+      expect(entry('read-monday-magazine')).toMatchObject({ root: { title: 'Read Monday magazine' }, items: [{ date: FUTURE }] })
+    })
+
+    it('creates even where the shorter title names an existing entry', async () => {
+      renderSearchBar()
+      await type('Inbox tomorrow')
+      fireEvent.click(suggestion()!)
+      fireEvent.click(screen.getByRole('button', { name: 'overlay-report-rows' }))
+      pressEnter()
+      expect(entry('inbox-2')?.items).toMatchObject([{ date: tomorrow }])
+    })
+
+    it.each([
+      ['the day on screen', undefined, `${fmtDay(new Date(2999, 5, 15))}, `],
+      ['today on Unscheduled Tasks', { itemType: 'task', date: null }, 'Today, '],
+    ] as const)('puts a time alone on %s', async (_, seed, day) => {
+      renderSearchBar(seed)
+      await type('Call plumber 3pm')
+      expect(suggestion()).toHaveTextContent(day)
+    })
+
+    it('loses its time with "No date"', async () => {
+      renderSearchBar()
+      await type('Call plumber 3pm')
+      fireEvent.click(suggestion()!)
+      fireEvent.click(screen.getByRole('button', { name: /^Date: / }))
+      fireEvent.click(screen.getByRole('button', { name: 'No date' }))
+      fireEvent.click(screen.getByRole('button', { hidden: true, name: 'New entry' }))
+      expect(navigateMock).toHaveBeenLastCalledWith({ ...newEntryRoute('Call plumber', { date: null }), replace: true })
+    })
+
+    it('is not offered for a note', async () => {
+      renderSearchBar({ itemType: 'note' })
+      await type('Call plumber tomorrow 3pm')
+      expect(suggestion()).not.toBeInTheDocument()
+    })
+  })
+
   it('opens the form from "More details" on phones, replacing the search screen', async () => {
     setMobile(true)
     renderSearchBar()
