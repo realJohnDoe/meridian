@@ -22,6 +22,9 @@ export function destination({ itemType, date }: RouteSeed): string {
 
 const MAX_TITLE = 40
 
+/** Set once the toast has said where device entries are kept, so it never says it again. */
+const DEVICE_HINT_KEY = 'meridian_device_hint_shown'
+
 /** The title as the toast names it: quoted, and cut short when long. */
 function quoted(title: string): string {
   const t = title.trim()
@@ -68,6 +71,8 @@ export function useQuickAdd(): (title: string, seed: RouteSeed) => boolean {
       if ((!saved && !sandbox) || !closers || !occ) return
 
       const hidden = isHiddenByFilter(occ)
+      const hint = useStore.getState().vaults.some(v => v.id === keyVaultId(key) && v.kind === 'device')
+        && !localStorage.getItem(DEVICE_HINT_KEY)
       const message = `${saved ? 'Saved' : 'Added'} ${quoted(title)} to ${where}`
       let id: string | number | undefined
       const settle = () => { release(); closers.delete(close) }
@@ -76,6 +81,7 @@ export function useQuickAdd(): (title: string, seed: RouteSeed) => boolean {
         id = toast(hidden ? `${message}. Hidden by your filter` : message, {
           id,
           duration,
+          description: hint ? 'Kept only in this browser until you connect a folder.' : undefined,
           cancel: { label: 'Undo', onClick: () => { settle(); undo() } },
           action: hidden
             ? { label: 'Show', onClick: () => { settle(); showHiddenOcc(occ); flashEntry(key) } }
@@ -85,6 +91,7 @@ export function useQuickAdd(): (title: string, seed: RouteSeed) => boolean {
         })
       })
       closers.add(close)
+      if (hint) localStorage.setItem(DEVICE_HINT_KEY, '1')
     })
     return true
   }, [openEntry])

@@ -239,7 +239,7 @@ describe('EntryEditor — new entry outside a folder', () => {
 
     render(<NewEntryHarness title="Call the plumber" />)
 
-    expect(screen.getByText('Only on this device.')).toBeInTheDocument()
+    expect(screen.getByText('Only in this browser. Clearing its data deletes this.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Connect a folder' })).toHaveAttribute('href', '/settings/vault/new')
   })
 
@@ -249,7 +249,7 @@ describe('EntryEditor — new entry outside a folder', () => {
 
     render(<NewEntryHarness title="Call the plumber" vault="example" />)
 
-    expect(screen.queryByText('Only on this device.')).not.toBeInTheDocument()
+    expect(screen.queryByText('Only in this browser. Clearing its data deletes this.')).not.toBeInTheDocument()
 
     expect(screen.getByText(/tutorial is a sandbox/i)).toBeInTheDocument()
     expect(screen.queryByText(/no folder to save to yet/i)).not.toBeInTheDocument()

@@ -283,7 +283,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
             className="mb-3"
             action={<Link to="/settings/vault/new" className="text-primary-text hover:underline">Connect a folder</Link>}
           >
-            Only on this device.
+            Only in this browser. Clearing its data deletes this.
           </Notice>
         )}
 
