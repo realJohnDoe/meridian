@@ -204,6 +204,23 @@ describe('computeExpansionCache', () => {
     expect(second.allOccs.every(o => o.metadata.participants.join() === 'alice,bob')).toBe(true)
   })
 
+  it('overlays changed meanwhile groups on a series, an override and a standalone', () => {
+    const group = (name: string) => [{ participants: [name] }]
+    const at = (seriesGroup: string, overrideGroup: string, standaloneGroup: string): StoreItem[] => [
+      series({ metadata: { participants: [], meanwhile: group(seriesGroup) } }),
+      occ({ id: 'override-1', ownerId: 'series-1', date: '2026-06-08', metadata: { participants: [], meanwhile: group(overrideGroup) } }),
+      occ({ id: 'alone', date: '2026-06-10', metadata: { participants: [], meanwhile: group(standaloneGroup) } }),
+    ]
+    const from = new Date('2026-06-01T00:00:00'), to = new Date('2026-06-20T00:00:00')
+    const before = at('a', 'b', 'c'), after = at('x', 'y', 'z')
+    expect(hasSameStructure(before, after)).toBe(true)
+
+    const next = computeExpansionCache(computeExpansionCache(null, before, new Map(), from, to), after, new Map(), from, to)
+    expect(next.allOccs.map(o => [o.date, o.metadata.meanwhile?.[0]?.participants[0]])).toEqual([
+      ['2026-06-01', 'x'], ['2026-06-08', 'y'], ['2026-06-10', 'z'], ['2026-06-15', 'x'],
+    ])
+  })
+
   it("does not let a series-level participants overlay clobber an override's own participants", () => {
     const s1 = series({ id: 'series-1', metadata: { participants: ['alice'] } })
     const override = occ({ id: 'override-1', ownerId: 'series-1', date: '2026-06-01', metadata: { participants: ['carol'] } })

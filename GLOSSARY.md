@@ -228,6 +228,12 @@ An override that suppresses a generated occurrence rather than replacing it.
 Metadata written on it survives.
 → `model/storeOps.ts` · `excludeOccurrence`
 
+### meanwhile
+Groups of people who are together elsewhere while an event happens; the event's
+own people stay in `participants`. A group has no time of its own.
+→ `types.ts` · `MeanwhileGroup`, `OccurrenceMetadata`
+→ `format.ts` · `fmtMeanwhileGroup`
+
 ### tracked
 An item whose `done` field is *present* — i.e. a task. A presence check, not
 truthiness: `done: false` is still tracked.

@@ -282,6 +282,8 @@ normalises what it writes and preserves what it doesn't**:
   `collapse.ts`'s `authoredOrTyped` consults it only while it still agrees with
   the typed value — so an edited field discards its own spelling with no
   bookkeeping, and `sources` can never disagree with the data it describes.
+- **`meanwhile`** is typed but read as `opaque`: what a group's typed fields
+  can't give back rides in that group's own `extra`, which wins on emission.
 - **Unknown keys** are preserved throughout their subtree, since nothing in
   them may legitimately be reformatted.
 
