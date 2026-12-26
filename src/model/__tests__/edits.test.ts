@@ -33,7 +33,7 @@ function editFields(occ: Occurrence, over: Partial<EditFields> = {}): EditFields
     title:        m.title,
     tags:         m.tags,
     items:        m.items,
-    participants: m.participants,
+    participants: m.participants, meanwhile: m.meanwhile ?? [],
     body:         m.body ?? '',
     tracked:      m.done !== undefined,
     done:         m.done ?? false,
@@ -557,7 +557,7 @@ repeat:
       title: 'Buy groceries',
       tags: ['errand'],
       items: [],
-      participants: [],
+      participants: [], meanwhile: [],
       body: 'Milk, eggs, bread',
       tracked: true,
       done: false,
@@ -579,7 +579,7 @@ repeat:
     const emptyData: StoreData = dataOf([])
     const fields: EditFields = {
       title: 'Board game night',
-      tags: [], items: [], participants: [],
+      tags: [], items: [], participants: [], meanwhile: [],
       body: '', tracked: false, done: false, priority: null,
       scheduled: { date: '2026-06-05', time: '19:00' },
       duration: '', repeat: null,
@@ -604,7 +604,7 @@ repeat:
     const emptyData: StoreData = dataOf([])
     const fields: EditFields = {
       title: 'Take vitamins',
-      tags: [], items: [], participants: [],
+      tags: [], items: [], participants: [], meanwhile: [],
       body: '', tracked: true, done: false, priority: null,
       scheduled: { date: '2026-06-05', time: '' },
       duration: '', repeat: null,
@@ -628,7 +628,7 @@ repeat:
     // second one once the title grows.
     const emptyData: StoreData = dataOf([])
     const fields: EditFields = {
-      title: 'Board', tags: [], items: [], participants: [],
+      title: 'Board', tags: [], items: [], participants: [], meanwhile: [],
       body: '', tracked: false, done: false, priority: null,
       scheduled: null, duration: '', repeat: null,
     }
@@ -655,7 +655,7 @@ repeat:
 
     const next = applyEdit(data, null, 'all', {
       title: 'Buy groceries!',
-      tags: [], items: [], participants: [],
+      tags: [], items: [], participants: [], meanwhile: [],
       body: 'totally different note',
       tracked: false, done: false, priority: null,
       scheduled: null, duration: '', repeat: null,
@@ -674,7 +674,7 @@ repeat:
 
   it('a third colliding title keeps counting up rather than landing on a taken slug', () => {
     const fields = (title: string): EditFields => ({
-      title, tags: [], items: [], participants: [], body: '',
+      title, tags: [], items: [], participants: [], meanwhile: [], body: '',
       tracked: false, done: false, priority: null,
       scheduled: null, duration: '', repeat: null,
     })
@@ -694,7 +694,7 @@ repeat:
   // be in, and the two holders below are the whole set.
   it('a new entry avoids a slug an existing entry already holds', () => {
     const cafeFields = {
-      title: 'Café', tags: [], items: [], participants: [], body: '',
+      title: 'Café', tags: [], items: [], participants: [], meanwhile: [], body: '',
       tracked: false, done: false, priority: null,
       scheduled: null, duration: '', repeat: null,
     }
@@ -713,7 +713,7 @@ repeat:
     // would silently overwrite a file whose contents nobody could read.
     const data: StoreData = { ...dataOf([]), unreadableKeys: new Set([keyOf('cafe')]) }
     const next = applyEdit(data, null, 'all', {
-      title: 'Café', tags: [], items: [], participants: [], body: '',
+      title: 'Café', tags: [], items: [], participants: [], meanwhile: [], body: '',
       tracked: false, done: false, priority: null,
       scheduled: null, duration: '', repeat: null,
     }, { vaultId: TEST_VAULT, draftId: 'draft-1' })
@@ -725,7 +725,7 @@ repeat:
     const emptyData: StoreData = dataOf([])
     const next = applyEdit(emptyData, null, 'all', {
       title: 'Buy milk',
-      tags: [], items: [], participants: [], body: '',
+      tags: [], items: [], participants: [], meanwhile: [], body: '',
       tracked: true, done: false, priority: null,
       scheduled: null, duration: '', repeat: null,
     }, NEW_TARGET)
@@ -798,7 +798,7 @@ repeat:
     const emptyData: StoreData = dataOf([])
     const next = applyEdit(emptyData, null, 'all', {
       title: 'Take Vitamins',
-      tags: ['health'], items: [], participants: [], body: '',
+      tags: ['health'], items: [], participants: [], meanwhile: [], body: '',
       tracked: true, done: true, priority: null,
       scheduled: { date: '2026-05-10', time: '' },
       duration: '',

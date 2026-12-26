@@ -32,7 +32,7 @@
  * the user typed. With a single writer that cannot happen, which is the
  * property `singleWriter.test.tsx` checks.
  */
-import { sameValue } from '@/model'
+import { EDIT_FIELD_KEYS, sameValue } from '@/model'
 import type { EditFields } from '@/model'
 import type { EntryState } from './state'
 
@@ -43,6 +43,7 @@ export function editFieldsOf(entry: EntryState): EditFields {
     tags:         entry.tags,
     items:        entry.items,
     participants: entry.participants,
+    meanwhile:    entry.meanwhile,
     body:         entry.body,
     tracked:      entry.tracked,
     done:         entry.done,
@@ -52,17 +53,6 @@ export function editFieldsOf(entry: EntryState): EditFields {
     repeat:       entry.repeat    ?? null,
   }
 }
-
-/**
- * Every `EditFields` key, listed rather than derived from a value so a field
- * added to the type is a compile error here until someone decides whether the
- * editor owns it — same reasoning as `merge.ts`'s `EDIT_FIELD_KEYS`, which
- * this deliberately mirrors.
- */
-const EDIT_KEYS = [
-  'title', 'body', 'tags', 'items', 'participants',
-  'tracked', 'done', 'priority', 'scheduled', 'duration', 'repeat',
-] as const satisfies ReadonlyArray<keyof EditFields>
 
 /** One touched field: what the user set it to, and what the store held first. */
 interface Edit {
@@ -102,7 +92,7 @@ export function foldEdits(prev: Edits, from: EntryState, to: EntryState, view: E
   const toFields   = editFieldsOf(to)
   const viewFields = editFieldsOf(view)
   let next: Edits | null = null
-  for (const key of EDIT_KEYS) {
+  for (const key of EDIT_FIELD_KEYS) {
     if (sameValue(fromFields[key], toFields[key])) continue
     next ??= { ...prev }
     // `prev[key]`, not `key in prev`: a key can be present as a hole (see
@@ -117,11 +107,11 @@ export function foldEdits(prev: Edits, from: EntryState, to: EntryState, view: E
 
 /**
  * The fields whose meaning depends on the edit scope. `scheduled`, `repeat`
- * and the occurrence-level `participants`/`priority`/`duration` name this
+ * and the occurrence-level `participants`/`meanwhile`/`priority`/`duration` name this
  * occurrence at 'single' and the series at 'all'/'future' (#1191); `done` is
  * blanked for 'add', which is about to create a different occurrence entirely.
  */
-const SCOPED_FIELDS = ['scheduled', 'repeat', 'done', 'participants', 'priority', 'duration'] as const satisfies ReadonlyArray<keyof EditFields>
+const SCOPED_FIELDS = ['scheduled', 'repeat', 'done', 'participants', 'meanwhile', 'priority', 'duration'] as const satisfies ReadonlyArray<keyof EditFields>
 
 /**
  * Drop the scope-dependent edits, for a scope change.
@@ -148,7 +138,7 @@ export function dropScopedEdits(edits: Edits): Edits {
 export function applyEdits(view: EntryState, edits: Edits): EntryState {
   if (!hasEdits(edits)) return view
   const out = { ...view }
-  for (const key of EDIT_KEYS) {
+  for (const key of EDIT_FIELD_KEYS) {
     const edit = edits[key]
     // The cast is the narrowing TypeScript can't do over a union of keys —
     // each key's value type is preserved across the assignment, same as
@@ -161,7 +151,7 @@ export function applyEdits(view: EntryState, edits: Edits): EntryState {
 /** The touched fields alone, for the save path. */
 export function editedFields(edits: Edits): Partial<EditFields> {
   const out: Record<string, unknown> = {}
-  for (const key of EDIT_KEYS) {
+  for (const key of EDIT_FIELD_KEYS) {
     const edit = edits[key]
     if (edit) out[key] = edit.value
   }
@@ -180,9 +170,9 @@ export function editedFields(edits: Edits): Partial<EditFields> {
  */
 export function contestedFields(edits: Edits, view: EntryState): Array<keyof EditFields> {
   const viewFields = editFieldsOf(view)
-  // `EDIT_KEYS` order rather than the set's insertion order, so a report built
+  // `EDIT_FIELD_KEYS` order rather than the set's insertion order, so a report built
   // from this reads the same way twice — same rule as `overlappingFields`.
-  return EDIT_KEYS.filter(key => {
+  return EDIT_FIELD_KEYS.filter(key => {
     const edit = edits[key]
     return !!edit
       && !sameValue(edit.storeWas, viewFields[key])

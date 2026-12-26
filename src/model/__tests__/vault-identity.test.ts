@@ -31,7 +31,7 @@ Body text.
 
 function fields(overrides: Partial<EditFields> = {}): EditFields {
   return {
-    title: 'Weekly review', tags: ['ops'], items: [], participants: [], body: '',
+    title: 'Weekly review', tags: ['ops'], items: [], participants: [], meanwhile: [], body: '',
     tracked: false, done: false, priority: null,
     scheduled: { date: '2026-05-04', time: '' }, duration: '', repeat: null,
     ...overrides,

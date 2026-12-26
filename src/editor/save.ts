@@ -81,6 +81,7 @@ export function entryFromOccurrence(
     tags:         [...m.tags],
     items:        [...m.items],
     participants: [...m.participants],
+    meanwhile:    m.meanwhile ?? [],
     priority:     (m.priority || null),
     editScope,
   }
@@ -94,7 +95,7 @@ type SaveFields = EntryState & { body: string }
 export type SaveResult = EntryKey | null
 
 /**
- * The eleven fields as the store holds them *right now* for `item`.
+ * The fields as the store holds them *right now* for `item`.
  *
  * Two tiers, because two things can be missing independently:
  *
@@ -201,6 +202,7 @@ const FIELD_LABELS: Record<keyof EditFields, string> = {
   tags:         'the tags',
   items:        'the checklist',
   participants: 'the participants',
+  meanwhile:    'the “Meanwhile” groups',
   tracked:      'the item type',
   done:         'the done state',
   priority:     'the priority',

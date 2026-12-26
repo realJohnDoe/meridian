@@ -233,7 +233,7 @@ describe('known fields carrying an unexpected type', () => {
     const roots = rootsOf(p.root)
     const occ = expandRange(p.items, roots, new Date('2026-04-01'), new Date('2026-04-30'))[0]!
     const next = applyEdit(dataOf(p.items, roots), occ, 'all', {
-      title: 'Malformed fields', tags: ['work'], items: [], participants: [],
+      title: 'Malformed fields', tags: ['work'], items: [], participants: [], meanwhile: [],
       tracked: false, done: false, priority: null,
       scheduled: { date: '2026-04-08', time: '' }, duration: '30m', repeat: null,
       body: '',

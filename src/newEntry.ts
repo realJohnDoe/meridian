@@ -68,6 +68,7 @@ export function newEntryFields(vaultId: string | null, title: string, seed?: Rou
     tags: [],
     items: [],
     participants: vaultId ? defaultParticipants(vaultId) : [],
+    meanwhile: [],
     tracked: itemType === 'task',
     done: false,
     priority: null,

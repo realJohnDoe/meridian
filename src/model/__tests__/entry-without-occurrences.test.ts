@@ -42,7 +42,7 @@ const occ: Occurrence = {
 }
 
 const fields: EditFields = {
-  title: 'handy', tags: ['errands'], items: [], participants: [], body: 'Compare the plans.',
+  title: 'handy', tags: ['errands'], items: [], participants: [], meanwhile: [], body: 'Compare the plans.',
   tracked: true, done: false, priority: 'high',
   scheduled: { date: '2026-08-18', time: '' }, duration: '', repeat: null,
 }

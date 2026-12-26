@@ -264,7 +264,7 @@ describe('mergeFileContent — series instances merge by date', () => {
 // ── mergeEditFields ────────────────────────────────────────────
 
 const FIELDS: EditFields = {
-  title: 'Essensplan', body: '', tags: [], items: [], participants: [],
+  title: 'Essensplan', body: '', tags: [], items: [], participants: [], meanwhile: [],
   tracked: false, done: false, priority: null, scheduled: null, duration: '', repeat: null,
 }
 
@@ -390,5 +390,18 @@ describe('overlappingFields', () => {
     const base   = FIELDS
     expect(overlappingFields(base, { ...FIELDS, done: true }, { ...FIELDS })).toEqual([])
     expect(overlappingFields(base, { ...FIELDS }, { ...FIELDS, done: true })).toEqual([])
+  })
+})
+
+describe('mergeFileContent — meanwhile', () => {
+  it('keeps one device’s groups and another’s change to a different field', () => {
+    const base = '---\ntitle: Karate\ndate: "2026-06-01"\nparticipants: [alex]\n---\n'
+    const local = base.replace('participants: [alex]', 'participants: [alex]\nmeanwhile:\n  - participants: [sam]')
+    const remote = base.replace('participants: [alex]', 'participants: [alex, kim]')
+
+    expect(parsed(mergeFileContent(PATH, base, local, remote)!).fm).toMatchObject({
+      participants: ['alex', 'kim'],
+      meanwhile: [{ participants: ['sam'] }],
+    })
   })
 })

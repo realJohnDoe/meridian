@@ -256,16 +256,16 @@ export function mergeFileContent(
 }
 
 /**
- * The fields an editor save is allowed to carry. Listed rather than derived
- * from a value so a field added to `EditFields` is a compile error here until
- * someone decides whether an editor owns it — the alternative (`Object.keys`
- * over one of the arguments) would silently start writing new fields blind,
- * which is the exact behaviour this function exists to remove.
+ * The fields an editor save is allowed to carry. Spelt as a record so a field
+ * added to `EditFields` is a compile error here until someone decides whether
+ * an editor owns it — the alternative (`Object.keys` over one of the arguments)
+ * would silently start writing new fields blind, which is the exact behaviour
+ * `mergeEditFields` exists to remove.
  */
-const EDIT_FIELD_KEYS = [
-  'title', 'body', 'tags', 'items', 'participants',
-  'tracked', 'done', 'priority', 'scheduled', 'duration', 'repeat',
-] as const satisfies ReadonlyArray<keyof EditFields>
+export const EDIT_FIELD_KEYS = Object.keys({
+  title: true, body: true, tags: true, items: true, participants: true, meanwhile: true,
+  tracked: true, done: true, priority: true, scheduled: true, duration: true, repeat: true,
+} satisfies Record<keyof EditFields, true>) as Array<keyof EditFields>
 
 /**
  * Which of `EDIT_FIELD_KEYS` differ between `base` and `next` — the load-time

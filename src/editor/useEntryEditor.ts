@@ -395,7 +395,7 @@ export function useEntryEditor(
     const target = saveNode(null, 'all', {
       item: null, title: listTitle, tracked: false, done: false,
       body: '', tags: [], items: [],
-      participants: vaultId ? defaultParticipants(vaultId) : [],
+      participants: vaultId ? defaultParticipants(vaultId) : [], meanwhile: [],
       priority: null, scheduled: null, duration: '', repeat: null,
       editScope: 'all',
     }, { targetVaultId: vaultId })
@@ -580,7 +580,7 @@ export function useEntryEditor(
   const handlePromoteTask = (title: string, done: boolean): string | null => {
     const key = saveNode(null, 'all', {
       item: null, title, tracked: true, done,
-      body: '', tags: [], items: [], participants: vaultId ? defaultParticipants(vaultId) : [],
+      body: '', tags: [], items: [], participants: vaultId ? defaultParticipants(vaultId) : [], meanwhile: [],
       priority: null, scheduled: null, duration: '', repeat: null,
       editScope: 'all',
     }, { targetVaultId: vaultId })
