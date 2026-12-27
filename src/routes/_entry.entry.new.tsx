@@ -97,6 +97,8 @@ function NewEntryReady({ draftId, title, date, time, duration, itemType, vault, 
         isFavorited={isFavorited}
         onToggleFavorite={effectiveKey ? () => toggleFavorite(effectiveKey) : null}
         onDelete={hooks.handleDelete}
+        // Nothing typed and no file yet: there is nothing to delete.
+        hideDelete={!hooks.entry.title && !hooks.hasBody && !hooks.createdKey}
         onBack={hooks.handleClose}
       />
       <Suspense fallback={<EntrySkeleton />}>

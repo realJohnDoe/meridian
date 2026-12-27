@@ -9,6 +9,7 @@ import { useStore } from '@/store'
 import { useFileOccurrenceMap } from '@/hooks'
 import { EnterHint } from './EnterHint'
 import { searchEntries, highlightParts } from './searchMatch'
+import { buildResolveIndex } from '@/wikilinks'
 import { cn } from '@/lib/cn'
 
 export interface FileSearchResult {
@@ -55,10 +56,19 @@ export default function FileResultsList(props: Props) {
   const occBySlug = useFileOccurrenceMap()
   const backlinks = useStore(s => s.backlinks)
 
+  const linkIndex = useMemo(() => buildResolveIndex(roots), [roots])
+
   const results = useMemo(() => {
     if (!query) return []
     const entries = fileEntries(roots)
-    const ranked = searchEntries(query, entries.map(e => ({ ...e, body: roots.get(e.entryKey)?.body })))
+    const ranked = searchEntries(
+      query,
+      entries.map(e => ({ ...e, body: roots.get(e.entryKey)?.body })),
+      (ref, from) => {
+        const target = linkIndex.get(roots.get(from.entryKey)?.vaultId ?? '')?.get(ref.toLowerCase())
+        return target && roots.get(target)?.title
+      },
+    )
     // The occurrence is resolved here, not in the render body: a row that
     // cannot resolve one must never reach the virtualizer, or `count` promises
     // a row that nothing draws — the virtualizer still reserves its height and
@@ -75,7 +85,7 @@ export default function FileResultsList(props: Props) {
         listedOn: (backlinks.get(entry.entryKey) ?? []).map(key => roots.get(key)?.title ?? key),
       }]
     })
-  }, [roots, backlinks, occBySlug, query])
+  }, [roots, backlinks, occBySlug, query, linkIndex])
 
   useEffect(() => { onResultsChange?.(results) }, [results, onResultsChange])
 

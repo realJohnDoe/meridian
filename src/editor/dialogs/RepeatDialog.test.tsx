@@ -122,11 +122,11 @@ describe('RepeatDialog', () => {
     })
   })
 
-  it('switching end type to "After N" and entering a count encodes it', () => {
+  it('switching end type to "After a number of times" and entering a count encodes it', () => {
     const repeat: Repeat = { type: 'schedule', freq: 'weekly', interval: 1, byweekday: ['mo'] }
     const { onConfirm } = renderOpen({ repeat, scheduled: { date: '2026-06-15', time: '' } })
 
-    fireEvent.click(screen.getByRole('radio', { name: 'After N' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'After a number of times' }))
     fireEvent.change(screen.getByPlaceholderText('occurrences'), { target: { value: '5' } })
     clickSet()
 
@@ -162,16 +162,16 @@ describe('RepeatDialog', () => {
       expect(setButton()).toBeDisabled()
     })
 
-    it.each(['', '0', '-3'])('"After N" with "%s" disables Set', (value) => {
+    it.each(['', '0', '-3'])('"After a number of times" with "%s" disables Set', (value) => {
       renderOpen({ repeat: weekly, scheduled })
-      fireEvent.click(screen.getByRole('radio', { name: 'After N' }))
+      fireEvent.click(screen.getByRole('radio', { name: 'After a number of times' }))
       fireEvent.change(screen.getByPlaceholderText('occurrences'), { target: { value } })
       expect(setButton()).toBeDisabled()
     })
 
-    it('"After N" with 5 enables Set', () => {
+    it('"After a number of times" with 5 enables Set', () => {
       renderOpen({ repeat: weekly, scheduled })
-      fireEvent.click(screen.getByRole('radio', { name: 'After N' }))
+      fireEvent.click(screen.getByRole('radio', { name: 'After a number of times' }))
       fireEvent.change(screen.getByPlaceholderText('occurrences'), { target: { value: '5' } })
       expect(setButton()).toBeEnabled()
     })
@@ -181,11 +181,11 @@ describe('RepeatDialog', () => {
       expect(setButton()).toBeEnabled()
     })
 
-    it('switching from "On date" to "After N" clears the date, and back restores it', () => {
+    it('switching from "On date" to "After a number of times" clears the date, and back restores it', () => {
       const until: Repeat = { ...weekly, end: { type: 'until', date: '2026-12-31' } }
       const { onConfirm } = renderOpen({ repeat: until, scheduled })
 
-      fireEvent.click(screen.getByRole('radio', { name: 'After N' }))
+      fireEvent.click(screen.getByRole('radio', { name: 'After a number of times' }))
       expect(screen.getByPlaceholderText('occurrences')).toHaveValue(null)
       expect(setButton()).toBeDisabled()
 

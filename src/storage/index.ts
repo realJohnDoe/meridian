@@ -34,7 +34,7 @@ export { cacheDirtyCount } from './cache/files'
 export { copyDetails } from './notifications'
 
 export {
-  startGitHubSignIn, completeGitHubSignIn, pendingJoinRepo, fetchInstalledRepos, findReusableGitHubSession,
+  startGitHubSignIn, completeGitHubSignIn, pendingJoinRepo, pendingReconnectVaultId, fetchInstalledRepos, findReusableGitHubSession,
   OAuthCallbackError, GITHUB_APP_INSTALL_URL, appUrl,
 } from './githubOAuth'
 export type { OAuthTokens, InstalledRepo, ReusableGitHubSession } from './githubOAuth'

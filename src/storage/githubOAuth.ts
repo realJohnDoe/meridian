@@ -92,6 +92,16 @@ export function pendingJoinRepo(): GitHubRepoName | undefined {
   return owner && repo ? { owner, repo } : undefined
 }
 
+/**
+ * The vault the sign-in in progress was started to reconnect, if any, for a
+ * retry to hand back to `startGitHubSignIn`. Like `pendingJoinRepo`, read it
+ * before `completeGitHubSignIn`. Never act on the vault from this: that takes
+ * the id `completeGitHubSignIn` resolves with, after the state check.
+ */
+export function pendingReconnectVaultId(): string | undefined {
+  return sessionStorage.getItem(RECONNECT_KEY) ?? undefined
+}
+
 export interface OAuthTokens {
   accessToken:  string
   refreshToken: string
@@ -258,6 +268,7 @@ export async function completeGitHubSignIn(searchParams: URLSearchParams): Promi
   sessionStorage.removeItem(RECONNECT_KEY)
   sessionStorage.removeItem(JOIN_KEY)
 
+  if (error === 'access_denied') throw new OAuthCallbackError('You cancelled the GitHub sign-in. Nothing was changed.')
   if (error) throw new OAuthCallbackError(`GitHub sign-in was not completed (${error}).`)
   if (!code) throw new OAuthCallbackError('Missing authorization code from GitHub.')
   if (!storedVerifier || !storedState) throw new OAuthCallbackError('Sign-in session expired — please try again.')

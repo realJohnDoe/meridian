@@ -6,7 +6,7 @@ import { keyVaultId } from '@/fileIO'
 import { fmtDay, sameDay } from '@/format'
 import { useOpenEntry } from '@/hooks'
 import { formatHHMM, parseDateString } from '@/model'
-import { addEntry } from '@/newEntry'
+import { addEntry, liveDefaultLists } from '@/newEntry'
 import { holdWhileFocused } from '@/occurrenceActions'
 import { lastWrite } from '@/persistencePort'
 import { useStore } from '@/store'
@@ -59,9 +59,16 @@ export function useQuickAdd(): (title: string, seed: RouteSeed) => boolean {
   return useCallback((title, seed) => {
     const added = useStore.getState().vaultLoading ? null : addEntry(title, seed)
     if (!added) return false
-    const { key, undo } = added
+    const { key, lists, undo } = added
     flashEntry(key)
-    const where = destination(seed, useStore.getState().localePrefs.hour12)
+    const { roots, localePrefs } = useStore.getState()
+    // Only the lists picked for this entry are named, not the vault's default ones.
+    const defaults = liveDefaultLists(keyVaultId(key), roots)
+    const [list, ...more] = lists.filter(k => !defaults.includes(k)).map(k => roots.get(k)!.title)
+    const where = [
+      list && `${list}${more.length ? ` +${more.length}` : ''}`,
+      destination(seed, localePrefs.hour12),
+    ].filter(Boolean).join(', ')
 
     // A sandbox entry is never stored, so it isn't "saved". A write that failed
     // has its own error toast.

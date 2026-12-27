@@ -315,6 +315,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
                 titleMissing ? 'placeholder:text-destructive-text' : 'placeholder:text-muted-foreground',
               )}
               placeholder="Title"
+              aria-label="Title"
               aria-invalid={titleMissing}
               aria-describedby={titleMissing ? titleHintId : undefined}
               rows={1}
