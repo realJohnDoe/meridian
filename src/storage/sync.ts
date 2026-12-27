@@ -457,7 +457,7 @@ function mergeChanged(vaultId: string, records: Array<{ path: string; content: s
   // the eviction and the re-add to disagree about what an entry is and drop one
   // half of it on a sync.
   setVaultLayer(vaultId, new Map([...kept, ...reparsed]))
-  for (const f of failures) keptUnreadable.set(f.key, { path: f.path, message: f.message })
+  for (const f of failures) keptUnreadable.set(f.key, f)
   setUnreadableFiles(keptUnreadable)
   reportParseFailures(failures)
   auditRoundTrip()

@@ -109,7 +109,7 @@ describe('saveNode — reserved (unreadable) slugs', () => {
 
   it('places a new entry on a free slug instead of overwriting a file that failed to parse', () => {
     setUnreadableFiles(new Map([
-      [testKey('buy-groceries'), { path: 'buy-groceries.md', message: 'bad indentation, line 3' }],
+      [testKey('buy-groceries'), { path: 'buy-groceries.md', problem: 'bad indentation, line 3' }],
     ]))
 
     const result = saveNode(null, 'all', {
@@ -127,7 +127,7 @@ describe('saveNode — reserved (unreadable) slugs', () => {
 
   it('still lands a new entry on its natural slug when that slug is not reserved', () => {
     setUnreadableFiles(new Map([
-      [testKey('some-other-file'), { path: 'some-other-file.md', message: 'bad indentation' }],
+      [testKey('some-other-file'), { path: 'some-other-file.md', problem: 'bad indentation' }],
     ]))
 
     const result = saveNode(null, 'all', {

@@ -314,8 +314,8 @@ interface MeridianStore {
    * `applyNew`'s collision check. Consulted by `createEntry` (src/newEntry.ts)
    * so a new entry can never silently overwrite a file that couldn't be read.
    */
-  unreadableFiles: Map<EntryKey, { path: string; message: string }>
-  setUnreadableFiles: (files: Map<EntryKey, { path: string; message: string }>) => void
+  unreadableFiles: Map<EntryKey, { path: string; problem: string; hint?: string }>
+  setUnreadableFiles: (files: Map<EntryKey, { path: string; problem: string; hint?: string }>) => void
   /**
    * Every key each vault's backend *listed* on its last reconcile — including
    * files whose content has not been pulled into `entries` yet.

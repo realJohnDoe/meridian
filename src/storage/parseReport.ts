@@ -1,5 +1,5 @@
 import { parseToStoreItems, roundTripLoss, type ParseResult } from '@/model'
-import { pathToKey } from '@/fileIO'
+import { FrontmatterError, pathToKey } from '@/fileIO'
 import type { EntryKey } from '@/fileIO'
 import { runInIdleBatches } from '@/lib/idle'
 import type { Entries } from '@/types'
@@ -9,7 +9,19 @@ import { warn } from './notifications'
 export interface ParseFailure {
   path:    string
   key:     EntryKey
-  message: string
+  /** Why the file isn't shown, in plain words: a clause with no full stop. */
+  problem: string
+  /** The YAML library's own words for it, when that is where it came from. */
+  hint?:   string
+}
+
+function describeFailure(e: unknown): Pick<ParseFailure, 'problem' | 'hint'> {
+  // Meridian's own refusals are plain Errors, and already readable.
+  if (e instanceof Error && e.constructor === Error) return { problem: e.message }
+  const line = e instanceof FrontmatterError ? ` on line ${e.line}` : ''
+  // The first line says what is wrong; the rest is a code excerpt.
+  const [first = ''] = (e instanceof Error ? e.message : String(e)).split('\n')
+  return { problem: `there's a formatting problem${line}`, hint: first.replace(/ at line \d+, column \d+:?$/, '') }
 }
 
 /** A file that loads fine but would lose frontmatter on save — see `roundTripLoss`. */
@@ -68,8 +80,7 @@ function parser(vaultId: string): { step: (f: { path: string; content: string })
         // "loss" — so it must see the file exactly as it was loaded.
         parsed.push({ path, content, result })
       } catch (e) {
-        const message = e instanceof Error ? e.message : String(e)
-        failures.push({ path, key: pathToKey(vaultId, path), message })
+        failures.push({ path, key: pathToKey(vaultId, path), ...describeFailure(e) })
         console.warn('[vault] parse failed for', path, e)
       }
     },
@@ -105,10 +116,10 @@ export function reportParseFailures(failures: ParseFailure[]): void {
   if (failures.length === 0) return
   const [first] = failures
   if (first && failures.length === 1) {
-    warn(`Couldn't read ${first.path} — ${first.message}`)
+    warn(`${first.path} isn't shown: ${first.problem}. Your file hasn't been changed.`)
     return
   }
-  warn(`Couldn't read ${failures.length} files: ${failures.map(f => f.path).join(', ')}`)
+  warn(`${failures.length} files aren't shown: ${failures.map(f => f.path).join(', ')}. Your files haven't been changed.`)
 }
 
 /** Keys already reported this session, so a re-load or a reconcile touching the

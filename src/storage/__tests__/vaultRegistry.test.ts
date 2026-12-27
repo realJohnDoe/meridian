@@ -65,7 +65,7 @@ const {
       /** The flat views derived from `layers`, maintained by the setVaultLayer mock as the store does. */
       items: [] as unknown[],
       roots: new Map<string, unknown>(),
-      unreadableFiles: new Map<string, { path: string; message: string }>(),
+      unreadableFiles: new Map<string, { path: string; problem: string; hint?: string }>(),
       vaults: [] as VaultRef[],
       defaultVaultId: null as string | null,
       /** vaultId → the fields setVaultSync writes. */
@@ -87,7 +87,7 @@ const {
           f.path,
           { key: f.path, root: { body: f.content }, items: [{ entryKey: f.path }] },
         ])),
-        failures: [] as Array<{ path: string; slug: string; message: string }>,
+        failures: [] as Array<{ path: string; slug: string; problem: string }>,
         // The round-trip guard is deferred out of parseFiles now (see
         // auditRoundTrip in sync.ts); callers invoke this thunk instead of
         // reporting a `lossy` array inline.
@@ -236,7 +236,7 @@ vi.mock('@/storeBridge', () => ({
   }),
   removeVaultSync: vi.fn((vaultId: string) => { storeState.syncByVault.delete(vaultId) }),
   getUnreadableFiles: vi.fn(() => storeState.unreadableFiles),
-  setUnreadableFiles: vi.fn((files: Map<string, { path: string; message: string }>) => { storeState.unreadableFiles = files }),
+  setUnreadableFiles: vi.fn((files: Map<string, { path: string; problem: string; hint?: string }>) => { storeState.unreadableFiles = files }),
   getVaults: vi.fn(() => storeState.vaults),
   getVaultLayer: vi.fn((vaultId: string) => storeState.layers.get(vaultId) ?? new Map()),
   setStoreState: vi.fn((partial: Partial<typeof storeState>) => {
