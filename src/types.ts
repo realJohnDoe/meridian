@@ -145,7 +145,7 @@ export interface FileMetadata {
  */
 export type FileFields = Omit<FileMetadata, 'vaultId' | 'fileSlug' | 'fileConvention'>
 
-/** People who are together elsewhere while the event happens. */
+/** People who are together elsewhere while the event or dated task happens. */
 export interface MeanwhileGroup {
   title?:       string
   participants: string[]

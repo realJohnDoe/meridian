@@ -165,7 +165,8 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
     : undefined) ?? shown.title
 
   const t            = fmtT(occ.time, hour12)
-  const hasTrack     = isTracked(occ)
+  // A group's side of a task isn't theirs to tick off.
+  const hasTrack     = isTracked(occ) && !occ.seenAs
   const participants = shown.participants
   const priority     = occ.metadata.priority
   const meanwhile    = (props.showMeanwhile && shown.meanwhile) || EMPTY_MEANWHILE
