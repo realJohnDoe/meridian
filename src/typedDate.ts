@@ -35,11 +35,17 @@ function timeOf([, hour, minute = '00', half, hour24, minute24]: RegExpMatchArra
  * The day and clock time named in a new entry's text, and the title without
  * them. English only, like the rest of the app. Null when there are none, or
  * when nothing else is left: a search for "Monday" is not a title.
+ *
+ * `auto` says the text means the date for sure, so Enter applies it: there is a
+ * clock time, or "today" or "tomorrow", or it ends with a weekday. Otherwise
+ * it is only a suggestion: "Read Monday magazine" is a title.
  */
-export function typedDate(text: string, today: Date): { title: string; date?: string; time?: string } | null {
+export function typedDate(text: string, today: Date): { title: string; auto: boolean; date?: string; time?: string } | null {
   const { match: time, rest } = take(text, TIME)
   const { match: day, rest: left } = take(rest, DAY)
+  const word = day?.[1]!.toLowerCase()
   const title = left.replace(/^[\s,:]+|[\s,:]+$/g, '')
   if (!title || (!day && !time)) return null
-  return { title, date: day && dayOf(day[1]!.toLowerCase(), today), time: time && timeOf(time) }
+  const auto = !!time || word === 'today' || word === 'tomorrow' || (!!day && day.index + day[0].length === rest.trimEnd().length)
+  return { title, auto, date: word && dayOf(word, today), time: time && timeOf(time) }
 }

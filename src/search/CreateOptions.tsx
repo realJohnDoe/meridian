@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
-import { CalendarDays, SquarePen } from 'lucide-react'
+import { CalendarDays, SquarePen, Undo2 } from 'lucide-react'
 import { AddChip } from '@/components'
 import type { RouteSeed } from '@/entryRoute'
 import type { EntryKey } from '@/fileIO'
@@ -10,7 +10,7 @@ import { fmtISO, formatHHMM, parseDateString } from '@/model'
 import { createEntry, newEntryFields, newEntryLists, newEntryVault } from '@/newEntry'
 import { DatePickerDialog, ListedOnRow } from '@/pickers'
 import { useStore } from '@/store'
-import { typedDate } from './typedDate'
+import { typedDate } from '@/typedDate'
 
 export interface CreateOptionsProps {
   /** The text typed so far, which may name a date. */
@@ -18,6 +18,10 @@ export interface CreateOptionsProps {
   seed: RouteSeed
   /** Where an entry started from `seed` is filed, e.g. "today". */
   destination: string
+  /** The title the entry gets when the typed date was applied; the Create row shows it in place of `query`. */
+  title?: string
+  /** Present while the typed date is applied: puts the whole text back as the title, with the original date. */
+  onKeepText?: () => void
   /** `title` replaces the typed text. */
   onChange: (choice: Pick<RouteSeed, 'date' | 'time' | 'lists'>, title?: string) => void
   /** Puts the focus back in the search field, so Enter adds the entry. */
@@ -26,7 +30,7 @@ export interface CreateOptionsProps {
   onMoreDetails?: () => void
 }
 
-/** The date and time typed in `query`, to set with one tap. Enter alone leaves the text as it is: "Read Monday magazine" is a title. */
+/** The date and time typed in `query`, to set with one tap, when Enter alone leaves them in the text: "Read Monday magazine" is a title. */
 function TypedDateChip({ query, seed, onChange, focusInput }: Omit<CreateOptionsProps, 'destination'>) {
   const today = useToday()
   const hour12 = useStore(s => s.localePrefs.hour12)
@@ -51,7 +55,7 @@ function TypedDateChip({ query, seed, onChange, focusInput }: Omit<CreateOptions
 
 /** The line under the Create row: the date and lists the entry gets, each changeable before adding it. */
 export default function CreateOptions(props: CreateOptionsProps) {
-  const { seed, destination, onChange, focusInput, onMoreDetails } = props
+  const { seed, destination, onChange, focusInput, onMoreDetails, onKeepText } = props
   const roots = useStore(s => s.roots)
   const today = useToday()
   const [dateOpen, setDateOpen] = useState(false)
@@ -72,7 +76,9 @@ export default function CreateOptions(props: CreateOptionsProps) {
         ? <span>{destination}</span>
         : <>
             <AddChip icon={CalendarDays} label={destination} name={`Date: ${destination}`} set onClick={() => setDateOpen(true)} />
-            <TypedDateChip {...props} />
+            {onKeepText
+              ? <AddChip icon={Undo2} label="Keep as text" onClick={() => { onKeepText(); focusInput() }} />
+              : <TypedDateChip {...props} />}
           </>}
       <ListedOnRow
         standalone
