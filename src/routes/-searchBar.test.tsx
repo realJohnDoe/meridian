@@ -136,6 +136,15 @@ describe('SearchBar — closed state', () => {
     expect(searchResultOf(call)).toEqual({ sq: '' })
   })
 
+  it('keeps the typed query when the field is clicked while search is open', () => {
+    searchMock.mockReturnValue({ sq: 'groceries' })
+    renderSearchBar()
+    fireEvent.click(screen.getByPlaceholderText('Search or create…'))
+
+    const call = navigateMock.mock.calls[0]![0] as { to: string }
+    expect(searchResultOf(call, { sq: 'groceries' })).toEqual({ sq: 'groceries' })
+  })
+
   it('focuses the field and opens search from anywhere on the bar, but not from its buttons', () => {
     renderSearchBar()
     const field = screen.getByRole('combobox')

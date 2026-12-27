@@ -111,7 +111,8 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
   const dockTop = searchOpen && !isMobile && !!filterQuery
 
   function openSearch() {
-    void navigate({ to: '.' as const, search: (prev: Record<string, unknown>) => ({ ...prev, sq: '' }) })
+    // Keeps a query already typed: clicking the field while search is open must not clear it.
+    void navigate({ to: '.' as const, search: (prev: { sq?: string }) => ({ ...prev, sq: prev.sq ?? '' }) })
   }
 
   // The row the arrow keys moved to. Null (typing resets it) leaves the
