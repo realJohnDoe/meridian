@@ -110,6 +110,9 @@
   --color-muted-foreground-tint:   color-mix(in oklab, var(--muted-foreground) 30%, transparent);
   --color-warning-tint:            color-mix(in oklab, var(--warning) 30%, transparent);
   --color-muted-subtle:            color-mix(in oklab, var(--muted) 30%, transparent);
+  /* A chip that is on or holds a value */
+  --color-chip-selected:           var(--chip-selected);
+  --color-chip-selected-outline:   var(--chip-selected-outline);
   /* Primary washes: resting and selected */
   --color-state-subtle:            color-mix(in oklab, var(--primary) 7%, transparent);
   --color-state-selected:          color-mix(in oklab, var(--primary) 15%, transparent);
@@ -311,7 +314,7 @@
   --event-border: color-mix(in oklab, var(--event), transparent 68%);
 
   /* Layout & fonts (not themed) */
-  --control-h: 1.75rem;
+  --control-h: 2.5rem;
   --font: 'Libre Franklin', 'Franklin Gothic Medium', system-ui, sans-serif;
   /* 54px content height + top safe-area inset, so anything sized off --th
      (main topbar, sidebar header, Sonner offset, search overlay max-height)
@@ -367,6 +370,8 @@
   --ring:        var(--primary);
   --event:            var(--primary);
   --event-foreground: var(--primary-foreground);
+  --chip-selected:         color-mix(in oklab, var(--primary) 30%, transparent);
+  --chip-selected-outline: var(--ring);
   --day-sheet:        color-mix(in oklab, var(--card), var(--background));
   /* Weekday colours (DESIGN.md), one set for dark themes and one for light
      (below): heads, then date numbers as -text. */
@@ -596,6 +601,8 @@
   --priority-2-foreground: var(--ink-dark);
   --priority-3-foreground: var(--ink-dark);
   --chip-tint-foreground:  var(--ink-light);
+  --chip-selected:         #2B2F5A;
+  --chip-selected-outline: #5E62AE;
 
   --sidebar:                    #1B212D;
   --sidebar-foreground:         #EDEFF7;
@@ -651,6 +658,8 @@
   --priority-2-foreground: var(--ink-dark);
   --priority-3-foreground: var(--ink-dark);
   --chip-tint-foreground:  var(--ink-dark);
+  --chip-selected:         #E7E9FB;
+  --chip-selected-outline: #8F93D6;
 
   --sidebar:                    #FFFFFF;
   --sidebar-foreground:         #22252E;

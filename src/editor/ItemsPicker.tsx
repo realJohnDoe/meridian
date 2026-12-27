@@ -76,11 +76,11 @@ export function ItemsPicker({ roots, vaultId, linkedSlugs, doneItems, onAddTask,
         trigger={open => (
           <button
             type="button"
-            className="flex w-full items-center gap-2 rounded-lg bg-state-subtle pl-2 pr-2.5 py-2 text-left text-primary-text shadow-none transition-colors hover-layer"
+            className="flex w-full items-center gap-2 h-12 rounded-lg bg-state-subtle pl-2 pr-2.5 text-left text-primary-text shadow-none transition-colors hover-layer"
             onClick={open}
           >
             <Plus size={13} className="shrink-0" />
-            <span className="text-sm">Add item…</span>
+            <span className="text-base">Add item…</span>
           </button>
         )}
         placeholder="Add an item or link an entry…"

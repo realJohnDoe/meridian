@@ -69,7 +69,7 @@ export default function MoveVaultDialog({ move, onConfirm, onClose }: Props) {
               {move?.slugTaken && (
                 <p>
                   {move.toVault} already has a file on this entry&rsquo;s
-                  slug, so it lands as <span className="font-mono text-2xs">{move.toSlug}.md</span> instead.
+                  slug, so it lands as <span className="font-mono text-[0.8125rem]">{move.toSlug}.md</span> instead.
                 </p>
               )}
             </div>

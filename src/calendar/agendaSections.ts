@@ -18,7 +18,7 @@ import type { FilterOccs } from './useCalendarFilter'
 export type AgendaRow =
   | {
       // The overdue toggle — the only 'header' row left once per-day headers
-      // were replaced by inline badges (see 'occ'/'day-empty' below).
+      // were replaced by 'day-head' below.
       kind: 'header'; key: string; dateKey: string; label: string
       collapsible: true; collapsed: boolean; count: number
     }
@@ -29,14 +29,18 @@ export type AgendaRow =
   | { kind: 'week'; key: string; dateKey: string; label: string }
   | {
       kind: 'occ'; key: string; dateKey: string; occ: Occurrence; showDate: boolean; isToday: boolean
-      /** Set only on a day's first occurrence row — the weekday/day-number badge that replaces the old per-day text header. Later rows on the same day reserve the same gutter width but render no badge, so entries visually nest under it. */
-      badge: { date: Date; isToday: boolean } | null
+      /** Set on the day's last row, which closes its sheet; `only` when it is also the first. */
+      end: 'last' | 'only' | null
     }
+  // Opens every rendered day: today's coloured head, or the weekday and number
+  // at the left of any other day's sheet. A row of its own so that a re-sort of
+  // the day neither moves the date nor changes another row's height.
+  | { kind: 'day-head'; key: string; dateKey: string; date: Date; isToday: boolean }
   // A day forced into existence purely as a scroll target (the anchor day,
   // or today under the default anchor) with nothing to show on it.
   // `hidden` holds what the view filter keeps off that day; empty when nothing
   // is scheduled at all.
-  | { kind: 'day-empty'; key: string; dateKey: string; date: Date; isToday: boolean; hidden: Occurrence[] }
+  | { kind: 'day-empty'; key: string; dateKey: string; isToday: boolean; hidden: Occurrence[] }
   // One overdue series (or standalone task), collapsed to a single row — see
   // overduePool.ts's OverdueGroup. The only row kind whose occurrence is a
   // *representative* rather than the row's whole content: the group's other
@@ -84,8 +88,7 @@ export function occRowKeyFor(o: Occurrence): string | null {
 
 /**
  * Overdue's grouped rows — one per series, carrying its representative
- * occurrence's own date on the card (`showDate` in the renderer) rather than a
- * gutter day badge, since a group spans many different days.
+ * occurrence's own date on the card (`showDate` in the renderer), since a group spans many different days.
  *
  * Keyed on the group key rather than occRowKey: a group's identity is the
  * series, and it must survive the representative being completed and replaced
@@ -116,21 +119,22 @@ function buildOverdueSection(groups: OverdueGroup[], todayKey: string, collapsed
 }
 
 /**
- * A single day's rendered rows: its occurrences with a gutter badge on the
- * first one, or — when the day was forced into existence with nothing
- * to show (see buildBucket) — one 'day-empty' row carrying the badge.
+ * A single day's rendered rows: its head, then its occurrences, or — when the
+ * day was forced into existence with nothing to show (see buildBucket) — one
+ * 'day-empty' row.
  * `raw` is the day before filtering; archived entries in it don't count as
  * hidden by the filter.
  */
 function dayRows(items: Occurrence[], raw: Occurrence[], dateKey: string, date: Date, isToday: boolean): AgendaRow[] {
+  const head: AgendaRow = { kind: 'day-head', key: `d|${dateKey}`, dateKey, date, isToday }
   if (items.length === 0) {
     const hidden = raw.filter(o => !isArchived(o.metadata))
-    return [{ kind: 'day-empty', key: `e|${dateKey}`, dateKey, date, isToday, hidden }]
+    return [head, { kind: 'day-empty', key: `e|${dateKey}`, dateKey, isToday, hidden }]
   }
-  return items.map((o, i) => ({
+  return [head, ...items.map((o, i): AgendaRow => ({
     kind: 'occ', key: occRowKey(dateKey, o), dateKey, occ: o, showDate: false, isToday,
-    badge: i === 0 ? { date, isToday } : null,
-  }))
+    end: i < items.length - 1 ? null : i ? 'last' : 'only',
+  }))]
 }
 
 

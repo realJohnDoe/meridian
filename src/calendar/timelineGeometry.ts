@@ -1,5 +1,5 @@
 // Layout constants shared across the calendar views, in three clusters: the
-// day-cell chrome below, the agenda's date gutter, and the day/week timeline
+// day-cell chrome below, the agenda's paddings, and the day/week timeline
 // scale after it. Each lives
 // here rather than inside one of its consumers because a value four sibling
 // views read shouldn't be owned by whichever one happened to define it first.
@@ -30,12 +30,15 @@ export const MONTH_PILL_CLASS = 'h-1.5 my-0.5 px-0.5 sm:h-auto sm:min-h-6 sm:my-
 // Height of the week view's all-day rows and of every tappable chip there.
 export const ALLDAY_ROW_H = 24
 
-// ── AGENDA GUTTER ────────────────────────────────
-// The agenda's date column.
-export const AGENDA_ROW_PAD = 'px-3.5'
-export const AGENDA_GUTTER_CLASS = 'w-9 shrink-0'
-export const AGENDA_DAY_GAP = 'mt-3'               // above a row that starts a day
-export const AGENDA_CARD_INSET = 'pl-14.5'         // row pad + gutter + the rows' gap-2: where cards start
+// ── AGENDA ───────────────────────────────────────
+// Horizontal padding of the agenda's rows, inside the list's own px-2.5. Every
+// row on a day's sheet takes the first; what sits on the background between
+// the sheets (dividers, Overdue) takes the second.
+export const AGENDA_SHEET_PAD = 'px-2 lg:px-6'
+export const AGENDA_BARE_PAD = 'px-1.5 lg:px-6'
+// Room for the date at the left of a day other than today: sheet pad + a 50px
+// column + 26px. 22vw keeps room for the entries at large text sizes.
+export const AGENDA_DATE_INSET = 'pl-[min(5.25rem,22vw)] lg:pl-25'
 
 // ── DAY/WEEK TIMELINE ────────────────────────────
 // Plain numbers, not Tailwind classes/vars, because they feed JS pixel math

@@ -155,7 +155,7 @@ export default function DurationDialog({ open, value, scheduled, itemType, onCon
 
           {/* Select-by toggle — only shown when a date is set */}
           {scheduled && <div className="space-y-1.5">
-            <p className="text-xs text-muted-foreground">Select by</p>
+            <p className="text-sm font-semibold text-muted-foreground">Select by</p>
             <ToggleGroup
               type="single"
               value={tab}
@@ -176,17 +176,13 @@ export default function DurationDialog({ open, value, scheduled, itemType, onCon
 
           {/* Quick presets — interval tab only */}
           {tab === 'interval' && (
-            <div className="flex gap-1.5 flex-wrap">
+            <div className="flex gap-2 flex-wrap">
               {PRESETS.map(p => (
                 <button
                   key={p.value}
                   type="button"
                   aria-pressed={serialiseInterval(Math.max(1, n), unit) === p.value}
-                  className={cn(
-                    badgeVariants({ variant: 'chip' }),
-                    'cursor-pointer',
-                    serialiseInterval(Math.max(1, n), unit) === p.value && 'bg-state-selected text-primary-text border-primary',
-                  )}
+                  className={badgeVariants({ variant: 'chip' })}
                   onClick={() => {
                     const parsed = parseDuration(p.value)
                     setN(parsed?.n ?? 1); setUnit(parsed?.unit ?? 'minutes')
@@ -244,12 +240,12 @@ export default function DurationDialog({ open, value, scheduled, itemType, onCon
                     step={300}
                     value={endTime}
                     onChange={(e) => setEndTime(e.target.value)}
-                    className="bg-background text-sm appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
+                    className="bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
                   />
                 )}
               </div>
               {!computedDuration && endDate && (
-                <p className="text-xs text-destructive-text">End must be after start</p>
+                <p className="text-[0.8125rem] text-destructive-text">End must be after start</p>
               )}
             </div>
           )}

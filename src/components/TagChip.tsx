@@ -11,7 +11,7 @@ interface TagChipProps {
    * Interactive mode (entry editor):
    *  - Topics show an underline indicating they are clickable links.
    *  - Both tags and topics show an ✕ remove button.
-   *  - Tags (the editor's participants) take the tint and border of a set property chip.
+   *  - Tags (the editor's participants) take the fill and outline of a set property chip.
    */
   interactive?: boolean
   /** Called when the ✕ button is clicked (interactive mode only). */
@@ -31,19 +31,19 @@ export default function TagChip({ label, isTopic, interactive, onRemove, onNavig
   const removeButton = interactive && onRemove && (
     <button
       type="button"
-      // Hit area extends right/vertically only: the topic button sits 2px to the left.
-      className="relative p-0 flex items-center rounded-sm opacity-60 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring before:absolute before:-inset-y-3 before:-right-3 before:left-0 before:content-['']"
+      // 44px touch target; the hit area grows right only, so it never covers the name.
+      className="relative -ml-1.5 -mr-2.25 w-8 p-0 flex items-center justify-center self-stretch rounded-sm opacity-60 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring before:absolute before:-inset-y-[7px] before:-right-3 before:left-0 before:content-['']"
       onClick={e => { e.stopPropagation(); onRemove() }}
       aria-label={`Remove ${label}`}
     >
-      <X size={9} />
+      <X size={13} />
     </button>
   )
 
   if (isTopic) {
     const canNavigate = interactive && onNavigate
     return (
-      <Badge variant="link" className={className}>
+      <Badge variant={interactive ? 'pillSet' : 'link'} className={className}>
         {canNavigate ? (
           // A sibling of removeButton, not a wrapper around it — Badge stays
           // a plain span so the two controls never nest (invalid HTML: a
@@ -64,7 +64,7 @@ export default function TagChip({ label, isTopic, interactive, onRemove, onNavig
   }
 
   return (
-    <Badge variant="tag" className={cn(interactive && 'border-ring bg-primary-tint text-chip-tint-foreground', className)}>
+    <Badge variant={interactive ? 'pillSet' : 'tag'} className={className}>
       {label}
       {removeButton}
     </Badge>
@@ -78,29 +78,26 @@ interface AddChipProps {
   icon?: LucideIcon
   /** Accessible name, where `label` alone doesn't say what the chip is for. */
   name?: string
-  /** A value that is already set (e.g. the chosen date): tinted like a linked chip. Otherwise grey, like an unset property chip. */
+  /** A value that is already set (e.g. the chosen date): tinted like a linked chip. Otherwise only outlined, like an unset property chip. */
   set?: boolean
   onClick: () => void
 }
 
 /**
  * "+ label" trigger button that opens an add-picker (participants, listed-on).
- * Grey like an unset property chip, so a button that adds something is not mistaken for
- * a value that is set; only `set` chips take the tint.
- * No min-height override: the pill look comes from the badge's fixed
- * border-radius being close to half its *natural* height — forcing a taller
- * box while keeping that radius fixed would flatten it into a rounded rect.
+ * Outlined like an unset property chip, so a button that adds something is not mistaken for
+ * a value that is set; only `set` chips take the fill.
  */
 export function AddChip({ label, icon, name, set, onClick }: AddChipProps) {
   const Icon = icon ?? Plus
   return (
     <button
       type="button"
-      className={cn(badgeVariants({ variant: set ? 'link' : 'tag' }), !set && 'border-border', "relative cursor-pointer active:opacity-70 gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring before:absolute before:-inset-y-3 before:inset-x-0 before:content-['']")}
+      className={cn(badgeVariants({ variant: set ? 'pillSet' : 'pill' }), "relative cursor-pointer active:opacity-70 gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring before:absolute before:-inset-y-[7px] before:inset-x-0 before:content-['']")}
       aria-label={name}
       onClick={onClick}
     >
-      <Icon size={9} />
+      <Icon size={13} />
       {label}
     </button>
   )

@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef } from 'react'
-import type { VirtualItem } from '@tanstack/react-virtual'
 
 // Same clock as FlipList, so a row that glides here is indistinguishable from
 // one gliding in a non-virtualized list (OccurrenceList, ItemsList, Sidebar).
@@ -8,6 +7,15 @@ const EASING   = 'cubic-bezier(.4,0,.2,1)'
 
 /** Marks the element a row's glide is applied to. See the hook doc below. */
 export const FLIP_KEY_ATTR = 'data-flip-key'
+
+/** What glides: a virtualizer's row, or a box drawn around several of them. */
+interface FlipItem {
+  key: React.Key | bigint
+  start: number
+  size: number
+  /** A smaller height is glided to, so a box still holds the rows gliding up inside it. */
+  shrinks?: boolean
+}
 
 /**
  * FLIP for a virtualized list: rows glide between positions rather than
@@ -31,7 +39,8 @@ export const FLIP_KEY_ATTR = 'data-flip-key'
  *     positioned element to `translateY(0)` would override its
  *     `translateY(start)` and stack every mounted row at the top of the list.
  *     The caller renders an inner wrapper carrying FLIP_KEY_ATTR; that is what
- *     gets animated, leaving the outer transform untouched.
+ *     gets animated, leaving the outer transform untouched. (The agenda's day
+ *     sheets are positioned with `translate` instead, which adds to it.)
  *
  *  2. **`rowsKey` must change only when the row *data* changed** — not on
  *     every render. `start` also shifts when a row above is measured to a
@@ -49,11 +58,11 @@ export const FLIP_KEY_ATTR = 'data-flip-key'
  */
 export function useVirtualFlip(
   containerRef: React.RefObject<HTMLElement | null>,
-  virtualItems: VirtualItem[],
+  items: FlipItem[],
   rowsKey: unknown,
   isScrolling: boolean,
 ): void {
-  const prevStartsRef = useRef<Map<string, number>>(new Map())
+  const prevItemsRef = useRef<Map<string, FlipItem>>(new Map())
   const prevScrollTopRef = useRef(0)
   const prevRowsKeyRef = useRef<unknown>(undefined)
   const animsRef = useRef<Animation[]>([])
@@ -62,8 +71,7 @@ export function useVirtualFlip(
     const container = containerRef.current
     if (!container) return
 
-    const starts = new Map<string, number>()
-    for (const vi of virtualItems) starts.set(String(vi.key), vi.start)
+    const next = new Map(items.map(it => [String(it.key), it]))
 
     // Read before anything else in this effect: by now the commit's own scroll
     // correction has already landed, because the effect that applies it
@@ -71,7 +79,7 @@ export function useVirtualFlip(
     // first in the same layout phase.
     const scrollTop = container.scrollTop
 
-    const prev = prevStartsRef.current
+    const prev = prevItemsRef.current
     const prevScrollTop = prevScrollTopRef.current
     const firstRun = prevRowsKeyRef.current === undefined
     const rowsChanged = !firstRun && prevRowsKeyRef.current !== rowsKey
@@ -79,7 +87,7 @@ export function useVirtualFlip(
     // Recorded unconditionally, including on the renders we don't animate: the
     // next data change has to glide from where the rows actually are now, which
     // includes any pure-measurement shifts that happened in between.
-    prevStartsRef.current = starts
+    prevItemsRef.current = next
     prevScrollTopRef.current = scrollTop
     prevRowsKeyRef.current = rowsKey
 
@@ -106,16 +114,17 @@ export function useVirtualFlip(
     // touched was the one row that jumped, while its neighbours glided.
     const scrolled = scrollTop - prevScrollTop
 
-    const moved: { key: string; delta: number }[] = []
-    for (const [key, start] of starts) {
+    const moved: { key: string; delta: number; heights?: [number, number] }[] = []
+    for (const [key, item] of next) {
       const before = prev.get(key)
       // No previous position means the row just scrolled (or was added) into
       // the window — there's nowhere to glide from. Matches FlipList, which
       // also leaves newcomers alone.
       if (before === undefined) continue
-      const delta = (before - start) + scrolled
-      if (Math.abs(delta) <= 1) continue
-      moved.push({ key, delta })
+      const delta = (before.start - item.start) + scrolled
+      const heights: [number, number] | undefined = item.shrinks && before.size > item.size ? [before.size, item.size] : undefined
+      if (Math.abs(delta) <= 1 && !heights) continue
+      moved.push({ key, delta, heights })
     }
     if (!moved.length) return
 
@@ -130,15 +139,18 @@ export function useVirtualFlip(
 
     for (const a of animsRef.current) a.cancel()
     animsRef.current = []
-    for (const { key, delta } of moved) {
+    for (const { key, delta, heights } of moved) {
       const el = els.get(key)
       if (!el) continue
       animsRef.current.push(el.animate(
-        [{ transform: `translateY(${delta}px)` }, { transform: 'translateY(0)' }],
+        [
+          { transform: `translateY(${delta}px)`, ...(heights && { height: `${heights[0]}px` }) },
+          { transform: 'translateY(0)', ...(heights && { height: `${heights[1]}px` }) },
+        ],
         { duration: DURATION, easing: EASING },
       ))
     }
-  }, [containerRef, virtualItems, rowsKey, isScrolling])
+  }, [containerRef, items, rowsKey, isScrolling])
 
   useLayoutEffect(() => () => {
     for (const a of animsRef.current) a.cancel()

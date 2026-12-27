@@ -8,15 +8,18 @@ import { toggleOccDone, completeOverdueOcc, beginSwipeDelete } from '@/occurrenc
 import { VirtualRows } from '@/components/primitives/virtual-rows'
 import AgendaHeaderRow from './AgendaHeaderRow'
 import AgendaDividerRow from './AgendaDividerRow'
+import AgendaDayHead from './AgendaDayHead'
 import AgendaEmptyDayRow from './AgendaEmptyDayRow'
 import AgendaRow from './AgendaRow'
 import AgendaOverdueGroupRow from './AgendaOverdueGroupRow'
 import AgendaLoadEarlierRow from './AgendaLoadEarlierRow'
 import { computeAgendaScrollRestore, useSaveAgendaScroll, useAnchoredAgendaScroll } from './computeAgendaScrollRestore'
 import { occRowKeyFor } from './agendaSections'
+import { daySheets } from './agendaSheets'
 import { useAgendaSections, estimateRow, type ExtraMetaProbe } from './useAgendaSections'
 import { useVirtualFlip, FLIP_KEY_ATTR } from './useVirtualFlip'
 import { useScrollabilityWarning } from './agendaScrollability'
+import { cn } from '@/lib/cn'
 import { useOverdueTickFocus } from './useOverdueTickFocus'
 import { useToday, useOccPainter } from '@/hooks'
 import { useNow } from './useNow'
@@ -170,10 +173,13 @@ export default function AgendaView({ onOpen }: Props) {
     completeOverdueOcc(occ)
   }, [excludeFromAnchor, noteOverdueTick])
 
+  // The sheets glide with their rows, as whole boxes, so none tears.
+  const sheets = daySheets(rows, virtualItems, virtualizer.measurementsCache)
+
   // Glide rows between positions when the list's contents change (a task
   // completed, deleted, re-sorted). Keyed on `rows` identity, so scrolling
   // — which shifts `start` as unmeasured rows get measured — doesn't animate.
-  useVirtualFlip(scRef, virtualItems, rows, virtualizer.isScrolling)
+  useVirtualFlip(scRef, [...virtualItems, ...sheets], rows, virtualizer.isScrolling)
 
   // Everything below — scrollToIndex, the seeded initial offset, the saved
   // offset, the scroll anchor — assumes scRef's element is the thing that
@@ -338,9 +344,19 @@ export default function AgendaView({ onOpen }: Props) {
       {canLoadEarlier && atTop && <AgendaLoadEarlierRow onClick={handleLoadEarlier} />}
       <div className="flex-1 min-h-0 overflow-y-auto [-webkit-overflow-scrolling:touch]" ref={scRef}>
         <VirtualRows
-          className="pb-24 lg:max-w-3xl lg:mx-auto"
+          className="px-2.5 pb-24 lg:max-w-3xl lg:mx-auto"
           virtualizer={virtualizer}
           rows={rows}
+          underlay={sheets.map(s => (
+            <div
+              key={s.key}
+              {...{ [FLIP_KEY_ATTR]: s.key }}
+              className="absolute inset-x-0 top-0"
+              style={{ height: s.size, translate: `0 ${s.start}px` }}
+            >
+              <div className={cn('absolute inset-x-0', s.isToday ? 'top-3 bottom-0.5 rounded-[1.625rem] bg-card' : 'top-2 bottom-0 rounded-[1.25rem] bg-day-sheet')} />
+            </div>
+          ))}
           renderRow={row => (
             // useVirtualFlip animates this inner element, never the positioned
             // one VirtualRows renders above: a WAAPI animation outranks inline
@@ -356,8 +372,10 @@ export default function AgendaView({ onOpen }: Props) {
                 />
               ) : row.kind === 'month' || row.kind === 'week' ? (
                 <AgendaDividerRow variant={row.kind} label={row.label} />
+              ) : row.kind === 'day-head' ? (
+                <AgendaDayHead date={row.date} isToday={row.isToday} />
               ) : row.kind === 'day-empty' ? (
-                <AgendaEmptyDayRow date={row.date} isToday={row.isToday} hidden={row.hidden} />
+                <AgendaEmptyDayRow isToday={row.isToday} hidden={row.hidden} />
               ) : row.kind === 'overdue-group' ? (
                 // No `now`: an overdue group's representative is an undone task,
                 // whose styling can't change from the clock alone.
@@ -378,7 +396,8 @@ export default function AgendaView({ onOpen }: Props) {
                   // once a minute for nothing.
                   now={row.isToday ? now : undefined}
                   showDate={row.showDate}
-                  badge={row.badge ? { kind: 'day', ...row.badge } : { kind: 'spacer' }}
+                  place={row.isToday ? 'today' : 'day'}
+                  end={row.end}
                   onOpen={onOpen}
                   onToggleDone={handleToggleDone}
                   onSwipeDelete={handleSwipeDelete}

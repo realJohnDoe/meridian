@@ -34,17 +34,19 @@ const editorTheme = EditorView.theme({
   '&': {
     background: 'transparent',
     outline: 'none',
+    // 17px: also keeps iOS Safari from zooming on focus, which it does under 16px
+    fontSize: '1.0625rem',
   },
   '&.cm-focused': {
     outline: 'none',
   },
   '.cm-scroller': {
     fontFamily: 'inherit',
-    lineHeight: 'inherit',
+    lineHeight: '1.55',
     overflow: 'visible',
   },
   '.cm-content': {
-    padding: '0.5rem 0.75rem',
+    padding: '0.75rem 0.875rem',
     caretColor: 'var(--ring)',
     whiteSpace: 'pre-wrap',
     wordBreak: 'break-words',
@@ -207,9 +209,8 @@ export default function EntryBody({ body, roots, vaultId, items, viewRef, onOpen
     <>
       <div
         ref={containerRef}
-        // text-base below sm: iOS Safari auto-zooms on focus of editable content under 16px
         className={cn(
-          'mt-1 text-base sm:text-sm leading-[1.85] text-secondary-foreground border border-input rounded-[var(--radius-md)]',
+          'mt-4.5 text-secondary-foreground border border-input rounded-xl',
           !readOnly && 'focus-within:ring-2 focus-within:ring-ring',
         )}
       />

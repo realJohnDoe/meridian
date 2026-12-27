@@ -14,7 +14,8 @@ function SelectTrigger(props: React.ComponentProps<typeof ShadcnSelectTrigger>) 
       data-size="control"
       {...props}
       className={cn(
-        'h-(--control-h) w-auto rounded-lg border-border-subtle bg-secondary py-0 text-xs font-semibold text-primary-text shadow-none',
+        'relative h-(--control-h) w-auto rounded-lg border-input bg-secondary py-0 text-[0.96875rem] font-semibold text-primary-text shadow-none',
+        "before:absolute before:inset-x-0 before:-inset-y-[3px] before:content-['']",
         'transition-colors focus:border-ring focus-visible:border-ring focus-visible:ring-0',
         '*:data-[slot=select-value]:block [&>span]:truncate',
         "[&_svg:not([class*='text-'])]:text-current [&>svg]:size-3.5",

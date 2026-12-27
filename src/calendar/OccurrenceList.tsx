@@ -152,7 +152,7 @@ export default function OccurrenceList({ kind, occs, onOpen, onToggleDone, onSwi
             ) : (
               <AgendaRow
                 occ={row.occ}
-                badge={{ kind: 'none' }}
+                place="undated"
                 onOpen={onOpen}
                 onToggleDone={onToggleDone}
                 onSwipeDelete={onSwipeDelete}

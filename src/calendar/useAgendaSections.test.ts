@@ -70,7 +70,7 @@ describe('the agenda\'s loaded run', () => {
 })
 
 describe('useAgendaSections', () => {
-  it('always seeds a badged, empty today row, even with no occurrences', () => {
+  it('always seeds an empty today row, even with no occurrences', () => {
     const { result } = renderHook(() => useAgendaSections(TODAY, NOW))
 
     const todayRow = result.current.rows.find(r => r.kind === 'day-empty')
@@ -105,8 +105,8 @@ describe('useAgendaSections', () => {
     // out of their day — and the overdue block summarises the task above today.
     expect(occIdsFor(rows, '2026-06-10')).toEqual(['overdue-1', 'past-event-1'])
     expect(overdueGroups(rows)).toEqual(['overdue-1 ×1'])
-    // the past day's two rows → overdue header → its group row → today's forced-empty row.
-    expect(content(rows).map(r => r.kind)).toEqual(['occ', 'occ', 'header', 'overdue-group', 'day-empty'])
+    // the past day's head and two rows → overdue header → its group row → today's forced-empty row.
+    expect(content(rows).map(r => r.kind)).toEqual(['day-head', 'occ', 'occ', 'header', 'overdue-group', 'day-head', 'day-empty'])
 
     // goToRowIndex prefers the overdue header over today's when both exist.
     expect(rows[goToRowIndex]?.kind).toBe('header')
@@ -124,7 +124,7 @@ describe('useAgendaSections', () => {
     const { rows, goToRowIndex } = result.current
 
     // the task on its own past day → overdue header → its group row → today.
-    expect(content(rows).map(r => r.kind)).toEqual(['occ', 'header', 'overdue-group', 'day-empty'])
+    expect(content(rows).map(r => r.kind)).toEqual(['day-head', 'occ', 'header', 'overdue-group', 'day-head', 'day-empty'])
     // Overdue rows carry todayKey, not their own past day — see agendaSections.
     expect(rows.find(r => r.kind === 'overdue-group')?.dateKey).toBe('2026-06-15')
     const target = rows[goToRowIndex]
@@ -143,7 +143,7 @@ describe('useAgendaSections', () => {
 
     // The divider stays — and stays where scroll-to-today lands — but it is the
     // whole section now, so the agenda shows a one-line bar above today.
-    expect(content(rows).map(r => r.kind)).toEqual(['occ', 'header', 'day-empty'])
+    expect(content(rows).map(r => r.kind)).toEqual(['day-head', 'occ', 'header', 'day-head', 'day-empty'])
     expect(overdueGroups(rows)).toEqual([])
     const target = rows[goToRowIndex]
     expect(target?.kind).toBe('header')
@@ -157,13 +157,13 @@ describe('useAgendaSections', () => {
     seedStore([overdueTask], makeRoots('note.md'))
 
     const { result } = renderHook(() => useAgendaSections(TODAY, NOW))
-    expect(content(result.current.rows).map(r => r.kind)).toEqual(['occ', 'day-empty'])
+    expect(content(result.current.rows).map(r => r.kind)).toEqual(['day-head', 'occ', 'day-head', 'day-empty'])
 
     await landPool()
-    expect(content(result.current.rows).map(r => r.kind)).toEqual(['occ', 'header', 'overdue-group', 'day-empty'])
+    expect(content(result.current.rows).map(r => r.kind)).toEqual(['day-head', 'occ', 'header', 'overdue-group', 'day-head', 'day-empty'])
   })
 
-  it('points goToRowIndex at today\'s own badged row when there is no overdue section', () => {
+  it('points goToRowIndex at today\'s head when there is no overdue section', () => {
     const occ = makeOcc({ id: 'today-1', date: '2026-06-15', time: '09:00' })
     seedStore([occ], makeRoots('note.md'))
 
@@ -172,8 +172,7 @@ describe('useAgendaSections', () => {
 
     expect(rows.some(r => r.kind === 'header')).toBe(false)
     const target = rows[goToRowIndex]
-    expect(target?.kind).toBe('occ')
-    expect(target?.kind === 'occ' && target.badge?.isToday).toBe(true)
+    expect(target).toMatchObject({ kind: 'day-head', isToday: true })
   })
 
   it('hands back untouched rows by reference when a task is toggled done', () => {
