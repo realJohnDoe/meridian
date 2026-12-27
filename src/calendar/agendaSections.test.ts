@@ -178,6 +178,8 @@ function singlePassRowKeys(
   const out: string[] = []
   let lastMonthKey = ''
   let lastWeekKey = ''
+  // The current week's divider, waiting for a day of that week to render.
+  let week: { key: string; at: number } | null = null
   for (const day of days) {
     const dateKey = fmtISO(day)
     const monthKey = `${day.getFullYear()}-${day.getMonth()}`
@@ -187,11 +189,12 @@ function singlePassRowKeys(
       out.push(isLeading && isLeadingMidMonth ? `m|${monthKey}|lead${firstChunkIndex}` : `m|${monthKey}`)
     }
     const weekKey = fmtISO(weekStartFor(day, ws))
-    if (weekKey !== lastWeekKey) { lastWeekKey = weekKey; out.push(`w|${weekKey}`) }
+    if (weekKey !== lastWeekKey) { lastWeekKey = weekKey; week = { key: `w|${weekKey}`, at: out.length } }
 
     if (overdueRows.length && dateKey === overdueDayKey) out.push(...overdueRows)
 
     const items = sortOccs(filter(byDay.get(dateKey) ?? []), now)
+    if (week && (items.length || dateKey === anchorKey)) { out.splice(week.at, 0, week.key); week = null }
     if (items.length) {
       for (const o of items) out.push(`${dateKey}|${o.id}|${o.metadata.jsTime?.getTime() ?? ''}`)
     } else if (dateKey === anchorKey || (dateKey === todayKey && anchorKey === todayKey)) {
@@ -567,13 +570,6 @@ describe('computeAgendaSections — chunk-local sectioning', () => {
     const dividers = rows.filter(r => r.kind === 'month' || r.kind === 'week').map(r => r.key)
 
     expect(new Set(dividers).size).toBe(dividers.length)
-    // Every chunk boundary is a week start (the grid is 28 = 4 × 7 days
-    // anchored on one), so each contributes exactly one week divider — never
-    // two, and never none because the chunk couldn't see its predecessor.
-    for (const index of testRun(TODAY, 1)) {
-      const firstDay = fmtISO(chunkRange(index, 1).from)
-      expect(dividers.filter(k => k === `w|${firstDay}`)).toHaveLength(1)
-    }
   })
 
   it('opens the run with a month divider even though the run starts mid-month', () => {
@@ -585,7 +581,6 @@ describe('computeAgendaSections — chunk-local sectioning', () => {
     // been a month label, and a chunk boundary is essentially never a month start.
     expect(firstDay.getDate()).not.toBe(1)
     expect(rows[0]).toMatchObject({ kind: 'month', dateKey: fmtISO(firstDay) })
-    expect(rows[1]).toMatchObject({ kind: 'week', key: `w|${fmtISO(firstDay)}` })
   })
 
   it('rebuilds only the chunk a done-toggle landed in, handing every other chunk back by reference', () => {
@@ -747,11 +742,17 @@ describe('computeAgendaSections — flat rows', () => {
 })
 
 describe('computeAgendaSections — month/week dividers', () => {
-  it('gives every week in the window a divider row, even ones with nothing scheduled', () => {
-    const { rows } = compute(null, [], noGroups)
-    // The run spans a little over 65 weeks — [anchor-365, anchor+90] rounded
-    // out to whole 28-day chunks.
-    expect(rows.filter(r => r.kind === 'week').length).toBeGreaterThan(60)
+  it('gives a week a divider row only when one of its days renders', () => {
+    const { rows } = compute(null, [occ('later', '2026-07-09')], noGroups)
+    // Today's own (empty, but forced) week and the event's; the two between stay out.
+    expect(rows.filter(r => r.kind === 'week').map(r => r.dateKey)).toEqual(['2026-06-15', '2026-07-06'])
+  })
+
+  it('splices overdue ahead of the next row when today\'s week has no divider', () => {
+    const { rows } = compute(null, [], baseGroups(), TODAY, NOW, noFilter, new Date(2026, 5, 29))
+    const overdue = rows.findIndex(r => r.kind === 'header')
+    expect(rows[overdue - 1]?.kind).toBe('month')
+    expect(rows.slice(overdue).find(r => r.kind === 'week')?.dateKey).toBe('2026-06-29')
   })
 
   it('gives every month in the window a divider row', () => {
@@ -775,6 +776,12 @@ describe('computeAgendaSections — month/week dividers', () => {
     // TODAY (2026-06-15) is a Monday, so its own week starts on it.
     const todaysWeek = weekRows.find(r => r.dateKey === '2026-06-15')
     expect(todaysWeek?.label).toMatch(/^Week \d+, Jun 15 – 21$/)
+  })
+
+  it('keeps a week\'s divider ahead of a month that turns over before its first rendered day', () => {
+    const { rows } = compute(null, [occ('jul', '2026-07-01')], noGroups)
+    const at = rows.findIndex(r => r.kind === 'occ')
+    expect(rows.slice(at - 2, at).map(r => r.kind)).toEqual(['week', 'month'])
   })
 
   it('places the month/week dividers before the day content that falls inside them', () => {

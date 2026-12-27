@@ -22,10 +22,9 @@ export type AgendaRow =
       kind: 'header'; key: string; dateKey: string; label: string
       collapsible: true; collapsed: boolean; count: number
     }
-  // Always-rendered dividers for every month/week the agenda's window spans
-  // (see the per-chunk day walk in computeChunkRows), independent of
-  // whether that month/week has any content — a continuous ruler rather than
-  // a label that only shows up where there's something to label.
+  // Every month the loaded run spans gets a divider, empty or not, so time
+  // stays visibly passing; a week gets one only when one of its days renders
+  // (see walkChunk).
   | { kind: 'month'; key: string; dateKey: string; label: string }
   | { kind: 'week'; key: string; dateKey: string; label: string }
   | {
@@ -328,7 +327,8 @@ interface ChunkSectionCache {
   /**
    * For every one of the chunk's 28 days, the index in `rows` where that day's
    * own content starts — i.e. just after its month/week dividers, and just
-   * before its section's rows. Recorded for *every* walked day, content or
+   * before its section's rows; in a week with no divider, the next row there
+   * is (possibly `rows.length`). Recorded for *every* walked day, content or
    * not, because it is also where the overdue block splices in and where
    * `goToRowIndex` lands.
    */
@@ -347,6 +347,10 @@ interface ChunkSectionCache {
  * divider at a chunk boundary is emitted exactly once, by the chunk that owns
  * that day, and never duplicated by its neighbour.
  *
+ * A week's divider waits for the week's first rendered day, then goes in where
+ * the week began (so ahead of a mid-week month divider). A chunk holds whole
+ * weeks, so it can decide this alone.
+ *
  * The one row this cannot produce is the divider that opens the *run*: the
  * agenda's topmost row is a month divider even when the run starts mid-month,
  * and whether that is needed is a property of the run, not of the chunk. See
@@ -362,6 +366,9 @@ function walkChunk(index: number, buckets: Map<string, DayBucket>, ctx: BuildCtx
   let prevMonthKey = monthKeyOf(prev)
   let prevWeekKey = fmtISO(weekStartFor(prev, ctx.ws))
 
+  // The current week's divider while none of its days has rendered yet.
+  let week: { row: AgendaRow; at: number; days: string[] } | null = null
+
   let day = firstDay
   for (let i = 0; i < CHUNK_DAYS; i++, prev = day, day = addDays(day, 1)) {
     const dateKey = fmtISO(day)
@@ -375,13 +382,20 @@ function walkChunk(index: number, buckets: Map<string, DayBucket>, ctx: BuildCtx
     const weekKey = fmtISO(weekStart)
     if (weekKey !== prevWeekKey) {
       prevWeekKey = weekKey
-      rows.push({ kind: 'week', key: `w|${weekKey}`, dateKey, label: weekLabel(weekStart, ctx.today) })
+      week = { row: { kind: 'week', key: `w|${weekKey}`, dateKey, label: weekLabel(weekStart, ctx.today) }, at: rows.length, days: [] }
     }
 
     dayRowStart.set(dateKey, rows.length)
+    week?.days.push(dateKey)
 
     const section = buckets.get(dateKey)?.section
     if (section) {
+      if (week) {
+        rows.splice(week.at, 0, week.row)
+        // Every day recorded since the week began now sits one row further down.
+        for (const d of week.days) dayRowStart.set(d, dayRowStart.get(d)! + 1)
+        week = null
+      }
       sections.push(section)
       for (const r of section.rows) rows.push(r)
     }
