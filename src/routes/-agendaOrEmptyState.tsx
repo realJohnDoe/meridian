@@ -5,6 +5,7 @@ import { Button } from '@/components/primitives/button'
 import { useStore } from '@/store'
 import { isFolderVault } from '@/vaultRef'
 import type { Occurrence, EditScope } from '@/types'
+import TutorialOffer from './-tutorialOffer'
 
 /**
  * The agenda — or, when there is nothing at all to put between its week and
@@ -22,7 +23,8 @@ export default function AgendaOrEmptyState({ onOpen }: { onOpen: (occ: Occurrenc
   const vaultId = useStore(s => s.defaultVaultId)
   const hasFolder = useStore(s => s.vaults.some(isFolderVault))
 
-  if (!empty) return <AgendaView onOpen={onOpen} />
+  // The offer sits above the virtualized list, not in it, so rows keep their heights.
+  if (!empty) return <><TutorialOffer /><AgendaView onOpen={onOpen} /></>
 
   return (
     <div className="flex-1 overflow-y-auto [-webkit-overflow-scrolling:touch]">
