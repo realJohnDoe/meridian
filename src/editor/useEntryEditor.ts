@@ -510,8 +510,12 @@ export function useEntryEditor(
     setEdits(kept)
   }
 
+  /** The date a switch to Note removed, for the way back to Task or Event. Open editor only. */
+  const droppedScheduledRef = useRef<EntryState['scheduled']>(null)
+
   const handleTypeChange = (t: ItemType) => {
     const prev = entryRef.current
+    if (t === 'note' && entry.scheduled) droppedScheduledRef.current = entry.scheduled
     const key = (prev.item ?? createdItemRef.current)?.entryKey
     const before = key && getEntries().get(key)
     const next: EntryState = {
@@ -520,9 +524,11 @@ export function useEntryEditor(
       priority: t !== 'task' ? null : entry.priority,
       scheduled:
         t === 'note'                         ? null
+        : !entry.scheduled && droppedScheduledRef.current ? droppedScheduledRef.current
         : t === 'event' && !entry.scheduled  ? { date: fmtISO(today), time: '' }
         : entry.scheduled,
     }
+    if (t !== 'note') droppedScheduledRef.current = null
     updateEntry(next)
     const after = key && getEntries().get(key)
     const restore: Partial<EntryState> = {
@@ -533,6 +539,7 @@ export function useEntryEditor(
       ...(!sameValue(prev.scheduled, next.scheduled) && { scheduled: prev.scheduled }),
     }
     const undo = () => {
+      droppedScheduledRef.current = null
       const now = key && getEntries().get(key)
       if (key && !now) return // deleted or moved meanwhile
       // Untouched since the type change wrote them: put the items back as they
