@@ -91,7 +91,7 @@ export function PagedTopbar({
   )
 
   return (
-    <div className="flex flex-1 items-center gap-1 overflow-hidden min-w-0">
+    <div className="flex flex-1 items-center gap-1 min-w-0">
       {isMobile && <IconButton variant="ghost" className="text-muted-foreground" onClick={openSidebar} title="Menu" label="Menu"><Menu size={18} /></IconButton>}
       {toggleButton
         // Only wraps when the caller has actually mounted this inside a

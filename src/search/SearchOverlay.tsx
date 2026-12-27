@@ -105,11 +105,17 @@ export default function SearchOverlay({ open, query, onQueryChange, onClose, onO
           >
             <ArrowLeft size={18} />
           </IconButton>
-          <div className="search-bar-wrap min-w-0" style={{ flex: '1 1 0%' }}>
+          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a bigger pointer target for the field; keyboards tab to it */}
+          <div
+            className="search-bar-wrap min-w-0"
+            style={{ flex: '1 1 0%' }}
+            onClick={e => { if (!(e.target as Element).closest('button')) inputRef.current?.focus() }}
+          >
             <Search size={15} className="shrink-0 stroke-muted-foreground fill-none" />
             <Input
               ref={inputRef}
               variant="ghost"
+              data-search-field
               className="flex-1 min-w-0"
               placeholder="Search or create…"
               role="combobox"
@@ -151,9 +157,11 @@ export default function SearchOverlay({ open, query, onQueryChange, onClose, onO
     <>
       {/* Backdrop: covers the content area behind the popover, not the sidebar.
           A <button> rather than a <div> so click-to-dismiss is reachable by
-          keyboard and screen readers instead of being a dead click target. */}
+          screen readers instead of being a dead click target. Not a tab stop:
+          it would sit between the field and the results, and Escape closes. */}
       <button
         type="button"
+        tabIndex={-1}
         aria-label="Close search"
         onClick={onClose}
         className={cn('fixed inset-y-0 right-0 z-search-backdrop bg-background-frosted pointer-events-auto transition-[left] duration-200 ease-linear', sidebarOpen ? 'left-[var(--sidebar-width)]' : 'left-0')}

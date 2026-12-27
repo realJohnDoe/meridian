@@ -183,7 +183,7 @@ export default function SyncButton() {
             ref={triggerRef}
             variant="ghost"
             size="icon"
-            className="relative rounded-full text-muted-foreground shrink-0"
+            className="relative rounded-full text-muted-foreground shrink-0 before:absolute before:-inset-1 before:content-['']"
             style={{ color }}
             aria-label={label}
             title={label}

@@ -203,6 +203,9 @@ function SearchShortcut() {
       if (isSlash && typing) return
 
       e.preventDefault()
+      // With search already open no param changes, so nothing else would bring
+      // focus back. The last field is the one on top: the phone layer's.
+      Array.from(document.querySelectorAll<HTMLElement>('[data-search-field]')).at(-1)?.focus()
       void navigate({ to: '.' as const, search: (prev: Record<string, unknown>) => ({ ...prev, sq: (prev.sq as string | undefined) ?? '' }) })
     }
     document.addEventListener('keydown', onKeyDown)

@@ -133,7 +133,7 @@ export default function AppSidebar() {
                     <Checkbox
                       checked={showTasks}
                       onCheckedChange={() => toggleShowTasks()}
-                      className="size-4.5 data-[state=checked]:bg-sidebar-foreground data-[state=checked]:border-sidebar-foreground"
+                      className="size-4.5 data-[state=checked]:bg-sidebar-foreground data-[state=checked]:border-sidebar-foreground [&_svg]:stroke-sidebar"
                     />
                     <span className="text-sm">Show tasks on calendar</span>
                   </label>

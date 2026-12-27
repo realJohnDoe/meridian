@@ -556,6 +556,17 @@ describe('__root — search shortcut', () => {
     expect(navigateMock).toHaveBeenCalledTimes(1)
   })
 
+  it('brings focus back to the search field on top when search is already open', () => {
+    render(<Root />)
+    const fields = [document.createElement('input'), document.createElement('input')]
+    for (const field of fields) { field.dataset.searchField = ''; document.body.appendChild(field) }
+
+    fireEvent.keyDown(document, { key: 'k', ctrlKey: true })
+
+    expect(fields[1]).toHaveFocus()
+    for (const field of fields) field.remove()
+  })
+
   it('preserves an in-progress query instead of resetting it', () => {
     render(<Root />)
     fireEvent.keyDown(document, { key: 'k', ctrlKey: true })
