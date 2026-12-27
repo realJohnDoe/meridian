@@ -11,6 +11,7 @@ interface TagChipProps {
    * Interactive mode (entry editor):
    *  - Topics show an underline indicating they are clickable links.
    *  - Both tags and topics show an ✕ remove button.
+   *  - Tags (the editor's participants) take the tint and border of a set property chip.
    */
   interactive?: boolean
   /** Called when the ✕ button is clicked (interactive mode only). */
@@ -63,7 +64,7 @@ export default function TagChip({ label, isTopic, interactive, onRemove, onNavig
   }
 
   return (
-    <Badge variant="tag" className={cn(className)}>
+    <Badge variant="tag" className={cn(interactive && 'border-primary bg-primary-tint text-chip-tint-foreground', className)}>
       {label}
       {removeButton}
     </Badge>
@@ -77,15 +78,15 @@ interface AddChipProps {
   icon?: LucideIcon
   /** Accessible name, where `label` alone doesn't say what the chip is for. */
   name?: string
-  /** A value that is already set (e.g. the chosen date): tinted like a linked chip. Otherwise the chip is a quiet outline button. */
+  /** A value that is already set (e.g. the chosen date): tinted like a linked chip. Otherwise grey, like an unset property chip. */
   set?: boolean
   onClick: () => void
 }
 
 /**
  * "+ label" trigger button that opens an add-picker (participants, listed-on).
- * Quiet outline (no fill, foreground text: muted text fails the contrast sweep in two themes) so a button that adds something is not mistaken for
- * a value that is set; only `set` chips take the tint of the wikilink/topic chips.
+ * Grey like an unset property chip, so a button that adds something is not mistaken for
+ * a value that is set; only `set` chips take the tint.
  * No min-height override: the pill look comes from the badge's fixed
  * border-radius being close to half its *natural* height — forcing a taller
  * box while keeping that radius fixed would flatten it into a rounded rect.
@@ -95,7 +96,7 @@ export function AddChip({ label, icon, name, set, onClick }: AddChipProps) {
   return (
     <button
       type="button"
-      className={cn(badgeVariants({ variant: set ? 'link' : 'tag' }), !set && 'border-border bg-transparent text-foreground hover:bg-accent', "relative cursor-pointer active:opacity-70 gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring before:absolute before:-inset-y-3 before:inset-x-0 before:content-['']")}
+      className={cn(badgeVariants({ variant: set ? 'link' : 'tag' }), !set && 'border-border', "relative cursor-pointer active:opacity-70 gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring before:absolute before:-inset-y-3 before:inset-x-0 before:content-['']")}
       aria-label={name}
       onClick={onClick}
     >
