@@ -2,6 +2,7 @@ import { Menu, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react'
 import { IconButton } from '@/components/primitives/icon-button'
 import { PopoverAnchor } from '@/components/ui/popover'
 import { cn } from '@/lib/cn'
+import { TOPBAR_TITLE } from './-topbarLabel'
 
 // Shared by every view's topbar left slot (agenda, unscheduled tasks/notes, day, week,
 // month): a mobile menu button, a label, optional prev/next chevrons, and an
@@ -51,7 +52,7 @@ export function PagedTopbar({
   // distribution, and a shrink-to-fit ancestor (flex-basis: auto) collapses
   // it to zero instead — see the matching comment on the default (non-paged)
   // label in _app.tsx.
-  const labelNode = <span className="flex-1 text-base text-foreground whitespace-nowrap overflow-hidden text-ellipsis">{label}</span>
+  const labelNode = <span className={cn('flex-1 whitespace-nowrap overflow-hidden text-ellipsis', TOPBAR_TITLE)}>{label}</span>
 
   // Whether the prev/next chevron buttons are actually rendered below — not
   // merely whether this view has paging semantics. On mobile those buttons
@@ -85,7 +86,7 @@ export function PagedTopbar({
           across whatever width the button above claims (the full row, in
           the no-paging case), dragging the chevron away to the row's far
           edge instead of sitting next to the text. */}
-      <span className="min-w-[3ch] text-base text-foreground whitespace-nowrap overflow-hidden text-ellipsis">{label}</span>
+      <span className={cn('min-w-[3ch] whitespace-nowrap overflow-hidden text-ellipsis', TOPBAR_TITLE)}>{label}</span>
       <ChevronDown size={16} className={cn('shrink-0 text-muted-foreground transition-transform', expanded && 'rotate-180')} aria-hidden />
     </button>
   )

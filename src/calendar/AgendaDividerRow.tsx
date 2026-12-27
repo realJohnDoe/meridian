@@ -22,7 +22,7 @@ function AgendaDividerRow({ variant, label }: Props) {
   // more room below it than that, or the weekday abbreviation reads as part
   // of the divider instead of the badge underneath it.
   if (variant === 'month') {
-    return <div className={cn('pr-3.5 pt-6 pb-2 text-lg font-bold text-foreground', AGENDA_CARD_INSET)}>{label}</div>
+    return <div className={cn('pr-3.5 pt-6 pb-2 font-heading text-lg font-semibold text-foreground', AGENDA_CARD_INSET)}>{label}</div>
   }
   return <div className={cn('pr-3.5 pt-3 pb-2 text-xs font-medium text-muted-foreground', AGENDA_CARD_INSET)}>{label}</div>
 }

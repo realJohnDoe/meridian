@@ -98,7 +98,7 @@ export default function AppSidebar() {
               style={{ borderRadius: 5 }}
               alt="Meridian"
             />
-            <span className="text-lg text-sidebar-foreground">Meridian</span>
+            <span className="font-heading font-semibold text-lg text-sidebar-foreground">Meridian</span>
           </SidebarHeader>
 
           <SidebarContent className="pb-[max(calc(var(--spacing)*2),env(safe-area-inset-bottom))]">
