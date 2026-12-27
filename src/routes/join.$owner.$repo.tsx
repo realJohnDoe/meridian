@@ -54,9 +54,16 @@ function JoinPage() {
           )
           : (
             <CenteredMessage
-              title={`Join ${slug}`}
-              description="Meridian can only open repositories its app is installed on. Your files go directly between this browser and GitHub."
+              title={`${joinRepo.owner} shared a calendar with you`}
+              description={`Meridian shows shared tasks and events. The files stay in ${joinRepo.owner}'s GitHub repository, ${slug}.`}
             >
+              <ol className="max-w-sm list-decimal pl-5 text-left text-sm">
+                <li>
+                  Accept GitHub's invitation. Check your email or{' '}
+                  <a href={`https://github.com/${slug}/invitations`} target="_blank" rel="noreferrer" className="underline">open it on GitHub</a>.
+                </li>
+                <li>Sign in with GitHub. An account is free.</li>
+              </ol>
               <Button onClick={() => void handleSignIn()} disabled={vaultLoading || signingIn}>
                 {signingIn ? 'Redirecting to GitHub…' : 'Sign in with GitHub'}
               </Button>
