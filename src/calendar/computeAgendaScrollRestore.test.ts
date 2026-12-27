@@ -33,7 +33,7 @@ function occ(id: string, date: string, opts: { time?: string; done?: boolean } =
  * the real [today-365, today+90] window always carries dozens of week/month
  * divider rows before any actual content, which would make the offset math
  * below a function of exact calendar arithmetic instead of the row-summing
- * logic this function actually owns. A week divider, a badged past-day
+ * logic this function actually owns. A week divider, a past-day
  * occurrence, then the overdue header (the scroll-to-today target) — so
  * there are exactly two rows above `goToRowIndex`, mirroring the shape a
  * real agenda produces just ahead of Overdue.
@@ -44,13 +44,13 @@ function agenda(): { rows: AgendaRow[]; goToRowIndex: number } {
     {
       kind: 'occ', key: 'past-event|1', dateKey: '2026-06-10',
       occ: occ('past-event', '2026-06-10', { time: '10:00' }),
-      showDate: false, isToday: false, badge: { date: new Date(2026, 5, 10), isToday: false },
+      showDate: false, isToday: false, end: null,
     },
     { kind: 'header', key: 'h|__overdue__', dateKey: '2026-06-15', label: 'Overdue', collapsible: true, collapsed: false, count: 1 },
     {
       kind: 'occ', key: 'overdue-task|1', dateKey: '2026-06-15',
       occ: occ('overdue-task', '2026-06-10', { done: false }),
-      showDate: true, isToday: false, badge: null,
+      showDate: true, isToday: false, end: null,
     },
   ]
   return { rows, goToRowIndex: 2 }
@@ -72,7 +72,7 @@ beforeEach(() => {
 describe('offsetOfRow', () => {
   it('sums estimated row sizes above the target when nothing is measured yet', () => {
     const { rows, goToRowIndex } = agenda()
-    // WEEK_H (36) + a badged, timed occurrence row (ROW_H_META 73 + DAY_GAP_H 12).
+    // WEEK_H (48) + a timed occurrence row (ROW_H_META 73).
     expect(offsetOfRow(rows, goToRowIndex, [], noExtra)).toBe(121)
   })
 
@@ -99,7 +99,7 @@ describe('computeAgendaScrollRestore', () => {
 
     const { result } = renderHook(() => computeAgendaScrollRestore(true, rows, goToRowIndex, noExtra))
 
-    // The week divider (36) plus one timed occurrence row (73 + 12) above the
+    // The week divider (48) plus one timed occurrence row (73) above the
     // overdue header. Starting anywhere else means the first painted frame
     // shows the wrong day and has to be corrected by a visible scroll.
     expect(result.current.initialOffset).toBe(121)
@@ -129,7 +129,7 @@ describe('computeAgendaScrollRestore', () => {
 
     const { result } = renderHook(() => computeAgendaScrollRestore(true, rows, goToRowIndex, noExtra))
 
-    expect(result.current.initialOffset).toBe(30 + 85)
+    expect(result.current.initialOffset).toBe(30 + 73)
   })
 
   // The cold-start regression this whole seeding mechanism exists for: on a

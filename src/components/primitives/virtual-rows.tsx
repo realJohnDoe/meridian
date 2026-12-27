@@ -13,6 +13,8 @@ interface VirtualRowsProps<T> {
    */
   rowStyle?: (row: T, vi: VirtualItem) => CSSProperties
   renderRow: (row: T, vi: VirtualItem) => ReactNode
+  /** Painted behind every row, in the rows' own coordinates (the agenda's day sheets). */
+  underlay?: ReactNode
 }
 
 /**
@@ -28,10 +30,11 @@ interface VirtualRowsProps<T> {
  * translateY and stack every row at the top of the list. FileResultsList
  * doesn't animate and returns its row content directly.
  */
-export function VirtualRows<T>({ className, virtualizer, rows, rowStyle, renderRow }: VirtualRowsProps<T>) {
+export function VirtualRows<T>({ className, virtualizer, rows, rowStyle, renderRow, underlay }: VirtualRowsProps<T>) {
   return (
     <div className={className}>
       <div style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>
+        {underlay}
         {virtualizer.getVirtualItems().map(vi => {
           const row = rows[vi.index]!
           return (

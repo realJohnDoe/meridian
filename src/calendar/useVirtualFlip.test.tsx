@@ -98,6 +98,20 @@ describe('useVirtualFlip', () => {
     ])
   })
 
+  it('glides a box down to a smaller height, and takes a larger one at once', () => {
+    const box = (size: number) => ({ ...item('s', 100), size, shrinks: true })
+    const { update } = setup([box(200)], ['a'])
+
+    update([box(127)], ['b'])
+    expect(animate.mock.calls[0]![0]).toEqual([
+      { transform: 'translateY(0px)', height: '200px' },
+      { transform: 'translateY(0)', height: '127px' },
+    ])
+
+    update([box(200)], ['c'])
+    expect(animate).toHaveBeenCalledTimes(1)
+  })
+
   it('does not glide when only measurements shifted the rows (same rows identity)', () => {
     // The critical guard: scrolling through not-yet-measured rows constantly
     // changes `start` as each row is measured against its estimate. Animating

@@ -20,24 +20,30 @@ import type { AgendaRow } from './agendaSections'
 // ROW_H_PLAIN: the same card with no meta row, so it sits on its min-h-11 (44)
 //              floor + mb-1.5 (6) = 50px — the figure OccurrenceList.ts already
 //              uses for exactly this shape.
-// EMPTY_H:     a day-empty row (badge + one line of text, maybe a small button), no card —
-//              min-h-11 (44) + its own mt-3 (12) + mb-1.5 (6), always a fresh
-//              day.
-// DAY_GAP_H:   AgendaRow's mt-3 (12), carried by a day's *first* occurrence row
-//              only (`badge !== null`) — the day-to-day breathing room. It is
-//              inside the box the virtualizer measures: VirtualRows positions
-//              each row absolutely, and an absolutely positioned box
-//              establishes a block formatting context, so a child's top margin
-//              can't collapse out of it. AgendaOverdueGroupRow has no
-//              equivalent — an overdue row never starts a day.
+// DAY_HEAD_H:  a day's head row: the gap above its sheet (8) + the sheet's top
+//              padding (12). The date itself hangs below, beside the entries.
+// TODAY_HEAD_H: gap (12) + today's coloured head (118) + space below it (8).
+// ONLY_ROW_H:  the least a day's single row takes (57), so that the date beside
+//              it fits. With DAY_HEAD_H's 12 and DAY_END_H's 8: a 77px sheet.
+// DAY_END_H / TODAY_END_H: AgendaRow's bottom margin on a day's last row, in
+//              place of the mb-1.5 (ROW_GAP_H) between cards. Today's holds 2px
+//              of the gap below its sheet.
+// EMPTY_H / TODAY_EMPTY_H: a day-empty row — min-h-14.25 (57) or min-h-12.5
+//              (50), and the same bottom margins.
 // Update these if the corresponding row component's padding changes.
-const HEADER_H = 40
-const MONTH_H = 60
-const WEEK_H = 36
+const HEADER_H = 52
+const MONTH_H = 68
+const WEEK_H = 48
 const ROW_H_META = 73
 const ROW_H_PLAIN = 50
-const EMPTY_H = 62
-const DAY_GAP_H = 12
+const ROW_GAP_H = 6
+const DAY_HEAD_H = 20
+const TODAY_HEAD_H = 138
+const ONLY_ROW_H = 57
+const DAY_END_H = 8
+const TODAY_END_H = 12
+const EMPTY_H = ONLY_ROW_H + DAY_END_H
+const TODAY_EMPTY_H = 50 + TODAY_END_H
 // OVERDUE_GROUP_H: the same card as ROW_H_META — an overdue group row always
 // shows its oldest date, so its meta row is never absent.
 const OVERDUE_GROUP_H = 73
@@ -85,10 +91,13 @@ export function estimateRow(r: AgendaRow, extraMeta: ExtraMetaProbe): number {
   if (r.kind === 'header') return HEADER_H
   if (r.kind === 'month') return MONTH_H
   if (r.kind === 'week') return WEEK_H
-  if (r.kind === 'day-empty') return EMPTY_H
+  if (r.kind === 'day-head') return r.isToday ? TODAY_HEAD_H : DAY_HEAD_H
+  if (r.kind === 'day-empty') return r.isToday ? TODAY_EMPTY_H : EMPTY_H
   const groups = shownAs(r.occ).meanwhile?.length ?? 0
   const groupsH = groups && MEANWHILE_GAP_H + groups * MEANWHILE_LINE_H
   if (r.kind === 'overdue-group') return OVERDUE_GROUP_H + groupsH
   const card = hasMetaRow(r, extraMeta) ? ROW_H_META + groupsH : ROW_H_PLAIN + (groups && groupsH - PLAIN_SLACK_H)
-  return card + (r.badge ? DAY_GAP_H : 0)
+  if (!r.end) return card
+  if (r.isToday) return card - ROW_GAP_H + TODAY_END_H
+  return Math.max(card - ROW_GAP_H, r.end === 'only' ? ONLY_ROW_H : 0) + DAY_END_H
 }
