@@ -43,6 +43,7 @@ interface Props {
 export default function SearchResults(props: Props) {
   const { onOpen, onCreate, createHint, createOptions, scrollRef, onRowsChange } = props
   const query = props.query.trim()
+  const title = createOptions?.title ?? query
   const highlightedIndex = props.highlightedIndex ?? -1
   const [results, setResults] = useState<FileSearchResult[]>([])
   // The input and the Create row follow `query` with each keystroke; the
@@ -96,10 +97,10 @@ export default function SearchResults(props: Props) {
                 highlighted?.entryKey === null && 'ring-2 ring-ring',
               )}
               onClick={() => onCreate(query)}
-              aria-label={createHint ? `Create "${query}". ${createHint}` : `Create "${query}"`}
+              aria-label={createHint ? `Create "${title}". ${createHint}` : `Create "${title}"`}
             >
               <Plus size={16} className="shrink-0" />
-              <span className="min-w-0 text-left text-sm">Create "<strong>{query}</strong>"</span>
+              <span className="min-w-0 text-left text-sm">Create "<strong>{title}</strong>"</span>
               {highlighted?.entryKey === null && <EnterHint />}
             </button>
           </div>

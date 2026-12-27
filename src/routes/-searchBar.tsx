@@ -19,8 +19,9 @@ import { newEntryRoute, type RouteSeed } from '@/entryRoute'
 import { fileEntries, namesEntry } from '@/fileOccurrence'
 import { newEntryLists, newEntryVault } from '@/newEntry'
 import { useStore } from '@/store'
+import { typedDate } from '@/typedDate'
 import { getFom } from '@/storeBridge'
-import { useOpenEntry } from '@/hooks'
+import { useOpenEntry, useToday } from '@/hooks'
 import { useCurrentDate } from '@/calendar'
 import { fmtISO } from '@/model'
 import { useSidebar } from '@/components/ui/sidebar'
@@ -143,7 +144,12 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
 
   // What was set under the Create row, for this entry only: it goes with the text.
   const [choice, setChoice] = useState(NO_CHOICE)
-  if (!filterQuery.trim() && choice !== NO_CHOICE) setChoice(NO_CHOICE)
+  // "Keep as text": the typed date stays in the title, until the text is cleared.
+  const [keepText, setKeepText] = useState(false)
+  if (!filterQuery.trim() && (choice !== NO_CHOICE || keepText)) {
+    setChoice(NO_CHOICE)
+    setKeepText(false)
+  }
 
   function handleChoice(next: RouteSeed, title?: string) {
     if (title !== undefined) setQuery(title)
@@ -152,22 +158,36 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
     setPickedId('search-option-create')
   }
 
-  // One seed for the Create row and for the entry, so the two can't disagree.
+  // One result for the Create row, its accessible name, the toast and the entry,
+  // so the four can't name different days. A date typed in the text is applied
+  // when it is certain (see `typedDate`); one picked by hand wins over it.
   const date = newEntryDate(currentDate)
-  const seed = useMemo(() => ({ ...(newEntrySeed ?? { date }), ...choice }), [newEntrySeed, date, choice])
+  const today = useToday()
+  const start = useMemo(() => newEntrySeed ?? { date }, [newEntrySeed, date])
+  const base = useMemo(() => ({ ...start, ...choice }), [start, choice])
+  const resolve = useCallback((text: string) => {
+    const typed = keepText || base.itemType === 'note' ? null : typedDate(text, today)
+    if (!typed?.auto) return { title: text, seed: base, applied: false }
+    const typedSeed = { date: typed.date ?? start.date ?? fmtISO(today), ...(typed.time && { time: typed.time }) }
+    return { title: typed.title, seed: { ...start, ...typedSeed, ...choice }, applied: true }
+  }, [keepText, base, today, start, choice])
+  const resolved = useMemo(() => resolve(filterQuery.trim()), [resolve, filterQuery])
+  const seed = resolved.seed
   const where = destination(seed, useStore(s => s.localePrefs.hour12))
   const hint = useStore(s => searchOpen ? createHint(seed, where, s.roots) : undefined)
 
-  const openForm = useCallback((title: string, replace = true) => {
+  const openForm = useCallback((text: string, replace = true) => {
+    const { title, seed } = resolve(text.trim())
     void navigate({
       ...newEntryRoute(title.trim() || undefined, seed),
       replace,
     })
-  }, [navigate, seed])
+  }, [navigate, resolve])
 
   const quickAdd = useQuickAdd()
   const handleCreate = useCallback((title: string) => {
-    if (!quickAdd(title.trim(), seed)) {
+    const { title: created, seed } = resolve(title.trim())
+    if (!quickAdd(created.trim(), seed)) {
       openForm(title)
       return
     }
@@ -175,7 +195,7 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
     // finds nothing to act on.
     setFilterState(prev => ({ ...prev, query: '' }))
     closeSearch()
-  }, [quickAdd, openForm, closeSearch, seed])
+  }, [quickAdd, openForm, closeSearch, resolve])
 
   // Keyboard row nav: ArrowUp/Down pick a row, Enter acts on it. Lives here
   // (view-local, not store.ts — invariant 5) because it's the one state both
@@ -293,6 +313,8 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
             createOptions={{
               query: filterQuery,
               seed,
+              title: resolved.applied ? resolved.title : undefined,
+              onKeepText: resolved.applied ? () => { setKeepText(true); setPickedId('search-option-create') } : undefined,
               destination: where,
               onChange: handleChoice,
               focusInput: () => { (overlayInputRef.current ?? inputRef.current)?.focus() },

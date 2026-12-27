@@ -10,7 +10,7 @@ import { Toaster } from '@/components/primitives/toaster'
 import { useStore } from '@/store'
 import { saveDefaultLists, saveDefaultParticipants } from '@/newEntry'
 import { setCurrentDate } from '@/calendar'
-import { fmtISO } from '@/model'
+import { fmtISO, parseDateString } from '@/model'
 import { fmtDay } from '@/format'
 import { entryRoute, newEntryRoute, type RouteSeed } from '@/entryRoute'
 import SearchBar from './-searchBar'
@@ -47,6 +47,7 @@ vi.mock('@/search', () => ({
     <div data-testid="search-overlay">
       <span data-testid="overlay-query">{query}</span>
       <span data-testid="overlay-hint">{createHint}</span>
+      <span data-testid="overlay-create-title">{createOptions.title}</span>
       <CreateOptions {...createOptions} />
       <span data-testid="overlay-highlighted-index">{highlightedIndex}</span>
       <span data-testid="overlay-active-id">{activeDescendantId}</span>
@@ -523,20 +524,43 @@ describe('SearchBar — the options under the Create row', () => {
 
     beforeEach(() => { useStore.getState().setLocalePrefs({ hour12: true }) })
 
-    it('is set with one tap, which takes it out of the title', async () => {
+    it('is applied on Enter and left out of the title', async () => {
       renderSearchBar()
       await type('Call plumber tomorrow 3pm')
-      fireEvent.click(suggestion(/^Set date: Tomorrow, 3:00\sPM$/)!)
-      expect(input()).toHaveFocus()
-      expect(input()).toHaveValue('Call plumber')
       expect(suggestion()).not.toBeInTheDocument()
+      expect(screen.getByTestId('overlay-create-title')).toHaveTextContent('Call plumber')
       expect(screen.getByTestId('overlay-hint')).toHaveTextContent(`Adds to ${fmtDay(addDays(new Date(), 1))}, 3:00 PM`)
       pressEnter()
       expect(entry('call-plumber')).toMatchObject({ root: { title: 'Call plumber' }, items: [{ date: tomorrow, time: '15:00' }] })
       expect(await screen.findByText(/^Saved “Call plumber” to .*, 3:00\sPM$/)).toBeInTheDocument()
     })
 
-    it('stays in the title on Enter alone', async () => {
+    it('is applied before the results have loaded', () => {
+      renderSearchBar()
+      fireEvent.change(input(), { target: { value: 'Call plumber tomorrow 3pm' } })
+      pressEnter()
+      expect(entry('call-plumber')).toMatchObject({ items: [{ date: tomorrow, time: '15:00' }] })
+    })
+
+    it('puts a weekday at the end on the coming one', async () => {
+      renderSearchBar()
+      await type('Call plumber Friday')
+      pressEnter()
+      expect(parseDateString(entry('call-plumber')?.items[0]?.date ?? '')?.getDay()).toBe(5)
+    })
+
+    it('is kept as text with "Keep as text"', async () => {
+      renderSearchBar()
+      await type('Call plumber tomorrow 3pm')
+      fireEvent.click(screen.getByRole('button', { name: 'Keep as text' }))
+      expect(input()).toHaveFocus()
+      expect(input()).toHaveValue('Call plumber tomorrow 3pm')
+      expect(screen.getByTestId('overlay-create-title')).toBeEmptyDOMElement()
+      pressEnter()
+      expect(entry('call-plumber-tomorrow-3pm')).toMatchObject({ root: { title: 'Call plumber tomorrow 3pm' }, items: [{ date: FUTURE }] })
+    })
+
+    it('stays in the title on Enter alone when it is only a suggestion', async () => {
       renderSearchBar()
       await type('Read Monday magazine')
       expect(suggestion()).toBeInTheDocument()
@@ -544,11 +568,32 @@ describe('SearchBar — the options under the Create row', () => {
       expect(entry('read-monday-magazine')).toMatchObject({ root: { title: 'Read Monday magazine' }, items: [{ date: FUTURE }] })
     })
 
+    it('is set with one tap when it is only a suggestion', async () => {
+      renderSearchBar()
+      await type('Read Monday magazine')
+      fireEvent.click(suggestion()!)
+      expect(input()).toHaveValue('Read magazine')
+    })
+
+    it('loses to a date picked by hand', async () => {
+      renderSearchBar()
+      await type('Call plumber tomorrow 3pm')
+      fireEvent.click(screen.getByRole('button', { name: /^Date: / }))
+      fireEvent.click(screen.getByRole('button', { name: 'No date' }))
+      fireEvent.click(screen.getByRole('button', { hidden: true, name: 'New entry' }))
+      expect(navigateMock).toHaveBeenLastCalledWith({ ...newEntryRoute('Call plumber', { date: null }), replace: true })
+    })
+
+    it('goes into the form with the title', async () => {
+      renderSearchBar()
+      await type('Call plumber tomorrow 3pm')
+      fireEvent.click(screen.getByRole('button', { hidden: true, name: 'New entry' }))
+      expect(navigateMock).toHaveBeenLastCalledWith({ ...newEntryRoute('Call plumber', { date: tomorrow, time: '15:00' }), replace: true })
+    })
+
     it('creates even where the shorter title names an existing entry', async () => {
       renderSearchBar()
       await type('Inbox tomorrow')
-      fireEvent.click(suggestion()!)
-      fireEvent.click(screen.getByRole('button', { name: 'overlay-report-rows' }))
       pressEnter()
       expect(entry('inbox-2')?.items).toMatchObject([{ date: tomorrow }])
     })
@@ -559,23 +604,16 @@ describe('SearchBar — the options under the Create row', () => {
     ] as const)('puts a time alone on %s', async (_, seed, day) => {
       renderSearchBar(seed)
       await type('Call plumber 3pm')
-      expect(suggestion()).toHaveTextContent(day)
+      expect(screen.getByRole('button', { name: /^Date: / })).toHaveTextContent(day.toLowerCase() === 'today, ' ? 'today' : day)
     })
 
-    it('loses its time with "No date"', async () => {
-      renderSearchBar()
-      await type('Call plumber 3pm')
-      fireEvent.click(suggestion()!)
-      fireEvent.click(screen.getByRole('button', { name: /^Date: / }))
-      fireEvent.click(screen.getByRole('button', { name: 'No date' }))
-      fireEvent.click(screen.getByRole('button', { hidden: true, name: 'New entry' }))
-      expect(navigateMock).toHaveBeenLastCalledWith({ ...newEntryRoute('Call plumber', { date: null }), replace: true })
-    })
-
-    it('is not offered for a note', async () => {
+    it('is left in a note', async () => {
       renderSearchBar({ itemType: 'note' })
       await type('Call plumber tomorrow 3pm')
       expect(suggestion()).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Keep as text' })).not.toBeInTheDocument()
+      pressEnter()
+      expect(entry('call-plumber-tomorrow-3pm')).toBeDefined()
     })
   })
 

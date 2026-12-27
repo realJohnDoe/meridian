@@ -123,7 +123,7 @@ test('create: a phone sets the date and list in the search screen, and Undo take
 })
 
 for (const width of [390, 1440]) {
-  test(`create: a typed date is set by keyboard alone at ${width}px`, async ({ page }) => {
+  test(`create: a typed date is applied on Enter, or kept as text, by keyboard alone at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await addLocalVault(page, { 'trip.md': note('Trip', 'Packing.') })
     await page.goto('/')
@@ -133,15 +133,22 @@ for (const width of [390, 1440]) {
     await expect(search).toBeFocused()
     await page.keyboard.type('Call plumber tomorrow 3pm')
 
-    const suggestion = page.getByRole('button', { name: /^Set date: Tomorrow, / })
-    await expect(suggestion).toBeVisible()
-    for (let i = 0; i < 12 && !await suggestion.evaluate(e => e === document.activeElement); i++) await page.keyboard.press('Tab')
+    await expect(page.getByRole('option', { name: /^Create "Call plumber"\./ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Date: .*3:00/ })).toBeVisible()
+    await page.keyboard.press('Enter')
+    await expect.poll(() => readVaultFile(page, 'call-plumber.md')).toMatch(new RegExp(`${isoDay(1)}[^]*15:00`))
+
+    await search.fill('')
+    await search.focus()
+    await page.keyboard.type('Call plumber tomorrow 3pm')
+    const keep = page.getByRole('button', { name: 'Keep as text' })
+    await expect(keep).toBeVisible()
+    for (let i = 0; i < 12 && !await keep.evaluate(e => e === document.activeElement); i++) await page.keyboard.press('Tab')
     await page.keyboard.press('Enter')
     await expect(search).toBeFocused()
-    await expect(search).toHaveValue('Call plumber')
+    await expect(search).toHaveValue('Call plumber tomorrow 3pm')
     await page.keyboard.press('Enter')
-
-    await expect.poll(() => readVaultFile(page, 'call-plumber.md')).toMatch(new RegExp(`${isoDay(1)}[^]*15:00`))
+    await expect.poll(() => readVaultFile(page, 'call-plumber-tomorrow-3pm.md')).not.toBeNull()
   })
 }
 

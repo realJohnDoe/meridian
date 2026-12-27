@@ -18,7 +18,21 @@ describe('typedDate', () => {
     ['Lunch 12pm', 'Lunch', undefined, '12:00'],
     ['Backup @12am', 'Backup', undefined, '00:00'],
   ])('reads "%s"', (text, title, date, time) => {
-    expect(typedDate(text, SATURDAY)).toEqual({ title, date, time })
+    const { auto, ...read } = typedDate(text, SATURDAY)!
+    expect(typeof auto).toBe('boolean')
+    expect(read).toEqual({ title, date, time })
+  })
+
+  it.each([
+    ['Buy milk tomorrow 5pm', true],
+    ['Call plumber Friday', true],
+    ['Pay rent today', true],
+    ['Call plumber 9:05', true],
+    ['Read Monday magazine', false],
+    ['Call plumber Friday.', false],
+    ['Report by friday please', false],
+  ])('applies "%s" on Enter: %s', (text, auto) => {
+    expect(typedDate(text, SATURDAY)?.auto).toBe(auto)
   })
 
   it.each([
