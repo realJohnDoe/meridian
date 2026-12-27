@@ -465,6 +465,20 @@ describe('SearchBar — the options under the Create row', () => {
     expect(input()).toHaveFocus()
     pressEnter()
     expect(entry('groceries')?.root.items).toEqual(['[[call-mom]]'])
+    // The default list, Inbox, isn't named.
+    expect(await screen.findByText(`Saved “Call mom” to Groceries, ${fmtDay(new Date(2999, 5, 15))}`)).toBeInTheDocument()
+  })
+
+  it('names the first of several picked lists in the toast and counts the rest', async () => {
+    seedStore(
+      ['inbox', 'shopping', 'chores', 'errands'].map(slug => makeOcc({ entryKey: testKey(slug), date: '', time: null })),
+      new Map(['Inbox', 'Shopping', 'Chores', 'Errands'].flatMap(title => [...makeRoots(title.toLowerCase(), { title })])),
+    )
+    searchMock.mockReturnValue({ sq: 'Call mom' })
+    saveDefaultLists(TEST_VAULT, [testKey('inbox')])
+    renderSearchBar({ date: FUTURE, lists: ['inbox', 'shopping', 'chores', 'errands'].map(testKey) })
+    pressEnter()
+    expect(await screen.findByText(`Saved “Call mom” to Shopping +2, ${fmtDay(new Date(2999, 5, 15))}`)).toBeInTheDocument()
   })
 
   it('offers no "No date" when there is none to take off', async () => {

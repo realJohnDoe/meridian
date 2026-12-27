@@ -143,6 +143,7 @@ const PAIRS: Pair[] = [
   ...['background', 'card', 'muted', 'sidebar'].map(s => ({ role: 'muted' as const, text: 'muted-foreground', on: [s] })),
   { role: 'accent', text: 'primary-text', on: ['background'] },
   { role: 'accent', text: 'primary-text', on: ['card', 'state-subtle'] },
+  { role: 'accent', text: 'primary-text', on: ['background', 'state-subtle'] },
   { role: 'accent', text: 'primary-text', on: ['secondary'] },
   ...['destructive-text', 'note-text', 'warning-text'].flatMap(t => ['background', 'card'].map(s => ({ role: 'accent' as const, text: t, on: [s] }))),
   { role: 'button', text: 'primary-foreground', on: ['primary'] },

@@ -98,7 +98,7 @@
   --color-warning-tint:            color-mix(in oklab, var(--warning) 30%, transparent);
   --color-muted-subtle:            color-mix(in oklab, var(--muted) 30%, transparent);
   /* Primary washes: resting and selected */
-  --color-state-subtle:            color-mix(in oklab, var(--primary) 10%, transparent);
+  --color-state-subtle:            color-mix(in oklab, var(--primary) 7%, transparent);
   --color-state-selected:          color-mix(in oklab, var(--primary) 15%, transparent);
   --color-task-selected:           color-mix(in oklab, var(--task) 15%, transparent);
   --color-note-selected:           color-mix(in oklab, var(--note) 15%, transparent);

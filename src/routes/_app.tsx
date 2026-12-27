@@ -1,8 +1,8 @@
 import { Activity, Profiler, useCallback, useEffect, useRef, useState } from 'react'
 import { recordRender } from '@/lib/perfJournal'
 import { createFileRoute, Outlet, useNavigate } from '@tanstack/react-router'
-import { CalendarCheck2 } from 'lucide-react'
-import { useMediaQuery, useResetOnChange } from '@/hooks'
+import { Calendar } from 'lucide-react'
+import { useMediaQuery, useResetOnChange, useToday } from '@/hooks'
 import { cn } from '@/lib/cn'
 import { Popover } from '@/components/ui/popover'
 import { PopoverContent } from '@/components/primitives/popover'
@@ -86,6 +86,21 @@ function AppLayout() {
         <AppMain />
       </SidebarProvider>
     </div>
+  )
+}
+
+/**
+ * A calendar page showing today's date; the button around it carries the name.
+ * The number is CSS content, not text, so it stays part of the picture: as text
+ * it would have to appear in the button's name (axe's label-content-name-mismatch).
+ */
+function TodayIcon() {
+  const today = useToday()
+  return (
+    <span className="relative" aria-hidden="true">
+      <Calendar size={18} />
+      <span data-day={today.getDate()} className="absolute inset-x-0 bottom-0.75 text-center text-3xs font-bold leading-none after:content-[attr(data-day)]" />
+    </span>
   )
 }
 
@@ -249,7 +264,7 @@ function AppMain() {
                     <ViewFilterButton />
                     <SyncButton />
                     {chrome.onToday && (
-                      <IconButton variant="ghost" className="text-muted-foreground" onClick={chrome.onToday} title="Today" label="Today"><CalendarCheck2 size={18} /></IconButton>
+                      <IconButton variant="ghost" className="text-muted-foreground" onClick={chrome.onToday} title="Today" label="Today"><TodayIcon /></IconButton>
                     )}
                   </div>
                 }

@@ -107,7 +107,7 @@ export function createEntry(fields: EditFields, vaultId: string, draftId?: strin
  * they are by then: restoring a snapshot of a list would also take off
  * whatever was added to it since.
  */
-export function addEntry(title: string, seed?: RouteSeed): { key: EntryKey; undo: () => void } | null {
+export function addEntry(title: string, seed?: RouteSeed): { key: EntryKey; lists: EntryKey[]; undo: () => void } | null {
   const vaultId = newEntryVault(seed?.vault)
   if (!vaultId) return null
   const key = createEntry(newEntryFields(vaultId, title, seed), vaultId)
@@ -115,6 +115,7 @@ export function addEntry(title: string, seed?: RouteSeed): { key: EntryKey; undo
   const lists = newEntryLists(vaultId, useStore.getState().roots, seed).filter(list => addItemLink(list, slug))
   return {
     key,
+    lists,
     undo: () => {
       const entries = new Map(getEntries())
       if (!entries.delete(key)) return

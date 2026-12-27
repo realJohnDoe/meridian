@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type * as ReactRouter from '@tanstack/react-router'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { EditorView } from '@codemirror/view'
 import { toast } from 'sonner'
 import { useStore, NO_PARTICIPANT } from '@/store'
 import { setEntityPersistence } from '@/persistencePort'
@@ -196,5 +197,32 @@ describe('leaving a new entry the filter hides', () => {
     failWrites()
     await createAndLeave()
     expect(toast).not.toHaveBeenCalled()
+  })
+})
+
+describe('/entry/new on an empty draft', () => {
+  const deleteButton = () => screen.queryByRole('button', { name: 'Delete' })
+  beforeEach(() => { searchMock.mockReturnValue({}) })
+
+  it('offers Delete once there is a title', async () => {
+    render(<NewEntryPage />)
+    const title = await screen.findByRole('textbox', { name: 'Title' })
+    expect(deleteButton()).not.toBeInTheDocument()
+    fireEvent.change(title, { target: { value: 'Buy milk' } })
+    expect(deleteButton()).toBeInTheDocument()
+  })
+
+  it('offers Delete once there is a description', async () => {
+    // Its own draft: the one above has already made a file.
+    historyKeyMock.mockReturnValue('history-entry-2')
+    render(<NewEntryPage />)
+    const content = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>('.cm-content')
+      expect(el).not.toBeNull()
+      return el!
+    })
+    expect(deleteButton()).not.toBeInTheDocument()
+    act(() => { EditorView.findFromDOM(content)!.dispatch({ changes: { from: 0, insert: 'Two litres' } }) })
+    expect(deleteButton()).toBeInTheDocument()
   })
 })
