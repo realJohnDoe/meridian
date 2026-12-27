@@ -313,3 +313,14 @@ describe('OccurrenceCard', () => {
     })
   })
 })
+
+describe('OccurrenceCard end time', () => {
+  it.each([
+    ['2h 30m', '19:00 – 21:30'],
+    ['soon', '19:00'],
+  ])('shows %s as "%s"', (duration, times) => {
+    const occ = makeOcc({ date: '2026-06-15', time: '19:00', metadata: { duration } })
+    render(<OccurrenceCard occ={occ} onOpen={vi.fn()} onToggleDone={vi.fn()} leadingIcon="kind" />)
+    expect(screen.getByRole('button')).toHaveAccessibleDescription(new RegExp(`, ${times}$`))
+  })
+})

@@ -76,9 +76,9 @@ export default function DurationDialog({ open, value, scheduled, itemType, onCon
     setTab(defaultTab())
     if (!scheduled) return
     if (hasTime) {
-      const end = value
-        ? durationToEndDateTime(scheduled.date, scheduled.time, value)
-        : durationToEndDateTime(scheduled.date, scheduled.time, '1 hour')
+      // No duration, or one that can't be read, starts at an hour.
+      const end = durationToEndDateTime(scheduled.date, scheduled.time, value)
+        ?? durationToEndDateTime(scheduled.date, scheduled.time, '1 hour')!
       setEndDate(end.date)
       setEndTime(end.time)
     } else {
@@ -93,7 +93,7 @@ export default function DurationDialog({ open, value, scheduled, itemType, onCon
     if (next === 'endDate') {
       const dur = serialiseInterval(Math.max(1, n), unit)
       if (hasTime) {
-        const end = durationToEndDateTime(scheduled.date, scheduled.time, dur)
+        const end = durationToEndDateTime(scheduled.date, scheduled.time, dur)!
         setEndDate(end.date); setEndTime(end.time)
       } else {
         const converted = durationToEndDate(scheduled.date, dur)
@@ -122,7 +122,7 @@ export default function DurationDialog({ open, value, scheduled, itemType, onCon
     if (t === 'endDate' && n >= 1) {
       const dur = serialiseInterval(n, unit)
       if (hasTime) {
-        const end = durationToEndDateTime(scheduled.date, scheduled.time, dur)
+        const end = durationToEndDateTime(scheduled.date, scheduled.time, dur)!
         return `${endDateTabLabel} (${fmtEndDate(end.date)} ${fmtEndTime(end.time, hour12)})`
       }
       const endDateStr = durationToEndDate(scheduled.date, dur)

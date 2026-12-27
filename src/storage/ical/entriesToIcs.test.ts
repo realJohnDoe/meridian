@@ -122,6 +122,13 @@ describe('entriesToIcs — a standalone occurrence', () => {
   })
 })
 
+describe('entriesToIcs — a hand-written duration', () => {
+  it('exports the end of "2h 30m"', () => {
+    const [ev] = events(entriesToIcs([entry([occ({ time: '19:00', metadata: { participants: [], duration: '2h 30m' } })])], NOW))
+    expect(propValue(ev!, 'DTEND')).toBe('20260817T213000')
+  })
+})
+
 describe('entriesToIcs — series', () => {
   it('emits the RRULE repeatToRrule computes for the same repeat + anchor', () => {
     const ics = entriesToIcs([entry([series()])], NOW)
