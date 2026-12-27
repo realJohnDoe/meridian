@@ -20,7 +20,7 @@
 
          These are the fallback layer. ThemeColorSync (routes/__root.tsx)
          inserts a tag ahead of these once React mounts and keeps it on the
-         active theme, so all eleven palettes tint the bar wherever the UA
+         active theme, so every theme tint the bar wherever the UA
          implements the standard. These three cover what it cannot: the first
          frame before React mounts, JS being unavailable, and — because a parse
          failure advances the algorithm to the next candidate — a synced value
@@ -41,7 +41,7 @@
          routes/__root.test.tsx pins the two together. -->
     <script>
       (function () {
-        var m = {"light":"meridian-light","dark":"meridian","meridian":"meridian","meridian-light":"meridian-light","tokyo-night":"tokyo-night","catppuccin-latte":"catppuccin-latte","catppuccin-mocha":"catppuccin-mocha","rose-pine-dawn":"rose-pine-dawn","solarized-light":"solarized-light","solarized-dark":"solarized-dark","dracula":"dracula"};
+        var m = {"light":"meridian-light","dark":"meridian","meridian":"meridian","meridian-light":"meridian-light","meridian-next":"meridian-next","meridian-light-next":"meridian-light-next","tokyo-night":"tokyo-night","catppuccin-latte":"catppuccin-latte","catppuccin-mocha":"catppuccin-mocha","rose-pine-dawn":"rose-pine-dawn","solarized-light":"solarized-light","solarized-dark":"solarized-dark","dracula":"dracula"};
         var t = 'system';
         try { t = localStorage.getItem('meridian_theme') || t; } catch (e) {}
         if (t === 'system') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';

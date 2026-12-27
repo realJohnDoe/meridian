@@ -163,7 +163,7 @@ export default function MonthStrip({ activeMonth, onNavigateMonth }: Props) {
                 isToday
                   ? 'bg-primary text-primary-foreground'
                   : m.key === activeKey
-                    ? 'bg-state-selected text-foreground ring-2 ring-inset ring-primary'
+                    ? 'bg-state-selected text-foreground ring-2 ring-inset ring-ring'
                     : 'text-foreground hover:bg-muted',
               )}
             >

@@ -26,7 +26,8 @@
 
 import type { Entry, StoreItem, StoreOcc, StoreSeries } from '@/types'
 import { isSeries, isStandaloneOcc } from '@/types'
-import { parseDateTime, parseDuration, fmtISO } from '@/model'
+import { parseDateString, parseDateTime, parseDuration, fmtISO } from '@/model'
+import { addDays, durationToEndDate, durationToEndDateTime } from '@/format'
 import { repeatToRrule } from './repeatToRrule'
 
 const pad = (n: number): string => String(n).padStart(2, '0')
@@ -98,43 +99,20 @@ function foldLine(line: string): string {
 // ── Duration → end date/time ─────────────────────────────────────────────────
 
 /**
- * The end of a span that starts at `date`/`time` and lasts `duration`
- * (Meridian's own duration spelling — see `model/duration.ts`), or `null` for
- * a duration that doesn't parse.
- *
- * Computed by calendar arithmetic on a local `Date` (months/years add
- * calendar units, not a fixed number of days) and read back through the same
- * local accessors — never through UTC, which would reintroduce the zone
- * offset floating times are deliberately free of.
+ * `DTEND` for a span that starts at `date`/`time` and lasts `duration`, or
+ * `null` when there's none to state: a duration that doesn't parse, or an
+ * all-day one of less than a day. The arithmetic is the app's own (`@/format`),
+ * so subscribers see the end Meridian shows. An all-day `DTEND` is exclusive,
+ * hence the day after `durationToEndDate`'s inclusive last day.
  */
-function addDuration(date: string, time: string | null, duration: string): { date: string; time: string | null } | null {
+function endOfSpan(date: string, time: string | null, duration: string): { date: string; time: string | null } | null {
   const p = parseDuration(duration)
-  if (!p) return null
   const start = parseDateTime(date, time)
-  if (!start) return null
-
-  if (time === null) {
-    const days = p.unit === 'days' ? p.n
-      : p.unit === 'weeks' ? p.n * 7
-      : p.unit === 'months' ? p.n * 30
-      : p.unit === 'years' ? p.n * 365
-      : null
-    if (days === null || days <= 0) return null
-    const d = new Date(start)
-    d.setDate(d.getDate() + days)
-    return { date: fmtISO(d), time: null }
-  }
-
-  const d = new Date(start)
-  switch (p.unit) {
-    case 'minutes': d.setMinutes(d.getMinutes() + p.n); break
-    case 'hours':   d.setHours(d.getHours() + p.n); break
-    case 'days':    d.setDate(d.getDate() + p.n); break
-    case 'weeks':   d.setDate(d.getDate() + p.n * 7); break
-    case 'months':  d.setMonth(d.getMonth() + p.n); break
-    case 'years':   d.setFullYear(d.getFullYear() + p.n); break
-  }
-  return { date: fmtISO(d), time: `${pad(d.getHours())}:${pad(d.getMinutes())}` }
+  if (!p || !start) return null
+  if (time !== null) return durationToEndDateTime(date, time, duration)
+  if (p.unit === 'minutes' || p.unit === 'hours' || p.n <= 0) return null
+  const last = parseDateString(durationToEndDate(date, duration))
+  return last ? { date: fmtISO(addDays(last, 1)), time: null } : null
 }
 
 // ── Override id → the generated slot it replaces ─────────────────────────────
@@ -177,7 +155,7 @@ function uidFor(id: string): string {
 
 function emitDuration(push: (line: string) => void, date: string, time: string | null, duration: string | undefined): void {
   if (!duration) return
-  const end = addDuration(date, time, duration)
+  const end = endOfSpan(date, time, duration)
   if (end) push(dtLine('DTEND', end.date, end.time))
 }
 
@@ -191,15 +169,19 @@ function emitOverride(
   ov: StoreOcc,
 ): void {
   if (!ov.date) return
-  const slot = originalSlot(ov.id, series.id) ?? { date: ov.date, time: ov.time }
+  // An omitted `time` inherits the series'; `noTime` (`time: null`) is all-day,
+  // but still replaces a slot at the series' time.
+  const inherited = ov.time ?? series.time
+  const time = ov.noTime ? null : inherited
+  const slot = originalSlot(ov.id, series.id) ?? { date: ov.date, time: inherited }
   const title = typeof ov.metadata.extra?.['title'] === 'string' ? ov.metadata.extra['title'] : entry.root.title
 
   push('BEGIN:VEVENT')
   push(`UID:${escapeText(uid)}`)
   push(`DTSTAMP:${stamp}`)
   push(dtLine('RECURRENCE-ID', slot.date, slot.time))
-  push(dtLine('DTSTART', ov.date, ov.time))
-  emitDuration(push, ov.date, ov.time, ov.metadata.duration ?? series.metadata.duration)
+  push(dtLine('DTSTART', ov.date, time))
+  emitDuration(push, ov.date, time, ov.metadata.duration ?? series.metadata.duration)
   push(`SUMMARY:${escapeText(title || 'Untitled event')}`)
   push('END:VEVENT')
 }
@@ -229,7 +211,7 @@ function emitMaster(
     const rrule = anchor ? repeatToRrule(item.repeat, anchor) : null
     if (rrule) push(`RRULE:${rrule}`)
     for (const ov of overrides) {
-      if (ov.excluded && ov.date) push(dtLine('EXDATE', ov.date, ov.time))
+      if (ov.excluded && ov.date) push(dtLine('EXDATE', ov.date, ov.time ?? item.time))
     }
   }
   push('END:VEVENT')

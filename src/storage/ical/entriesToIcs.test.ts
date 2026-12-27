@@ -3,6 +3,7 @@ import { entriesToIcs } from './entriesToIcs'
 import { parseIcs, components, propValue, prop, param, textValue, props } from './icsParse'
 import { icsToEntries } from './icsToEntries'
 import { entryKey } from '@/fileIO'
+import { parseToStoreItems } from '@/model'
 import type { Entry, FileMetadata, StoreOcc, StoreSeries } from '@/types'
 
 // Built via Date.UTC so DTSTAMP's expected value doesn't depend on the runner's zone.
@@ -90,6 +91,21 @@ describe('entriesToIcs — a standalone occurrence', () => {
     const [ev] = events(ics)
     if (!ev) throw new Error('no VEVENT')
     expect(propValue(ev, 'DTEND')).toBe('20260820')
+  })
+
+  it.each([
+    ['2027-01-31', '09:00', '1 month', '20270228T090000'],
+    ['2028-02-29', '09:00', '1 year', '20290228T090000'],
+    ['2027-01-31', null, '1 month', '20270301'],
+    ['2027-01-01', null, '1 month', '20270201'],
+  ])('ends %s %s + %s where the app does', (date, time, duration, dtend) => {
+    const [ev] = events(entriesToIcs([entry([occ({ date, time, metadata: { participants: [], duration } })])], NOW))
+    expect(propValue(ev!, 'DTEND')).toBe(dtend)
+  })
+
+  it.each(['90 minutes', '0 days', 'soon'])('omits DTEND for an all-day duration of %s', (duration) => {
+    const [ev] = events(entriesToIcs([entry([occ({ time: null, metadata: { participants: [], duration } })])], NOW))
+    expect(propValue(ev!, 'DTEND')).toBeUndefined()
   })
 
   it('omits DTEND when there is no duration', () => {
@@ -202,6 +218,29 @@ describe('entriesToIcs — series', () => {
     const [, override] = events(ics)
     if (!override) throw new Error('no override VEVENT')
     expect(textValue(override, 'SUMMARY')).toBe('Team offsite')
+  })
+})
+
+describe('entriesToIcs — overrides that omit `time`', () => {
+  function exported(instances: string) {
+    const yaml = `date: 2026-08-17\ntime: "09:00"\nrepeat:\n  type: schedule\n  freq: weekly\n  byweekday: [mo]\ninstances:\n${instances}`
+    const { items } = parseToStoreItems('meeting.md', `---\n${yaml}---\n`, 'vault-1')
+    return events(entriesToIcs([entry(items)], NOW))
+  }
+
+  it('inherit the series time, in EXDATE, RECURRENCE-ID, DTSTART and DTEND', () => {
+    const [master, override] = exported('  - date: 2026-08-24\n    duration: 1 hour\n  - date: 2026-08-31\n    excluded: true\n')
+    expect(propValue(master!, 'EXDATE')).toBe('20260831T090000')
+    expect(propValue(override!, 'RECURRENCE-ID')).toBe('20260824T090000')
+    expect(propValue(override!, 'DTSTART')).toBe('20260824T090000')
+    expect(propValue(override!, 'DTEND')).toBe('20260824T100000')
+  })
+
+  it('stay all-day with `time: null`, while still naming the timed slot', () => {
+    const [master, override] = exported('  - date: 2026-08-24\n    time: null\n  - date: 2026-08-31\n    time: null\n    excluded: true\n')
+    expect(propValue(master!, 'EXDATE')).toBe('20260831T090000')
+    expect(propValue(override!, 'RECURRENCE-ID')).toBe('20260824T090000')
+    expect(propValue(override!, 'DTSTART')).toBe('20260824')
   })
 })
 

@@ -6,7 +6,7 @@ import { THEMES, SWATCH_CLASSES } from './themes'
 /**
  * The theme picker, on a screen of its own.
  *
- * It earns the screen: ten preview cards are the tallest control in Settings,
+ * It earns the screen: twelve preview cards are the tallest control in Settings,
  * and they are only meaningful at a size where the swatches read. Inlined,
  * they had to be folded behind a collapsible that was shut by default — which
  * is the same as not showing them, at the cost of a control that hid them.
@@ -42,7 +42,7 @@ export default function AppearanceSettings() {
                 'flex flex-col gap-3 rounded-xl border p-3.5 text-left text-sm font-medium transition-colors',
                 'bg-background text-foreground',
                 className ?? systemClass,
-                active ? 'border-primary ring-1 ring-primary' : 'border-border hover:border-muted-foreground',
+                active ? 'border-ring ring-1 ring-ring' : 'border-border hover:border-muted-foreground',
               )}
             >
               <span className="flex items-center justify-between gap-2">
