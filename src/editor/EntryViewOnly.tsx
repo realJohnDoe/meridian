@@ -80,18 +80,18 @@ export default function EntryViewOnly({ occ, vault, items, roots }: Props) {
 
         <div className="flex items-start gap-2.5 mb-3">
           <div className="flex-1 min-w-0">
-            <p className="font-heading text-[1.75rem] font-semibold text-foreground leading-snug">{title}</p>
-            <div className="flex items-center gap-2 mt-0.5 min-w-0">
+            <p className="font-heading text-[1.75rem] font-semibold text-foreground leading-tight">{title}</p>
+            <div className="flex items-center gap-2.5 mt-1 min-w-0">
               <VaultChip vaultId={vault.id} />
             </div>
           </div>
         </div>
 
-        <div className="flex gap-1.5 flex-wrap mb-4">
-          {dateBadge && <Badge variant="tag">{dateBadge}</Badge>}
-          {timeBadge && <Badge variant="tag">{timeBadge}</Badge>}
-          {durationBadge && <Badge variant="tag">{durationBadge}</Badge>}
-          {participants.map(p => <Badge key={p} variant="tag">{p}</Badge>)}
+        <div className="flex gap-2 flex-wrap mb-4">
+          {dateBadge && <Badge variant="pillSet">{dateBadge}</Badge>}
+          {timeBadge && <Badge variant="pillSet">{timeBadge}</Badge>}
+          {durationBadge && <Badge variant="pillSet">{durationBadge}</Badge>}
+          {participants.map(p => <Badge key={p} variant="pillSet">{p}</Badge>)}
         </div>
 
         {!!meanwhile?.length && (
@@ -106,7 +106,7 @@ export default function EntryViewOnly({ occ, vault, items, roots }: Props) {
         )}
 
         {(location || url || organizer || attendees.length > 0) && (
-          <div className="flex flex-col gap-1.5 mb-4 text-xs text-muted-foreground">
+          <div className="flex flex-col gap-1.5 mb-4 text-sm text-muted-foreground">
             {location && (
               <span className="flex items-center gap-1.5"><MapPin size={13} className="shrink-0" />{location}</span>
             )}

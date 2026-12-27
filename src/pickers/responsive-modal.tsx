@@ -75,7 +75,7 @@ function ResponsiveModalContent({ className, children }: {
       showCloseButton={false}
       className={cn(
         'top-[calc(var(--vv-top,0px)+var(--vv-height,100svh)/2)] max-h-[calc(var(--vv-height,100svh)-2rem)] overflow-x-hidden overflow-y-auto',
-        'gap-0 rounded-xl p-0 sm:max-w-sm sm:rounded-lg',
+        'gap-0 rounded-xl p-0 sm:max-w-sm',
         className,
       )}
     >
@@ -93,7 +93,7 @@ function ResponsiveModalContent({ className, children }: {
 // Both modes use the same small-caps label and a hairline separator.
 // Dialog: extra right padding to clear the built-in close button.
 
-const TITLE = 'text-2xs font-bold tracking-[.07em] uppercase text-muted-foreground px-4.5 pb-2'
+const TITLE = 'text-[0.8125rem] font-bold tracking-[.07em] uppercase text-muted-foreground px-4.5 pb-2'
 
 function ResponsiveModalTitle({ children, className }: {
   children: React.ReactNode
@@ -135,6 +135,9 @@ function ResponsiveModalDescription({ children }: { children: React.ReactNode })
 // ── Actions footer ────────────────────────────────────────────────
 // Separator + Remove / Cancel / Set row — same layout in both modes.
 
+/** The dialogs' button size: 40px, and 44px on a phone. */
+const FOOTER_BUTTON = 'h-10 max-sm:h-11 text-[0.96875rem]'
+
 interface ResponsiveModalActionsProps {
   /** Omit when there is no saved value: the Remove button is then not rendered. */
   onRemove?: () => void
@@ -156,7 +159,7 @@ function ResponsiveModalActions({ onRemove, onCancel, onSet, removeLabel, setDis
           <Button
             variant="outline"
             size="sm"
-            className={cn(!removeLabel && 'text-destructive-text border-destructive hover:bg-background hover-layer hover:text-destructive-text')}
+            className={cn(FOOTER_BUTTON, !removeLabel && 'text-destructive-text border-destructive hover:bg-background hover-layer hover:text-destructive-text')}
             onClick={onRemove}
           >
             <X size={13} />
@@ -164,8 +167,8 @@ function ResponsiveModalActions({ onRemove, onCancel, onSet, removeLabel, setDis
           </Button>
         )}
         <div className="ml-auto flex gap-2">
-          <Button variant="outline" size="sm" onClick={onCancel}>Cancel</Button>
-          {onSet && <Button size="sm" disabled={setDisabled} onClick={onSet}>Set</Button>}
+          <Button variant="outline" size="sm" className={FOOTER_BUTTON} onClick={onCancel}>Cancel</Button>
+          {onSet && <Button size="sm" className={FOOTER_BUTTON} disabled={setDisabled} onClick={onSet}>Set</Button>}
         </div>
       </div>
     </>

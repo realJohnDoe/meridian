@@ -59,7 +59,7 @@ export function PersonPicker(props: PickerProps) {
       trigger={open => <AddChip label={label} onClick={open} />}
       placeholder="Name…"
       title="Add person"
-      inputClassName="flex items-center rounded-md"
+      inputClassName="flex items-center rounded-lg"
       listClassName="w-48"
       // Enter adds the typed name, whatever is highlighted.
       onInputKeyDown={(e, query, close) => {
@@ -93,8 +93,8 @@ export default function ParticipantsRow(props: Props) {
   const elsewhere = props.elsewhere ?? EMPTY_PARTICIPANTS
 
   return (
-    <div className="flex flex-wrap gap-1.5 items-center">
-      <Users size={13} className="opacity-40 self-center" />
+    <div className="flex flex-wrap gap-2 items-center">
+      <Users size={19} className="text-muted-foreground" />
       {participants.map((p, i) => (
         <TagChip
           key={p}

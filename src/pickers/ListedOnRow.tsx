@@ -112,9 +112,9 @@ export default function ListedOnRow({ linkedKeys, entryKey, vaultId, roots, onOp
   if (!linkedKeys.length && !canPick) return null
 
   return (
-    <div className={cn('flex flex-wrap gap-1.5 items-center', className ?? 'mb-4')}>
+    <div className={cn('flex flex-wrap gap-2 items-center', className ?? 'mb-4')}>
       {(label ?? 'Lists') && (
-        <span className="text-2xs text-muted-foreground font-medium tracking-[.05em] uppercase shrink-0">{label ?? 'Lists'}</span>
+        <span className="text-sm text-muted-foreground font-semibold shrink-0">{label ?? 'Lists'}</span>
       )}
       {linkedKeys.map(key => {
         const meta = roots.get(key)
@@ -138,7 +138,7 @@ export default function ListedOnRow({ linkedKeys, entryKey, vaultId, roots, onOp
           trigger={open => <AddChip label="add to list" onClick={open} />}
           title="Add to list"
           placeholder={onCreate ? 'Find or create a list…' : 'Find a list…'}
-          inputClassName="flex items-center rounded-md"
+          inputClassName="flex items-center rounded-lg"
           listClassName="w-64"
           onClose={onPickerClose}
         >

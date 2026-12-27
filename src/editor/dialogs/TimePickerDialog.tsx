@@ -52,7 +52,7 @@ export default function TimePickerDialog({ open, value, onConfirm, onRemove, onC
               step={300}
               value={time}
               onChange={(e) => setTime(e.target.value)}
-              className="bg-background text-sm appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
+              className="bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
             />
           )}
         </div>

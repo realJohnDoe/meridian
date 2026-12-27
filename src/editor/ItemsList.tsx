@@ -223,7 +223,7 @@ export default function ItemsList({ items, onChange, roots, currentKey, vaultId,
 
   return (
     <div className="mt-6 pt-5 border-t border-border">
-      <div className="text-2xs font-semibold text-muted-foreground tracking-[.05em] uppercase mb-2.5">In this list</div>
+      <div className="text-sm font-semibold text-muted-foreground mb-2.5">In this list</div>
       <div className="flex flex-col gap-1.5">
         {/* A leaving row squeezes shut in flow (CollapseRow), which is what
             shrinks the section — no height is measured or pinned. The FlipList
@@ -262,7 +262,7 @@ function DoneSection({ count, children }: { count: number; children: ReactNode }
   const rowsOpen = useDeferredValue(open)
   return (
     <Collapsible open={rowsOpen} onOpenChange={() => setOpen(o => !o)}>
-      <CollapsibleTrigger data-open={open} className="flex items-center gap-1 mt-1 text-2xs font-semibold text-muted-foreground tracking-[.05em] uppercase hover:text-foreground transition-colors [&[data-open=true]>svg]:rotate-180">
+      <CollapsibleTrigger data-open={open} className="flex items-center gap-1 mt-1 min-h-11 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors [&[data-open=true]>svg]:rotate-180">
         <ChevronDown size={12} className="transition-transform duration-200" />
         Done · {count}
       </CollapsibleTrigger>
