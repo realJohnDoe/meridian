@@ -8,6 +8,7 @@ import { CommandItem } from '@/components/primitives/command-item'
 import { InlinePicker, NoSuggestions } from './InlinePicker'
 import { rankByQuery } from '@/lib/matching'
 import { cn } from '@/lib/cn'
+import { useStore } from '@/store'
 
 interface Props {
   /** Entries whose `items:` list already points at this one. */
@@ -43,9 +44,17 @@ export default function ListedOnRow({ linkedKeys, entryKey, vaultId, roots, onOp
   const allFiles = fileEntries(roots, vaultId ?? undefined)
   const alreadyLinked = new Set(linkedKeys)
   const candidates = allFiles.filter(e => e.entryKey !== entryKey && !alreadyLinked.has(e.entryKey))
+  const favorites = useStore(s => s.favorites)
+  const folderName = useStore(s => s.vaults.find(v => v.id === vaultId)?.name)
+  // Before typing: the entries that act as lists, favorites first. Any entry can
+  // be a list, so once something is typed all of them are searched.
+  const rank = (e: { entryKey: EntryKey }) => { const i = favorites.indexOf(e.entryKey); return i < 0 ? favorites.length : i }
+  const usual = candidates
+    .filter(e => e.items.length || favorites.includes(e.entryKey))
+    .sort((a, b) => rank(a) - rank(b) || a.title.localeCompare(b.title))
 
   function suggestions(query: string, close: () => void) {
-    const filtered = rankByQuery(query, candidates, e => e.title)
+    const filtered = query.trim() ? rankByQuery(query, candidates, e => e.title) : usual
     const newListTitle = query.trim()
     // Nothing to offer creating when the vault already holds a file by that
     // name. Matched against every file, not just the candidates: one already
@@ -80,7 +89,9 @@ export default function ListedOnRow({ linkedKeys, entryKey, vaultId, roots, onOp
     return (
       <>
         {!matchesFirst && createItem}
-        {!canCreate && !filtered.length && <NoSuggestions>{onCreate ? 'No lists yet. Type a name to create one.' : 'No lists found'}</NoSuggestions>}
+        {!canCreate && !filtered.length && <NoSuggestions>{query.trim()
+          ? 'No lists found'
+          : `No lists${folderName ? ` in ${folderName}` : ''} yet. Type a name to find an entry${onCreate ? ' or create a list' : ''}.`}</NoSuggestions>}
         {/* An empty group would leave the listbox without the options ARIA requires. */}
         {filtered.length > 0 && <CommandGroup>
           {filtered.slice(0, 8).map(e => (
