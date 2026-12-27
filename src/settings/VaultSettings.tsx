@@ -171,7 +171,7 @@ export function VaultSettings({ vault }: Props) {
                 onClick={() => void setVaultColor(vault.id, null)}
                 className={cn(
                   'flex size-7 items-center justify-center rounded-full border-2',
-                  !vault.color ? 'border-primary' : 'border-transparent',
+                  !vault.color ? 'border-ring' : 'border-transparent',
                 )}
               >
                 <span className="size-4.5 rounded-full border-2 border-dashed border-muted-foreground" />
@@ -185,7 +185,7 @@ export function VaultSettings({ vault }: Props) {
                   onClick={() => void setVaultColor(vault.id, value)}
                   className={cn(
                     'flex size-7 items-center justify-center rounded-full border-2',
-                    vault.color === value ? 'border-primary' : 'border-transparent',
+                    vault.color === value ? 'border-ring' : 'border-transparent',
                   )}
                 >
                   <span className={cn('size-4.5 rounded-full', VAULT_COLOR_SWATCH[value])} />

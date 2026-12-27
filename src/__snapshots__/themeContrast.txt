@@ -150,6 +150,158 @@
  89  ok 60      6.96:1  meridian-light: weekday-foreground on weekday-fri
  95  ok 60      9.05:1  meridian-light: weekday-foreground on weekday-sat
  94  ok 60      9.01:1  meridian-light: weekday-foreground on weekday-sun
+ 97  ok 75     16.20:1  meridian-next: foreground on background
+ 95  ok 75     14.05:1  meridian-next: foreground on card
+ 95  ok 75     14.05:1  meridian-next: foreground on popover
+ 97  ok 75     16.20:1  meridian-next: secondary-foreground on background
+ 95  ok 75     14.05:1  meridian-next: secondary-foreground on card
+ 95  ok 75     14.05:1  meridian-next: sidebar-foreground on sidebar
+ 91  ok 75     10.84:1  meridian-next: accent-foreground on accent
+ 94  ok 75     12.88:1  meridian-next: sidebar-accent-foreground on sidebar + state-selected
+ 93  ok 75     12.06:1  meridian-next: sidebar-accent-foreground on sidebar + muted-subtle + state-selected
+ 57  ok 45      8.25:1  meridian-next: muted-foreground on background
+ 55  ok 45      7.16:1  meridian-next: muted-foreground on card
+ 52  ok 45      5.53:1  meridian-next: muted-foreground on muted
+ 55  ok 45      7.16:1  meridian-next: muted-foreground on sidebar
+ 68  ok 60     10.18:1  meridian-next: primary-text on background
+ 66  ok 60      8.50:1  meridian-next: primary-text on card + state-subtle
+ 67  ok 60      9.81:1  meridian-next: primary-text on background + state-subtle
+ 62  ok 60      6.82:1  meridian-next: primary-text on secondary
+ 62  ok 60      9.08:1  meridian-next: destructive-text on background
+ 60  ok 60      7.87:1  meridian-next: destructive-text on card
+ 63  ok 60      9.20:1  meridian-next: note-text on background
+ 62  ok 60      7.98:1  meridian-next: note-text on card
+ 78  ok 60     12.09:1  meridian-next: warning-text on background
+ 76  ok 60     10.49:1  meridian-next: warning-text on card
+ 92  ok 60      7.89:1  meridian-next: primary-foreground on primary
+ 58  below 60   2.80:1  meridian-next: destructive-foreground on destructive
+ 78  ok 60     12.09:1  meridian-next: warning-foreground on warning
+ 56  below 60   7.72:1  meridian-next: event-foreground on event
+ 78  ok 60     12.06:1  meridian-next: task-foreground on task
+ 65  ok 60      9.20:1  meridian-next: note-foreground on note
+ 50  below 60   6.65:1  meridian-next: priority-1-foreground on priority-1
+ 58  below 60   7.98:1  meridian-next: priority-2-foreground on priority-2
+ 78  ok 60     12.09:1  meridian-next: priority-3-foreground on priority-3
+ 95  ok 60      8.96:1  meridian-next: chip-tint-foreground on card + event-tint
+ 91  ok 60      7.49:1  meridian-next: chip-tint-foreground on card + task-tint
+ 94  ok 60      8.66:1  meridian-next: chip-tint-foreground on card + note-tint
+ 97  ok 60      9.86:1  meridian-next: chip-tint-foreground on card + priority-1-tint
+ 95  ok 60      9.09:1  meridian-next: chip-tint-foreground on card + priority-2-tint
+ 90  ok 60      7.41:1  meridian-next: chip-tint-foreground on card + priority-3-tint
+103  ok 60     13.41:1  meridian-next: chip-tint-foreground on card + primary-tint
+ 90  ok 60      7.41:1  meridian-next: chip-tint-foreground on card + warning-tint
+103  ok 60     13.42:1  meridian-next: chip-tint-foreground on avatar
+ 71  ok 60     10.73:1  meridian-next: weekday-mon-text on background
+ 69  ok 60      9.30:1  meridian-next: weekday-mon-text on card
+ 70  ok 60     10.06:1  meridian-next: weekday-mon-text on day-sheet
+ 65  ok 60      7.18:1  meridian-next: weekday-mon-text on muted
+ 72  ok 60     10.97:1  meridian-next: weekday-tue-text on background
+ 70  ok 60      9.51:1  meridian-next: weekday-tue-text on card
+ 71  ok 60     10.29:1  meridian-next: weekday-tue-text on day-sheet
+ 67  ok 60      7.34:1  meridian-next: weekday-tue-text on muted
+ 69  ok 60     10.48:1  meridian-next: weekday-wed-text on background
+ 68  ok 60      9.09:1  meridian-next: weekday-wed-text on card
+ 69  ok 60      9.83:1  meridian-next: weekday-wed-text on day-sheet
+ 64  ok 60      7.02:1  meridian-next: weekday-wed-text on muted
+ 71  ok 60     10.84:1  meridian-next: weekday-thu-text on background
+ 70  ok 60      9.40:1  meridian-next: weekday-thu-text on card
+ 70  ok 60     10.17:1  meridian-next: weekday-thu-text on day-sheet
+ 66  ok 60      7.26:1  meridian-next: weekday-thu-text on muted
+ 70  ok 60     10.54:1  meridian-next: weekday-fri-text on background
+ 68  ok 60      9.14:1  meridian-next: weekday-fri-text on card
+ 69  ok 60      9.89:1  meridian-next: weekday-fri-text on day-sheet
+ 64  ok 60      7.05:1  meridian-next: weekday-fri-text on muted
+ 68  ok 60     10.27:1  meridian-next: weekday-sat-text on background
+ 67  ok 60      8.90:1  meridian-next: weekday-sat-text on card
+ 68  ok 60      9.63:1  meridian-next: weekday-sat-text on day-sheet
+ 63  ok 60      6.87:1  meridian-next: weekday-sat-text on muted
+ 69  ok 60     10.32:1  meridian-next: weekday-sun-text on background
+ 67  ok 60      8.95:1  meridian-next: weekday-sun-text on card
+ 68  ok 60      9.68:1  meridian-next: weekday-sun-text on day-sheet
+ 63  ok 60      6.91:1  meridian-next: weekday-sun-text on muted
+ 90  ok 60      7.40:1  meridian-next: weekday-foreground on weekday-mon
+ 89  ok 60      7.17:1  meridian-next: weekday-foreground on weekday-tue
+ 94  ok 60      8.49:1  meridian-next: weekday-foreground on weekday-wed
+ 89  ok 60      6.98:1  meridian-next: weekday-foreground on weekday-thu
+ 87  ok 60      6.38:1  meridian-next: weekday-foreground on weekday-fri
+ 93  ok 60      8.31:1  meridian-next: weekday-foreground on weekday-sat
+ 92  ok 60      8.27:1  meridian-next: weekday-foreground on weekday-sun
+ 94  ok 75     13.58:1  meridian-light-next: foreground on background
+102  ok 75     15.31:1  meridian-light-next: foreground on card
+102  ok 75     15.31:1  meridian-light-next: foreground on popover
+ 94  ok 75     13.58:1  meridian-light-next: secondary-foreground on background
+102  ok 75     15.31:1  meridian-light-next: secondary-foreground on card
+102  ok 75     15.31:1  meridian-light-next: sidebar-foreground on sidebar
+ 89  ok 75     12.57:1  meridian-light-next: accent-foreground on accent
+ 85  ok 75     11.86:1  meridian-light-next: sidebar-accent-foreground on sidebar + state-selected
+ 82  ok 75     11.24:1  meridian-light-next: sidebar-accent-foreground on sidebar + muted-subtle + state-selected
+ 74  ok 45      5.76:1  meridian-light-next: muted-foreground on background
+ 82  ok 45      6.50:1  meridian-light-next: muted-foreground on card
+ 69  ok 45      5.33:1  meridian-light-next: muted-foreground on muted
+ 82  ok 45      6.50:1  meridian-light-next: muted-foreground on sidebar
+ 80  ok 60      7.39:1  meridian-light-next: primary-text on background
+ 80  ok 60      7.41:1  meridian-light-next: primary-text on card + state-subtle
+ 73  ok 60      6.60:1  meridian-light-next: primary-text on background + state-subtle
+ 75  ok 60      6.84:1  meridian-light-next: primary-text on secondary
+ 69  ok 60      5.21:1  meridian-light-next: destructive-text on background
+ 77  ok 60      5.87:1  meridian-light-next: destructive-text on card
+ 68  ok 60      4.81:1  meridian-light-next: note-text on background
+ 77  ok 60      5.43:1  meridian-light-next: note-text on card
+ 69  ok 60      4.84:1  meridian-light-next: warning-text on background
+ 77  ok 60      5.46:1  meridian-light-next: warning-text on card
+ 96  ok 60      9.47:1  meridian-light-next: primary-foreground on primary
+ 83  ok 60      5.87:1  meridian-light-next: destructive-foreground on destructive
+ 68  ok 60     10.10:1  meridian-light-next: warning-foreground on warning
+ 84  ok 60      5.92:1  meridian-light-next: event-foreground on event
+ 77  ok 60      4.82:1  meridian-light-next: task-foreground on task
+ 76  ok 60      4.66:1  meridian-light-next: note-foreground on note
+ 81  ok 60      5.70:1  meridian-light-next: priority-1-foreground on priority-1
+ 50  below 60   6.80:1  meridian-light-next: priority-2-foreground on priority-2
+ 68  ok 60     10.10:1  meridian-light-next: priority-3-foreground on priority-3
+ 77  ok 60     12.21:1  meridian-light-next: chip-tint-foreground on card + event-tint
+ 79  ok 60     12.63:1  meridian-light-next: chip-tint-foreground on card + task-tint
+ 77  ok 60     12.20:1  meridian-light-next: chip-tint-foreground on card + note-tint
+ 74  ok 60     11.37:1  meridian-light-next: chip-tint-foreground on card + priority-1-tint
+ 86  ok 60     14.15:1  meridian-light-next: chip-tint-foreground on card + priority-2-tint
+ 93  ok 60     15.80:1  meridian-light-next: chip-tint-foreground on card + priority-3-tint
+ 73  ok 60     11.21:1  meridian-light-next: chip-tint-foreground on card + primary-tint
+ 93  ok 60     15.80:1  meridian-light-next: chip-tint-foreground on card + warning-tint
+ 88  ok 60     14.66:1  meridian-light-next: chip-tint-foreground on avatar
+ 75  ok 60      6.03:1  meridian-light-next: weekday-mon-text on background
+ 83  ok 60      6.80:1  meridian-light-next: weekday-mon-text on card
+ 79  ok 60      6.41:1  meridian-light-next: weekday-mon-text on day-sheet
+ 70  ok 60      5.59:1  meridian-light-next: weekday-mon-text on muted
+ 73  ok 60      5.65:1  meridian-light-next: weekday-tue-text on background
+ 81  ok 60      6.37:1  meridian-light-next: weekday-tue-text on card
+ 77  ok 60      6.01:1  meridian-light-next: weekday-tue-text on day-sheet
+ 68  ok 60      5.23:1  meridian-light-next: weekday-tue-text on muted
+ 79  ok 60      7.04:1  meridian-light-next: weekday-wed-text on background
+ 87  ok 60      7.94:1  meridian-light-next: weekday-wed-text on card
+ 83  ok 60      7.48:1  meridian-light-next: weekday-wed-text on day-sheet
+ 74  ok 60      6.52:1  meridian-light-next: weekday-wed-text on muted
+ 73  ok 60      5.65:1  meridian-light-next: weekday-thu-text on background
+ 81  ok 60      6.37:1  meridian-light-next: weekday-thu-text on card
+ 77  ok 60      6.01:1  meridian-light-next: weekday-thu-text on day-sheet
+ 68  ok 60      5.23:1  meridian-light-next: weekday-thu-text on muted
+ 71  ok 60      5.21:1  meridian-light-next: weekday-fri-text on background
+ 79  ok 60      5.88:1  meridian-light-next: weekday-fri-text on card
+ 75  ok 60      5.54:1  meridian-light-next: weekday-fri-text on day-sheet
+ 66  ok 60      4.83:1  meridian-light-next: weekday-fri-text on muted
+ 78  ok 60      6.88:1  meridian-light-next: weekday-sat-text on background
+ 86  ok 60      7.76:1  meridian-light-next: weekday-sat-text on card
+ 82  ok 60      7.31:1  meridian-light-next: weekday-sat-text on day-sheet
+ 73  ok 60      6.37:1  meridian-light-next: weekday-sat-text on muted
+ 77  ok 60      6.85:1  meridian-light-next: weekday-sun-text on background
+ 85  ok 60      7.72:1  meridian-light-next: weekday-sun-text on card
+ 81  ok 60      7.28:1  meridian-light-next: weekday-sun-text on day-sheet
+ 72  ok 60      6.34:1  meridian-light-next: weekday-sun-text on muted
+ 92  ok 60      8.07:1  meridian-light-next: weekday-foreground on weekday-mon
+ 91  ok 60      7.79:1  meridian-light-next: weekday-foreground on weekday-tue
+ 95  ok 60      9.26:1  meridian-light-next: weekday-foreground on weekday-wed
+ 91  ok 60      7.61:1  meridian-light-next: weekday-foreground on weekday-thu
+ 89  ok 60      6.96:1  meridian-light-next: weekday-foreground on weekday-fri
+ 95  ok 60      9.05:1  meridian-light-next: weekday-foreground on weekday-sat
+ 94  ok 60      9.01:1  meridian-light-next: weekday-foreground on weekday-sun
  74  below 75  10.49:1  tokyo-night: foreground on background
  73  below 75   9.72:1  tokyo-night: foreground on card
  73  below 75   9.72:1  tokyo-night: foreground on popover

@@ -27,7 +27,7 @@ function CalendarDayButton(props: React.ComponentProps<typeof ShadcnCalendarDayB
       {...props}
       className={cn(
         'shrink transition-colors',
-        today && !selected && 'bg-state-selected font-semibold text-foreground ring-2 ring-primary ring-inset hover:bg-state-selected-hover',
+        today && !selected && 'bg-state-selected font-semibold text-foreground ring-2 ring-ring ring-inset hover:bg-state-selected-hover',
         props.className,
       )}
     />
