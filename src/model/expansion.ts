@@ -679,7 +679,9 @@ function makeOcc<M>(node: ExpandNode<M>, eff: ExpandNode<M>, jsDate: Date, instO
   const occDate = (instOverride?.child.date && instOverride.child.date !== node.date)
     ? instOverride.child.date
     : (jsDateToSpec(jsDate).date ?? '')
-  return { date: occDate, time: occTimeStr, jsTime: jsDate, source, done: eff.done, overrideId: instOverride?.child.id, metadata: eff.metadata }
+  // '' is an override's explicit "no time": it sits at midnight, like any date-only occurrence.
+  const jsTime = occTimeStr === '' ? startOfDay(jsDate) : jsDate
+  return { date: occDate, time: occTimeStr, jsTime, source, done: eff.done, overrideId: instOverride?.child.id, metadata: eff.metadata }
 }
 
 /**
@@ -976,7 +978,7 @@ export function expandRange(
       metadata: series.metadata,
       instances: children.map(c => ({
         date:     c.date,
-        time:     c.time ?? null,
+        time:     c.noTime ? '' : c.time,
         excluded: c.excluded,
         done:     c.metadata.done,
         id:       c.id,
@@ -1001,7 +1003,7 @@ export function expandRange(
         : series.metadata
       result.push({
         date:    occ.date,
-        time:    occ.time,
+        time:    occ.time || null,
         source:  occ.source,
         entryKey: series.entryKey,
         id:      override
@@ -1252,7 +1254,7 @@ export function firstOccurrenceFrom(
       done:     s.metadata.done,
       metadata: s.metadata,
       instances: children.map(c => ({
-        date: c.date, time: c.time ?? null, excluded: c.excluded, done: c.metadata.done, id: c.id, metadata: c.metadata,
+        date: c.date, time: c.noTime ? '' : c.time, excluded: c.excluded, done: c.metadata.done, id: c.id, metadata: c.metadata,
       })),
     }
     const childById = new Map(children.map(c => [c.id, c]))
@@ -1261,7 +1263,7 @@ export function firstOccurrenceFrom(
       const occMeta: OccurrenceMetadata = override ? { ...s.metadata, ...override.metadata } : s.metadata
       yield {
         date:     occ.date,
-        time:     occ.time,
+        time:     occ.time || null,
         jsTime:   occ.jsTime,
         source:   occ.source,
         entryKey: s.entryKey,

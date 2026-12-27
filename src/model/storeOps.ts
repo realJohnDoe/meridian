@@ -905,6 +905,12 @@ function applySingle(data: StoreData, occ: Occurrence, fields: EditFields, touch
   // The form shows a record without a time at the series' time. Writing that
   // back would pin it there when the series later moves.
   const ownTime = stored && !stored.time && newTime === baseSeries?.time ? null : newTime
+  // Removing the series' time has to be said, or the record inherits it again.
+  const noTime = newTime === null && !!baseSeries?.time
+  // The time of the slot the occurrence sits on: the series', if it has none of its own.
+  const slotTime = occ.time ?? baseSeries?.time ?? null
+  // Getting that time back is no move: the slot's exclusion stub may stay.
+  const moved = newDate !== occ.date || (newTime !== occ.time && newTime !== slotTime)
 
   if (repeat && !occ.ownerId) {
     const newSeries: RepeatPattern<OccurrenceMetadata> = {
@@ -918,7 +924,7 @@ function applySingle(data: StoreData, occ: Occurrence, fields: EditFields, touch
     return commit(mapItems(items, i => i.id === occ.id ? newSeries : i))
   }
 
-  if (occ.ownerId && occ.source === 'generated' && newDate && (newDate !== occ.date || newTime !== occ.time)) {
+  if (occ.ownerId && occ.source === 'generated' && newDate && moved) {
     // The occurrence keeps its id and moves; the slot it leaves gets an
     // exclusion stub under an id derived from that slot. Keeping the id is what
     // lets an editor holding this occurrence follow it to the new date — the
@@ -927,12 +933,12 @@ function applySingle(data: StoreData, occ: Occurrence, fields: EditFields, touch
     // with the pre-move occurrence (a debounced autosave queued before the
     // move re-rendered), which patches the same row and finds the stub present.
     items = dropExclusionStub(items, occ.ownerId, newDate, newTime)
-    items = upsertOverride(items, occ, { date: newDate, time: ownTime, metadata: occMeta(base, fields, touched, baseSeries?.metadata) })
-    const stubId = stableOccId(`${occ.ownerId}|excluded|${occ.date}|${occ.time ?? ''}`)
+    items = upsertOverride(items, occ, { date: newDate, time: ownTime, noTime, metadata: occMeta(base, fields, touched, baseSeries?.metadata) })
+    const stubId = stableOccId(`${occ.ownerId}|excluded|${occ.date}|${slotTime ?? ''}`)
     if (items.some(i => i.id === stubId)) return commit(items)
     return commit(addItem(items, {
       date:     occ.date,
-      time:     occ.time,
+      time:     slotTime,
       source:   'explicit',
       excluded: true,
       entryKey: occ.entryKey,
@@ -942,11 +948,11 @@ function applySingle(data: StoreData, occ: Occurrence, fields: EditFields, touch
     }))
   }
 
-  if (occ.ownerId && newDate && (newDate !== occ.date || newTime !== occ.time)) {
+  if (occ.ownerId && newDate && moved) {
     items = dropExclusionStub(items, occ.ownerId, newDate, newTime)
   }
 
-  return commit(upsertOverride(items, occ, { date: newDate, time: ownTime, metadata: occMeta(base, fields, touched, baseSeries?.metadata) }))
+  return commit(upsertOverride(items, occ, { date: newDate, time: ownTime, noTime, metadata: occMeta(base, fields, touched, baseSeries?.metadata) }))
 }
 
 /**
@@ -1047,7 +1053,8 @@ function applyFuture(data: StoreData, occ: Occurrence, fields: EditFields, touch
       // which the edited occurrence still replaces (#1496).
       if (!removing && i.date === occDate && i.id === occ.id) {
         const time = !i.time && editedTime === series.time ? null : editedTime
-        return [{ ...i, ownerId: newSeriesId, date: newDate, time, metadata: inheritChanges(i.metadata, series.metadata, newMeta) }]
+        const noTime = editedTime === null && !!leg.time
+        return [{ ...i, ownerId: newSeriesId, date: newDate, time, noTime, metadata: inheritChanges(i.metadata, series.metadata, newMeta) }]
       }
       if (!removing && i.date === occDate && i.excluded && editedIsStored) {
         return editedTime === leg.time ? [] : [{ ...i, ownerId: newSeriesId, date: newDate, time: leg.time }]

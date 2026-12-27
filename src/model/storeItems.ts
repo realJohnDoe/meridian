@@ -172,6 +172,7 @@ function effectiveNodeToStoreItems(
           id:      stableId(`${seriesId}|inst|${childDate}|${childTime}`),
           ownerId: seriesId,
           ...(child.fields.excluded === true ? { excluded: true as const } : {}),
+          ...(child.fields.time === null ? { noTime: true } : {}),
           metadata: withAncestorRemainder(extractItemMetadata({ ...base, ...child.fields }, child.ownFields, false), ancestorRemainder),
         })
       }

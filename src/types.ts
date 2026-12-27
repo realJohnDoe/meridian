@@ -210,6 +210,7 @@ export interface OccurrenceEntry<T = Record<string, unknown>> {
   id:        string                    // stable UUID — carried from the store item or memoised by logical key
   ownerId?:  string                    // UUID of parent RepeatPattern (undefined for standalone)
   excluded?: boolean                   // exclusion override: suppresses a generated occurrence
+  noTime?:   boolean                   // stored override with `time: null`: no time, where a null `time` alone inherits the series'
   metadata:  T
 }
 

@@ -217,6 +217,9 @@ shape the file did not contain. `__tests__/malformed-structural.test.ts` pins th
 six repro files, the narrowness of the refusal, and that every key in
 `STRUCTURAL_KEYS` has a shape rule at all.
 
+For `time` on a series' override child, that `null` means "no time" (`noTime`
+on the store item); omitting the key inherits the series' time.
+
 Note what this deliberately is *not*: `roundTripLoss` is not the safety net here
 and cannot be. It reports after the load, and a report the user has to act on
 before their next save is a race they lose. Refusal is the only outcome that

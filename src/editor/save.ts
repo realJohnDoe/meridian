@@ -49,8 +49,10 @@ export function applyScope(
   const parentSeries = findSeries(allItems, live)
   const seriesRepeat = parentSeries?.repeat
   const occDate  = live.date || null
-  // A record with no time of its own inherits the series', as in expansion.
-  const occTime  = live.time || parentSeries?.time || null
+  // A record with no time of its own inherits the series', as in expansion,
+  // unless it says it has none. The store is asked: `live` may predate that.
+  const noTime   = allItems.some(i => !isSeries(i) && i.id === live.id && i.noTime)
+  const occTime  = noTime ? null : live.time || parentSeries?.time || null
   const rootDate = parentSeries ? parentSeries.date : occDate
   const rootTime = parentSeries ? parentSeries.time : occTime
   if (scope === 'single') return { scheduled: occDate ? { date: occDate, time: occTime || '' } : null, repeat: null }
