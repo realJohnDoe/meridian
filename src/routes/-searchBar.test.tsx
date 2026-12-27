@@ -136,6 +136,19 @@ describe('SearchBar — closed state', () => {
     expect(searchResultOf(call)).toEqual({ sq: '' })
   })
 
+  it('focuses the field and opens search from anywhere on the bar, but not from its buttons', () => {
+    renderSearchBar()
+    const field = screen.getByRole('combobox')
+    fireEvent.click(screen.getByRole('button', { name: 'New entry' }))
+    expect(field).not.toHaveFocus()
+    navigateMock.mockClear()
+
+    fireEvent.click(field.closest('.search-bar-wrap')!)
+
+    expect(field).toHaveFocus()
+    expect(searchResultOf(navigateMock.mock.calls[0]![0])).toEqual({ sq: '' })
+  })
+
   it('creates a new, untitled entry (dated today) from the New entry button when nothing is typed', () => {
     renderSearchBar()
     fireEvent.click(screen.getByRole('button', { name: 'New entry' }))

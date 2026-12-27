@@ -65,6 +65,14 @@ describe('OccurrenceCard', () => {
     })
   })
 
+  it('shows and announces "Untitled" for an entry without a title', () => {
+    const occ = makeOcc({ metadata: { title: '', done: false } })
+    render(<OccurrenceCard occ={occ} onOpen={vi.fn()} onToggleDone={vi.fn()} leadingIcon="checkbox" />)
+    expect(screen.getByRole('button', { name: 'Untitled' })).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: 'Mark Untitled done' })).toBeInTheDocument()
+    expect(screen.getByText('Untitled')).toHaveClass('text-muted-foreground')
+  })
+
   describe('done / dimmed state', () => {
     it('strike-throughs the title and shows the done overlay when metadata.done is true', () => {
       const occ = makeOcc({ metadata: { fileSlug: 'note', title: 'Done Task', done: true } })

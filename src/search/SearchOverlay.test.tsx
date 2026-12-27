@@ -73,7 +73,10 @@ describe('SearchOverlay dismissal', () => {
   it('closes when the desktop backdrop is clicked', () => {
     const { onClose } = renderOverlay({ mobile: false })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Close search' }))
+    const backdrop = screen.getByRole('button', { name: 'Close search' })
+    // Out of the tab order: Escape is the keyboard's way to close.
+    expect(backdrop).toHaveAttribute('tabindex', '-1')
+    fireEvent.click(backdrop)
 
     expect(onClose).toHaveBeenCalled()
   })

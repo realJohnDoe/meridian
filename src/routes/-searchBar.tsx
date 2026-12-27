@@ -268,7 +268,16 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
         dockTop ? 'pt-[var(--search-top-inset)]' : 'pt-3.5',
         searchOpen ? 'bg-background' : 'bg-background-frosted backdrop-blur-sm',
       )}>
-        <div className="search-bar-wrap w-full max-w-xl mx-auto">
+        {/* The bar's padding and icon act as the field; its buttons keep their own actions. */}
+        {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a bigger pointer target for the field; keyboards tab to it */}
+        <div
+          className="search-bar-wrap w-full max-w-xl mx-auto"
+          onClick={e => {
+            if ((e.target as Element).closest('input, button')) return
+            inputRef.current?.focus()
+            if (!searchOpen) openSearch()
+          }}
+        >
           <Search size={15} className="shrink-0 stroke-card-foreground fill-none" />
           {/*
            * Mobile: onClick opens the full-screen overlay (router push).
@@ -277,6 +286,7 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
           <Input
             ref={inputRef}
             id="filterInput"
+            data-search-field
             variant="ghost"
             className="flex-1 min-w-0 placeholder:text-card-foreground"
             placeholder="Search or create…"
@@ -297,7 +307,7 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
           <Button
             variant="ghost"
             size="icon"
-            className="brand-ring relative before:absolute before:-inset-1 before:content-[''] w-[36px] h-[36px] rounded-full shrink-0 transition-transform hover:scale-[1.08] active:scale-[.93] [&_svg]:size-4"
+            className="brand-ring relative before:absolute before:-inset-[6.5px] before:content-[''] w-[36px] h-[36px] rounded-full shrink-0 transition-transform hover:scale-[1.08] active:scale-[.93] [&_svg]:size-4"
             aria-label="New entry"
             onClick={() => openForm(filterQuery, searchOpen)}
           ><Plus size={16} /></Button>

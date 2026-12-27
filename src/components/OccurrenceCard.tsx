@@ -173,6 +173,8 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
   const title    = (props.showSpanDay && occ.metadata.jsTime
     ? multidayDisplayTitle(occ, occ.metadata.jsTime)
     : undefined) ?? shown.title
+  // Only shown and announced, never written back. A multi-day suffix stays.
+  const label    = shown.title ? title : `Untitled${title}`
 
   const t            = fmtT(occ.time, hour12)
   // A group's side of a task isn't theirs to tick off.
@@ -232,7 +234,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
           'absolute inset-0 z-0 rounded-lg focus-visible:z-10 focus-visible:ring-inset focus-visible:ring-ring',
           props.option?.selected && 'focus-visible:ring-0',
         )}
-        aria-label={title}
+        aria-label={label}
         {...(props.option && { role: 'option', id: props.option.id, 'aria-selected': props.option.selected })}
         onClick={onOpen}
         aria-describedby={describedBy || undefined}
@@ -250,7 +252,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
               // The hue sits on the parent: a ticked checkbox inherits its color.
               <span className={cn('contents', HUE_MARK[hue])}>
                 <Checkbox
-                  aria-label={`Mark ${title || 'task'} done`}
+                  aria-label={`Mark ${label} done`}
                   checked={isDone}
                   onCheckedChange={() => {
                     setIsDone(d => !d)
@@ -272,7 +274,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
 
           {/* Title + recurrence icon grouped so repeat stays left-adjacent to text */}
           <div className="flex items-center gap-2 flex-1 min-w-0">
-            <span className={cn('text-sm font-medium truncate text-foreground', isDone && 'line-through', faded)}>{title}</span>
+            <span className={cn('text-sm font-medium truncate text-foreground', isDone && 'line-through', !shown.title && 'text-muted-foreground', faded)}>{label}</span>
             {!!occ.ownerId && (
               <Repeat2 size={11} className="stroke-muted-foreground fill-none shrink-0" />
             )}

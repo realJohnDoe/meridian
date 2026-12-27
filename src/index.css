@@ -1075,7 +1075,7 @@
 
 /* ── SEARCH BAR — brand identity widget ─────────────────────────────────────────────────────── */
 /* .search-bar-wrap kept: the mobile overlay restyles it from an ancestor */
-.search-bar-wrap{flex:none;display:flex;align-items:center;gap:8px;background:var(--search-bar-bg);border:1px solid color-mix(in oklab,var(--muted-foreground),transparent 82%);border-radius:26px;padding:0 6px 0 14px;height:52px;box-shadow:var(--shadow-float);pointer-events:all;transition:border-color .2s}
+.search-bar-wrap{flex:none;display:flex;align-items:center;gap:8px;background:var(--search-bar-bg);border:1px solid color-mix(in oklab,var(--muted-foreground),transparent 82%);border-radius:26px;padding:0 6px 0 14px;height:52px;box-shadow:var(--shadow-float);pointer-events:all;cursor:text;transition:border-color .2s}
 .search-bar-wrap:focus-within{border-color:color-mix(in oklab,var(--primary),transparent 40%)}
 /* Inside the mobile overlay the input sits against a solid bg — drop the shadow that bleeds into results */
 .mobile-search-overlay .search-bar-wrap{box-shadow:none}
