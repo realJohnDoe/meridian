@@ -196,9 +196,10 @@ function singlePassRowKeys(
     const items = sortOccs(filter(byDay.get(dateKey) ?? []), now)
     if (week && (items.length || dateKey === anchorKey)) { out.splice(week.at, 0, week.key); week = null }
     if (items.length) {
+      out.push(`d|${dateKey}`)
       for (const o of items) out.push(`${dateKey}|${o.id}|${o.metadata.jsTime?.getTime() ?? ''}`)
     } else if (dateKey === anchorKey || (dateKey === todayKey && anchorKey === todayKey)) {
-      out.push(`e|${dateKey}`)
+      out.push(`d|${dateKey}`, `e|${dateKey}`)
     }
   }
   return out
@@ -647,16 +648,14 @@ describe('computeAgendaSections — chunk-local sectioning', () => {
 })
 
 describe('computeAgendaSections — flat rows', () => {
-  it('badges only a day\'s first occurrence row; later rows on the same day carry no badge', () => {
+  it('opens a day with its head and marks the row that closes its sheet', () => {
     const { rows } = compute(null, baseOccs(), baseGroups())
-    // isToday (not just dateKey) excludes the overdue group row, which also
-    // carries dateKey '2026-06-15' (see the todayKey comment on
-    // overdueGroupRows) but belongs to a different day's own content.
-    const todayRows = rows.filter((r): r is Extract<AgendaRow, { kind: 'occ' }> => r.kind === 'occ' && r.dateKey === '2026-06-15' && r.isToday)
+    const head = rows.findIndex(r => r.kind === 'day-head' && r.isToday)
 
-    expect(todayRows).toHaveLength(3)
-    expect(todayRows.map(r => !!r.badge)).toEqual([true, false, false])
-    expect(todayRows[0]!.badge).toEqual({ date: new Date(2026, 5, 15), isToday: true })
+    expect(rows[head]).toMatchObject({ key: 'd|2026-06-15', date: new Date(2026, 5, 15) })
+    expect(rows.slice(head + 1, head + 4).map(r => r.kind === 'occ' && r.end)).toEqual([null, null, 'last'])
+    // 2026-06-20 holds a single event.
+    expect(rows.filter(r => r.kind === 'occ' && r.dateKey === '2026-06-20')).toMatchObject([{ end: 'only' }])
   })
 
   it('emits one overdue-group row per group, carrying its count and oldest date', () => {
@@ -689,10 +688,10 @@ describe('computeAgendaSections — flat rows', () => {
     const content = rows.filter(r => r.kind !== 'month' && r.kind !== 'week')
 
     expect(content.map(r => r.kind)).toEqual([
-      'occ', 'occ',              // 2026-06-10 (overdue-task, past-event) — both kept, no hoist
+      'day-head', 'occ', 'occ',  // 2026-06-10 (overdue-task, past-event) — both kept, no hoist
       'header', 'overdue-group', // __overdue__
-      'occ', 'occ', 'occ',       // 2026-06-15 (today-event, today-task-a, today-task-b)
-      'occ',                     // 2026-06-20 (future-event)
+      'day-head', 'occ', 'occ', 'occ', // 2026-06-15 (today-event, today-task-a, today-task-b)
+      'day-head', 'occ',         // 2026-06-20 (future-event)
     ])
   })
 
@@ -720,7 +719,7 @@ describe('computeAgendaSections — flat rows', () => {
     expect(rows.filter(r => r.kind === 'overdue-group' && r.occ.id === 'multi-task')).toHaveLength(1)
   })
 
-  it("points goToRowIndex at the overdue header when present, else at today's own badged row", () => {
+  it("points goToRowIndex at the overdue header when present, else at today's head", () => {
     const withOverdue = compute(null, baseOccs(), baseGroups())
     const overdueTarget = withOverdue.rows[withOverdue.goToRowIndex]
     expect(overdueTarget?.kind).toBe('header')
@@ -728,16 +727,15 @@ describe('computeAgendaSections — flat rows', () => {
     const onlyToday = [occ('today-event', '2026-06-15', { time: '11:00' })]
     const noOverdue = compute(null, onlyToday, noGroups)
     const todayTarget = noOverdue.rows[noOverdue.goToRowIndex]
-    expect(todayTarget?.kind).toBe('occ')
-    expect(todayTarget?.kind === 'occ' && todayTarget.badge?.isToday).toBe(true)
+    expect(todayTarget).toMatchObject({ kind: 'day-head', isToday: true })
   })
 
-  it('emits a badged day-empty row (not a header) for a forced, contentless anchor day', () => {
+  it('emits a head and a day-empty row for a forced, contentless anchor day', () => {
     const { rows } = compute(null, [], noGroups)
-    const todayRow = rows.find(r => r.kind === 'day-empty')
+    const empty = rows.findIndex(r => r.kind === 'day-empty')
 
-    expect(todayRow?.kind === 'day-empty' && todayRow.isToday).toBe(true)
-    expect(todayRow?.kind === 'day-empty' && todayRow.date).toEqual(new Date(2026, 5, 15))
+    expect(rows[empty]).toMatchObject({ isToday: true })
+    expect(rows[empty - 1]).toMatchObject({ kind: 'day-head', isToday: true, date: new Date(2026, 5, 15) })
   })
 })
 
@@ -780,7 +778,7 @@ describe('computeAgendaSections — month/week dividers', () => {
 
   it('keeps a week\'s divider ahead of a month that turns over before its first rendered day', () => {
     const { rows } = compute(null, [occ('jul', '2026-07-01')], noGroups)
-    const at = rows.findIndex(r => r.kind === 'occ')
+    const at = rows.findIndex(r => r.kind === 'day-head' && r.dateKey === '2026-07-01')
     expect(rows.slice(at - 2, at).map(r => r.kind)).toEqual(['week', 'month'])
   })
 
@@ -805,7 +803,7 @@ describe('computeAgendaSections — anchor', () => {
 
     expect(dayKeys(sections)).toEqual(['2026-06-10', '__overdue__', '2026-06-15', '2026-06-20'])
     const target = rows[goToRowIndex]
-    expect(target?.kind).toBe('occ')
+    expect(target?.kind).toBe('day-head')
     expect(target?.dateKey).toBe('2026-06-20')
   })
 
@@ -868,13 +866,13 @@ describe('estimateRow', () => {
         occ('untimed', '2026-06-16'),
         occ('timed', '2026-06-16', { time: '11:00' }),
         occ('with-duration', '2026-06-16', { duration: '30m' }),
+        occ('zz-last', '2026-06-16', { time: '23:00' }),
       ],
       noGroups,
     )
 
-    // No meta row — the card sits on its min-h-11 floor. This one also opens
-    // the day, so it carries AgendaRow's mt-3 on top (see the gap test below).
-    expect(estimateRow(rowFor(rows, 'untimed'), noExtra)).toBe(50 + 12)
+    // No meta row — the card sits on its min-h-11 floor.
+    expect(estimateRow(rowFor(rows, 'untimed'), noExtra)).toBe(50)
     // A time badge or a duration chip each force the meta row.
     expect(estimateRow(rowFor(rows, 'timed'), noExtra)).toBe(73)
     expect(estimateRow(rowFor(rows, 'with-duration'), noExtra)).toBe(73)
@@ -890,31 +888,32 @@ describe('estimateRow', () => {
   it('estimates the overdue header at its own height', () => {
     const { rows } = compute(null, baseOccs(), baseGroups())
 
-    expect(estimateRow(rows.find(r => r.kind === 'header')!, noExtra)).toBe(40)
+    expect(estimateRow(rows.find(r => r.kind === 'header')!, noExtra)).toBe(52)
   })
 
   it('estimates month/week dividers and empty-day rows at their own heights', () => {
     const { rows } = compute(null, [], noGroups)
 
-    expect(estimateRow(rows.find(r => r.kind === 'month')!, noExtra)).toBe(60)
-    expect(estimateRow(rows.find(r => r.kind === 'week')!, noExtra)).toBe(36)
+    expect(estimateRow(rows.find(r => r.kind === 'month')!, noExtra)).toBe(68)
+    expect(estimateRow(rows.find(r => r.kind === 'week')!, noExtra)).toBe(48)
     expect(estimateRow(rows.find(r => r.kind === 'day-empty')!, noExtra)).toBe(62)
   })
 
-  it('adds the day gap to a day\'s first occurrence row only', () => {
-    const { rows } = compute(
-      null,
-      [occ('first', '2026-06-16'), occ('second', '2026-06-16')],
-      noGroups,
-    )
+  it('estimates day heads, a day\'s last row and a lone row by whether the day is today', () => {
+    const { rows } = compute(null, [
+      occ('today-1', '2026-06-15'), occ('today-2', '2026-06-15'),
+      occ('day-1', '2026-06-16'), occ('day-2', '2026-06-16'),
+      occ('lone', '2026-06-17'), occ('lone-timed', '2026-06-18', { time: '11:00' }),
+    ], noGroups)
+    const heights = (dateKey: string) => rows
+      .filter(r => r.dateKey === dateKey && (r.kind === 'day-head' || r.kind === 'occ'))
+      .map(r => estimateRow(r, noExtra))
 
-    const first = rowFor(rows, 'first')
-    const second = rowFor(rows, 'second')
-    // The badge is what carries AgendaRow's mt-3, and only a day's first row
-    // has one — an estimate blind to it is 12px short on every day.
-    expect(first.kind === 'occ' && first.badge).toBeTruthy()
-    expect(second.kind === 'occ' && second.badge).toBeNull()
-    expect(estimateRow(first, noExtra) - estimateRow(second, noExtra)).toBe(12)
+    expect(heights('2026-06-15')).toEqual([138, 50, 56])
+    expect(heights('2026-06-16')).toEqual([20, 50, 52])
+    // The head's 12px of padding and 65 make the 77px the date needs.
+    expect(heights('2026-06-17')).toEqual([20, 65])
+    expect(heights('2026-06-18')).toEqual([20, 75])
   })
 
   it('adds a line per meanwhile group', () => {
@@ -923,6 +922,7 @@ describe('estimateRow', () => {
       occ('first', '2026-06-16'),
       occ('plain', '2026-06-16', { meanwhile }),
       occ('timed', '2026-06-16', { time: '11:00', meanwhile }),
+      occ('zz-last', '2026-06-16', { time: '23:00' }),
     ], [group(occ('late', '2026-06-10', { done: false, meanwhile }))])
     expect(estimateRow(rowFor(rows, 'plain'), noExtra)).toBe(84)
     expect(estimateRow(rowFor(rows, 'timed'), noExtra)).toBe(109)
@@ -931,9 +931,9 @@ describe('estimateRow', () => {
 
   it('takes the meta height for a row whose only meta content is a chip or a backlink', () => {
     const { rows } = compute(null, [occ('a-plain', '2026-06-16'), occ('b-plain', '2026-06-16')], noGroups)
-    // Whichever of the two sorts second — the day gap is a separate term, and
-    // this test is only about the meta row.
-    const later = rows.find(r => r.kind === 'occ' && r.badge === null)!
+    // Whichever of the two sorts first — a last row's margin is a separate
+    // term, and this test is only about the meta row.
+    const later = rows.find(r => r.kind === 'occ' && r.end === null)!
 
     // Nothing on the row itself says "meta row" — no date badge, no time, no
     // duration — so without the probe this is the 50px branch. Under the

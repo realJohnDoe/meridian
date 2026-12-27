@@ -13,6 +13,9 @@ export const CALENDAR_FORMATTERS = {
   formatCaption: (date: Date) => date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }),
 }
 
+/** A day heading's accessible name. Shared, like format.ts's: building one per mounted row is slow. */
+export const DAY_HEADING_FORMAT = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
+
 /** The locale's first day of week, read the same way at every `Calendar` call site. */
 export function useCalendarWeekStartsOn(): 0 | 1 | 6 {
   return weekStartsOn(useStore(s => s.localePrefs))

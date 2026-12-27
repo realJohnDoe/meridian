@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act, within } from '@testing-library/react'
+import { DAY_HEADING_FORMAT } from './calendarLocale'
 import AgendaView from './AgendaView'
 import { setupStore, installFakePersistence, seedStore, makeOcc, makeSeries, makeRoots, testKey, TEST_VAULT } from '@/test-utils'
 import { fmtISO } from '@/model'
@@ -122,21 +123,20 @@ const isScrollContainer = (el: HTMLElement) => el.classList.contains('overflow-y
  * and every fixture occurrence carries a `time` — so they all take the
  * meta-height branch (ROW_H_META and OVERDUE_GROUP_H are the same 73).
  *
- * A day's *first* occurrence row is DAY_GAP_H taller than the rest (AgendaRow's
- * `mt-3`), and the row list is what knows which one that is — so this reads it
- * back off the rendered gutter, whose lone child is the DayBadge that only a
- * badged row renders. Overdue and empty-day rows never take that branch and
- * are answered by their own prefixes above.
+ * A day's *last* occurrence row has a larger bottom margin than the rest, and
+ * the row list is what knows which one that is — so this reads it back off the
+ * rendered classes.
  */
 function estimatedRowHeight(el: HTMLElement): number {
   const key = el.querySelector('[data-flip-key]')?.getAttribute('data-flip-key') ?? ''
-  if (key.startsWith('m|'))  return 60  // MONTH_H
-  if (key.startsWith('w|'))  return 36  // WEEK_H
-  if (key.startsWith('h|'))  return 40  // HEADER_H
-  if (key.startsWith('e|'))  return 62  // EMPTY_H
+  if (key.startsWith('m|'))  return 68  // MONTH_H
+  if (key.startsWith('w|'))  return 48  // WEEK_H
+  if (key.startsWith('h|'))  return 52  // HEADER_H
+  if (key.startsWith('d|'))  return el.querySelector('.h-5') ? 20 : 138 // DAY_HEAD_H, TODAY_HEAD_H
+  if (key.startsWith('e|'))  return el.querySelector('.mb-3') ? 62 : 65 // TODAY_EMPTY_H, EMPTY_H
   if (key.startsWith('og|')) return 73  // OVERDUE_GROUP_H
-  const dayGap = el.querySelector('.w-9 > div') ? 12 : 0  // DAY_GAP_H
-  return 73 + dayGap                    // ROW_H_META
+  // ROW_H_META, less the 6px it ends in for TODAY_END_H or DAY_END_H.
+  return el.querySelector('.mb-3') ? 79 : el.querySelector('.mb-2') ? 75 : 73
 }
 
 /**
@@ -439,16 +439,16 @@ describe('AgendaView', () => {
     expect(onOpen.mock.calls[0]![0]).toMatchObject({ id: 'overdue-1' })
   })
 
-  it("highlights today's own badge, replacing the old per-day text header", () => {
+  it("fills today's head, and no other day's, with the weekday's colour", () => {
     seedStore([makeOcc({ id: 'today-1', date: fmtISO(today), time: '09:00' })], makeRoots('note.md'))
 
     render(<AgendaView onOpen={vi.fn()} />)
 
     expect(screen.getByText('Standup')).toBeInTheDocument()
-    // Several months' badges can share the same day-of-month number, so find
-    // the one carrying the "today" highlight rather than assuming uniqueness.
-    const dayNumbers = screen.getAllByText(String(today.getDate()))
-    expect(dayNumbers.some(el => el.className.includes('bg-primary'))).toBe(true)
+    const filled = screen.getAllByRole('heading', { level: 2 }).filter(el => el.className.includes('bg-weekday-'))
+    expect(filled).toHaveLength(1)
+    expect(filled[0]).toHaveTextContent(String(today.getDate()))
+    expect(filled[0]).toHaveAccessibleName(DAY_HEADING_FORMAT.format(today))
   })
 })
 

@@ -165,8 +165,9 @@ export default function SwipeToDeleteRow({ occ, onSwipeDelete, disabled, childre
           plain unrounded rectangle sitting behind the card's own rounded
           corners; as it slides, that rectangle's square corners peek out
           past the card's rounded ones, right at the seam with the red
-          backdrop, reading as a sharp notch cut into the reveal. */}
-      <div ref={rowRef} className="swipe-row relative z-10 bg-background touch-pan-y select-none rounded-lg overflow-hidden">
+          backdrop, reading as a sharp notch cut into the reveal. It has no fill
+          of its own: the card is opaque, and what is behind it varies. */}
+      <div ref={rowRef} className="swipe-row relative z-10 touch-pan-y select-none rounded-lg overflow-hidden">
         {children}
       </div>
     </div>

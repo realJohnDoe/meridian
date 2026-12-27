@@ -8,7 +8,7 @@ import { fmtShort } from '@/format'
 import { Badge } from '@/components/primitives/badge'
 import { cn } from '@/lib/cn'
 import SwipeToDeleteRow from './SwipeToDeleteRow'
-import { AGENDA_GUTTER_CLASS, AGENDA_ROW_PAD } from './timelineGeometry'
+import { AGENDA_BARE_PAD } from './timelineGeometry'
 
 interface Props {
   /** The group's oldest overdue occurrence — see overduePool.ts's OverdueGroup. */
@@ -29,11 +29,9 @@ interface Props {
  * Deliberately *not* AgendaRow with a different prop. One behaviour differs in
  * kind rather than degree:
  *
- *   - **The gutter carries a count, not a day badge.** A group spans many days,
- *     so it has no single day to badge; the card's own date chip (`showDate`)
- *     says which day the representative is from, and the gutter — the same
- *     width, so cards stay in one column with the day rows above and below —
- *     says how many more there are behind it.
+ *   - **It has a gutter with a count.** A group spans many days; the card's own
+ *     date chip (`showDate`) says which day the representative is from, and the
+ *     gutter says how many more there are behind it.
  *
  * Swipe-to-delete deletes the occurrence under the finger, same as the
  * checkbox: it means exactly what it shows (the count drops by one, and the
@@ -55,11 +53,10 @@ function AgendaOverdueGroupRow({ occ, count, oldest, onOpen, onToggleDone, onSwi
   const isViewOnly = useEntryAccess(occ).mode === 'view-only'
 
   return (
-    // Mirrors AgendaRow's own outer box: items-start and no min-height, so the
-    // row sizes to the card alone and the elevation shadow doesn't paint empty
-    // space below it. No mt-3 — an overdue row never starts a new day.
-    <div className={cn('flex items-start gap-2 mb-1.5', AGENDA_ROW_PAD)}>
-      <div className={cn('relative', AGENDA_GUTTER_CLASS)}>
+    // items-start and no min-height, so the row sizes to the card alone and the
+    // elevation shadow doesn't paint empty space below it.
+    <div className={cn('flex items-start gap-2 mb-1.5', AGENDA_BARE_PAD)}>
+      <div className="relative w-9 shrink-0">
         {count > 1 && (
           <div className="absolute inset-x-0 top-0 flex justify-center">
             {/* Same tint + text-chip-tint-foreground formula as the p3 chip

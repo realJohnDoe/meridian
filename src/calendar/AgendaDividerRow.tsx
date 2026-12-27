@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import { cn } from '@/lib/cn'
-import { AGENDA_CARD_INSET } from './timelineGeometry'
+import { AGENDA_BARE_PAD } from './timelineGeometry'
 
 interface Props {
   variant: 'month' | 'week'
@@ -12,19 +12,14 @@ interface Props {
  * per calendar week in the loaded window, regardless of whether that stretch
  * has anything scheduled (see the day-by-day walk in agendaSections.ts). The
  * month divider is the bigger, bolder of the two so the hierarchy reads at a
- * glance while scrolling past long empty stretches. Labels line up with the
- * cards.
+ * glance while scrolling past long empty stretches. The space below a label is
+ * mostly the next day-head's own.
  */
 function AgendaDividerRow({ variant, label }: Props) {
-  // pb-2, not pb-1: a divider always precedes a day's own weekday/day-number
-  // badge (see AgendaRow), whose two lines now sit close together (DayBadge's
-  // gap-0.5, tightened further for non-today days) — the label needs clearly
-  // more room below it than that, or the weekday abbreviation reads as part
-  // of the divider instead of the badge underneath it.
   if (variant === 'month') {
-    return <div className={cn('pr-3.5 pt-6 pb-2 font-heading text-lg font-semibold text-foreground', AGENDA_CARD_INSET)}>{label}</div>
+    return <div className={cn('pt-8 pb-1 font-heading text-[2rem] leading-none font-semibold text-foreground', AGENDA_BARE_PAD)}>{label}</div>
   }
-  return <div className={cn('pr-3.5 pt-3 pb-2 text-xs font-medium text-muted-foreground', AGENDA_CARD_INSET)}>{label}</div>
+  return <div className={cn('pt-7 pb-0.5 text-[0.90625rem] leading-4.5 font-semibold text-muted-foreground', AGENDA_BARE_PAD)}>{label}</div>
 }
 
 export default memo(AgendaDividerRow)

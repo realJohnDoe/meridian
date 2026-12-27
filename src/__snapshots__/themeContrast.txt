@@ -9,6 +9,7 @@
  93  ok 75     11.30:1  meridian: sidebar-accent-foreground on sidebar + muted-subtle + state-selected
  42  below 45   5.84:1  meridian: muted-foreground on background
  40  below 45   5.10:1  meridian: muted-foreground on card
+ 41  below 45   5.50:1  meridian: muted-foreground on day-sheet
  39  below 45   4.53:1  meridian: muted-foreground on muted
  40  below 45   5.10:1  meridian: muted-foreground on sidebar
  73  ok 60     11.39:1  meridian: primary-text on background
@@ -85,6 +86,7 @@
  78  ok 75      8.44:1  meridian-light: sidebar-accent-foreground on sidebar + muted-subtle + state-selected
  68  ok 45      4.88:1  meridian-light: muted-foreground on background
  75  ok 45      5.41:1  meridian-light: muted-foreground on card
+ 71  ok 45      5.14:1  meridian-light: muted-foreground on day-sheet
  78  ok 45      5.65:1  meridian-light: muted-foreground on muted
  75  ok 45      5.41:1  meridian-light: muted-foreground on sidebar
  68  ok 60      5.04:1  meridian-light: primary-text on background
@@ -161,6 +163,7 @@
  93  ok 75     12.06:1  meridian-next: sidebar-accent-foreground on sidebar + muted-subtle + state-selected
  57  ok 45      8.25:1  meridian-next: muted-foreground on background
  55  ok 45      7.16:1  meridian-next: muted-foreground on card
+ 56  ok 45      7.74:1  meridian-next: muted-foreground on day-sheet
  52  ok 45      5.53:1  meridian-next: muted-foreground on muted
  55  ok 45      7.16:1  meridian-next: muted-foreground on sidebar
  68  ok 60     10.18:1  meridian-next: primary-text on background
@@ -237,6 +240,7 @@
  82  ok 75     11.24:1  meridian-light-next: sidebar-accent-foreground on sidebar + muted-subtle + state-selected
  74  ok 45      5.76:1  meridian-light-next: muted-foreground on background
  82  ok 45      6.50:1  meridian-light-next: muted-foreground on card
+ 78  ok 45      6.12:1  meridian-light-next: muted-foreground on day-sheet
  69  ok 45      5.33:1  meridian-light-next: muted-foreground on muted
  82  ok 45      6.50:1  meridian-light-next: muted-foreground on sidebar
  80  ok 60      7.39:1  meridian-light-next: primary-text on background
@@ -313,6 +317,7 @@
  67  below 75   7.06:1  tokyo-night: sidebar-accent-foreground on sidebar + muted-subtle + state-selected
  43  below 45   5.56:1  tokyo-night: muted-foreground on background
  42  below 45   5.15:1  tokyo-night: muted-foreground on card
+ 42  below 45   5.36:1  tokyo-night: muted-foreground on day-sheet
  40  below 45   4.50:1  tokyo-night: muted-foreground on muted
  42  below 45   5.15:1  tokyo-night: muted-foreground on sidebar
  64  ok 60      8.79:1  tokyo-night: primary-text on background
@@ -389,6 +394,7 @@
  70  below 75   5.78:1  rose-pine-dawn: sidebar-accent-foreground on sidebar + muted-subtle + state-selected
  65  ok 45      4.55:1  rose-pine-dawn: muted-foreground on background
  71  ok 45      5.00:1  rose-pine-dawn: muted-foreground on card
+ 68  ok 45      4.77:1  rose-pine-dawn: muted-foreground on day-sheet
  75  ok 45      5.25:1  rose-pine-dawn: muted-foreground on muted
  71  ok 45      5.00:1  rose-pine-dawn: muted-foreground on sidebar
  65  ok 60      4.59:1  rose-pine-dawn: primary-text on background
@@ -465,6 +471,7 @@
  68  below 75   5.67:1  solarized-light: sidebar-accent-foreground on sidebar + muted-subtle + state-selected
  66  ok 45      4.83:1  solarized-light: muted-foreground on background
  74  ok 45      5.48:1  solarized-light: muted-foreground on card
+ 70  ok 45      5.15:1  solarized-light: muted-foreground on day-sheet
  71  ok 45      5.20:1  solarized-light: muted-foreground on muted
  74  ok 45      5.48:1  solarized-light: muted-foreground on sidebar
  65  ok 60      4.62:1  solarized-light: primary-text on background
@@ -541,6 +548,7 @@
  61  below 75   6.08:1  solarized-dark: sidebar-accent-foreground on sidebar + muted-subtle + state-selected
  53  ok 45      6.45:1  solarized-dark: muted-foreground on background
  51  ok 45      5.58:1  solarized-dark: muted-foreground on card
+ 52  ok 45      6.02:1  solarized-dark: muted-foreground on day-sheet
  46  ok 45      4.53:1  solarized-dark: muted-foreground on muted
  51  ok 45      5.58:1  solarized-dark: muted-foreground on sidebar
  71  ok 60      9.08:1  solarized-dark: primary-text on background
@@ -617,6 +625,7 @@
  93  ok 75      9.56:1  dracula: sidebar-accent-foreground on sidebar + muted-subtle + state-selected
  51  ok 45      6.57:1  dracula: muted-foreground on background
  49  ok 45      5.72:1  dracula: muted-foreground on card
+ 50  ok 45      6.15:1  dracula: muted-foreground on day-sheet
  45  ok 45      4.52:1  dracula: muted-foreground on muted
  49  ok 45      5.72:1  dracula: muted-foreground on sidebar
  66  ok 60      8.96:1  dracula: primary-text on background
@@ -693,6 +702,7 @@
  67  below 75   5.78:1  catppuccin-latte: sidebar-accent-foreground on sidebar + muted-subtle + state-selected
  66  ok 45      4.78:1  catppuccin-latte: muted-foreground on background
  71  ok 45      5.14:1  catppuccin-latte: muted-foreground on card
+ 68  ok 45      4.96:1  catppuccin-latte: muted-foreground on day-sheet
  74  ok 45      5.38:1  catppuccin-latte: muted-foreground on muted
  71  ok 45      5.14:1  catppuccin-latte: muted-foreground on sidebar
  65  ok 60      4.86:1  catppuccin-latte: primary-text on background
@@ -769,6 +779,7 @@
  74  below 75   7.75:1  catppuccin-mocha: sidebar-accent-foreground on sidebar + muted-subtle + state-selected
  47  ok 45      6.30:1  catppuccin-mocha: muted-foreground on background
  46  ok 45      5.89:1  catppuccin-mocha: muted-foreground on card
+ 47  ok 45      6.10:1  catppuccin-mocha: muted-foreground on day-sheet
  42  below 45   4.51:1  catppuccin-mocha: muted-foreground on muted
  46  ok 45      5.89:1  catppuccin-mocha: muted-foreground on sidebar
  65  ok 60      9.23:1  catppuccin-mocha: primary-text on background
