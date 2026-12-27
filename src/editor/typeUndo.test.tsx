@@ -84,3 +84,30 @@ describe('type change Undo', () => {
     expect(toast).not.toHaveBeenCalled()
   })
 })
+
+describe('type change back from Note', () => {
+  it('gives a new task its default date back', () => {
+    const { result } = renderHook(() => useEntryEditor(null, 'all'))
+    act(() => { result.current.handleTypeChange('note') })
+    act(() => { result.current.handleTypeChange('task') })
+    expect(result.current.entry.scheduled).toEqual({ date: fmtISO(new Date()), time: '' })
+    expect(toast).not.toHaveBeenCalled()
+  })
+
+  it('gives a dated task its date and time back in the file', () => {
+    const occ = makeOcc({ id: 'occ-1', entryKey: KEY, date: '2026-06-02', time: '15:00', metadata: { ...meta, done: false } })
+    seedStore([{ ...occ, metadata: { participants: [], done: false } }], makeRoots('note.md'))
+    const { result } = renderHook(() => useEntryEditor(occ))
+    act(() => { result.current.handleTypeChange('note') })
+    act(() => { result.current.handleTypeChange('task') })
+    expect(result.current.entry.scheduled).toEqual({ date: '2026-06-02', time: '15:00' })
+    expect(items()[0]).toMatchObject({ date: '2026-06-02', time: '15:00' })
+  })
+
+  it('keeps an undated task undated', () => {
+    const { result } = renderHook(() => useEntryEditor(null, 'all', undefined, { date: null }))
+    act(() => { result.current.handleTypeChange('note') })
+    act(() => { result.current.handleTypeChange('task') })
+    expect(result.current.entry.scheduled).toBeNull()
+  })
+})
