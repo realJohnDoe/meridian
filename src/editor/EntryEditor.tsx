@@ -114,7 +114,7 @@ export interface EntryEditorHooks {
   setEntry: (updater: (prev: EntryState) => EntryState) => void
   handleSave: (body: string) => void
   handleOpenDlg: (id: string) => void
-  handleOpenRepeatDlg: (itemType: ItemType) => void
+  handleOpenRepeatDlg: (onDismiss?: () => void) => void
   handlePromoteTask: (title: string, done: boolean) => string | null
   scheduleAutoSave: (body: string) => void
   saveMeta: (next: EntryState) => void
@@ -439,7 +439,8 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
                   <PropChip icon={Repeat} label="Repeat" pressed={!!repeatChipValue}
                     onClick={() => {
                       if (showSeriesRepeat) changeScope('all')
-                      handleOpenRepeatDlg(itemType)
+                      // The dialog needs the series scope; backing out of it undoes that.
+                      handleOpenRepeatDlg(showSeriesRepeat ? () => changeScope('single') : undefined)
                     }}
                     value={repeatChipValue ? formatRepeatChip(repeatChipValue, weekStartsOn(localePrefs)) : undefined} />
                 )}

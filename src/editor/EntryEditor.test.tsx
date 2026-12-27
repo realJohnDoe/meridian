@@ -283,4 +283,39 @@ describe('EntryEditor — repeat chip on a recurring occurrence', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     expect(persistence.writes).toEqual([])
   })
+
+  function openAndReadScope() {
+    fireEvent.click(screen.getByRole('button', { name: /^repeat/i }))
+    return () => screen.getByRole('combobox', { name: /edit/i, hidden: true })
+  }
+
+  it.each([
+    ['Cancel', () => fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))],
+    ['Escape', () => fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })],
+  ])('%s returns to "Edit this occurrence" without writing', (_, dismiss) => {
+    setup({ type: 'schedule', freq: 'weekly', byweekday: ['mo'] })
+    const scope = openAndReadScope()
+    dismiss()
+    expect(scope()).toHaveTextContent('Edit this occurrence')
+    expect(persistence.writes).toEqual([])
+  })
+
+  it('Set keeps "Edit repeat pattern"', () => {
+    setup({ type: 'schedule', freq: 'weekly', byweekday: ['mo'] })
+    const scope = openAndReadScope()
+    fireEvent.click(screen.getByRole('button', { name: 'Set' }))
+    expect(scope()).toHaveTextContent('Edit repeat pattern')
+  })
+
+  it('Cancel keeps "Edit repeat pattern" when it was chosen before', () => {
+    setup({ type: 'schedule', freq: 'weekly', byweekday: ['mo'] })
+    // Dismissing once first: a later open must not reuse its restore.
+    openAndReadScope()
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    fireEvent.click(screen.getByRole('combobox', { name: /edit/i }))
+    fireEvent.click(screen.getByRole('option', { name: 'Edit repeat pattern' }))
+    const scope = openAndReadScope()
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(scope()).toHaveTextContent('Edit repeat pattern')
+  })
 })

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { overridesLostTo } from '@/model'
 import { getSnapshot } from '@/storeBridge'
 import { editFieldsOf } from './edits'
@@ -45,8 +45,17 @@ export function useEntryDialogs(entry: EntryState, updateEntry: (next: EntryStat
   // stack when Escape should only have closed the topmost one.
 
   const handleOpenDlg = (id: string) => setActiveDialog(id)
-  const handleOpenRepeatDlg = (_itemType?: string) => setActiveDialog('dlgRepeat')
-  const closeDialog = () => setActiveDialog(null)
+  // Runs when the Repeat dialog closes without Set or Remove, which clear it first.
+  const onDismissRef = useRef<(() => void) | null>(null)
+  const handleOpenRepeatDlg = (onDismiss?: () => void) => {
+    onDismissRef.current = onDismiss ?? null
+    setActiveDialog('dlgRepeat')
+  }
+  const closeDialog = () => {
+    onDismissRef.current?.()
+    onDismissRef.current = null
+    setActiveDialog(null)
+  }
 
   /**
    * Save `next`, asking first when that deletes changed occurrences.
@@ -100,6 +109,7 @@ export function useEntryDialogs(entry: EntryState, updateEntry: (next: EntryStat
    * scope selector pointed at a question the save just answered differently.
    */
   const handleRepeatConfirm = (repeat: EntryState['repeat']) => {
+    onDismissRef.current = null
     const becomingSeries = entry.editScope === 'single' && !entry.item?.ownerId
     setActiveDialog(null)
     saveAskingFirst({ ...entry, repeat, editScope: becomingSeries ? 'all' : entry.editScope }, 'change')
@@ -107,6 +117,7 @@ export function useEntryDialogs(entry: EntryState, updateEntry: (next: EntryStat
 
   /** Stop this entry repeating — its changed occurrences go with the rule. */
   const handleRepeatRemove = () => {
+    onDismissRef.current = null
     setActiveDialog(null)
     saveAskingFirst({ ...entry, repeat: null }, 'remove')
   }
