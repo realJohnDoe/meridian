@@ -376,17 +376,19 @@ test('delete: Undo brings back the entry and its file', async ({ page }) => {
   await expect.poll(() => readVaultFile(page, 'doomed-note.md')).toBe(DOOMED)
 })
 
-test('on a phone, the undo toast sits above the search bar', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await deleteDoomedNote(page)
-  const bar = (await page.locator('#filterInput').boundingBox())!
-  const toast = page.locator('[data-sonner-toast]')
-  // Polled: the toast slides in from below.
-  await expect.poll(async () => {
-    const box = (await toast.boundingBox())!
-    return box.y > 844 / 2 && box.y + box.height <= bar.y
-  }).toBe(true)
-})
+for (const [width, height] of [[390, 844], [1280, 800]] as const) {
+  test(`at ${width}px, the undo toast sits above the search bar`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await deleteDoomedNote(page)
+    const bar = (await page.locator('#filterInput').boundingBox())!
+    const toast = page.locator('[data-sonner-toast]')
+    // Polled: the toast slides in from below.
+    await expect.poll(async () => {
+      const box = (await toast.boundingBox())!
+      return box.y > height / 2 && box.y + box.height <= bar.y
+    }).toBe(true)
+  })
+}
 
 test('delete: without Undo the entry and its file stay gone', async ({ page }) => {
   await deleteDoomedNote(page)
