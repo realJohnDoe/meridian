@@ -104,3 +104,28 @@ test('a fresh profile gets the tour, and nothing waits to sync', async ({ page }
   await expect(page.getByText(/waiting to sync|not synced yet/i)).toHaveCount(0)
   await expect(button(page, 'Sync now')).toHaveCount(0)
 })
+
+for (const answer of ['Hide', 'Keep'] as const) {
+  test(`${answer} answers the offer to hide the Tutorial for good`, async ({ page }) => {
+    const offer = page.getByRole('region', { name: 'Hide the Tutorial' })
+    await page.goto('/')
+    await page.getByRole('button', { name: /skip/i }).click()
+    await expect(button(page, 'Welcome to Meridian')).toBeVisible()
+    await expect(offer).toHaveCount(0)
+
+    await create(page, 'Call the bank')
+    await page.goto('/')
+    await offer.getByRole('button', { name: answer }).click()
+    await expect(offer).toHaveCount(0)
+
+    await page.reload()
+    await expect(button(page, 'Call the bank')).toBeVisible()
+    await expect(button(page, 'Welcome to Meridian')).toHaveCount(answer === 'Hide' ? 0 : 1)
+    await expect(offer).toHaveCount(0)
+
+    if (answer === 'Hide') {
+      await page.goto('/settings/vault/new')
+      await expect(page.getByRole('button', { name: /Tutorial/ })).toBeVisible()
+    }
+  })
+}
