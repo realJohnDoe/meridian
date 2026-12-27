@@ -102,6 +102,55 @@ test('search: focus returns to the entry\'s card in the view behind it', async (
   await expect(card(page, 'Two')).toBeFocused()
 })
 
+test.describe('leaving search', () => {
+  const field = (page: Page) => page.locator('#filterInput')
+
+  async function search(page: Page) {
+    await addLocalVault(page, { 'one.md': '---\ntitle: One\n---\n' })
+    await page.goto('/notes')
+    await expect(card(page, 'One')).toBeVisible()
+    await field(page).click()
+    await field(page).fill('One')
+  }
+
+  test.describe('desktop', () => {
+    test.use({ viewport: { width: 1440, height: 900 } })
+
+    test('clearing or closing it leaves focus in the field', async ({ page }) => {
+      await search(page)
+      const clear = card(page, 'Clear search')
+      const backdrop = card(page, 'Close search')
+      for (const close of [
+        () => clear.press('Enter'),
+        () => clear.click(),
+        () => clear.press('Escape'),
+        // The results panel covers the backdrop's middle.
+        () => backdrop.press('Enter'),
+      ]) {
+        await field(page).fill('One')
+        await close()
+        await expect(backdrop).toHaveCount(0)
+        await expect(field(page)).toBeFocused()
+        await expect(field(page)).toHaveValue('')
+      }
+      await page.keyboard.type('Two')
+      await expect(field(page)).toHaveValue('Two')
+      await expect(backdrop).toBeVisible()
+    })
+  })
+
+  test.describe('phone', () => {
+    test.use({ viewport: { width: 390, height: 844 } })
+
+    test('closing it focuses no field', async ({ page }) => {
+      await search(page)
+      await card(page, 'Close search').click()
+      await expect(page.getByRole('dialog', { name: 'Search' })).toHaveCount(0)
+      await expect(field(page)).not.toBeFocused()
+    })
+  })
+})
+
 test('a card that is gone leaves focus on the view', async ({ page }) => {
   await addLocalVault(page, { 'one.md': '---\ntitle: One\n---\n', 'two.md': '---\ntitle: Two\n---\n' })
   await page.goto('/notes')

@@ -125,8 +125,11 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
   }
 
   const closeSearch = useCallback(() => {
+    // What had focus (the clear button, the backdrop) is about to unmount. Not
+    // on mobile, where focusing the field would bring the keyboard back up.
+    if (!isMobile) inputRef.current?.focus()
     void navigate({ to: '.' as const, search: (prev: Record<string, unknown>) => ({ ...prev, sq: undefined }), replace: true })
-  }, [navigate])
+  }, [navigate, isMobile])
 
   // useCallback: these are relied on as *stable* identities by the
   // row-reporting effect in SearchResults (its `rows` memo closes over them),
