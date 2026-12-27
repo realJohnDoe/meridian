@@ -13,7 +13,7 @@ const { notifyFns } = vi.hoisted(() => ({
 }))
 vi.mock('@/storage/notifications', () => notifyFns)
 
-import { startGitHubSignIn, completeGitHubSignIn, pendingJoinRepo } from '@/storage/githubOAuth'
+import { startGitHubSignIn, completeGitHubSignIn, pendingJoinRepo, pendingReconnectVaultId } from '@/storage/githubOAuth'
 
 beforeEach(() => {
   notifyFns.notify.mockClear()
@@ -45,6 +45,15 @@ describe('startGitHubSignIn', () => {
 
     await expect(completeGitHubSignIn(new URLSearchParams({ error: 'access_denied' }))).rejects.toThrow()
     expect(pendingJoinRepo()).toBeUndefined()
+  })
+
+  it('carries the vault to reconnect until the sign-in is completed', async () => {
+    await startGitHubSignIn({ reconnectVaultId: 'v1' })
+    expect(pendingReconnectVaultId()).toBe('v1')
+
+    await expect(completeGitHubSignIn(new URLSearchParams({ error: 'access_denied' })))
+      .rejects.toThrow('You cancelled the GitHub sign-in. Nothing was changed.')
+    expect(pendingReconnectVaultId()).toBeUndefined()
   })
 
   it('forgets the repo to join when a different sign-in starts', async () => {
