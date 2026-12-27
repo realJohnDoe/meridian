@@ -99,7 +99,7 @@ function TodayIcon() {
   return (
     <span className="relative" aria-hidden="true">
       <Calendar size={18} />
-      <span data-day={today.getDate()} className="absolute inset-x-0 bottom-0.75 text-center text-3xs font-bold leading-none after:content-[attr(data-day)]" />
+      <span data-day={today.getDate()} className="absolute inset-x-0 bottom-0.75 text-center text-[8px] font-bold leading-none after:content-[attr(data-day)]" />
     </span>
   )
 }

@@ -93,16 +93,24 @@ function ParticipantAvatars({ participants, dimmed, onOpen }: { participants: st
       className="flex items-center self-center shrink-0 pl-1 pointer-events-auto cursor-pointer active:opacity-70"
       onClick={onOpen}
     >
-      {shown.map((name, i) => (
-        <div key={name} title={name} className={cn(avatarCls, i > 0 && '-ml-2')}>
-          {name.trim().split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 2) || '?'}
-        </div>
-      ))}
-      {hidden.length > 0 && (
-        <div title={hidden.join(', ')} className={cn(avatarCls, '-ml-2')}>
-          +{hidden.length}
-        </div>
-      )}
+      {/* Narrow for its text size (a container query in rem follows both the
+          card's width and the root font size): one count in place of the
+          stack, so the title keeps the width. */}
+      <div title={participants.join(', ')} className={cn(avatarCls, '@min-[14rem]/occ:hidden')}>
+        {participants.length}
+      </div>
+      <div className={cn('items-center', 'hidden @min-[14rem]/occ:flex')}>
+        {shown.map((name, i) => (
+          <div key={name} title={name} className={cn(avatarCls, i > 0 && '-ml-2')}>
+            {name.trim().split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 2) || '?'}
+          </div>
+        ))}
+        {hidden.length > 0 && (
+          <div title={hidden.join(', ')} className={cn(avatarCls, '-ml-2')}>
+            +{hidden.length}
+          </div>
+        )}
+      </div>
     </div>
   )
 }
@@ -211,7 +219,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
     <DimmableCard
       data-testid="entry-card"
       dimmed={dimmed}
-      className="flex flex-wrap items-stretch gap-x-2 pl-2 pr-3.5 py-2 min-h-11"
+      className="@container/occ flex flex-wrap items-stretch gap-x-2 pl-2 pr-3.5 py-2 min-h-11"
       style={animate ? { animation: 'fadeUp .16s ease both', animationDelay: 'var(--stagger, 0s)' } : undefined}
     >
       <SurfaceButton
