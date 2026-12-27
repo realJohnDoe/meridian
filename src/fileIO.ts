@@ -1,5 +1,5 @@
-import { isMap, isNode, isScalar, isSeq, parseDocument, Scalar } from 'yaml'
-import type { Document, ScalarTag, YAMLMap } from 'yaml'
+import { isMap, isNode, isScalar, isSeq, parseDocument, Scalar, visit } from 'yaml'
+import type { Document, ScalarTag, YAMLError, YAMLMap } from 'yaml'
 import { stringifyString } from 'yaml/util'
 
 // ── Authored scalars ───────────────────────────────────────────────────────
@@ -119,6 +119,29 @@ const ALL_PLAIN: KeyRoles = () => 'plain'
 
 type ParsedDoc = Document.Parsed
 
+/** A YAML syntax error, with the line of the *file* (1-based) it is on. */
+export class FrontmatterError extends Error {
+  constructor(cause: YAMLError, readonly line: number) {
+    super(cause.message, { cause })
+  }
+}
+
+/** The line of `text` to fix for `error`, 1-based. */
+function errorLine(doc: ParsedDoc, text: string, error: YAMLError): number {
+  const [at] = error.pos
+  let start = at
+  // An unclosed quote is reported where the text runs out; the line to fix is
+  // the one that opened it.
+  if (error.code === 'MISSING_CHAR') {
+    visit(doc, {
+      Scalar(_, node) {
+        if (node.type?.startsWith('QUOTE') && node.range?.[1] === at) start = node.range[0]
+      },
+    })
+  }
+  return text.slice(0, start).split('\n').length
+}
+
 /**
  * True when re-emitting `node`'s parsed value on its own would reproduce the
  * characters the file held — i.e. when there is nothing to preserve.
@@ -211,10 +234,10 @@ function mapEntries(node: YAMLMap, roles: KeyRoles, doc: ParsedDoc): Record<stri
  * duplicate key or a second document has to keep throwing, so that the caller
  * keeps routing such a file to `unreadableFiles` instead of loading half of it.
  */
-function yamlParse(text: string, roles: KeyRoles): Record<string, unknown> {
+function yamlParse(text: string, roles: KeyRoles, linesAbove: number): Record<string, unknown> {
   const doc = parseDocument(text)
   const [firstError] = doc.errors
-  if (firstError) throw firstError
+  if (firstError) throw new FrontmatterError(firstError, linesAbove + errorLine(doc, text, firstError))
   return isMap(doc.contents) ? mapEntries(doc.contents, roles, doc) : {}
 }
 
@@ -304,7 +327,8 @@ export function loadFile(
     fm = ''
     ;({ body, trailingNewline } = stripStructuralPadding(content))
   }
-  const rawNode = fm ? yamlParse(fm, roles) : {}
+  // A fenced block starts below the file's opening `---`.
+  const rawNode = fm ? yamlParse(fm, roles, fm === content ? 0 : 1) : {}
   const convention: FileConvention = { crlf: /\r\n/.test(content), trailingNewline }
   return { rawNode, body, path, convention }
 }

@@ -18,8 +18,8 @@ export const getSnapshot      = (): { entries: Entries } => ({ entries: getEntri
 export const getVaults        = (): VaultRef[]     => useStore.getState().vaults
 /** Where a brand-new entry goes unless the editor overrides it per entry. */
 export const getDefaultVaultId = (): string | null => useStore.getState().defaultVaultId
-export const getUnreadableFiles = (): Map<EntryKey, { path: string; message: string }> => useStore.getState().unreadableFiles
-export const setUnreadableFiles = (files: Map<EntryKey, { path: string; message: string }>) => useStore.getState().setUnreadableFiles(files)
+export const getUnreadableFiles = (): Map<EntryKey, { path: string; problem: string; hint?: string }> => useStore.getState().unreadableFiles
+export const setUnreadableFiles = (files: Map<EntryKey, { path: string; problem: string; hint?: string }>) => useStore.getState().setUnreadableFiles(files)
 
 /** Publish one vault's backend listing — see `listedKeys` in `store.ts`. */
 export const setVaultListedKeys = (vaultId: string, keys: ReadonlySet<EntryKey>): void =>

@@ -4,6 +4,7 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import { useStore, emptySyncStatus } from '@/store'
 import { setupStore } from '@/test-utils'
 import { DEVICE_REF } from '@/vaultRef'
+import { entryKey } from '@/fileIO'
 import type { VaultRef } from '@/vaultRef'
 import SyncButton from './-syncButton'
 
@@ -26,6 +27,10 @@ vi.mock('@tanstack/react-router', async () => {
   const { linkStub } = await import('@/test-utils/router')
   return { Link: linkStub }
 })
+
+vi.mock('@/editor', () => ({
+  FileSourceDialog: ({ fileKey }: { fileKey: string }) => <div role="dialog">{fileKey}</div>,
+}))
 
 setupStore()
 
@@ -128,5 +133,22 @@ describe('SyncButton — device vault', () => {
     expect(screen.getByText('Only on this device')).toBeInTheDocument()
     expect(screen.queryByText(/not synced yet/i)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Sync now' })).not.toBeInTheDocument()
+  })
+})
+
+describe('SyncButton — unreadable files', () => {
+  it('says why each file is not shown, and opens it', async () => {
+    useStore.setState({
+      vaults: [LOCAL_VAULT],
+      unreadableFiles: new Map([[entryKey(LOCAL_VAULT.id, 'broken'), {
+        path: 'broken.md', problem: "there's a formatting problem on line 2", hint: 'Missing closing "quote',
+      }]]),
+    })
+    render(<SyncButton />)
+    openPopover()
+
+    expect(screen.getByText('There\'s a formatting problem on line 2: Missing closing "quote')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'View file broken.md' }))
+    expect(await screen.findByRole('dialog')).toHaveTextContent('local-vault::broken')
   })
 })

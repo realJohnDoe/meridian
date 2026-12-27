@@ -1,3 +1,4 @@
+import { Suspense, useRef, useState } from 'react'
 import { RefreshCw, AlertCircle } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import { useStore, emptySyncStatus, vaultLayer } from '@/store'
@@ -8,8 +9,12 @@ import { Button } from '@/components/primitives/button'
 import { Popover, PopoverTrigger } from '@/components/ui/popover'
 import { PopoverContent } from '@/components/primitives/popover'
 import { VaultIcon } from '@/components/vaultIcon'
-import { keyVaultId } from '@/fileIO'
+import { keyVaultId, type EntryKey } from '@/fileIO'
 import { Link } from '@tanstack/react-router'
+import { lazyChunk } from './-lazyChunk'
+
+// Lazy: the topbar is in the entry chunk, and `@/editor` brings CodeMirror.
+const FileSourceDialog = lazyChunk(() => import('@/editor').then(m => m.FileSourceDialog))
 
 /**
  * How "bad" a vault's status is, for the aggregate icon colour. Worst wins:
@@ -131,6 +136,17 @@ export default function SyncButton() {
   const vaults          = useStore(s => s.vaults)
   const syncByVault     = useStore(s => s.syncByVault)
   const unreadableFiles = useStore(s => s.unreadableFiles)
+  const [open, setOpen]       = useState(false)
+  const [viewing, setViewing] = useState<EntryKey | null>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+
+  const viewFile = (key: EntryKey) => {
+    // The button clicked goes away with the popover, so the dialog would have
+    // nothing to hand the focus back to.
+    triggerRef.current?.focus()
+    setOpen(false)
+    setViewing(key)
+  }
 
   const statuses = vaults.map(v => ({ vault: v, status: syncByVault.get(v.id) ?? emptySyncStatus() }))
 
@@ -148,52 +164,73 @@ export default function SyncButton() {
     : 'var(--muted-foreground)'
 
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="rounded-full text-muted-foreground shrink-0"
-          style={{ color }}
-          aria-label="Sync status"
-          title="Sync status"
-        >
-          <RefreshCw size={18} className={anyInProgress ? 'animate-spin' : undefined} />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-72 p-3 space-y-2" align="end">
-        <div className="flex flex-col">
-          {statuses.map(({ vault, status }) => (
-            <VaultRow key={vault.id} vault={vault} status={status} />
-          ))}
-        </div>
-
-        {unreadableFiles.size > 0 && (
-          <div className="text-xs text-destructive-text space-y-1 pt-2 border-t border-border">
-            <p>
-              {unreadableFiles.size} file{unreadableFiles.size > 1 ? 's' : ''} couldn&rsquo;t be read:
-            </p>
-            <ul className="list-disc list-inside">
-              {[...unreadableFiles].map(([key, f]) => (
-                <li key={key} title={f.message}>
-                  {vaults.length > 1 ? `${keyVaultId(key)}: ` : ''}{f.path}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {canSync && (
+    <>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
           <Button
-            variant="outline"
-            size="sm"
-            className="w-full mt-1"
-            onClick={() => void syncToBackend()}
+            ref={triggerRef}
+            variant="ghost"
+            size="icon"
+            className="rounded-full text-muted-foreground shrink-0"
+            style={{ color }}
+            aria-label="Sync status"
+            title="Sync status"
           >
-            Sync now
+            <RefreshCw size={18} className={anyInProgress ? 'animate-spin' : undefined} />
           </Button>
-        )}
-      </PopoverContent>
-    </Popover>
+        </PopoverTrigger>
+        <PopoverContent className="w-72 p-3 space-y-2" align="end">
+          <div className="flex flex-col">
+            {statuses.map(({ vault, status }) => (
+              <VaultRow key={vault.id} vault={vault} status={status} />
+            ))}
+          </div>
+
+          {unreadableFiles.size > 0 && (
+            <div className="text-xs space-y-2 pt-2 border-t border-border">
+              <p className="text-destructive-text">
+                {unreadableFiles.size === 1
+                  ? <>1 file isn&rsquo;t shown. It hasn&rsquo;t been changed.</>
+                  : <>{unreadableFiles.size} files aren&rsquo;t shown. They haven&rsquo;t been changed.</>}
+              </p>
+              <ul className="max-h-[40dvh] overflow-y-auto space-y-2">
+                {[...unreadableFiles].map(([key, f]) => (
+                  <li key={key} className="flex flex-col items-start gap-1 break-words">
+                    <span className="font-medium break-all">{vaults.length > 1 ? `${keyVaultId(key)}: ` : ''}{f.path}</span>
+                    <span className="text-muted-foreground">
+                      {f.problem.charAt(0).toUpperCase() + f.problem.slice(1)}{f.hint ? `: ${f.hint}` : ''}
+                    </span>
+                    <Button variant="outline" size="sm" aria-label={`View file ${f.path}`} onClick={() => { viewFile(key) }}>
+                      View file
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {canSync && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full mt-1"
+              onClick={() => void syncToBackend()}
+            >
+              Sync now
+            </Button>
+          )}
+        </PopoverContent>
+      </Popover>
+      {viewing && (
+        <Suspense fallback={null}>
+          <FileSourceDialog
+            fileKey={viewing}
+            vaultId={keyVaultId(viewing)}
+            open
+            onOpenChange={o => { if (!o) setViewing(null) }}
+          />
+        </Suspense>
+      )}
+    </>
   )
 }

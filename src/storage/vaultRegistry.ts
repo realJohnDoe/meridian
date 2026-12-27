@@ -6,7 +6,6 @@ import {
   exampleVaultRemovedLoad, exampleVaultRemovedSave,
 } from '@/storage/cache/registry'
 import { titleToSlug, keyVaultId } from '@/fileIO'
-import type { EntryKey } from '@/fileIO'
 import { diskPickDirectory } from './fs'
 import { LocalBackend }   from './localBackend'
 import { ExampleBackend } from './exampleBackend'
@@ -26,7 +25,7 @@ import { getBackend, mountBackend, unmountBackend } from './backends'
 import { updateSyncUI } from './syncUI'
 import { syncOnActivate } from './syncScheduler'
 import { dropSyncState } from './syncState'
-import { parseVaultFiles, reportParseFailures } from './parseReport'
+import { parseVaultFiles, reportParseFailures, type ParseFailure } from './parseReport'
 import { replayStashedWrites } from './writeStash'
 
 // ── VAULT-CHANGE NOTIFICATION ──────────────────────────────────
@@ -202,12 +201,12 @@ function reconcileDefaultVault(refs: VaultRef[], prefer?: string | null): void {
  * vault half of the key is what makes the partition exact.
  */
 function setVaultUnreadable(
-  vaultId: string, failures: Array<{ key: EntryKey; path: string; message: string }>,
+  vaultId: string, failures: ParseFailure[],
 ): void {
   const next = new Map(
     [...getUnreadableFiles()].filter(([key]) => keyVaultId(key) !== vaultId),
   )
-  for (const f of failures) next.set(f.key, { path: f.path, message: f.message })
+  for (const f of failures) next.set(f.key, f)
   setUnreadableFiles(next)
 }
 

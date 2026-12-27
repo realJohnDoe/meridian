@@ -36,7 +36,7 @@ const { cacheStore, pendingMoves, storeState, notifyFns, roundTripLossMock } = v
     /** The flat views derived from `layers`, maintained by the setVaultLayer mock exactly as the store does. */
     items: [] as unknown[],
     roots: new Map<string, unknown>(),
-    unreadableFiles: new Map<string, { path: string; message: string }>(),
+    unreadableFiles: new Map<string, { path: string; problem: string; hint?: string }>(),
     /** vaultId → the keys that vault's last listing reported. The real store
      *  flattens these into one cross-vault Set; keeping them split here is what
      *  lets a test assert one vault's listing without unpicking the merge. */
@@ -198,7 +198,7 @@ vi.mock('@/storeBridge', () => ({
     storeState.syncByVault.set(vaultId, { ...prev, ...patch })
   }),
   getUnreadableFiles: vi.fn(() => storeState.unreadableFiles),
-  setUnreadableFiles: vi.fn((files: Map<string, { path: string; message: string }>) => { storeState.unreadableFiles = files }),
+  setUnreadableFiles: vi.fn((files: Map<string, { path: string; problem: string; hint?: string }>) => { storeState.unreadableFiles = files }),
   setVaultListedKeys: vi.fn((vaultId: string, keys: ReadonlySet<string>) => { storeState.listedKeys.set(vaultId, keys) }),
   setStoreState: vi.fn((partial: Partial<typeof storeState>) => { Object.assign(storeState, partial) }),
   getVaults: vi.fn(() => storeState.vaults),
@@ -2476,7 +2476,7 @@ describe('parseFiles', () => {
     // Every failure carries enough to act on, and to reserve its slug.
     for (const f of failures) {
       expect(f.path).toMatch(/\.md$/)
-      expect(f.message.length).toBeGreaterThan(0)
+      expect(f.problem.length).toBeGreaterThan(0)
     }
   })
 })
@@ -2540,16 +2540,23 @@ describe('parseFiles — round-trip guard scheduling', () => {
 })
 
 describe('reportParseFailures', () => {
-  it('warns with the message for a single failure', () => {
-    reportParseFailures([{ path: 'bad.md', key: K('bad'), message: 'bad indentation' }])
-    expect(notifyFns.warn).toHaveBeenCalledWith(expect.stringContaining('bad.md'))
-    expect(notifyFns.warn).toHaveBeenCalledWith(expect.stringContaining('bad indentation'))
+  it('says in plain words why a single file is not shown, and that it is untouched', () => {
+    const { failures } = parseFiles([{ path: 'bad.md', content: '---\ntitle: Bad\ndate: "2026-04-08\ndone: false\n---' }], VAULT)
+    reportParseFailures(failures)
+    expect(notifyFns.warn).toHaveBeenCalledWith("bad.md isn't shown: there's a formatting problem on line 3. Your file hasn't been changed.")
+    expect(failures[0]?.hint).toBe('Missing closing "quote')
+  })
+
+  it('keeps the text of a refusal that is Meridian\'s own', () => {
+    const { failures } = parseFiles([{ path: 'bad.md', content: '---\ninstances: nope\n---' }], VAULT)
+    expect(failures[0]?.problem).toMatch(/^malformed frontmatter — /)
+    expect(failures[0]?.hint).toBeUndefined()
   })
 
   it('lists every path when several files fail', () => {
     reportParseFailures([
-      { path: 'bad.md', key: K('bad'), message: 'x' },
-      { path: 'tabs.md', key: K('tabs'), message: 'y' },
+      { path: 'bad.md', key: K('bad'), problem: 'x' },
+      { path: 'tabs.md', key: K('tabs'), problem: 'y' },
     ])
     expect(notifyFns.warn).toHaveBeenCalledWith(expect.stringContaining('bad.md'))
     expect(notifyFns.warn).toHaveBeenCalledWith(expect.stringContaining('tabs.md'))
