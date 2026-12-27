@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import {
-  beginSwipeDelete, toggleOccDone, reopenOcc, moveEntryToVault,
+  beginSwipeDelete, toggleOccDone, completeOverdueOcc, reopenOcc, moveEntryToVault,
   deleteOccurrenceWithUndo, deleteFutureWithUndo, deleteSeriesWithUndo, deleteWholeFileWithUndo, flushPendingDelete, onNavigationResolved,
 } from './occurrenceActions'
 import { entryKey as makeEntryKey } from '@/fileIO'
@@ -616,5 +616,34 @@ describe('moveEntryToVault', () => {
     expect(await moveEntryToVault(testKey('gone.md'), OTHER_VAULT)).toBeNull()
     expect(persistence.moves).toEqual([])
     expect(items()).toHaveLength(1)
+  })
+})
+
+describe('completeOverdueOcc', () => {
+  const override = (id: string, date: string) =>
+    makeOcc({ id, date, entryKey: testKey('note.md'), ownerId: 'series-1', metadata: { done: false } })
+  const dones = () => items().flatMap(i => 'ownerId' in i && i.ownerId ? [`${i.id}:${i.metadata.done}`] : [])
+  const undo = (n: number) => fireEvent.click(screen.getAllByRole('button', { name: 'Undo' })[n]!)
+
+  it('writes the tick at once, and each of two quick ticks undoes on its own', () => {
+    const series = makeSeries({ id: 'series-1', entryKey: testKey('note.md'), repeat: { type: 'schedule', freq: 'daily' } })
+    const a = override('a', '2026-01-01')
+    seedStore([series, a], makeRoots('note.md'))
+    render(<Toaster />)
+
+    act(() => completeOverdueOcc(a))
+    // Generated, so this tick creates its override.
+    act(() => completeOverdueOcc(override('b', '2026-01-02')))
+    flushToastMount()
+
+    expect(persistence.writes).toHaveLength(2)
+    expect(screen.getAllByText('Done: Standup')).toHaveLength(2)
+
+    // Sonner lists the newest first: undo the older tick only.
+    undo(1)
+    expect(dones()).toEqual(['a:false', 'b:true'])
+    act(() => { vi.advanceTimersByTime(1_000) })
+    undo(0)
+    expect(dones()).toEqual(['a:false'])
   })
 })

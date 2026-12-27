@@ -162,9 +162,11 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
   // lands (a no-op in the common case where they already match).
   const storeDone = !!occ.metadata.done
   const [isDone, setIsDone] = useState(storeDone)
-  const [prevStoreDone, setPrevStoreDone] = useState(storeDone)
-  if (storeDone !== prevStoreDone) {
-    setPrevStoreDone(storeDone)
+  // By id too: a pooled overdue row hands this card the next occurrence.
+  const doneKey = `${occ.id}|${storeDone}`
+  const [prevDoneKey, setPrevDoneKey] = useState(doneKey)
+  if (doneKey !== prevDoneKey) {
+    setPrevDoneKey(doneKey)
     setIsDone(storeDone)
   }
   const shown    = shownAs(occ)
