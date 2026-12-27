@@ -54,7 +54,7 @@ function renderAllDayItem(
       onClick={() => onOpen(o)}
       continuesLeft={!!startD && startD < dvMidnight}
       continuesRight={!!endD && endD > dvMidnight}
-      className="w-full px-0.5 sm:px-1.5 py-0.5 text-xs mb-0.5"
+      className="w-full px-0.5 sm:px-1.5 py-0.5 text-xs mb-0.5 min-h-6"
     />
   )
 }
@@ -110,7 +110,7 @@ function AllDayStripView({ allDay, dvDate, dvMidnight, isToday, onOpen, allDayEx
           hiddenCount={hiddenCount}
           expanded={allDayExpanded}
           onToggle={() => setAllDayExpanded(v => !v)}
-          className="h-5 w-full p-0"
+          className="h-6 w-full p-0"
         />
       </div>
       <div className="flex-1 min-w-0 pr-2 py-1.5">
@@ -121,14 +121,14 @@ function AllDayStripView({ allDay, dvDate, dvMidnight, isToday, onOpen, allDayEx
             height, even with fewer (or zero) items — a bare 3rd item (not overflowing)
             already exceeds that minimum, hence the floor at 0. */}
         {Array.from({ length: Math.max(0, ALL_DAY_VISIBLE_ROWS - shownAllDayCount) }, (_, i) => (
-          <div key={`ad-placeholder-${i}`} className="h-5 mb-0.5" aria-hidden />
+          <div key={`ad-placeholder-${i}`} className="h-6 mb-0.5" aria-hidden />
         ))}
 
         {hiddenCount > 0 && !allDayExpanded && (
           <button
             type="button"
             onClick={() => setAllDayExpanded(true)}
-            className="h-5 flex items-center text-xs text-muted-foreground hover:text-secondary-foreground active:opacity-70"
+            className="h-6 flex items-center text-xs text-muted-foreground hover:text-secondary-foreground active:opacity-70"
           >
             +{hiddenCount}
           </button>

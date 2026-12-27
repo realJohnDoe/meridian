@@ -115,7 +115,7 @@ export default function MonthView({ month, onNavigateMonth, onDayClick }: Props)
       <div
         ref={rowSentinelRef}
         aria-hidden
-        className={cn('invisible absolute pointer-events-none flex items-center px-0.5 sm:px-1.5 py-px text-3xs sm:text-xs font-medium', occRadius)}
+        className={cn('invisible absolute pointer-events-none h-2.5 sm:h-6', occRadius)}
       >
         &nbsp;
       </div>

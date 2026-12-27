@@ -9,7 +9,7 @@ import { sameDay } from '@/format'
 import { sortOccs, isDimmed } from './occSort'
 import { computeMultidayLanes, compactRowLanes, visibleLaneCount } from './computeMultidayLanes'
 import { maxVisibleFor, ROW_GAP } from './snapCarousel'
-import { CELL_CLASS, BADGE_CLASS, OCC_LIST_CLASS } from './timelineGeometry'
+import { CELL_CLASS, BADGE_CLASS, OCC_LIST_CLASS, MONTH_PILL_CLASS } from './timelineGeometry'
 import { monthGridCells } from './monthGridCells'
 
 const EMPTY: Occurrence[] = []
@@ -71,7 +71,7 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
   // pointer-events-none so the empty area and "+N" fall through to it; pills
   // opt back in.
   return (
-    <div className={cn(CELL_CLASS, 'relative hover:bg-muted', other && 'opacity-25')}>
+    <div className={cn(CELL_CLASS, 'relative hover:bg-muted', other && 'bg-transparent')}>
       <SurfaceButton
         className="absolute inset-0 h-full w-full rounded-[inherit]"
         onClick={() => onDayClick(date)}
@@ -93,13 +93,14 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
             hue={painter.hue(o)}
             dimmed={isDimmed(o)}
             title={shownAs(o).title}
+            titleHiddenBelowSm
             occId={o.id}
             onClick={onOpenEntry && (() => onOpenEntry(o))}
-            className={cn('px-0.5 sm:px-1.5 py-px text-3xs sm:text-xs w-full', onOpenEntry && 'pointer-events-auto')}
+            className={cn(MONTH_PILL_CLASS, 'w-full', onOpenEntry && 'pointer-events-auto')}
           />
         ))}
         {overflowing && (
-          <div className="text-3xs sm:text-2xs text-foreground px-0.5 sm:px-1">+{hiddenCount}</div>
+          <div className="flex items-center h-2.5 sm:h-6 text-2xs text-foreground px-0.5 sm:px-1">+{hiddenCount}</div>
         )}
       </div>
     </div>
@@ -283,12 +284,13 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClic
                       hue={painter.hue(dayEndOcc)}
                       dimmed={isDimmed(dayEndOcc)}
                       title={shownAs(b.occ).title}
+                      titleHiddenBelowSm
                       continuesLeft={b.continuesLeft}
                       continuesRight={b.continuesRight}
                       chevronHiddenOnMobile
                       // mx-0.5 mirrors the day cell's 2px horizontal padding so a
                       // single-column bar aligns exactly with a single-day occurrence row.
-                      className="mx-0.5 px-0.5 sm:px-1.5 py-px text-3xs sm:text-xs"
+                      className={cn(MONTH_PILL_CLASS, 'mx-0.5')}
                     />
                   )
                 })}
