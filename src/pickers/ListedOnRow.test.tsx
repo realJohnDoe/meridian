@@ -2,7 +2,8 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import ListedOnRow from './ListedOnRow'
-import { setupStore, makeRoots, testKey, TEST_VAULT } from '@/test-utils'
+import { setupStore, makeRoots, makeRootMeta, testKey, TEST_VAULT } from '@/test-utils'
+import { useStore } from '@/store'
 import type { Roots } from '@/types'
 
 setupStore()
@@ -107,5 +108,28 @@ describe('ListedOnRow picker', () => {
 
     expect(onCreate.mock.calls).toEqual(creates ? [[query]] : [])
     expect(onAdd.mock.calls).toEqual(creates ? [] : [[testKey('list')]])
+  })
+
+  describe('before typing', () => {
+    const roots: Roots = new Map([
+      [testKey('lunch'), makeRootMeta('lunch', { title: 'Lunch with Sam' })],
+      [testKey('zoo'), makeRootMeta('zoo', { title: 'Zoo trip', items: [testKey('lunch')] })],
+      [testKey('fav'), makeRootMeta('fav', { title: 'Reading' })],
+    ])
+
+    it('offers favorites first, then entries that hold items, and still finds the rest by typing', () => {
+      useStore.setState({ favorites: [testKey('fav')] })
+      const { type } = renderRow(roots, vi.fn())
+
+      expect([...document.querySelectorAll('[cmdk-item]')].map(e => e.textContent)).toEqual(['Reading', 'Zoo trip'])
+      type('Lunch')
+      expect(screen.getByText('Lunch with Sam')).toBeInTheDocument()
+    })
+
+    it('names the folder when there is nothing to offer', () => {
+      useStore.setState({ vaults: [{ id: TEST_VAULT, name: 'Family', kind: 'device' }] })
+      renderRow(makeRoots('lunch', { title: 'Lunch with Sam' }), vi.fn())
+      expect(screen.getByText('No lists in Family yet. Type a name to find an entry or create a list.')).toBeInTheDocument()
+    })
   })
 })
