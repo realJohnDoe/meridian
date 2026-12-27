@@ -17,7 +17,8 @@
  * `variant` picks the visual chrome:
  *   'plain' (default) — no baked-in look; caller supplies size/hover via className.
  *   'ghost'            — the topbar/search chrome look: a 40px circle that fills
- *                        with `hover:bg-accent` on hover (mirrors what call sites
+ *                        with `hover:bg-accent` on hover; px, not rem, so it
+ *                        doesn't swell with the text size (mirrors what call sites
  *                        used to hand-assemble from `Button variant="ghost"
  *                        size="icon"` plus a manual `rounded-full`).
  */
@@ -52,7 +53,7 @@ function IconButton(props: IconButtonProps) {
           // Centered 44px hit zone, size-independent of the icon it wraps.
           ? "before:absolute before:left-1/2 before:top-1/2 before:size-11 before:-translate-x-1/2 before:-translate-y-1/2 before:content-['']"
           : 'p-1.5',
-        variant === 'ghost' && 'h-10 w-10 rounded-full hover:bg-accent hover:text-accent-foreground active:bg-accent',
+        variant === 'ghost' && 'h-[40px] w-[40px] rounded-full hover:bg-accent hover:text-accent-foreground active:bg-accent',
         className,
       )}
       {...rest}

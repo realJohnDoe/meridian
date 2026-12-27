@@ -41,7 +41,7 @@ const GITHUB_VAULT: VaultRef = {
 }
 
 function openPopover() {
-  fireEvent.click(screen.getByRole('button', { name: 'Sync status' }))
+  fireEvent.click(screen.getByRole('button', { name: /^Sync status/ }))
 }
 
 describe('SyncButton — attention rows', () => {
@@ -150,5 +150,62 @@ describe('SyncButton — unreadable files', () => {
     expect(screen.getByText('There\'s a formatting problem on line 2: Missing closing "quote')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'View file broken.md' }))
     expect(await screen.findByRole('dialog')).toHaveTextContent('local-vault::broken')
+  })
+})
+
+describe('SyncButton — name and badge', () => {
+  const withStatus = (s: Partial<ReturnType<typeof emptySyncStatus>>) => useStore.setState({
+    vaults: [LOCAL_VAULT],
+    syncByVault: new Map([[LOCAL_VAULT.id, { ...emptySyncStatus(), ...s }]]),
+  })
+  const badge = (kind: 'error' | 'pending') => screen.queryByTestId(`sync-badge-${kind}`)
+
+  it('is plain when all is well', () => {
+    withStatus({})
+    render(<SyncButton />)
+    expect(screen.getByRole('button', { name: 'Sync status' })).toBeInTheDocument()
+    expect(badge('error')).toBeNull()
+    expect(badge('pending')).toBeNull()
+  })
+
+  it('shows a dot and the count while changes wait', () => {
+    withStatus({ dirtyCount: 2 })
+    render(<SyncButton />)
+    expect(screen.getByRole('button', { name: 'Sync status: 2 changes waiting' })).toBeInTheDocument()
+    expect(badge('pending')).not.toBeNull()
+    expect(badge('error')).toBeNull()
+  })
+
+  it('shows a dot and says offline when nothing waits', () => {
+    withStatus({ offline: true })
+    render(<SyncButton />)
+    expect(screen.getByRole('button', { name: 'Sync status: offline' })).toBeInTheDocument()
+    expect(badge('pending')).not.toBeNull()
+  })
+
+  it('shows a "!" when a sync failed, and names it over waiting changes', () => {
+    withStatus({ error: 'boom', dirtyCount: 3 })
+    render(<SyncButton />)
+    expect(screen.getByRole('button', { name: 'Sync status: 1 vault needs attention' })).toBeInTheDocument()
+    expect(badge('error')).toHaveTextContent('!')
+    expect(badge('pending')).toBeNull()
+  })
+
+  it('shows a "!" for an unreadable file', () => {
+    useStore.setState({
+      vaults: [LOCAL_VAULT],
+      unreadableFiles: new Map([[entryKey(LOCAL_VAULT.id, 'broken'), { path: 'broken.md', problem: 'bad', hint: '' }]]),
+    })
+    render(<SyncButton />)
+    expect(screen.getByRole('button', { name: "Sync status: 1 file couldn't be read" })).toBeInTheDocument()
+    expect(badge('error')).not.toBeNull()
+  })
+
+  it('stays calm for a read-only vault', () => {
+    withStatus({ readOnly: true })
+    render(<SyncButton />)
+    expect(screen.getByRole('button', { name: 'Sync status' })).toBeInTheDocument()
+    expect(badge('error')).toBeNull()
+    expect(badge('pending')).toBeNull()
   })
 })

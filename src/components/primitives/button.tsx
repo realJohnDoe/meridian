@@ -18,12 +18,14 @@ const overrides = cva('shrink transition-colors [&_svg]:size-4', {
       ghost: '',
       link: '',
     },
+    // `icon` is px, not rem: an icon doesn't grow with the text size, and at 200% a
+    // rem square would eat the topbar's room (WCAG 1.4.4).
     // Upstream narrows a button that holds an icon; ours stay the same width.
     size: {
       default: 'has-[>svg]:px-4',
       sm: 'gap-2 has-[>svg]:px-3',
       lg: 'px-8 has-[>svg]:px-8',
-      icon: '',
+      icon: 'size-[36px]',
     },
   },
   defaultVariants: { variant: 'default', size: 'default' },

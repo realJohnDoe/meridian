@@ -85,7 +85,7 @@ export function PagedTopbar({
           across whatever width the button above claims (the full row, in
           the no-paging case), dragging the chevron away to the row's far
           edge instead of sitting next to the text. */}
-      <span className="min-w-0 text-base text-foreground whitespace-nowrap overflow-hidden text-ellipsis">{label}</span>
+      <span className="min-w-[3ch] text-base text-foreground whitespace-nowrap overflow-hidden text-ellipsis">{label}</span>
       <ChevronDown size={16} className={cn('shrink-0 text-muted-foreground transition-transform', expanded && 'rotate-180')} aria-hidden />
     </button>
   )
