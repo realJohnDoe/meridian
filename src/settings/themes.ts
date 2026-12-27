@@ -7,8 +7,8 @@
  * `:root`) because `:root` alone gets overridden globally whenever another
  * theme is active on `<html>`.
  *
- * `System` leads, then our own pair, then the borrowed editor palettes
- * alphabetically — so the two themes that are actually Meridian's are not
+ * `System` leads, then our own themes, then the borrowed editor palettes
+ * alphabetically — so the themes that are actually Meridian's are not
  * buried mid-list between Dracula and Rosé Pine.
  *
  * The ids must stay in step with `THEME_CLASS` in `routes/__root.tsx`, which
@@ -29,6 +29,8 @@ export const THEMES: ThemeChoice[] = [
   { id: 'system',            label: 'System' },
   { id: 'meridian',          label: 'Meridian Dark',    className: 'meridian' },
   { id: 'meridian-light',    label: 'Meridian Light',   className: 'meridian-light' },
+  { id: 'meridian-next',     label: 'Meridian Dark (new)', className: 'meridian-next' },
+  { id: 'meridian-light-next', label: 'Meridian Light (new)', className: 'meridian-light-next' },
   { id: 'catppuccin-latte',  label: 'Catppuccin Latte', className: 'catppuccin-latte' },
   { id: 'catppuccin-mocha',  label: 'Catppuccin Mocha', className: 'catppuccin-mocha' },
   { id: 'dracula',           label: 'Dracula',          className: 'dracula' },

@@ -64,7 +64,7 @@ export default function TagChip({ label, isTopic, interactive, onRemove, onNavig
   }
 
   return (
-    <Badge variant="tag" className={cn(interactive && 'border-primary bg-primary-tint text-chip-tint-foreground', className)}>
+    <Badge variant="tag" className={cn(interactive && 'border-ring bg-primary-tint text-chip-tint-foreground', className)}>
       {label}
       {removeButton}
     </Badge>

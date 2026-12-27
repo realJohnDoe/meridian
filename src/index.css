@@ -16,7 +16,7 @@
  * 5. Kept signatures            → documented @layer components block at bottom of this file.
  *    Current kept set: .swipe-hint/.swipe-row, .now-line/.now-dot, .search-bar-wrap, .brand-ring (the icon's ring), .save-btn.
  * 6. @theme + :root tokens below are the design system — extend here, not in components.
- * 7. Tailwind's `dark:` variant is a no-op here — next-themes applies one of ten named
+ * 7. Tailwind's `dark:` variant is a no-op here — next-themes applies one of twelve named
  *    theme classes to <html> (meridian, tokyo-night, catppuccin-latte, …), never the literal
  *    `.dark` class that shadcn's `@custom-variant dark` below matches. Keep that line: Tailwind's
  *    default is the OS color scheme, which would switch on the `dark:` utilities in
@@ -92,7 +92,7 @@
 
   /* Derived colors — every translucent shade the app uses, defined once here
      so components never do color arithmetic (`bg-x/30`) at the call site.
-     Each derives from its theme token, so all ten themes follow. One opacity
+     Each derives from its theme token, so all twelve themes follow. One opacity
      scale: 10% subtle, 15% selected, 30% tint (+ the frosted backdrop and the
      underline, which are not fills). Hover on a fill is not a token at all —
      see the `hover-layer` utility below. */
@@ -279,7 +279,7 @@
    ancestor, same as before this file stopped duplicating the tokens above.
    (chip-border IS restated, but only by the light themes below, each with
    its own hue — see .meridian-light etc. The three shadow-* tokens are also
-   overridden for light themes, but as one shared rule below since all four
+   overridden for light themes, but as one shared rule below since all five
    light themes use the identical formula — see the light-theme shadow
    block after the destructive/warning one.) */
 :root {
@@ -357,8 +357,8 @@
    rather than to <html> — a var(--priority-1)/var(--primary) reference
    declared only on :root would resolve against whichever theme is active
    on <html>, not the theme the swatch is previewing. */
-:root, .meridian, .meridian-light, .tokyo-night, .rose-pine-dawn,
-.solarized-light, .solarized-dark, .dracula, .catppuccin-latte, .catppuccin-mocha {
+:root, .meridian, .meridian-light, .meridian-next, .meridian-light-next, .tokyo-night,
+.rose-pine-dawn, .solarized-light, .solarized-dark, .dracula, .catppuccin-latte, .catppuccin-mocha {
   --destructive: var(--priority-1);
   --warning:     var(--priority-3);
   --warning-foreground: var(--ink-dark);
@@ -432,10 +432,10 @@
 /* Light-theme card/float shadows — plain Tailwind shadow-sm reads fine on a
    light surface but is nearly invisible on the dark themes' :root default
    (see --shadow-float/--shadow-card there), so light themes need a
-   visibly different, lower-opacity formula. All four use the exact same
-   one, so it lives here once instead of restated in each of the four
+   visibly different, lower-opacity formula. All five use the exact same
+   one, so it lives here once instead of restated in each of the five
    blocks below. The mark bound is shared for the same reason. */
-.meridian-light, .rose-pine-dawn, .solarized-light, .catppuccin-latte {
+.meridian-light, .meridian-light-next, .rose-pine-dawn, .solarized-light, .catppuccin-latte {
   --avatar: color-mix(in oklab, var(--card), var(--primary) 15%);
   --shadow-float:       0 2px 12px rgba(0,0,0,.18);
   --shadow-card:        0 1px 2px rgba(0,0,0,.06), 0 1px 4px rgba(0,0,0,.04);
@@ -542,6 +542,121 @@
   --sidebar-ring:               oklch(0.52 0.20 278);
 
   /* Chip border — visible on light surfaces */
+  --chip-border: color-mix(in oklab, oklch(0.525 0.038 250), transparent 68%);
+}
+
+/* ── MERIDIAN NEXT THEMES ───────────────────────────────────────── */
+/* The restyle's colours (DESIGN.md, #1754), selectable beside the current
+   pair while it goes on. They sit after the shared block so that their
+   --ring and --event win over its aliases. */
+.meridian-next {
+  /* --primary is too dark to read as a thin mark here, so --ring, which the
+     focus rings, the now line and selection outlines take, is the link colour. */
+  --primary-text:     #B9BBF6;
+  --ring:             var(--primary-text);
+  --destructive-text: oklch(0.79 0.125 22);
+  --brand-1: oklch(0.68 0.20 300);
+  --brand-2: oklch(0.78 0.14 350);
+  --brand-3: oklch(0.86 0.16 85);
+
+  --backdrop:   #0A0D13;
+  --background: #0F131B;
+  --card:       #1B212D;
+  --popover:    #1B212D;
+  --muted:      #2C3446;
+
+  --foreground:           #EDEFF7;
+  --card-foreground:      #EDEFF7;
+  --popover-foreground:   #EDEFF7;
+  --accent-foreground:    #EDEFF7;
+  --secondary-foreground: #EDEFF7;
+  --muted-foreground:     #A5ADBE;
+
+  --primary:            #4744A8;
+  --primary-foreground: #FFFFFF;
+  --event:              oklch(0.74 0.15 278);
+  --event-foreground:   var(--ink-dark);
+
+  --ink-dark:  var(--background);
+  --ink-light: oklch(1 0 0);
+
+  --border: #273145;
+  --input:  #5B667C;
+
+  --task:         oklch(0.84 0.17 145);
+  --note:         oklch(0.75 0.17 215);
+  --priority-1:   oklch(0.72 0.19 22);
+  --priority-2:   oklch(0.76 0.17 48);
+  --priority-3:   oklch(0.88 0.18 82);
+  --task-foreground:       var(--ink-dark);
+  --note-foreground:       var(--ink-dark);
+  --priority-1-foreground: var(--ink-dark);
+  --priority-2-foreground: var(--ink-dark);
+  --priority-3-foreground: var(--ink-dark);
+  --chip-tint-foreground:  var(--ink-light);
+
+  --sidebar:                    #1B212D;
+  --sidebar-foreground:         #EDEFF7;
+  --sidebar-primary:            #4744A8;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-border:             #273145;
+  --sidebar-ring:               var(--ring);
+}
+
+.meridian-light-next {
+  --primary-text: #443FA8;
+  --note-text:    oklch(0.515 0.092 215);
+  --warning-text: oklch(0.525 0.109 82);
+  --brand-1: oklch(0.52 0.22 298);
+  --brand-2: oklch(0.58 0.20 355);
+  --brand-3: oklch(0.62 0.14 65);
+  /* --muted is darker here than in .meridian-light, and --brand-3 misses 3:1
+     on the default tint of it, so the search bar is a white panel. */
+  --search-bar-bg: var(--card);
+
+  --backdrop:   #E4E4E9;
+  --background: #F1F1F4;
+  --card:       #FFFFFF;
+  --popover:    #FFFFFF;
+  --muted:      #E8E8F1;
+
+  --foreground:           #22252E;
+  --card-foreground:      #22252E;
+  --popover-foreground:   #22252E;
+  --accent-foreground:    #22252E;
+  --secondary-foreground: #22252E;
+  --muted-foreground:     #585E6C;
+
+  --primary:            #3B3997;
+  --primary-foreground: #FFFFFF;
+  --event:              oklch(0.52 0.2 278);
+  --event-foreground:   #FFFFFF;
+
+  --ink-light: oklch(0.99 0.004 252);
+  --ink-dark:  oklch(0.17 0.030 270);
+
+  --border: #DADCE3;
+  --input:  #8D92A1;
+
+  --task:         oklch(0.53 0.15 145);
+  --note:         oklch(0.53 0.13 215);
+  --priority-1:   oklch(0.53 0.20 22);
+  --priority-2:   oklch(0.70 0.17 55);
+  --priority-3:   oklch(0.80 0.16 82);
+  --task-foreground:       var(--ink-light);
+  --note-foreground:       var(--ink-light);
+  --priority-1-foreground: var(--ink-light);
+  --priority-2-foreground: var(--ink-dark);
+  --priority-3-foreground: var(--ink-dark);
+  --chip-tint-foreground:  var(--ink-dark);
+
+  --sidebar:                    #FFFFFF;
+  --sidebar-foreground:         #22252E;
+  --sidebar-primary:            #3B3997;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-border:             #DADCE3;
+  --sidebar-ring:               #3B3997;
+
   --chip-border: color-mix(in oklab, oklch(0.525 0.038 250), transparent 68%);
 }
 
@@ -1076,7 +1191,7 @@
 /* ── SEARCH BAR — brand identity widget ─────────────────────────────────────────────────────── */
 /* .search-bar-wrap kept: the mobile overlay restyles it from an ancestor */
 .search-bar-wrap{flex:none;display:flex;align-items:center;gap:8px;background:var(--search-bar-bg);border:1px solid color-mix(in oklab,var(--muted-foreground),transparent 82%);border-radius:26px;padding:0 6px 0 14px;height:52px;box-shadow:var(--shadow-float);pointer-events:all;cursor:text;transition:border-color .2s}
-.search-bar-wrap:focus-within{border-color:color-mix(in oklab,var(--primary),transparent 40%)}
+.search-bar-wrap:focus-within{border-color:color-mix(in oklab,var(--ring),transparent 40%)}
 /* Inside the mobile overlay the input sits against a solid bg — drop the shadow that bleeds into results */
 .mobile-search-overlay .search-bar-wrap{box-shadow:none}
 /* .brand-ring kept: the "+" button as the icon's ring, two backgrounds clipped to different boxes */
@@ -1182,15 +1297,15 @@
 .swipe-row{transform:translateX(var(--swipe-x,0px))}
 
 /* ── CURRENT-TIME LINE — functional indicator, kept ── */
-/* The accent colour, not red, which means overdue and high priority. A thin gap
+/* The accent colour (--ring), not red, which means overdue and high priority. A thin gap
    in the background colour keeps it visible across blocks of its own colour,
    and the ring is the icon's. */
 /* Horizontal span comes from the NowLine component (calendar/timelineScaffold.tsx),
    not from here: the day and week views hang the line off different
    containers, and the inset that separates them is GUTTER — a JS constant in
    timelineGeometry.ts that a stylesheet can only mirror, never track. */
-.now-line{position:absolute;height:2px;background:var(--primary);z-index:5;box-shadow:0 0 0 1px var(--background);pointer-events:none}
-.now-dot{position:absolute;left:-8px;top:-7px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle, var(--primary) 2.5px, var(--background) 3px);box-shadow:inset 0 0 0 2.5px var(--primary), 0 0 0 1px var(--background)}
+.now-line{position:absolute;height:2px;background:var(--ring);z-index:5;box-shadow:0 0 0 1px var(--background);pointer-events:none}
+.now-dot{position:absolute;left:-8px;top:-7px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle, var(--ring) 2.5px, var(--background) 3px);box-shadow:inset 0 0 0 2.5px var(--ring), 0 0 0 1px var(--background)}
 
 /* ── A NEWLY ADDED ENTRY'S CARD (calendar/viewState.ts's flashEntry) ── */
 @keyframes flash{from{box-shadow:0 0 0 2px var(--ring)}to{box-shadow:0 0 0 2px transparent}}

@@ -107,7 +107,7 @@ export default function AddVaultWizard() {
               className={cn(
                 'flex items-start gap-3 rounded-xl border p-4 text-left transition-colors',
                 source === id
-                  ? 'border-primary bg-state-selected'
+                  ? 'border-ring bg-state-selected'
                   : 'border-border hover:bg-accent',
               )}
             >

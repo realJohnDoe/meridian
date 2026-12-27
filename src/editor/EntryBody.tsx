@@ -45,7 +45,7 @@ const editorTheme = EditorView.theme({
   },
   '.cm-content': {
     padding: '0.5rem 0.75rem',
-    caretColor: 'var(--primary)',
+    caretColor: 'var(--ring)',
     whiteSpace: 'pre-wrap',
     wordBreak: 'break-words',
     minHeight: '10rem',
@@ -54,7 +54,7 @@ const editorTheme = EditorView.theme({
     padding: '0',
   },
   '.cm-cursor': {
-    borderLeftColor: 'var(--primary)',
+    borderLeftColor: 'var(--ring)',
   },
   '.cm-selectionBackground, ::selection': {
     background: 'color-mix(in oklab, var(--primary), transparent 75%) !important',

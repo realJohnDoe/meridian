@@ -43,6 +43,8 @@ export const THEME_CLASS: Record<string, string> = {
   dark:               'meridian',
   meridian:           'meridian',
   'meridian-light':   'meridian-light',
+  'meridian-next':    'meridian-next',
+  'meridian-light-next': 'meridian-light-next',
   'tokyo-night':      'tokyo-night',
   'catppuccin-latte': 'catppuccin-latte',
   'catppuccin-mocha': 'catppuccin-mocha',
