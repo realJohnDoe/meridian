@@ -179,14 +179,14 @@ export default function RepeatDialog({
 
         <div className="px-4 pt-4 pb-4 flex flex-col gap-4">
           {/* Hint */}
-          <div className="flex gap-2 items-start bg-muted-subtle rounded-lg p-3 text-xs text-muted-foreground">
+          <div className="flex gap-2 items-start bg-muted-subtle rounded-lg p-3 text-[0.8125rem] text-muted-foreground">
             <Info className="h-4 w-4 text-primary-text shrink-0 mt-0.5" />
             <span>{hintText}</span>
           </div>
 
           {/* Topmost Dropdown for Repeat Type */}
           <div className="flex flex-col gap-1.5">
-            <div className="text-2xs font-bold tracking-wider uppercase text-muted-foreground">Repeat Type</div>
+            <div className="text-sm font-semibold text-muted-foreground">Repeat Type</div>
             <Select
               disabled={!hasSched || !hasTrk}
               value={freq === 'after_completion' ? 'after_completion' : 'schedule'}
@@ -215,7 +215,7 @@ export default function RepeatDialog({
             <div className="flex flex-col gap-4">
               {/* Repeats every row */}
               <div className="flex flex-col gap-1.5">
-                <div className="text-2xs font-bold tracking-wider uppercase text-muted-foreground">Repeats every</div>
+                <div className="text-sm font-semibold text-muted-foreground">Repeats every</div>
                 <NumberUnitInput
                   label="Repeats every"
                   n={intervalNum}
@@ -254,7 +254,7 @@ export default function RepeatDialog({
               {/* Yearly: month picker (bymonth) */}
               {freq === 'yearly' && (
                 <div className="flex flex-col gap-1.5 my-1">
-                  <div className="text-2xs font-bold tracking-wider uppercase text-muted-foreground">Months</div>
+                  <div className="text-sm font-semibold text-muted-foreground">Months</div>
                   <ToggleGroup
                     type="multiple"
                     value={months.reduce<string[]>((acc, on, i) => on ? [...acc, String(i)] : acc, [])}
@@ -275,7 +275,7 @@ export default function RepeatDialog({
                       </ToggleGroupItem>
                     ))}
                   </ToggleGroup>
-                  <p className="text-2xs text-muted-foreground">
+                  <p className="text-[0.8125rem] text-muted-foreground">
                     {months.some(Boolean)
                       ? 'Repeats in the selected months every year.'
                       : 'No months selected — repeats only in the scheduled month each year.'}
@@ -315,10 +315,10 @@ export default function RepeatDialog({
                         onClick={() => setMonthly(o.id)}
                         aria-pressed={monthly === o.id}
                         className={cn(
-                          "px-3 py-2.5 rounded-lg border text-xs text-left transition-all cursor-pointer",
+                          "px-3 py-3 rounded-lg border text-[0.96875rem] text-left transition-all cursor-pointer",
                           monthly === o.id
-                            ? "bg-state-selected border-primary text-primary-text font-semibold"
-                            : "bg-secondary border-border text-muted-foreground hover:bg-secondary hover-layer"
+                            ? "bg-chip-selected border-chip-selected-outline text-chip-tint-foreground font-semibold"
+                            : "border-input text-foreground hover-layer"
                         )}
                       >
                         {o.label}
@@ -330,7 +330,7 @@ export default function RepeatDialog({
 
               {/* End section */}
               <div className="pt-3 border-t border-border">
-                <div className="text-2xs font-bold tracking-wider uppercase text-muted-foreground mb-2">Ends</div>
+                <div className="text-sm font-semibold text-muted-foreground mb-2">Ends</div>
                 <ToggleGroup
                   type="single"
                   value={endType}
@@ -375,7 +375,7 @@ export default function RepeatDialog({
           ) : (
             /* After completion sub-form (inline number and unit select) */
             <div className="flex flex-col gap-1.5">
-              <div className="text-2xs font-bold tracking-wider uppercase text-muted-foreground">Repeats every</div>
+              <div className="text-sm font-semibold text-muted-foreground">Repeats every</div>
               <NumberUnitInput
                 label="Repeats every"
                 n={completionNum}

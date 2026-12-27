@@ -47,8 +47,8 @@ function PropChip({ icon: Icon, label, value, pressed, onClick, className }: {
 }) {
   return (
     <button type="button" className={cn(badgeVariants({ variant: 'chip' }), className)} aria-pressed={pressed} onClick={onClick}>
-      <Icon size={13} />{label}
-      {value && <span className="text-2xs font-mono opacity-80 ml-px">{value}</span>}
+      <Icon size={17} />{label}
+      {value && <span className="font-bold tabular-nums">{value}</span>}
     </button>
   )
 }
@@ -304,14 +304,14 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
               aria-label={`Mark ${title || 'task'} done`}
               checked={done}
               onCheckedChange={() => handleDoneToggle()}
-              className="mt-1 size-6"
+              className="mt-1 size-7 border-[2.5px]"
             />
           )}
           <div className="flex-1 min-w-0">
             <textarea
               ref={titleRef}
               className={cn(
-                'w-full font-heading text-[1.75rem] font-semibold text-foreground bg-transparent border-none outline-none leading-snug resize-none',
+                'w-full font-heading text-[1.75rem] font-semibold text-foreground bg-transparent border-none outline-none leading-tight resize-none',
                 titleMissing ? 'placeholder:text-destructive-text' : 'placeholder:text-muted-foreground',
               )}
               placeholder="Title"
@@ -332,8 +332,8 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
                 if (editScope !== 'add') scheduleAutoSave(viewRef.current?.state.doc.toString().trimEnd() ?? '')
               }}
             />
-            {titleMissing && <p id={titleHintId} className="text-xs text-destructive-text">Add a title to save changes</p>}
-            <div className="flex items-center gap-2 mt-0.5 min-w-0">
+            {titleMissing && <p id={titleHintId} className="text-[0.8125rem] text-destructive-text">Add a title to save changes</p>}
+            <div className="flex items-center gap-2.5 mt-1 min-w-0">
               {/* On a brand-new entry this is a picker over where the file will
                   be created. On an existing one it is the move control — same
                   chip, but picking a vault opens the confirm dialog below
@@ -343,12 +343,12 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
                 <button
                   type="button"
                   aria-label={`Show file ${keySlug(fileKey)}.md`}
-                  className="-my-2.5 py-2.5 min-w-0 font-mono text-2xs text-muted-foreground truncate hover:text-foreground hover:underline"
+                  className="-my-3.5 py-3.5 min-w-0 font-mono text-[0.8125rem] text-muted-foreground truncate hover:text-foreground hover:underline"
                   onClick={() => { setShowFile(true) }}
                 >{keySlug(fileKey)}.md</button>
               )}
               {/* Always mounted: a live region has to exist before its text changes to be announced. */}
-              <span role="status" className="text-2xs text-muted-foreground shrink-0">{saved && 'Saved'}</span>
+              <span role="status" className="text-[0.8125rem] text-muted-foreground shrink-0">{saved && 'Saved'}</span>
             </div>
           </div>
         </div>
@@ -366,14 +366,14 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
         />
 
         {/* ── OCCURRENCE-LEVEL: scope caption → type → metadata → participants ── */}
-        <Card className="mt-3 mb-4 overflow-hidden bg-card shadow-(--shadow-card)">
-          <CardContent className="px-3 pt-3 pb-3 bg-card">
+        <Card className="mt-4.5 overflow-hidden rounded-xl border-input bg-card shadow-none">
+          <CardContent className="px-3.5 pt-3 pb-3.5 bg-card">
             {showScopeRow && (
               <Select value={editScope} onValueChange={v => changeScope(v as EditScope)}>
                 <SelectTrigger
                   aria-label="What to edit"
                   className={cn(
-                    'w-fit gap-1 !h-11 -mt-3.5 -mb-0.5 px-0 text-xs font-medium text-muted-foreground',
+                    'w-fit gap-1 !h-11 -mt-3.5 -mb-0.5 px-0 text-[0.9375rem] font-medium text-muted-foreground',
                     'border-0 shadow-none bg-transparent rounded-none',
                     'hover:text-foreground focus:ring-0 focus-visible:ring-1 focus-visible:ring-ring focus-visible:rounded-sm',
                     '[&>svg]:ml-1 [&>svg]:shrink-0 [&>svg]:size-3 [&>svg]:opacity-70',
@@ -394,12 +394,12 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
               value={itemType}
               onValueChange={(v) => { if (v) handleTypeChange(v as ItemType) }}
               // Equal columns, so the sliding pill below is plain CSS arithmetic.
-              className={cn(segmentedGroupVariants(), 'relative grid grid-flow-col auto-cols-fr mb-4')}
+              className={cn(segmentedGroupVariants(), 'relative grid grid-flow-col auto-cols-fr mb-3.5')}
             >
               <span
                 aria-hidden
-                className={cn('absolute inset-y-0.75 left-0.75 w-[calc((100%-0.75rem)/3)] rounded-full border-[1.5px] transition-[transform,background-color,border-color] duration-200 ease-out motion-reduce:transition-none', TYPE_PILL_CLS[itemType])}
-                style={{ transform: `translateX(calc(${ITEM_TYPES.indexOf(itemType)} * (100% + 0.1875rem)))` }}
+                className={cn('absolute inset-y-0 left-0 w-1/3 rounded-lg border-[1.5px] transition-[transform,background-color,border-color] duration-200 ease-out motion-reduce:transition-none', TYPE_PILL_CLS[itemType])}
+                style={{ transform: `translateX(${ITEM_TYPES.indexOf(itemType) * 100}%)` }}
               />
               {ITEM_TYPES.map(t => (
                 <ToggleGroupItem
@@ -408,16 +408,16 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
                   // `relative` paints the label above the pill, which replaces the item's own "on" fill.
                   className={cn(segmentedItemVariants(), 'relative justify-center capitalize data-[state=on]:bg-transparent data-[state=on]:border-transparent', TYPE_CHIP_ACTIVE_CLS[t])}
                 >
-                  {t === 'task' && <CheckSquare size={13} />}
-                  {t === 'event' && <CalendarDays size={13} />}
-                  {t === 'note' && <FileText size={13} />}
+                  {t === 'task' && <CheckSquare />}
+                  {t === 'event' && <CalendarDays />}
+                  {t === 'note' && <FileText />}
                   {t}
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
 
             {(showDurationChip || tracked || showRepeat) && (
-              <div className="flex gap-1.5 flex-wrap mb-4">
+              <div className="flex gap-2 flex-wrap mb-3.5">
                 {showDateChip && (
                   <PropChip icon={Calendar} label="Date" pressed={!!scheduled} onClick={() => handleOpenDlg('dlgSched')}
                     value={scheduled ? (fmtShort(parseDateString(scheduled.date) ?? new Date(scheduled.date))) : undefined} />
@@ -464,7 +464,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
             />
 
             {editScope === 'add' && (
-              <div className="mt-3 flex justify-end">
+              <div className="mt-3.5 flex justify-end">
                 <Button variant="default" size="sm" onClick={() => handleSave(viewRef.current?.state.doc.toString().trimEnd() ?? '')}>
                   Save occurrence
                 </Button>

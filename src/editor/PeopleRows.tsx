@@ -55,12 +55,12 @@ export default function PeopleRows({ participants, meanwhile, allParticipants, c
       </div>
       {meanwhile.map((g, i) => (
         // eslint-disable-next-line @eslint-react/no-array-index-key -- groups have no id, and no row holds state of its own
-        <div key={i} role="group" aria-label={`Meanwhile group ${i + 1}`} className="mt-3 border-l-2 border-mark-event pl-3">
+        <div key={i} role="group" aria-label={`Meanwhile group ${i + 1}`} className="mt-3.5 border-l-2 border-mark-event pl-3">
           <div className="flex items-center gap-1 mb-1">
-            <span className="text-xs font-medium text-muted-foreground shrink-0">Meanwhile</span>
+            <span className="text-sm font-semibold text-muted-foreground shrink-0">Meanwhile</span>
             <Input
               variant="ghost"
-              className="h-9 min-w-0 flex-1 px-1"
+              className="h-11 min-w-0 flex-1 px-1"
               placeholder="what (optional)"
               aria-label="What this group does"
               value={g.title ?? ''}
@@ -82,7 +82,7 @@ export default function PeopleRows({ participants, meanwhile, allParticipants, c
         </div>
       ))}
       {canAddGroup && (
-        <div className="mt-3">
+        <div className="mt-3.5">
           <PersonPicker
             label="meanwhile…"
             placed={placed}

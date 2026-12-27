@@ -28,7 +28,7 @@ export function Notice(props: NoticeProps) {
   const tone = TONE[props.tone]
   const Icon = props.icon ?? tone.icon
   return (
-    <div className={cn('flex items-start gap-2 rounded-lg px-3 py-2 text-xs', tone.className, props.className)}>
+    <div className={cn('flex items-start gap-2 rounded-lg px-3 py-2 text-[0.8125rem]', tone.className, props.className)}>
       <Icon size={14} className="mt-px shrink-0" />
       <span className="flex-1">{props.children}</span>
       {props.action != null && <span className="shrink-0 self-center">{props.action}</span>}

@@ -36,7 +36,7 @@ function CalendarDayButton(props: React.ComponentProps<typeof ShadcnCalendarDayB
 
 const COMPONENTS: Components = { Root: CalendarRoot, Chevron: CalendarChevron, DayButton: CalendarDayButton }
 
-const NAV_BUTTON = cn(buttonVariants({ variant: 'ghost' }), 'size-(--cell-size) p-0 select-none aria-disabled:opacity-50')
+const NAV_BUTTON = cn(buttonVariants({ variant: 'ghost' }), "size-(--cell-size) p-0 select-none aria-disabled:opacity-50 relative before:absolute before:-inset-1 before:content-['']")
 
 // Each of these replaces upstream's classes for that part.
 const CLASS_NAMES = {
@@ -44,7 +44,7 @@ const CLASS_NAMES = {
   button_next: NAV_BUTTON,
   month_grid: 'w-full table-fixed border-separate border-spacing-1',
   weekdays: '',
-  weekday: 'rounded-md text-[0.8rem] font-normal text-muted-foreground select-none',
+  weekday: 'rounded-md text-[0.8125rem] font-normal text-muted-foreground select-none',
   week: '',
   day: 'group/day relative aspect-square w-full p-0 pt-2 text-center select-none',
   today: '',

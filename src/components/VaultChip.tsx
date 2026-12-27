@@ -43,8 +43,8 @@ export default function VaultChip({ vaultId, onChange, className }: Props) {
   if (!vault) return null
 
   const base = cn(
-    'inline-flex items-center gap-1.5 rounded-full border border-border bg-muted-subtle',
-    'px-2 py-0.5 text-xs text-muted-foreground max-w-40',
+    'inline-flex items-center gap-1.5 h-7.5 rounded-lg border border-input bg-transparent',
+    'px-2.5 text-sm font-normal text-foreground max-w-40',
     className,
   )
 
@@ -61,7 +61,7 @@ export default function VaultChip({ vaultId, onChange, className }: Props) {
   return (
     <Select value={vault.id} onValueChange={onChange}>
       <SelectTrigger
-        className={cn(base, 'hover:bg-muted [&>svg]:hidden')}
+        className={cn(base, 'hover:bg-muted [&>svg]:hidden before:-inset-y-2')}
         aria-label={`Folder: ${vault.name}. Change which folder this entry is in`}
       >
         <VaultIcon kind={vault.kind} className="size-3 stroke-[1.7] shrink-0" />
