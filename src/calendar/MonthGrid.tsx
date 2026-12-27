@@ -91,7 +91,7 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
         onClick={() => onDayClick(date)}
         aria-label={ariaLabel}
       />
-      <span className={cn(MONTH_NUMBER_CLASS, 'pointer-events-none relative', !isToday && weekday.number)}>{date.getDate()}</span>
+      <span className={cn(MONTH_NUMBER_CLASS, 'pointer-events-none relative', !isToday && (other ? 'text-muted-foreground' : weekday.number))}>{date.getDate()}</span>
       <div
         className={cn(OCC_LIST_CLASS, 'pointer-events-none relative')}
         style={reservedLanes ? { marginTop: reservedLanes * (rowH + ROW_GAP) } : undefined}
@@ -305,9 +305,9 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClic
                       continuesLeft={b.continuesLeft}
                       continuesRight={b.continuesRight}
                       chevronHiddenOnMobile
-                      // mx-0.5 mirrors the day cell's 2px horizontal padding so a
+                      // mx-1 mirrors the day cell's 4px horizontal padding so a
                       // single-column bar aligns exactly with a single-day occurrence row.
-                      className={cn(MONTH_PILL_CLASS, 'mx-0.5', coversToday && [TODAY_RING, dimmed && DONE_ON_TODAY])}
+                      className={cn(MONTH_PILL_CLASS, 'mx-1', coversToday && [TODAY_RING, dimmed && DONE_ON_TODAY])}
                     />
                   )
                 })}

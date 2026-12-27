@@ -105,10 +105,8 @@ export default function MonthView({ month, onNavigateMonth, onDayClick }: Props)
 
   return (
     <div className="relative flex-1 flex flex-col overflow-hidden pb-5">
-      {/* px-[3px] matches MonthGrid's own gap between day cells, so the
-          grid's outer columns sit the same distance from the pane edge as
-          they do from each other. */}
-      <div className="grid grid-cols-7 gap-[3px] px-[3px] shrink-0 pt-2">
+      {/* px-[5px] matches the panes below, so each label sits over its column. */}
+      <div className="grid grid-cols-7 gap-[3px] px-[5px] shrink-0 pt-2">
         {weekdayLabels.map(d => <div key={d} className="text-center text-[0.8125rem] leading-4 font-medium text-muted-foreground py-0.5">{d}</div>)}
       </div>
 
@@ -138,7 +136,7 @@ export default function MonthView({ month, onNavigateMonth, onDayClick }: Props)
             {paneKeys.map((key, i) => (
               <div
                 key={key}
-                className="flex-[0_0_100%] min-w-0 overflow-hidden px-[3px] flex flex-col"
+                className="flex-[0_0_100%] min-w-0 overflow-hidden px-[5px] flex flex-col"
                 inert={i === CENTER_PANE ? undefined : true}
               >
                 <MonthGrid
