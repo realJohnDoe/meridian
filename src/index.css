@@ -65,17 +65,30 @@
 
   /* Domain tokens */
   --color-backdrop:       var(--backdrop);
-  /* event is a domain-color name for the same swatch as primary — every
-     theme's --event literal was byte-identical to its --primary (see git
-     history), so this points straight at primary instead of restating that
-     value a 10th time per theme. Same move as --color-destructive-foreground
-     below aliasing primary-foreground rather than carrying its own token. */
-  --color-event:          var(--primary);
+  --color-event:          var(--event);
   --color-task:           var(--task);
   --color-note:           var(--note);
   --color-priority-1:     var(--priority-1);
   --color-priority-2:     var(--priority-2);
   --color-priority-3:     var(--priority-3);
+  /* Weekday heads and date numbers; calendar/weekdayClasses.ts */
+  --color-weekday-mon: var(--weekday-mon);
+  --color-weekday-mon-text: var(--weekday-mon-text);
+  --color-weekday-tue: var(--weekday-tue);
+  --color-weekday-tue-text: var(--weekday-tue-text);
+  --color-weekday-wed: var(--weekday-wed);
+  --color-weekday-wed-text: var(--weekday-wed-text);
+  --color-weekday-thu: var(--weekday-thu);
+  --color-weekday-thu-text: var(--weekday-thu-text);
+  --color-weekday-fri: var(--weekday-fri);
+  --color-weekday-fri-text: var(--weekday-fri-text);
+  --color-weekday-sat: var(--weekday-sat);
+  --color-weekday-sat-text: var(--weekday-sat-text);
+  --color-weekday-sun: var(--weekday-sun);
+  --color-weekday-sun-text: var(--weekday-sun-text);
+  --color-weekday-foreground: var(--weekday-foreground);
+  --color-day-sheet: var(--day-sheet);
+  --font-heading: var(--font);
 
   /* Derived colors — every translucent shade the app uses, defined once here
      so components never do color arithmetic (`bg-x/30`) at the call site.
@@ -88,7 +101,7 @@
   --color-avatar:                  var(--avatar);
   /* Chip tint — always paired with text-chip-tint-foreground (see badge.tsx) */
   --color-primary-tint:            color-mix(in oklab, var(--primary) 30%, transparent);
-  --color-event-tint:              color-mix(in oklab, var(--primary) 30%, transparent);
+  --color-event-tint:              color-mix(in oklab, var(--event) 30%, transparent);
   --color-task-tint:               color-mix(in oklab, var(--task) 30%, transparent);
   --color-note-tint:               color-mix(in oklab, var(--note) 30%, transparent);
   --color-priority-1-tint:         color-mix(in oklab, var(--priority-1) 30%, transparent);
@@ -119,11 +132,8 @@
   /* On-accent text for solid domain-color chips — each theme picks whichever
      of its two ink colors (--ink-light/--ink-dark) contrasts best against
      that specific swatch, so swatches can stay at their vivid brand hue
-     instead of being darkened/lightened to fit one universal ink.
-     event-foreground aliases primary-foreground for the same reason
-     --color-event does above — every theme already picked the same ink for
-     both. */
-  --color-event-foreground:      var(--primary-foreground);
+     instead of being darkened/lightened to fit one universal ink. */
+  --color-event-foreground:      var(--event-foreground);
   --color-task-foreground:       var(--task-foreground);
   --color-note-foreground:       var(--note-foreground);
   --color-priority-1-foreground: var(--priority-1-foreground);
@@ -141,7 +151,7 @@
      A mark needs 3:1 against the card, which a swatch tuned as a chip fill
      doesn't always have, so each theme bounds its lightness (--mark-l-*);
      hue and chroma stay. Checked in src/themeContrast.test.ts. */
-  --color-mark-event:      oklch(from var(--primary) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
+  --color-mark-event:      oklch(from var(--event) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
   --color-mark-task:       oklch(from var(--task) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
   --color-mark-note:       oklch(from var(--note) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
   --color-mark-priority-1: oklch(from var(--priority-1) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
@@ -220,8 +230,7 @@
      better in practice on the indigo — kept per design call, same kind of
      override .rose-pine-dawn/.solarized-light/.solarized-dark/
      .catppuccin-latte make for their own light-surface chips (see those
-     blocks' comments). This is what event inherits below via
-     --color-event/-foreground aliasing --primary/-foreground. */
+     blocks' comments). --event/-foreground default to this pair. */
   --primary-foreground: var(--ink-light);
 
   /* On-accent ink pair — see --*-foreground assignments below */
@@ -232,8 +241,8 @@
   --border: color-mix(in oklab, oklch(0.69 0.03 250), transparent 92%);   /* slate at ~8% */
   --input:  color-mix(in oklab, oklch(0.69 0.03 250), transparent 85%);   /* slate at ~15% */
 
-  /* Domain colors (no shadcn home). event isn't listed here — it aliases
-     --primary/--primary-foreground directly (see the @theme inline block). */
+  /* Domain colors (no shadcn home). --event defaults to --primary, in the
+     shared block below. */
   --task:         oklch(0.84 0.17 145);   /* green */
   --note:         oklch(0.75 0.17 215);   /* sky blue */
   --priority-1:   oklch(0.72 0.19 22);    /* red */
@@ -296,10 +305,8 @@
   --shadow-card: 0 1px 2px rgba(0,0,0,.40), 0 1px 5px rgba(0,0,0,.25);
   --shadow-inset: inset 0 1px 3px rgba(0,0,0,.35);
 
-  /* event-border used in EntryBody wikilink underline. var(--primary), not
-     var(--event) — event no longer exists as its own custom property, see
-     the @theme inline block's --color-event. */
-  --event-border: color-mix(in oklab, var(--primary), transparent 68%);
+  /* event-border used in EntryBody wikilink underline */
+  --event-border: color-mix(in oklab, var(--event), transparent 68%);
 
   /* Layout & fonts (not themed) */
   --control-h: 1.75rem;
@@ -356,6 +363,26 @@
   --warning:     var(--priority-3);
   --warning-foreground: var(--ink-dark);
   --ring:        var(--primary);
+  --event:            var(--primary);
+  --event-foreground: var(--primary-foreground);
+  --day-sheet:        color-mix(in oklab, var(--card), var(--background));
+  /* Weekday colours (DESIGN.md), one set for dark themes and one for light
+     (below): heads, then date numbers as -text. */
+  --weekday-mon: oklch(.45 .095 248);
+  --weekday-mon-text: oklch(.82 .085 248);
+  --weekday-tue: oklch(.45 .075 195);
+  --weekday-tue-text: oklch(.82 .075 195);
+  --weekday-wed: oklch(.43 .13 285);
+  --weekday-wed-text: oklch(.82 .085 285);
+  --weekday-thu: oklch(.46 .075 122);
+  --weekday-thu-text: oklch(.82 .075 122);
+  --weekday-fri: oklch(.49 .095 72);
+  --weekday-fri-text: oklch(.82 .085 72);
+  --weekday-sat: oklch(.44 .12 345);
+  --weekday-sat-text: oklch(.82 .085 345);
+  --weekday-sun: oklch(.44 .125 27);
+  --weekday-sun-text: oklch(.82 .085 27);
+  --weekday-foreground: #fff;
   /* Participant circles: the 30% tint step, 15% on light themes (below). */
   --avatar:      color-mix(in oklab, var(--card), var(--primary) 30%);
   /* shadcn's secondary/accent and the sidebar's accent were byte-identical
@@ -414,6 +441,20 @@
   --shadow-card:        0 1px 2px rgba(0,0,0,.06), 0 1px 4px rgba(0,0,0,.04);
   --shadow-inset:       inset 0 1px 2px rgba(0,0,0,.10);
   --mark-l-max:         0.6;
+  --weekday-mon: oklch(.43 .095 248);
+  --weekday-mon-text: oklch(.47 .119 248);
+  --weekday-tue: oklch(.43 .075 195);
+  --weekday-tue-text: oklch(.47 .094 195);
+  --weekday-wed: oklch(.41 .13 285);
+  --weekday-wed-text: oklch(.45 .163 285);
+  --weekday-thu: oklch(.44 .075 122);
+  --weekday-thu-text: oklch(.48 .094 122);
+  --weekday-fri: oklch(.47 .095 72);
+  --weekday-fri-text: oklch(.51 .119 72);
+  --weekday-sat: oklch(.42 .12 345);
+  --weekday-sat-text: oklch(.46 .15 345);
+  --weekday-sun: oklch(.42 .125 27);
+  --weekday-sun-text: oklch(.46 .156 27);
 }
 
 /* ── MERIDIAN LIGHT THEME ───────────────────────────────────────── */
@@ -469,9 +510,7 @@
   --border: color-mix(in oklab, oklch(0.51 0.038 250), transparent 78%);
   --input:  color-mix(in oklab, oklch(0.51 0.038 250), transparent 68%);
 
-  /* Domain colors — .meridian's hues, darkened for a light ground. event
-     isn't listed here — it aliases --primary/--primary-foreground directly
-     (see the @theme inline block). */
+  /* Domain colors — .meridian's hues, darkened for a light ground. */
   --task:         oklch(0.53 0.15 145);   /* green */
   --note:         oklch(0.53 0.13 215);   /* sky blue */
   --priority-1:   oklch(0.53 0.20 22);    /* red */
@@ -543,8 +582,7 @@
   --border: color-mix(in oklab, #565f89, transparent 80%);
   --input:  color-mix(in oklab, #565f89, transparent 70%);
 
-  /* Domain colors. event isn't listed here — it aliases
-     --primary/--primary-foreground directly (see the @theme inline block). */
+  /* Domain colors */
   --task:         #9ece6a;   /* green */
   --note:         #7dcfff;   /* cyan */
   --priority-1:   #f7768e;   /* red */
@@ -611,10 +649,7 @@
   --border: color-mix(in oklab, #9893a5, transparent 78%);
   --input:  color-mix(in oklab, #9893a5, transparent 68%);
 
-  /* Domain colors — vivid, undarkened brand hues. event isn't listed here —
-     it aliases --primary/--primary-foreground directly (see the @theme
-     inline block); --primary above is this same iris, so it picks up the
-     same light-ink call as task below. */
+  /* Domain colors — vivid, undarkened brand hues. */
   --task:         #6a8c3a;   /* olive green */
   --note:         #286983;   /* pine */
   --priority-1:   #b02840;   /* red */
@@ -663,9 +698,7 @@
   --primary:            #6c71c4;
   --primary-foreground: var(--ink-light);
 
-  /* Domain colors — vivid, undarkened brand hues. event isn't listed here —
-     it aliases --primary/--primary-foreground directly (see the @theme
-     inline block); --primary above is this same violet. */
+  /* Domain colors — vivid, undarkened brand hues. */
   --task:         #859900;   /* green */
   --note:         #2aa198;   /* cyan */
   --priority-1:   #dc322f;   /* red */
@@ -835,8 +868,7 @@
   --border: color-mix(in oklab, #6272a4, transparent 80%);
   --input:  color-mix(in oklab, #6272a4, transparent 70%);
 
-  /* Domain colors. event isn't listed here — it aliases
-     --primary/--primary-foreground directly (see the @theme inline block). */
+  /* Domain colors */
   --task:         #50fa7b;   /* green */
   --note:         #8be9fd;   /* cyan */
   --priority-1:   #ff5555;   /* red */
@@ -906,10 +938,7 @@
   --border: color-mix(in oklab, #9ca0b0, transparent 78%);
   --input:  color-mix(in oklab, #9ca0b0, transparent 68%);
 
-  /* Domain colors — vivid Catppuccin hues, dark enough to read on light bg.
-     event isn't listed here — it aliases --primary/--primary-foreground
-     directly (see the @theme inline block); --primary above is this same
-     mauve. */
+  /* Domain colors — vivid Catppuccin hues, dark enough to read on light bg. */
   --task:         #40a02b;   /* green */
   --note:         #179299;   /* teal */
   --priority-1:   #d20f39;   /* red */
@@ -984,9 +1013,7 @@
   --border: color-mix(in oklab, #6c7086, transparent 80%);
   --input:  color-mix(in oklab, #6c7086, transparent 70%);
 
-  /* Domain colors — vivid Catppuccin Mocha hues. event isn't listed here —
-     it aliases --primary/--primary-foreground directly (see the @theme
-     inline block); --primary above is this same mauve. */
+  /* Domain colors — vivid Catppuccin Mocha hues. */
   --task:         #a6e3a1;   /* green */
   --note:         #94e2d5;   /* teal */
   --priority-1:   #f38ba8;   /* red */

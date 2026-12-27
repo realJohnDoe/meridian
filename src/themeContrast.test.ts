@@ -132,6 +132,7 @@ type Role = keyof typeof TARGET
 type Pair = { role: Role; text: string; on: string[] }
 
 const HUES = ['event', 'task', 'note', 'priority-1', 'priority-2', 'priority-3']
+const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
 const PAIRS: Pair[] = [
   ...['background', 'card', 'popover'].map(s => ({ role: 'body' as const, text: 'foreground', on: [s] })),
   ...['background', 'card'].map(s => ({ role: 'body' as const, text: 'secondary-foreground', on: [s] })),
@@ -152,6 +153,8 @@ const PAIRS: Pair[] = [
   ...HUES.map(h => ({ role: 'button' as const, text: `${h}-foreground`, on: [h] })),
   ...[...HUES, 'primary', 'warning'].map(h => ({ role: 'chip' as const, text: 'chip-tint-foreground', on: ['card', `${h}-tint`] })),
   { role: 'chip', text: 'chip-tint-foreground', on: ['avatar'] },
+  ...WEEKDAYS.flatMap(d => ['background', 'card', 'day-sheet', 'muted'].map(s => ({ role: 'accent' as const, text: `weekday-${d}-text`, on: [s] }))),
+  ...WEEKDAYS.map(d => ({ role: 'button' as const, text: 'weekday-foreground', on: [`weekday-${d}`] })),
 ]
 
 const rows = THEMES.flatMap(theme => PAIRS.map(p => ({
@@ -178,6 +181,10 @@ const markRows = THEMES.flatMap(theme => MARKS.map(m => ({
 describe('theme contrast (APCA)', () => {
   it('every colored mark clears 3:1', () => {
     expect(markRows.filter(r => r.wcag < NON_TEXT_FLOOR).map(r => `${r.key}: ${r.wcag.toFixed(2)}`)).toEqual([])
+  })
+
+  it('every weekday colour clears 4.5:1', () => {
+    expect(rows.filter(r => r.key.includes('weekday-') && r.wcag < 4.5).map(r => `${r.key}: ${r.wcag.toFixed(2)}`)).toEqual([])
   })
 
   it('every pair clears the absolute floor', () => {
