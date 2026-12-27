@@ -22,6 +22,12 @@ export const OCC_LIST_CLASS = 'flex flex-col gap-0.5 flex-1 overflow-hidden'
 // MonthView's pre-measurement bar offset). Tailwind's `5` step is 1.25rem =
 // 20px — keep the two in step if `h-5` above ever changes.
 export const BADGE_H = 20
+// Month-view chips: below `sm` a 6px colour bar without a title (10px slot
+// with its 2px margins), from `sm` up a 24px chip (WCAG 2.2 target size).
+// MonthView's row sentinel mirrors the two heights as `h-2.5 sm:h-6`.
+export const MONTH_PILL_CLASS = 'h-1.5 my-0.5 px-0.5 sm:h-auto sm:min-h-6 sm:my-0 sm:px-1.5 py-px text-xs'
+// Height of the week view's all-day rows and of every tappable chip there.
+export const ALLDAY_ROW_H = 24
 
 // ── AGENDA GUTTER ────────────────────────────────
 // The agenda's date column.

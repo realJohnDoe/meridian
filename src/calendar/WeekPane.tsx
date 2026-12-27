@@ -19,7 +19,7 @@ import { TimedBlock } from './TimedBlock'
 import { occRadius } from '@/components/primitives/occurrence-variants'
 import { useCalendarWeekStartsOn } from './calendarLocale'
 import { daysFrom, weekNumberFor, weekStartFor } from './weekRange'
-import { GUTTER, COL_RIGHT_PAD, BADGE_CLASS, BADGE_H, HP, TOP_PAD, MORE_WIDTH } from './timelineGeometry'
+import { GUTTER, COL_RIGHT_PAD, BADGE_CLASS, ALLDAY_ROW_H, HP, TOP_PAD, MORE_WIDTH } from './timelineGeometry'
 import { TimelineScroller, HourCells, HourStripes, NowLine } from './timelineScaffold'
 
 // Fixed row height for the all-day strip's bars/pills — unlike MonthGrid's
@@ -27,7 +27,6 @@ import { TimelineScroller, HourCells, HourStripes, NowLine } from './timelineSca
 // changes), the strip here doesn't need to line up with anything else on the
 // page, so a literal pixel height keeps the marginTop reservation below
 // trivially correct with no measurement machinery.
-const ALLDAY_ROW_H = BADGE_H // same height as the day-number badge
 
 interface LiveWeekAllDayStripProps {
   days: Date[]
@@ -199,7 +198,7 @@ function LiveWeekAllDayStrip({ days, clockValue, onOpen, allDayExpanded, setAllD
         onClick={() => onOpen(b.occ)}
         continuesLeft={b.continuesLeft}
         continuesRight={b.continuesRight}
-        className="px-1.5 text-xs"
+        className="px-1.5 text-xs min-h-6"
       />
     )
   }
@@ -214,7 +213,7 @@ function LiveWeekAllDayStrip({ days, clockValue, onOpen, allDayExpanded, setAllD
       title={shownAs(o).title}
       occId={o.id}
       onClick={() => onOpen(o)}
-      className="px-1.5 text-xs w-full"
+      className="px-1.5 text-xs w-full min-h-6"
     />
   )
 
@@ -238,7 +237,7 @@ function LiveWeekAllDayStrip({ days, clockValue, onOpen, allDayExpanded, setAllD
           hiddenCount={hiddenCount}
           expanded={allDayExpanded}
           onToggle={() => setAllDayExpanded(v => !v)}
-          className="h-5 w-full p-0"
+          className="h-6 w-full p-0"
         />
       </div>
       {/* pr-0.5 = COL_RIGHT_PAD, matching the gap-0.5 gap between the
