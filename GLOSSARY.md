@@ -229,8 +229,8 @@ Metadata written on it survives.
 → `model/storeOps.ts` · `excludeOccurrence`
 
 ### meanwhile
-Groups of people who are together elsewhere while an event happens; the event's
-own people stay in `participants`. A group has no time of its own.
+Groups of people who are together elsewhere while an event or dated task
+happens; its own people stay in `participants`. A group has no time of its own.
 → `types.ts` · `MeanwhileGroup`, `OccurrenceMetadata`
 → `format.ts` · `fmtMeanwhileGroup`
 

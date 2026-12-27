@@ -451,7 +451,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
               participants={participants}
               meanwhile={meanwhile}
               allParticipants={allParticipants}
-              canAddGroup={itemType === 'event'}
+              canAddGroup={!!scheduled}
               onChange={patch => {
                 const next = { ...entry, ...patch }
                 setEntry(() => next)
