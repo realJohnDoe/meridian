@@ -3,6 +3,8 @@
 // (lib/matching.ts): that letter-subsequence matcher is the quick-switcher
 // pattern for short known names (ItemsPicker, ListedOnRow), wrong for content.
 
+import { parseSingleWikilink } from '@/wikilinks'
+
 export interface SearchableEntry { title: string; tags: string[]; body?: string }
 export interface SearchHit<T> { entry: T; snippet?: string }
 
@@ -12,6 +14,22 @@ const hasPrefix = (words: string[], q: string) => words.some(w => w.startsWith(q
 
 /** How far a snippet starts before its first match, so the match stays inside a phone's cut-off edge. */
 const SNIPPET_LEAD = 24
+
+/** Heading, quote, list and checkbox marks opening a line. */
+const LINE_MARKS = /^(?:(?:>|#{1,6}(?=\s|$)|[-*+](?=\s)|\d+[.)](?=\s)|\[[ xX]\](?=\s|$))\s*)+/
+
+/** Code span, wikilink, Markdown link, or emphasis around text (never opening or closing inside a word). */
+const INLINE_MARKS = /(`+)(.+?)\1|(\[\[[^\]\n]+\]\])|!?\[((?:[^[\]]|\[[^\]]*\])*)\]\((?:[^()]|\([^()]*\))*\)|(?<![\p{L}\p{N}])(\*\*|__|~~|\*|_)(?=\S)(.*?\S)\5(?![\p{L}\p{N}*_])/gu
+
+/** Inline Markdown as the text it renders to; `linkTitle` names the entry a wikilink points at. */
+function plainText(text: string, linkTitle: (ref: string) => string | undefined): string {
+  return text.replace(INLINE_MARKS, (all: string, _tick, code?: string, wiki?: string, label?: string, _mark?: string, inner?: string) => {
+    if (code !== undefined) return code
+    if (wiki === undefined) return plainText(label ?? inner ?? '', linkTitle)
+    const link = parseSingleWikilink(wiki)
+    return link ? link.label ?? linkTitle(link.ref) ?? link.ref : all
+  })
+}
 
 /** `line` from the word start nearest `SNIPPET_LEAD` characters before its first matching word, prefixed `…` when cut. */
 function leadFrom(line: string, qs: string[]): string {
@@ -33,9 +51,14 @@ function fieldRank(q: string, e: SearchableEntry): number {
 /**
  * Entries where every query word matches, best field first (an entry ranks by
  * its weakest word). Entries that reached a body hit carry the first body line
- * containing a query word as `snippet`. Stable within a rank.
+ * containing a query word as `snippet`, in plain text. Stable within a rank.
+ * `linkTitle` resolves a `[[ref]]` in that line to the linked entry's title.
  */
-export function searchEntries<T extends SearchableEntry>(query: string, entries: T[]): SearchHit<T>[] {
+export function searchEntries<T extends SearchableEntry>(
+  query: string,
+  entries: T[],
+  linkTitle: (ref: string, from: T) => string | undefined = () => undefined,
+): SearchHit<T>[] {
   const qs = wordsOf(query)
   if (!qs.length) return []
   const hits: { hit: SearchHit<T>; rank: number }[] = []
@@ -50,7 +73,8 @@ export function searchEntries<T extends SearchableEntry>(query: string, entries:
     const line = rank === 2
       ? entry.body?.split('\n').find(l => qs.some(q => hasPrefix(wordsOf(l), q)))?.trim()
       : undefined
-    const snippet = line && leadFrom(line, qs)
+    // Cleaned before the cut, so `leadFrom`'s positions refer to the shown text.
+    const snippet = line && leadFrom(plainText(line.replace(LINE_MARKS, ''), ref => linkTitle(ref, entry)), qs)
     hits.push({ hit: { entry, snippet }, rank })
   }
   return hits.sort((a, b) => a.rank - b.rank).map(h => h.hit)

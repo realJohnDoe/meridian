@@ -31,6 +31,38 @@ describe('searchMatch', () => {
     expect(highlightParts('same', snippet ?? '')).toContain('same')
   })
 
+  const snippetOf = (body: string, query = 'sam') =>
+    searchEntries(query, [{ title: 'T', tags: [], body }], ref => ref === 'sam-slug' ? 'Sam Smith' : undefined)[0]?.snippet
+
+  it.each([
+    ['## sam heading', 'sam heading'],
+    ['> quoted sam', 'quoted sam'],
+    ['- sam item', 'sam item'],
+    ['12. sam item', 'sam item'],
+    ['- [x] sam done', 'sam done'],
+    ['> * [ ] sam nested', 'sam nested'],
+    ['**sam** __sam__ *sam* _sam_ ~~sam~~ `sam` ***sam***', 'sam sam sam sam sam sam sam'],
+    ['**bold _and_ sam**', 'bold and sam'],
+    ['see [**sam** notes](https://example.com/a_(b)) now', 'see sam notes now'],
+    ['ask [[sam-slug|the boss]] and sam', 'ask the boss and sam'],
+    ['ask [[sam-slug]]', 'ask Sam Smith'],
+    ['ask [[sam-unknown]]', 'ask sam-unknown'],
+    ['sam_case_name is 2*3*4 and `a_*b*`', 'sam_case_name is 2*3*4 and a_*b*'],
+  ])('shows %s as plain text', (body, plain) => {
+    expect(snippetOf(body)).toBe(plain)
+  })
+
+  it('keeps a match that sits only in removed syntax, without a highlight', () => {
+    const snippet = snippetOf('ask [[sam-slug|the boss]]')
+    expect(snippet).toBe('ask the boss')
+    expect(highlightParts('sam', snippet ?? '')).toEqual(['ask the boss'])
+  })
+
+  it('cleans a long line before cutting it', () => {
+    expect(snippetOf('- **In this list** you find [[a-very-long-slug-before-the-match|links]] and then sam'))
+      .toBe('…you find links and then sam')
+  })
+
   it('splits text into plain and matching runs', () => {
     expect(highlightParts('sam', 'Lunch with Sam today')).toEqual(['Lunch with ', 'Sam', ' today'])
   })
