@@ -276,45 +276,42 @@ export function useAgendaLoadedRun(anchor: Date, ws: 0 | 1 | 6): { first: number
 }
 
 /**
- * Bumps the loaded run's forward edge by one chunk — AgendaView calls this as
- * the virtualizer's range nears the end of `rows`. No-ops once `last` reaches
- * `maxLast` (see agendaChunks.ts's `maxLoadableChunk`) or before the run has
- * been seeded at all.
- *
- * Growing past MAX_LOADED_CHUNKS trims the *opposite* (past) edge by the same
- * amount — never the edge that just grew, which is the one the user is
- * scrolled toward.
+ * How far one growth step moves the run: 56 days always contain a 1st of the
+ * month, so every step adds at least a month divider. One chunk can add no row
+ * at all, leaving a reader at the end with nothing to scroll into.
+ */
+const GROW_CHUNKS = 2
+
+/**
+ * Moves the loaded run's forward edge by GROW_CHUNKS, never past `maxLast` —
+ * AgendaView calls this as the virtualizer nears the end of `rows`. Past
+ * MAX_LOADED_CHUNKS the past edge is trimmed. No-ops before the run is seeded.
  */
 export function growAgendaLoadedChunksForward(maxLast: number): void {
   const current = calendarView.getState().agendaLoadedChunks
   if (!current || current.last >= maxLast) return
   let { first, last } = current
-  last += 1
+  last = Math.min(last + GROW_CHUNKS, maxLast)
   const span = last - first + 1
   if (span > MAX_LOADED_CHUNKS) first += span - MAX_LOADED_CHUNKS
   calendarView.setState({ agendaLoadedChunks: { first, last } })
 }
 
 /**
- * Bumps the loaded run's backward edge by one chunk — the "Load earlier"
- * control's click handler. No-ops only before the run has been seeded.
- * Mirrors growAgendaLoadedChunksForward, trimming the future edge instead
- * when the cap is exceeded.
+ * The backward twin — the "Load earlier" control's click handler, trimming the
+ * future edge at the cap. Takes no floor: the past is reachable without limit,
+ * one press at a time.
  *
- * Takes no floor, unlike its forward twin: the past is reachable without
- * limit, one press at a time. See agendaChunks.ts's EXPAND_FUTURE_DAYS for why
- * only the automatic direction needs a stop.
- *
- * Needs no scroll compensation of its own: prepending a chunk changes
- * `rows`' identity, which useAnchoredAgendaScroll (computeAgendaScrollRestore.ts)
+ * Needs no scroll compensation of its own: prepending chunks changes `rows`'
+ * identity, which useAnchoredAgendaScroll (computeAgendaScrollRestore.ts)
  * already reacts to for the same reason a background sync landing rows above
- * the viewport does — nothing here has to know that.
+ * the viewport does.
  */
 export function growAgendaLoadedChunksBackward(): void {
   const current = calendarView.getState().agendaLoadedChunks
   if (!current) return
   let { first, last } = current
-  first -= 1
+  first -= GROW_CHUNKS
   const span = last - first + 1
   if (span > MAX_LOADED_CHUNKS) last -= span - MAX_LOADED_CHUNKS
   calendarView.setState({ agendaLoadedChunks: { first, last } })
@@ -388,27 +385,19 @@ export function setQuickNavBrowsePreview(key: string | null): void {
  * that may fall outside the default window (e.g. arriving from a Month/Day
  * view that had paged far from today; see Sidebar's Agenda nav item).
  *
- * When the target's chunk lies outside the loaded run, clears
- * `agendaLoadedChunks` back to null along with the anchor: the run is centered
- * on the *old* anchor, and a jump needs it reseeded around the new one rather
- * than widened to cover both — see `useAgendaLoadedRun`. When the target is
- * already inside the run its row exists, so only the scroll target is set:
- * leaving the anchor and run alone keeps the chunk and sections caches valid
- * (a reseed would re-expand and re-section with no data change). Consequence:
- * the anchor's forced empty-day section isn't moved to such a target, matching
- * what scrolling there by hand shows.
+ * The anchor always moves with the target, so the target day has a row even
+ * when nothing is on it. When its chunk lies outside the loaded run,
+ * `agendaLoadedChunks` also goes back to null: the run is centered on the
+ * *old* anchor, and a jump needs it reseeded around the new one rather than
+ * widened to cover both — see `useAgendaLoadedRun`. Inside the run, keeping it
+ * keeps the chunk and sections caches valid.
  */
 export function requestScrollToDate(dateKey: string): void {
   const { agendaLoadedChunks: run } = calendarView.getState()
-  if (run) {
-    const date = parseDateString(dateKey)
-    const chunk = date && chunkIndexFor(date, weekStartsOn(useStore.getState().localePrefs))
-    if (chunk !== null && chunk >= run.first && chunk <= run.last) {
-      calendarView.setState({ agendaScrollTarget: dateKey })
-      return
-    }
-  }
-  calendarView.setState({ agendaAnchor: dateKey, agendaScrollTarget: dateKey, agendaLoadedChunks: null })
+  const date = parseDateString(dateKey)
+  const chunk = run && date && chunkIndexFor(date, weekStartsOn(useStore.getState().localePrefs))
+  const inRun = run && chunk !== null && chunk >= run.first && chunk <= run.last
+  calendarView.setState({ agendaAnchor: dateKey, agendaScrollTarget: dateKey, ...(!inRun && { agendaLoadedChunks: null }) })
 }
 
 /** Flags AgendaView to scroll to today on its next render. */

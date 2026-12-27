@@ -19,8 +19,6 @@ import { useVirtualFlip, FLIP_KEY_ATTR } from './useVirtualFlip'
 import { useScrollabilityWarning } from './agendaScrollability'
 import { useToday, useOccPainter } from '@/hooks'
 import { useNow } from './useNow'
-import { maxLoadableChunk } from './agendaChunks'
-import { useCalendarWeekStartsOn } from './calendarLocale'
 import {
   useAgendaAnchor, useAgendaScrollTarget, setAgendaTopDate, markAgendaScrolled, toggleOverdueCollapsed,
   useAgendaLoadedChunks, growAgendaLoadedChunksForward, growAgendaLoadedChunksBackward,
@@ -31,6 +29,12 @@ import {
 // enough that overscan (8) and the newly-appended chunk's own rows land ahead
 // of the user reaching the true end.
 const GROW_FORWARD_ROWS = 12
+
+// How many chunks growth nobody scrolled for may stretch the run to: ~16
+// months of month headings overflows any screen. It stays short of
+// MAX_LOADED_CHUNKS so that the scroll events a programmatic scroll fires still
+// have room to grow without evicting the anchor.
+const AUTO_LOAD_CHUNKS = 18
 
 interface Props {
   onOpen: (occ: Occurrence, scope?: EditScope) => void
@@ -57,7 +61,6 @@ export default function AgendaView({ onOpen }: Props) {
   const anchorKey = useAgendaAnchor()
   const anchor = useMemo(() => parseDateString(anchorKey) ?? today, [anchorKey, today])
   const scrollTarget = useAgendaScrollTarget()
-  const ws = useCalendarWeekStartsOn()
 
   // Today's occurrences (and any occurrence whose event-past/event-future
   // state is instant-sensitive, e.g. a cross-midnight timed duration) can
@@ -70,12 +73,10 @@ export default function AgendaView({ onOpen }: Props) {
   const { rows, goToRowIndex } = useAgendaSections(today, now, anchor)
 
   // The loaded run's current bounds (seeded by useAgendaSections' own call to
-  // useAgendaLoadedRun above, so this is never null once rows exist) and how
-  // far forward growth may take it before the rows fill the viewport — see
-  // agendaChunks.ts's maxLoadableChunk. Backward has no ceiling, so "Load earlier" stays
-  // available for as long as there is a seeded run to extend.
+  // useAgendaLoadedRun above, so this is never null once rows exist). Backward
+  // has no ceiling, so "Load earlier" stays available for as long as there is a
+  // seeded run to extend.
   const loadedChunks = useAgendaLoadedChunks()
-  const maxLast = useMemo(() => maxLoadableChunk(anchor, ws), [anchor, ws])
   const canLoadEarlier = loadedChunks !== null
   const handleLoadEarlier = useCallback(() => growAgendaLoadedChunksBackward(), [])
 
@@ -203,30 +204,27 @@ export default function AgendaView({ onOpen }: Props) {
   }, [rows, anchorKey, virtualizer])
 
   // Forward growth: once the virtualizer's range comes within about a
-  // viewport of the end of `rows`, widen the loaded run by one chunk. Reads
+  // viewport of the end of `rows`, widen the loaded run. Reads
   // getVirtualItems() fresh rather than closing over `virtualItems`, same
   // reasoning as updateTopDate above.
   //
-  // lastForwardGrowRef guards against asking twice for the same `rows` — the
-  // scroll listener and the mount/refresh effect below both call this, and
-  // once a request has been made (granted or not, see growAgendaLoadedChunksForward's
-  // own maxLast bound) there is nothing more this row list can ask for.
-  const lastForwardGrowRef = useRef<number>(-1)
-  const maybeGrowForward = useCallback(() => {
-    if (lastForwardGrowRef.current === rows.length) return
+  // `maxLast` is what stops it. An empty stretch adds only a month divider per
+  // step, so the range can stay near the end however far the run reaches:
+  // growth nobody scrolled for (the effect below) stops at AUTO_LOAD_CHUNKS. A
+  // scroll toward the end has no bound — each one is the reader asking for
+  // more.
+  //
+  // requestedFromRef guards against asking twice from the same run.
+  const requestedFromRef = useRef<typeof loadedChunks>(null)
+  const maybeGrowForward = useCallback((maxLast: number) => {
+    if (!loadedChunks || requestedFromRef.current === loadedChunks || loadedChunks.last >= maxLast) return
     const items = virtualizer.getVirtualItems()
     if (!items.length) return
     const endIndex = items[items.length - 1]!.index
     if (endIndex < rows.length - GROW_FORWARD_ROWS) return
-    lastForwardGrowRef.current = rows.length
-    // maxLast only bounds growth while the rows don't yet overflow the
-    // scroller — the one case with no other stop (see agendaChunks.ts's
-    // EXPAND_FUTURE_DAYS). Once they do, each chunk appended below a fixed
-    // scrollTop moves rows.length away from endIndex, so the range check above
-    // ends the loop by itself.
-    const el = scRef.current
-    growAgendaLoadedChunksForward(el && el.scrollHeight > el.clientHeight ? Infinity : maxLast)
-  }, [rows.length, maxLast, virtualizer])
+    requestedFromRef.current = loadedChunks
+    growAgendaLoadedChunksForward(maxLast)
+  }, [rows.length, loadedChunks, virtualizer])
 
   // A real scroll event is the authoritative moment to record where the
   // viewport is resting: virtualizer.scrollOffset is only current once the
@@ -237,8 +235,10 @@ export default function AgendaView({ onOpen }: Props) {
   const onScroll = useCallback(() => {
     updateTopDate()
     captureAnchor()
-    maybeGrowForward()
-  }, [updateTopDate, captureAnchor, maybeGrowForward])
+    // Forward only: trimming the past at the cap re-pins the viewport upward,
+    // and that scroll must not load more in turn.
+    if (virtualizer.scrollDirection === 'forward') maybeGrowForward(Infinity)
+  }, [virtualizer, updateTopDate, captureAnchor, maybeGrowForward])
 
   useEffect(() => {
     const el = scRef.current
@@ -251,14 +251,12 @@ export default function AgendaView({ onOpen }: Props) {
   // keeping it correct if `today` flips at midnight (a PWA left open
   // overnight) or the top row shifts without a scroll (content edited). Also
   // covers forward growth for a loaded run that doesn't fill the viewport in
-  // the first place (a sparse vault) — this re-runs whenever `rows` changes,
-  // including the rows change growth itself causes, so a still-too-short run
-  // keeps widening until maybeGrowForward's own range check is satisfied or,
-  // while the rows still fit the viewport, maxLast is reached.
+  // the first place (a sparse vault) — this re-runs whenever the run or `rows`
+  // changes, including the changes growth itself causes.
   useEffect(() => {
     updateTopDate()
-    maybeGrowForward()
-  }, [updateTopDate, maybeGrowForward])
+    if (loadedChunks) maybeGrowForward(loadedChunks.first + AUTO_LOAD_CHUNKS - 1)
+  }, [updateTopDate, maybeGrowForward, loadedChunks])
 
   // Layout, not passive: a passive effect runs *after* the browser has painted
   // the committed frame, so the scroll was a visible correction — the agenda
@@ -304,21 +302,18 @@ export default function AgendaView({ onOpen }: Props) {
   // indistinguishable from this scrollToIndex baseline.
   useLayoutEffect(() => {
     if (!scrollTarget || goToRowIndex < 0 || !scRef.current) return
-    // A target equal to the anchor lands on goToRowIndex (which may prefer the
-    // overdue block); one inside the loaded run keeps the old anchor
-    // (requestScrollToDate), so find its first row by date instead.
-    const targetIndex = scrollTarget === anchorKey ? goToRowIndex : rows.findIndex(r => r.dateKey >= scrollTarget)
-    if (targetIndex < 0) return
-    virtualizer.scrollToIndex(targetIndex, { align: 'start' })
+    // The anchor moves with every target (requestScrollToDate), so
+    // goToRowIndex is the target's row — or the overdue block above today's.
+    virtualizer.scrollToIndex(goToRowIndex, { align: 'start' })
     lastTopRef.current = scrollTarget
     // Record the landing spot directly rather than reading it back: the
     // scroll event this just triggered hasn't been dispatched yet, so
     // captureAnchor would still see the pre-scroll offset. This is also what
     // seeds the anchor on a cold start, before the user has scrolled at all —
     // which is exactly the case the startup drift showed up in.
-    anchorAt(targetIndex, scrollTarget)
+    anchorAt(goToRowIndex, scrollTarget)
     markAgendaScrolled(scrollTarget)
-  }, [scrollTarget, anchorKey, rows, goToRowIndex, virtualizer, anchorAt])
+  }, [scrollTarget, goToRowIndex, virtualizer, anchorAt])
 
   // Only while the scroller sits at its very top does "Load earlier" belong
   // on screen — otherwise, sitting above the scroll container (see

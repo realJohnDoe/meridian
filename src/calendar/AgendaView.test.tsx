@@ -3,11 +3,11 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act, within } from '@testing-library/react'
 import AgendaView from './AgendaView'
 import { setupStore, installFakePersistence, seedStore, makeOcc, makeSeries, makeRoots, testKey, TEST_VAULT } from '@/test-utils'
-import { fmtISO, weekStartsOn } from '@/model'
+import { fmtISO } from '@/model'
 import { addDays } from '@/format'
 import { useStore } from '@/store'
-import { calendarView, resetCalendarOnVaultChange, requestScrollToToday, requestScrollToDate } from './viewState'
-import { chunkIndexFor, maxLoadableChunk } from './agendaChunks'
+import { calendarView, resetCalendarOnVaultChange, requestScrollToToday, requestScrollToDate, MAX_LOADED_CHUNKS } from './viewState'
+import { chunkIndexFor } from './agendaChunks'
 import type { Occurrence } from '@/types'
 
 setupStore()
@@ -905,7 +905,7 @@ describe('AgendaView — holding the visible day across row-list changes', () =>
 
 /**
  * Incremental loading: first paint seeds only three chunks around the
- * anchor, forward scrolling widens the run a chunk at a time, and
+ * anchor, forward scrolling widens the run, and
  * "Load earlier" widens it backward on demand. Unlike every test above,
  * these reset `agendaLoadedChunks` back to null before rendering — this
  * file's beforeEach otherwise primes a wide run (see wideLoadedRange)
@@ -983,25 +983,37 @@ describe('AgendaView — incremental loading', () => {
     expect(scrollContainer().scrollTop).toBe(settledOffset)
   })
 
-  // The forward ceiling (maxLoadableChunk) only exists to stop growth that no
-  // scroll drives — a run too short to fill the viewport. Applied to scrolling
-  // too, it made the agenda silently stop extending ~90 days out.
-  it('keeps growing forward past maxLoadableChunk while the user keeps scrolling', async () => {
+  it('stops loading a nearly empty calendar, without evicting the start of the run', async () => {
+    calendarView.setState({ agendaLoadedChunks: null })
+    seedStore([todayTask()], makeRoots('note.md'))
+    render(<AgendaView onOpen={vi.fn()} />)
+    const seeded = calendarView.getState().agendaLoadedChunks!
+    for (let i = 0; i < 20; i++) await settle()
+
+    const { first, last } = calendarView.getState().agendaLoadedChunks!
+    expect(first).toBe(seeded.first)
+    expect(last - first + 1).toBeLessThanOrEqual(MAX_LOADED_CHUNKS)
+    expect(last).toBeGreaterThan(seeded.last)
+  })
+
+  // The cap only stops growth that no scroll drives. Applied to scrolling too,
+  // the agenda would silently stop extending.
+  it('keeps growing forward past the cap while the user keeps scrolling', async () => {
     calendarView.setState({ agendaLoadedChunks: null })
     seedStore([todayTask(), ...upcoming()], makeRoots('note.md'))
     render(<AgendaView onOpen={vi.fn()} />)
     await flush()
 
-    const ceiling = maxLoadableChunk(today, weekStartsOn(useStore.getState().localePrefs))
+    const ceiling = calendarView.getState().agendaLoadedChunks!.first + MAX_LOADED_CHUNKS - 1
     const last = () => calendarView.getState().agendaLoadedChunks!.last
-    for (let i = 0; i < 30 && last() <= ceiling; i++) await scrollDownBy(2000)
+    for (let i = 0; i < 60 && last() <= ceiling; i++) await scrollDownBy(2000)
 
     expect(last()).toBeGreaterThan(ceiling)
   }, 30_000)
 
   it('"Load earlier" widens the loaded run backward and holds the visible day, needing no scroll-compensation code of its own', async () => {
     calendarView.setState({ agendaLoadedChunks: null })
-    seedStore([todayTask(), ...upcoming()], makeRoots('note.md'))
+    seedStore([todayTask(), ...upcoming(), ...pastEvents(60)], makeRoots('note.md'))
     render(<AgendaView onOpen={vi.fn()} />)
     await flush()
 
@@ -1026,7 +1038,7 @@ describe('AgendaView — incremental loading', () => {
     await settle()
 
     const after = calendarView.getState().agendaLoadedChunks!
-    expect(after.first).toBe(before.first - 1)
+    expect(after.first).toBe(before.first - 2)
     expect(after.last).toBe(before.last)
     // The same day is still on screen — the existing anchoring machinery
     // (built for a sync landing rows above the viewport) holds it, adjusting

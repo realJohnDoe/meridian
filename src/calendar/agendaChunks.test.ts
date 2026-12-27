@@ -5,7 +5,6 @@ import type { Roots } from '@/types'
 import { makeOcc, makeSeries, makeRoots, testKey, TEST_VAULT } from '@/test-utils'
 import {
   CHUNK_DAYS, chunkIndexFor, chunkRange, chunkIndicesFor, agendaChunkRun,
-  maxLoadableChunk, EXPAND_FUTURE_DAYS,
 } from './agendaChunks'
 import { weekStartFor } from './weekRange'
 
@@ -129,23 +128,5 @@ describe('agendaChunkRun', () => {
 
   it('handles a single-chunk range', () => {
     expect(agendaChunkRun({ first: 3, last: 3 })).toEqual([3])
-  })
-})
-
-describe('maxLoadableChunk', () => {
-  it.each(WS_VALUES)('bounds the loaded run forward at anchor + EXPAND_FUTURE_DAYS (ws=%i)', (ws) => {
-    const anchor = new Date(2026, 5, 15)
-
-    expect(maxLoadableChunk(anchor, ws)).toBe(chunkIndexFor(addDays(anchor, EXPAND_FUTURE_DAYS), ws))
-  })
-
-  // The backward direction deliberately has no counterpart — "Load earlier"
-  // reaches arbitrarily far back, so there is no minLoadableChunk to assert.
-  // See agendaChunks.ts's EXPAND_FUTURE_DAYS for why only forward is bounded.
-  it('has no backward counterpart exported', async () => {
-    const mod: Record<string, unknown> = await import('./agendaChunks')
-
-    expect(Object.keys(mod)).not.toContain('minLoadableChunk')
-    expect(Object.keys(mod)).not.toContain('EXPAND_PAST_DAYS')
   })
 })

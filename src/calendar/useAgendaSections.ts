@@ -33,7 +33,7 @@ export { estimateRow, type ExtraMetaProbe } from './agendaRowHeights'
  * The agenda's data pipeline: expand occurrences chunk by chunk over the
  * agenda's loaded run (agendaChunks.ts), then — per chunk — group by day,
  * filter, sort and flatten into virtualizable rows, and finally concatenate
- * the chunks into one ordered list: a continuous day-by-day ruler carrying
+ * the chunks into one ordered list carrying
  * month/week divider rows, each day's own occurrence rows (badged on the
  * first), and the overdue toggle spliced in at the today/future boundary.
  *

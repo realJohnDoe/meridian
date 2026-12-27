@@ -66,20 +66,20 @@ describe('useAgendaLoadedRun', () => {
 })
 
 describe('growAgendaLoadedChunksForward / growAgendaLoadedChunksBackward', () => {
-  it('bumps the forward edge by one chunk without moving the back edge', () => {
+  it('bumps the forward edge by two chunks without moving the back edge', () => {
     calendarView.setState({ agendaLoadedChunks: { first: 10, last: 12 } })
 
     growAgendaLoadedChunksForward(100)
 
-    expect(calendarView.getState().agendaLoadedChunks).toEqual({ first: 10, last: 13 })
+    expect(calendarView.getState().agendaLoadedChunks).toEqual({ first: 10, last: 14 })
   })
 
-  it('bumps the backward edge by one chunk without moving the forward edge', () => {
+  it('bumps the backward edge by two chunks without moving the forward edge', () => {
     calendarView.setState({ agendaLoadedChunks: { first: 10, last: 12 } })
 
     growAgendaLoadedChunksBackward()
 
-    expect(calendarView.getState().agendaLoadedChunks).toEqual({ first: 9, last: 12 })
+    expect(calendarView.getState().agendaLoadedChunks).toEqual({ first: 8, last: 12 })
   })
 
   it('does not grow forward past maxLast', () => {
@@ -99,7 +99,7 @@ describe('growAgendaLoadedChunksForward / growAgendaLoadedChunksBackward', () =>
     for (let i = 0; i < 100; i++) growAgendaLoadedChunksBackward()
 
     const after = calendarView.getState().agendaLoadedChunks!
-    expect(after.first).toBe(-100)
+    expect(after.first).toBe(-200)
     expect(after.last - after.first + 1).toBe(MAX_LOADED_CHUNKS)
   })
 
@@ -120,11 +120,11 @@ describe('growAgendaLoadedChunksForward / growAgendaLoadedChunksBackward', () =>
 
     const after = calendarView.getState().agendaLoadedChunks!
     // The forward edge actually advanced…
-    expect(after.last).toBe(MAX_LOADED_CHUNKS)
+    expect(after.last).toBe(MAX_LOADED_CHUNKS + 1)
     // …and the run stayed at the cap by trimming the back, not the front the
     // user just scrolled to.
     expect(after.last - after.first + 1).toBe(MAX_LOADED_CHUNKS)
-    expect(after.first).toBe(1)
+    expect(after.first).toBe(2)
   })
 
   it('caps the loaded run in the other direction for backward growth', () => {
@@ -133,9 +133,9 @@ describe('growAgendaLoadedChunksForward / growAgendaLoadedChunksBackward', () =>
     growAgendaLoadedChunksBackward()
 
     const after = calendarView.getState().agendaLoadedChunks!
-    expect(after.first).toBe(-MAX_LOADED_CHUNKS)
+    expect(after.first).toBe(-MAX_LOADED_CHUNKS - 1)
     expect(after.last - after.first + 1).toBe(MAX_LOADED_CHUNKS)
-    expect(after.last).toBe(-1)
+    expect(after.last).toBe(-2)
   })
 })
 
@@ -149,7 +149,7 @@ describe('useAgendaLoadedChunks', () => {
     expect(result.current).toEqual({ first: 0, last: 2 })
 
     act(() => growAgendaLoadedChunksForward(100))
-    expect(result.current).toEqual({ first: 0, last: 3 })
+    expect(result.current).toEqual({ first: 0, last: 4 })
   })
 })
 
@@ -170,15 +170,14 @@ describe('reseeding on reset/jump', () => {
     expect(calendarView.getState().agendaLoadedChunks).toBeNull()
   })
 
-  it('requestScrollToDate keeps the run and anchor when the target is inside it', () => {
-    const anchor = calendarView.getState().agendaAnchor
+  it('requestScrollToDate keeps the run but moves the anchor when the target is inside it', () => {
     const run = { first: 0, last: 1_000_000 }
     calendarView.setState({ agendaLoadedChunks: run })
 
     requestScrollToDate('2026-12-25')
 
     expect(calendarView.getState().agendaLoadedChunks).toBe(run)
-    expect(calendarView.getState().agendaAnchor).toBe(anchor)
+    expect(calendarView.getState().agendaAnchor).toBe('2026-12-25')
     expect(calendarView.getState().agendaScrollTarget).toBe('2026-12-25')
   })
 })
