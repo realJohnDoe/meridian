@@ -109,6 +109,8 @@ test('create: a phone sets the date and list in the search screen, and Undo take
   await card(page, 'Tomorrow').click()
   await expect(search).toBeFocused()
   await card(page, 'add to list').click()
+  // Trip holds nothing yet, so it is only offered once typed.
+  await page.keyboard.type('Trip')
   await page.getByRole('option', { name: 'Trip', exact: true }).last().click()
   await expect(search).toBeFocused()
   await search.press('Enter')
