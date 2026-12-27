@@ -93,6 +93,21 @@ describe('entriesToIcs — a standalone occurrence', () => {
     expect(propValue(ev, 'DTEND')).toBe('20260820')
   })
 
+  it.each([
+    ['2027-01-31', '09:00', '1 month', '20270228T090000'],
+    ['2028-02-29', '09:00', '1 year', '20290228T090000'],
+    ['2027-01-31', null, '1 month', '20270301'],
+    ['2027-01-01', null, '1 month', '20270201'],
+  ])('ends %s %s + %s where the app does', (date, time, duration, dtend) => {
+    const [ev] = events(entriesToIcs([entry([occ({ date, time, metadata: { participants: [], duration } })])], NOW))
+    expect(propValue(ev!, 'DTEND')).toBe(dtend)
+  })
+
+  it.each(['90 minutes', '0 days', 'soon'])('omits DTEND for an all-day duration of %s', (duration) => {
+    const [ev] = events(entriesToIcs([entry([occ({ time: null, metadata: { participants: [], duration } })])], NOW))
+    expect(propValue(ev!, 'DTEND')).toBeUndefined()
+  })
+
   it('omits DTEND when there is no duration', () => {
     const ics = entriesToIcs([entry([occ()])], NOW)
     const [ev] = events(ics)
