@@ -216,8 +216,11 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
       if (next) setPickedId(next.id)
     } else if (e.key === 'Enter' && e.currentTarget.value.trim()) {
       e.preventDefault()
-      if (pickedIndex >= 0) rows[pickedIndex]!.activate()
-      else openOrCreate(e.currentTarget.value)
+      const picked = rows[pickedIndex]
+      if (!picked) openOrCreate(e.currentTarget.value)
+      // Not its `activate`: rows trail a render behind, so it could apply a date just kept as text.
+      else if (picked.entryKey === null) handleCreate(e.currentTarget.value)
+      else picked.activate()
     }
   }
 

@@ -125,10 +125,11 @@ test('create: a phone sets the date and list in the search screen, and Undo take
 for (const width of [390, 1440]) {
   test(`create: a typed date is applied on Enter, or kept as text, by keyboard alone at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
-    await addLocalVault(page, { 'trip.md': note('Trip', 'Packing.') })
+    await addLocalVault(page, { 'pack.md': `---\ntitle: Pack\ndate: ${isoDay(0)}\n---\n` })
     await page.goto('/')
+    // Until the vault has loaded, Enter opens the form instead of adding the entry.
+    await expect(page.getByText('Pack', { exact: true })).toBeVisible()
     const search = page.getByRole('combobox', { name: 'Search or create…' }).last()
-    await expect(card(page, 'New entry')).toBeVisible()
     await page.keyboard.press('/')
     await expect(search).toBeFocused()
     await page.keyboard.type('Call plumber tomorrow 3pm')
