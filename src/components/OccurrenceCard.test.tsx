@@ -17,6 +17,12 @@ describe('OccurrenceCard', () => {
       expect(screen.getByRole('checkbox', { name: 'Mark Task done' })).toBeInTheDocument()
     })
 
+    it('has no checkbox on a task seen from a meanwhile group, which is not theirs to tick', () => {
+      const occ = { ...makeOcc({ metadata: { done: false } }), seenAs: { title: 'With Mia', participants: ['Mia'] } }
+      render(<OccurrenceCard occ={occ} onOpen={vi.fn()} onToggleDone={vi.fn()} leadingIcon="checkbox" />)
+      expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    })
+
     it('leadingIcon="checkbox" shows a dot in the event color for a non-trackable occurrence', () => {
       const occ = makeOcc() // metadata.done undefined -> not trackable
       const { container } = render(<OccurrenceCard occ={occ} onOpen={vi.fn()} onToggleDone={vi.fn()} leadingIcon="checkbox" />)

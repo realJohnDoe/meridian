@@ -42,3 +42,16 @@ test('Meanwhile groups are entered on a phone, saved, renamed and removed', asyn
   await expect(page.getByRole('button', { name: 'meanwhile…' })).toBeVisible()
   await expect(group(page)).toHaveCount(0)
 })
+
+test('Meanwhile groups are offered on a task with a date only', async ({ page }) => {
+  await addLocalVault(page, {
+    'dated.md': '---\ntitle: Dated\ndate: 2026-09-04\ndone: false\n---\n',
+    'undated.md': '---\ntitle: Undated\ndone: false\n---\n',
+  })
+  const add = page.getByRole('button', { name: 'meanwhile…' })
+  await page.goto(`/entry/${VAULT_ID}/dated`)
+  await expect(add).toBeVisible()
+  await page.goto(`/entry/${VAULT_ID}/undated`)
+  await expect(page.getByPlaceholder('Title')).toHaveValue('Undated')
+  await expect(add).toHaveCount(0)
+})
