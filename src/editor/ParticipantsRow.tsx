@@ -58,6 +58,7 @@ export function PersonPicker(props: PickerProps) {
       className="inline-block"
       trigger={open => <AddChip label={label} onClick={open} />}
       placeholder="Name…"
+      title="Add person"
       inputClassName="flex items-center rounded-md"
       listClassName="w-48"
       // Enter adds the typed name, whatever is highlighted.

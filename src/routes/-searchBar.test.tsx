@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterAll } from 'vitest'
 import { cleanup, render, screen, fireEvent, act } from '@testing-library/react'
 import { addDays } from 'date-fns'
 import type * as ReactRouter from '@tanstack/react-router'
@@ -102,6 +102,10 @@ beforeEach(() => {
 const entry = (slug: string) => useStore.getState().entries.get(testKey(slug))
 const created = () => [...useStore.getState().entries.keys()]
 const pressEnter = () => { fireEvent.keyDown(screen.getByPlaceholderText('Search or create…'), { key: 'Enter' }) }
+
+// sonner removes a dismissed toast 200ms later. Outlive that timer, or it can fire
+// after jsdom is gone and fail the run with "window is not defined".
+afterAll(() => new Promise(resolve => setTimeout(resolve, 250)))
 
 describe('SearchBar — closed state', () => {
   it('renders no overlay when sq is absent, with the New entry button always available', () => {

@@ -136,6 +136,7 @@ export default function ListedOnRow({ linkedKeys, entryKey, vaultId, roots, onOp
         <InlinePicker
           className="inline-block"
           trigger={open => <AddChip label="add to list" onClick={open} />}
+          title="Add to list"
           placeholder={onCreate ? 'Find or create a list…' : 'Find a list…'}
           inputClassName="flex items-center rounded-md"
           listClassName="w-64"

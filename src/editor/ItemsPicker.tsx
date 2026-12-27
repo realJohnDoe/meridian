@@ -84,6 +84,7 @@ export function ItemsPicker({ roots, vaultId, linkedSlugs, doneItems, onAddTask,
           </button>
         )}
         placeholder="Add an item or link an entry…"
+        title="Add item"
         inputClassName="rounded-lg"
         listClassName="w-64"
       >

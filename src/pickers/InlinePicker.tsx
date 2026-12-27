@@ -13,6 +13,8 @@ interface Props {
   /** The suggestions, only rendered while open. `close` is for after a pick. */
   children:         (query: string, close: () => void) => ReactNode
   placeholder:      string
+  /** The sheet's heading. */
+  title:            string
   className?:       string
   inputClassName?:  string
   listClassName:    string
@@ -34,7 +36,7 @@ export function NoSuggestions({ children }: { children: ReactNode }) {
  * On a phone both are in a sheet instead: a list floating beside an inline input
  * jumps from below it to above when the keyboard opens.
  */
-export function InlinePicker({ trigger, children, placeholder, className, inputClassName, listClassName, onInputKeyDown, onClose }: Props) {
+export function InlinePicker({ trigger, children, placeholder, title, className, inputClassName, listClassName, onInputKeyDown, onClose }: Props) {
   const [state, setState] = useState<'closed' | 'open' | 'refocus'>('closed')
   const [query, setQuery] = useState('')
   const open = state === 'open'
@@ -68,6 +70,8 @@ export function InlinePicker({ trigger, children, placeholder, className, inputC
     />
   )
   const suggestions = () => children(query, () => { close() })
+  // CommandInput takes no className for the box around its input.
+  const inputBox = 'border border-input bg-background **:data-[slot=command-input-wrapper]:h-auto **:data-[slot=command-input-wrapper]:border-b-0'
   // Outside <Command>, which would swallow the Enter that opens the picker.
   const button = trigger(() => { setState('open') })
 
@@ -81,31 +85,25 @@ export function InlinePicker({ trigger, children, placeholder, className, inputC
                 viewport the keyboard leaves visible. */}
             <ResponsiveModalContent
               className={cn(
-                'pb-0 [&>div:first-child]:mb-2 [&>div:last-child]:flex-1',
+                'pb-0 [&>div:last-child]:flex [&>div:last-child]:flex-1 [&>div:last-child]:flex-col',
                 'data-[vaul-drawer-direction=bottom]:top-[calc(var(--vv-top,0px)+var(--vv-height,100svh)*0.15)]',
                 'data-[vaul-drawer-direction=bottom]:bottom-auto data-[vaul-drawer-direction=bottom]:mt-0',
                 'data-[vaul-drawer-direction=bottom]:h-[calc(var(--vv-height,100svh)*0.85)]',
               )}
             >
-              <ResponsiveModalTitle className="sr-only">{placeholder}</ResponsiveModalTitle>
+              <ResponsiveModalTitle>{title}</ResponsiveModalTitle>
               <ResponsiveModalDescription>Type to search, then pick a suggestion.</ResponsiveModalDescription>
-              <Command shouldFilter={false} className="bg-transparent">
-                {input}
-                <CommandList className="max-h-none min-h-0 flex-1">{suggestions()}</CommandList>
+              <Command shouldFilter={false} className="min-h-0 flex-1 bg-transparent">
+                <div className={cn(inputBox, 'mx-4 mt-4 mb-2 shrink-0 rounded-lg')}>{input}</div>
+                {/* px-1.5, plus the group's and row's own padding, lines the rows up with the title. */}
+                <CommandList className="max-h-none min-h-0 flex-1 px-1.5 **:data-[slot=command-item]:py-3">{suggestions()}</CommandList>
               </Command>
             </ResponsiveModalContent>
           </ResponsiveModal>
         </>
       ) : open ? (
         <Command shouldFilter={false} className="contents">
-          {/* CommandInput takes no className for the box around its input. */}
-          <div
-            className={cn(
-              'border border-input bg-background',
-              '**:data-[slot=command-input-wrapper]:h-auto **:data-[slot=command-input-wrapper]:border-b-0',
-              inputClassName,
-            )}
-          >
+          <div className={cn(inputBox, inputClassName)}>
             {input}
           </div>
           <FloatingComboboxList placement={placement} listRef={listRef} className={listClassName}>
