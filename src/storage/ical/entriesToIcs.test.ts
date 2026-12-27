@@ -3,6 +3,7 @@ import { entriesToIcs } from './entriesToIcs'
 import { parseIcs, components, propValue, prop, param, textValue, props } from './icsParse'
 import { icsToEntries } from './icsToEntries'
 import { entryKey } from '@/fileIO'
+import { parseToStoreItems } from '@/model'
 import type { Entry, FileMetadata, StoreOcc, StoreSeries } from '@/types'
 
 // Built via Date.UTC so DTSTAMP's expected value doesn't depend on the runner's zone.
@@ -202,6 +203,29 @@ describe('entriesToIcs — series', () => {
     const [, override] = events(ics)
     if (!override) throw new Error('no override VEVENT')
     expect(textValue(override, 'SUMMARY')).toBe('Team offsite')
+  })
+})
+
+describe('entriesToIcs — overrides that omit `time`', () => {
+  function exported(instances: string) {
+    const yaml = `date: 2026-08-17\ntime: "09:00"\nrepeat:\n  type: schedule\n  freq: weekly\n  byweekday: [mo]\ninstances:\n${instances}`
+    const { items } = parseToStoreItems('meeting.md', `---\n${yaml}---\n`, 'vault-1')
+    return events(entriesToIcs([entry(items)], NOW))
+  }
+
+  it('inherit the series time, in EXDATE, RECURRENCE-ID, DTSTART and DTEND', () => {
+    const [master, override] = exported('  - date: 2026-08-24\n    duration: 1 hour\n  - date: 2026-08-31\n    excluded: true\n')
+    expect(propValue(master!, 'EXDATE')).toBe('20260831T090000')
+    expect(propValue(override!, 'RECURRENCE-ID')).toBe('20260824T090000')
+    expect(propValue(override!, 'DTSTART')).toBe('20260824T090000')
+    expect(propValue(override!, 'DTEND')).toBe('20260824T100000')
+  })
+
+  it('stay all-day with `time: null`, while still naming the timed slot', () => {
+    const [master, override] = exported('  - date: 2026-08-24\n    time: null\n  - date: 2026-08-31\n    time: null\n    excluded: true\n')
+    expect(propValue(master!, 'EXDATE')).toBe('20260831T090000')
+    expect(propValue(override!, 'RECURRENCE-ID')).toBe('20260824T090000')
+    expect(propValue(override!, 'DTSTART')).toBe('20260824')
   })
 })
 

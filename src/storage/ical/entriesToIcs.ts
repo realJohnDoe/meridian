@@ -191,15 +191,19 @@ function emitOverride(
   ov: StoreOcc,
 ): void {
   if (!ov.date) return
-  const slot = originalSlot(ov.id, series.id) ?? { date: ov.date, time: ov.time }
+  // An omitted `time` inherits the series'; `noTime` (`time: null`) is all-day,
+  // but still replaces a slot at the series' time.
+  const inherited = ov.time ?? series.time
+  const time = ov.noTime ? null : inherited
+  const slot = originalSlot(ov.id, series.id) ?? { date: ov.date, time: inherited }
   const title = typeof ov.metadata.extra?.['title'] === 'string' ? ov.metadata.extra['title'] : entry.root.title
 
   push('BEGIN:VEVENT')
   push(`UID:${escapeText(uid)}`)
   push(`DTSTAMP:${stamp}`)
   push(dtLine('RECURRENCE-ID', slot.date, slot.time))
-  push(dtLine('DTSTART', ov.date, ov.time))
-  emitDuration(push, ov.date, ov.time, ov.metadata.duration ?? series.metadata.duration)
+  push(dtLine('DTSTART', ov.date, time))
+  emitDuration(push, ov.date, time, ov.metadata.duration ?? series.metadata.duration)
   push(`SUMMARY:${escapeText(title || 'Untitled event')}`)
   push('END:VEVENT')
 }
@@ -229,7 +233,7 @@ function emitMaster(
     const rrule = anchor ? repeatToRrule(item.repeat, anchor) : null
     if (rrule) push(`RRULE:${rrule}`)
     for (const ov of overrides) {
-      if (ov.excluded && ov.date) push(dtLine('EXDATE', ov.date, ov.time))
+      if (ov.excluded && ov.date) push(dtLine('EXDATE', ov.date, ov.time ?? item.time))
     }
   }
   push('END:VEVENT')
