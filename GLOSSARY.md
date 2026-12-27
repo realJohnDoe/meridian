@@ -241,6 +241,11 @@ leaves only one of its `meanwhile` groups: "With Mia" instead of "Karate".
 → `calendar/seenBy.ts` · `seenBy`
 → `occView.ts` · `shownAs`
 
+### This is me
+The person the user of this device goes by in one vault. It sets nothing by
+itself; the filter menu's "Only me" hides everyone else there.
+→ `settings/ThisIsMeSection.tsx` · `ThisIsMeSection`
+
 ### tracked
 An item whose `done` field is *present* — i.e. a task. A presence check, not
 truthiness: `done: false` is still tracked.

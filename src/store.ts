@@ -24,6 +24,7 @@ export const NO_PARTICIPANT = '__no_participant__'
 const FAVORITES_KEY           = 'meridian_favorites_all'
 const HIDDEN_PARTICIPANTS_KEY = 'meridian_hidden_participants'
 const HIDDEN_VAULTS_KEY       = 'meridian_hidden_vaults'
+const THIS_IS_ME_KEY          = 'meridian_this_is_me'
 const DEFAULT_VAULT_KEY       = 'meridian_default_vault'
 const SHOW_TASKS_KEY          = 'meridian_show_tasks_all'
 const COLOR_BY_KEY            = 'meridian_color_by'
@@ -421,6 +422,11 @@ interface MeridianStore {
    *  hidden/shown state untouched). This is what clicking a `some`
    *  (indeterminate) vault checkbox does — it never hides the vault itself. */
   clearVaultParticipants: (vaultId: string) => void
+  /** Replace the hidden names of the vaults in `patch`; the others keep theirs. */
+  setHiddenParticipants: (patch: Record<string, string[]>) => void
+  /** vaultId → the participant name the user of this device goes by there; `''` or absent = not set. */
+  thisIsMe: Record<string, string>
+  setThisIsMe: (vaultId: string, name: string) => void
   /** Un-hide everything, in every vault. */
   clearViewFilter:      () => void
 
@@ -679,6 +685,17 @@ export const useStore = create<MeridianStore>((set, get) => {
       const next = { ...hiddenParticipants, [vaultId]: [] }
       writeJSON(HIDDEN_PARTICIPANTS_KEY, next)
       set({ hiddenParticipants: next })
+    },
+    setHiddenParticipants: (patch) => {
+      const next = { ...get().hiddenParticipants, ...patch }
+      writeJSON(HIDDEN_PARTICIPANTS_KEY, next)
+      set({ hiddenParticipants: next })
+    },
+    thisIsMe: readJSON<Record<string, string>>(THIS_IS_ME_KEY, {}),
+    setThisIsMe: (vaultId, name) => {
+      const next = { ...get().thisIsMe, [vaultId]: name }
+      writeJSON(THIS_IS_ME_KEY, next)
+      set({ thisIsMe: next })
     },
     clearViewFilter: () => {
       writeJSON(HIDDEN_VAULTS_KEY, [])

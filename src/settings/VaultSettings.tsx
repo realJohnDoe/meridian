@@ -28,6 +28,7 @@ import { VaultInviteRow } from './VaultInviteRow'
 import { SkippedEvents } from './SkippedEvents'
 import { RemoveVaultRow } from './RemoveVaultRow'
 import { NewEntryDefaultsSection } from './NewEntryDefaultsSection'
+import { ThisIsMeSection } from './ThisIsMeSection'
 import { vaultNoun, vaultSummary } from './vaultSummary'
 import { archivedEntriesFor } from './archivedEntries'
 import type { ArchivedEntry } from './archivedEntries'
@@ -307,7 +308,12 @@ export function VaultSettings({ vault }: Props) {
       {/* A subscription has no writable side, so there is nothing for default
           participants to seed — new entries can never land there. The device
           vault is a stopgap until a folder is connected, so it has none either. */}
-      {vault.kind !== 'ical' && vault.kind !== 'device' && <NewEntryDefaultsSection vault={vault} />}
+      {vault.kind !== 'ical' && vault.kind !== 'device' && (
+        <>
+          <ThisIsMeSection vaultId={vault.id} />
+          <NewEntryDefaultsSection vault={vault} />
+        </>
+      )}
 
       <SettingsSection title="Data">
         {isFolderVault(vault) && (

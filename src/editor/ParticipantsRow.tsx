@@ -81,6 +81,8 @@ interface Props {
   allParticipants?: string[]
   /** Everyone placed elsewhere in the event, on top of `participants`. */
   elsewhere?:       string[]
+  /** At most one person: the picker goes away once there is one. */
+  single?:          boolean
 }
 
 // Defaults are taken via `??` in the body rather than as destructured-parameter
@@ -101,12 +103,14 @@ export default function ParticipantsRow(props: Props) {
           onRemove={() => onChange(participants.filter((_, j) => j !== i))}
         />
       ))}
-      <PersonPicker
-        label="person"
-        placed={[...participants, ...elsewhere]}
-        allParticipants={allParticipants}
-        onPick={name => onChange([...participants, name])}
-      />
+      {!(props.single && participants.length > 0) && (
+        <PersonPicker
+          label="person"
+          placed={[...participants, ...elsewhere]}
+          allParticipants={allParticipants}
+          onPick={name => onChange([...participants, name])}
+        />
+      )}
     </div>
   )
 }
