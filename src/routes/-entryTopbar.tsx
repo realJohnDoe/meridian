@@ -9,7 +9,7 @@ interface Props {
   onToggleFavorite: (() => void) | null
   onDelete?: () => void
   onBack: () => void
-  /** Hides the delete button — set for a `view-only` vault, where there's no source to delete from. */
+  /** Hides the delete button — for a `view-only` vault or an empty new entry, where there's nothing to delete. */
   hideDelete?: boolean
 }
 

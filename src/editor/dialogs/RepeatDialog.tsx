@@ -132,7 +132,7 @@ export default function RepeatDialog({
   const setWdays          = (wdays: boolean[])    => dispatch({ type: 'set', patch: { wdays } })
   const setMonthly        = (monthly: MonthlyMode)=> dispatch({ type: 'set', patch: { monthly } })
   const setMonths         = (months: boolean[])   => dispatch({ type: 'set', patch: { months } })
-  // "On date" and "After N" share one `endVal`, so a date left behind parses as a
+  // "On date" and "After a number of times" share one `endVal`, so a date left behind parses as a
   // count (2026-12-31 → 2026). Clear it on a type change, unless returning to the
   // type this repeat was loaded with.
   const setEndType        = (endType: RepeatEndType) => {
@@ -343,7 +343,7 @@ export default function RepeatDialog({
                       value={t}
                       className={badgeVariants({ variant: 'chip' })}
                     >
-                      {t === 'never' ? 'Never' : t === 'until' ? 'On date' : 'After N'}
+                      {t === 'never' ? 'Never' : t === 'until' ? 'On date' : 'After a number of times'}
                     </ToggleGroupItem>
                   ))}
                 </ToggleGroup>

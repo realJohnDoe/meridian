@@ -26,7 +26,7 @@ const OVERLAYS: { name: string; path: string; open: string[] }[] = [
   { name: 'duration', path: TASK, open: ['Duration'] },
   { name: 'duration end date', path: TASK, open: ['Duration', 'End date & time'] },
   { name: 'time', path: TASK, open: ['Time'] },
-  { name: 'repeat', path: TASK, open: ['Repeat', 'After N'] },
+  { name: 'repeat', path: TASK, open: ['Repeat', 'After a number of times'] },
   { name: 'view filter', path: '/', open: ['Filter calendars and people'] },
   { name: 'quick nav', path: '/', open: ['[aria-controls="quickNavPanel"]'] },
 ]

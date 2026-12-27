@@ -12,7 +12,8 @@
  39  below 45   4.53:1  meridian: muted-foreground on muted
  40  below 45   5.10:1  meridian: muted-foreground on sidebar
  73  ok 60     11.39:1  meridian: primary-text on background
- 70  ok 60      8.63:1  meridian: primary-text on card + state-subtle
+ 71  ok 60      9.04:1  meridian: primary-text on card + state-subtle
+ 72  ok 60     10.47:1  meridian: primary-text on background + state-subtle
  70  ok 60      8.83:1  meridian: primary-text on secondary
  62  ok 60      9.19:1  meridian: destructive-text on background
  61  ok 60      8.03:1  meridian: destructive-text on card
@@ -52,7 +53,8 @@
  78  ok 45      5.65:1  meridian-light: muted-foreground on muted
  75  ok 45      5.41:1  meridian-light: muted-foreground on sidebar
  68  ok 60      5.04:1  meridian-light: primary-text on background
- 66  ok 60      4.86:1  meridian-light: primary-text on card + state-subtle
+ 69  ok 60      5.07:1  meridian-light: primary-text on card + state-subtle
+ 62  ok 60      4.59:1  meridian-light: primary-text on background + state-subtle
  78  ok 60      5.83:1  meridian-light: primary-text on secondary
  66  ok 60      5.00:1  meridian-light: destructive-text on background
  74  ok 60      5.54:1  meridian-light: destructive-text on card
@@ -92,7 +94,8 @@
  40  below 45   4.50:1  tokyo-night: muted-foreground on muted
  42  below 45   5.15:1  tokyo-night: muted-foreground on sidebar
  64  ok 60      8.79:1  tokyo-night: primary-text on background
- 60  ok 60      6.79:1  tokyo-night: primary-text on card + state-subtle
+ 61  ok 60      7.20:1  tokyo-night: primary-text on card + state-subtle
+ 62  ok 60      7.81:1  tokyo-night: primary-text on background + state-subtle
  61  ok 60      7.12:1  tokyo-night: primary-text on secondary
  62  ok 60      8.37:1  tokyo-night: destructive-text on background
  61  ok 60      7.75:1  tokyo-night: destructive-text on card
@@ -132,7 +135,8 @@
  75  ok 45      5.25:1  rose-pine-dawn: muted-foreground on muted
  71  ok 45      5.00:1  rose-pine-dawn: muted-foreground on sidebar
  65  ok 60      4.59:1  rose-pine-dawn: primary-text on background
- 65  ok 60      4.55:1  rose-pine-dawn: primary-text on card + state-subtle
+ 66  ok 60      4.69:1  rose-pine-dawn: primary-text on card + state-subtle
+ 61  ok 60      4.29:1  rose-pine-dawn: primary-text on background + state-subtle
  75  ok 60      5.30:1  rose-pine-dawn: primary-text on secondary
  69  ok 60      5.43:1  rose-pine-dawn: destructive-text on background
  75  ok 60      5.96:1  rose-pine-dawn: destructive-text on card
@@ -172,7 +176,8 @@
  71  ok 45      5.20:1  solarized-light: muted-foreground on muted
  74  ok 45      5.48:1  solarized-light: muted-foreground on sidebar
  65  ok 60      4.62:1  solarized-light: primary-text on background
- 65  ok 60      4.68:1  solarized-light: primary-text on card + state-subtle
+ 68  ok 60      4.85:1  solarized-light: primary-text on card + state-subtle
+ 60  ok 60      4.29:1  solarized-light: primary-text on background + state-subtle
  69  ok 60      4.98:1  solarized-light: primary-text on secondary
  62  ok 60      4.55:1  solarized-light: destructive-text on background
  71  ok 60      5.17:1  solarized-light: destructive-text on card
@@ -212,7 +217,8 @@
  46  ok 45      4.53:1  solarized-dark: muted-foreground on muted
  51  ok 45      5.58:1  solarized-dark: muted-foreground on sidebar
  71  ok 60      9.08:1  solarized-dark: primary-text on background
- 67  ok 60      7.13:1  solarized-dark: primary-text on card + state-subtle
+ 67  ok 60      7.35:1  solarized-dark: primary-text on card + state-subtle
+ 70  ok 60      8.44:1  solarized-dark: primary-text on background + state-subtle
  64  ok 60      6.38:1  solarized-dark: primary-text on secondary
  63  ok 60      7.88:1  solarized-dark: destructive-text on background
  61  ok 60      6.82:1  solarized-dark: destructive-text on card
@@ -252,7 +258,8 @@
  45  ok 45      4.52:1  dracula: muted-foreground on muted
  49  ok 45      5.72:1  dracula: muted-foreground on sidebar
  66  ok 60      8.96:1  dracula: primary-text on background
- 61  ok 60      6.53:1  dracula: primary-text on card + state-subtle
+ 63  ok 60      6.90:1  dracula: primary-text on card + state-subtle
+ 65  ok 60      7.97:1  dracula: primary-text on background + state-subtle
  60  ok 60      6.16:1  dracula: primary-text on secondary
  63  ok 60      8.31:1  dracula: destructive-text on background
  61  ok 60      7.23:1  dracula: destructive-text on card
@@ -292,7 +299,8 @@
  74  ok 45      5.38:1  catppuccin-latte: muted-foreground on muted
  71  ok 45      5.14:1  catppuccin-latte: muted-foreground on sidebar
  65  ok 60      4.86:1  catppuccin-latte: primary-text on background
- 61  ok 60      4.54:1  catppuccin-latte: primary-text on card + state-subtle
+ 64  ok 60      4.74:1  catppuccin-latte: primary-text on card + state-subtle
+ 59  below 60   4.42:1  catppuccin-latte: primary-text on background + state-subtle
  73  ok 60      5.47:1  catppuccin-latte: primary-text on secondary
  62  ok 60      4.56:1  catppuccin-latte: destructive-text on background
  67  ok 60      4.91:1  catppuccin-latte: destructive-text on card
@@ -332,7 +340,8 @@
  42  below 45   4.51:1  catppuccin-mocha: muted-foreground on muted
  46  ok 45      5.89:1  catppuccin-mocha: muted-foreground on sidebar
  65  ok 60      9.23:1  catppuccin-mocha: primary-text on background
- 62  ok 60      7.10:1  catppuccin-mocha: primary-text on card + state-subtle
+ 62  ok 60      7.56:1  catppuccin-mocha: primary-text on card + state-subtle
+ 64  ok 60      8.16:1  catppuccin-mocha: primary-text on background + state-subtle
  60  ok 60      6.61:1  catppuccin-mocha: primary-text on secondary
  62  ok 60      8.58:1  catppuccin-mocha: destructive-text on background
  61  ok 60      8.02:1  catppuccin-mocha: destructive-text on card
