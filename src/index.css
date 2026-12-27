@@ -122,6 +122,8 @@
   --color-current-tint-hover:      color-mix(in oklab, currentColor 30%, transparent);
   --color-current-ticked:          color-mix(in oklab, currentColor 60%, transparent);
   --color-current-underline:       color-mix(in oklab, currentColor 60%, transparent);
+  /* A done month entry on today's filled cell: its tint, opaque. The element sets --pill-hue. */
+  --color-pill-on-sheet:           color-mix(in oklab, var(--pill-hue) 30%, var(--day-sheet));
   /* The restyled shadcn controls (components/primitives/) */
   --color-state-selected-hover:    color-mix(in oklab, var(--primary) 25%, transparent);
   --color-task-ticked:             color-mix(in oklab, var(--task) 60%, transparent);
