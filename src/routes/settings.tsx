@@ -7,7 +7,8 @@ import { IconButton } from '@/components/primitives/icon-button'
 import { SidebarProvider } from '@/components/primitives/sidebar'
 import AppSidebar from './-appSidebar'
 import { TopbarShell } from './-topbarShell'
-import { TopbarLabel } from './-topbarLabel'
+import { cn } from '@/lib/cn'
+import { TopbarLabel, TOPBAR_TITLE } from './-topbarLabel'
 import { settingsTopbar } from './-settingsTopbar'
 import { usePageTitle } from './-usePageTitle'
 
@@ -106,7 +107,7 @@ function SettingsLayout() {
                 <TopbarLabel
                   long={title}
                   short={title}
-                  className="flex-1 text-base text-foreground"
+                  className={cn('flex-1', TOPBAR_TITLE)}
                 />
               </div>
             }

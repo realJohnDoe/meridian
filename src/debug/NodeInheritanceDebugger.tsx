@@ -259,7 +259,7 @@ export default function NodeInheritanceDebugger() {
   return (
     <div
       className="flex flex-col h-screen bg-[#111318] text-white"
-      style={{ fontFamily: 'DM Sans, sans-serif' }}
+      style={{ fontFamily: 'Libre Franklin, sans-serif' }}
       onDragOver={e => e.preventDefault()}
       onDrop={handleDrop}
     >

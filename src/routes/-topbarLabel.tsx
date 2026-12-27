@@ -9,6 +9,9 @@ import { cn } from '@/lib/cn'
 const SHOW_LONG = '@min-[190px]:block'
 const HIDE_SHORT = '@min-[190px]:hidden'
 
+// The topbar's titles. 18px on a narrow phone: at DESIGN.md's 21px, "December" is cut off at 320px.
+export const TOPBAR_TITLE = 'font-heading font-semibold text-lg min-[390px]:text-[1.3125rem] text-foreground'
+
 // Shared by the agenda/unscheduled/notes label and both PagedTopbar variants (day,
 // month): swaps between a full label and an abbreviated one purely by the space
 // actually available, rather than truncating the full one into an ellipsis.

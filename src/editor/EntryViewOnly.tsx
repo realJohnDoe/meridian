@@ -80,7 +80,7 @@ export default function EntryViewOnly({ occ, vault, items, roots }: Props) {
 
         <div className="flex items-start gap-2.5 mb-3">
           <div className="flex-1 min-w-0">
-            <p className="text-2xl font-light text-foreground leading-snug">{title}</p>
+            <p className="font-heading text-[1.75rem] font-semibold text-foreground leading-snug">{title}</p>
             <div className="flex items-center gap-2 mt-0.5 min-w-0">
               <VaultChip vaultId={vault.id} />
             </div>

@@ -311,7 +311,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
             <textarea
               ref={titleRef}
               className={cn(
-                'w-full text-2xl font-light text-foreground bg-transparent border-none outline-none leading-snug resize-none',
+                'w-full font-heading text-[1.75rem] font-semibold text-foreground bg-transparent border-none outline-none leading-snug resize-none',
                 titleMissing ? 'placeholder:text-destructive-text' : 'placeholder:text-muted-foreground',
               )}
               placeholder="Title"
