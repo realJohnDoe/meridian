@@ -12,6 +12,8 @@ web
 
 **Secondary:** the people they share a vault with, such as a partner, family or small team who trust each other to read and write the same calendar. They may not be technical. People merely named as participants, such as a child, need no account at all.
 
+**The household:** Meridian is also the shared kitchen calendar of a software developer's household, a couple or a family with children. An adult should be happy to open it next to a colleague, and a child should still be able to find their way around it.
+
 ## Product Purpose
 
 Meridian brings tasks, calendar events and light notes together in one app, stored as plain Markdown files the user owns. It exists because Obsidian plugins work through an interface built for the desktop, while hosted calendars and task apps keep the data.
