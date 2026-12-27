@@ -163,6 +163,18 @@ export default function SyncButton() {
     : worst === 'pending' ? 'var(--warning)'
     : 'var(--muted-foreground)'
 
+  // The name and the badge come from the same values as `worst`, so colour is
+  // never the only signal (WCAG 1.4.1) and the name says why (4.1.2).
+  const failedVaults = statuses.filter(s => severityOf(s.status) === 'error').length
+  const waiting      = statuses.reduce((n, s) => n + s.status.dirtyCount, 0)
+  const plural       = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+  const reason = failedVaults > 0 ? (failedVaults === 1 ? '1 vault needs attention' : `${failedVaults} vaults need attention`)
+    : unreadableFiles.size > 0 ? `${plural(unreadableFiles.size, 'file', 'files')} couldn't be read`
+    : waiting > 0 ? `${plural(waiting, 'change', 'changes')} waiting`
+    : worst === 'pending' ? 'offline'
+    : null
+  const label = reason ? `Sync status: ${reason}` : 'Sync status'
+
   return (
     <>
       <Popover open={open} onOpenChange={setOpen}>
@@ -171,12 +183,29 @@ export default function SyncButton() {
             ref={triggerRef}
             variant="ghost"
             size="icon"
-            className="rounded-full text-muted-foreground shrink-0"
+            className="relative rounded-full text-muted-foreground shrink-0"
             style={{ color }}
-            aria-label="Sync status"
-            title="Sync status"
+            aria-label={label}
+            title={label}
           >
             <RefreshCw size={18} className={anyInProgress ? 'animate-spin' : undefined} />
+            {/* Outside the spinning icon, so it holds still. A dot means
+                waiting, a "!" means failed; all well shows nothing. */}
+            {worst === 'error' ? (
+              <span
+                aria-hidden="true"
+                data-testid="sync-badge-error"
+                className="absolute top-1.5 right-1.5 flex size-3.5 items-center justify-center rounded-full bg-destructive text-[10px] font-bold leading-none text-destructive-foreground ring-2 ring-background"
+              >
+                !
+              </span>
+            ) : worst === 'pending' && (
+              <span
+                aria-hidden="true"
+                data-testid="sync-badge-pending"
+                className="absolute top-2.5 right-2.5 size-2 rounded-full bg-warning ring-2 ring-background"
+              />
+            )}
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-72 p-3 space-y-2" align="end">
