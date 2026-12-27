@@ -59,3 +59,14 @@ describe('DurationDialog end time button', () => {
     expect(screen.getByRole('button', { name: '09:30' })).toBeTruthy()
   })
 })
+
+describe('DurationDialog with a hand-written duration', () => {
+  it('opens at 150 minutes for "2h 30m"', () => {
+    const onConfirm = vi.fn()
+    const props = { value: '2h 30m', scheduled: null, itemType: 'task' as const, onConfirm, onRemove: vi.fn(), onClose: vi.fn() }
+    const { rerender } = render(<DurationDialog {...props} open={false} />)
+    rerender(<DurationDialog {...props} open={true} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Set' }))
+    expect(onConfirm).toHaveBeenCalledWith('150 minutes')
+  })
+})

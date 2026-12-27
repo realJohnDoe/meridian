@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { durationToEndDate, endDateToDuration, formatDurationChip, fmtDuration, fmtEndDate, fmtTopBarWeek } from '@/format'
+import { durationToEndDate, durationToEndDateTime, endDateToDuration, formatDurationChip, fmtDuration, fmtEndDate, fmtTopBarWeek } from '@/format'
 import type { Scheduled } from '@/types'
 
 describe('durationToEndDate', () => {
@@ -87,6 +87,29 @@ describe('fmtDuration', () => {
     expect(fmtDuration('2w')).toBe('2 weeks')
     expect(fmtDuration('1mo')).toBe('1 month')
     expect(fmtDuration('1y')).toBe('1 year')
+  })
+})
+
+describe('durationToEndDateTime', () => {
+  it.each([
+    ['2h 30m', '2026-06-01', '21:30'],
+    ['1h30m', '2026-06-01', '20:30'],
+    ['1 hour 30 minutes', '2026-06-01', '20:30'],
+    ['1.5 hours', '2026-06-01', '20:30'],
+    ['90 minutes', '2026-06-01', '20:30'],
+    ['1 month', '2026-07-01', '19:00'],
+    ['1 year', '2027-06-01', '19:00'],
+  ])('ends %s after 19:00 on %s %s', (duration, date, time) => {
+    expect(durationToEndDateTime('2026-06-01', '19:00', duration)).toEqual({ date, time })
+  })
+
+  it('has no end for a duration it cannot read', () => {
+    expect(durationToEndDateTime('2026-06-01', '19:00', 'soon')).toBeNull()
+    expect(formatDurationChip('soon', { date: '2026-06-01', time: '19:00' })).toBe('soon')
+  })
+
+  it('counts whole days of a compound duration on a date without a time', () => {
+    expect(durationToEndDate('2026-06-01', '25h 30m')).toBe('2026-06-02')
   })
 })
 

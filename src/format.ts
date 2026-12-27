@@ -1,4 +1,4 @@
-import { addDays, addWeeks, addMonths, addYears, addMinutes, getDate, isSameDay, differenceInDays, differenceInMinutes, differenceInCalendarMonths, differenceInCalendarYears } from 'date-fns'
+import { addDays, addWeeks, addMonths, addYears, addHours, addMinutes, getDate, isSameDay, differenceInDays, differenceInMinutes, differenceInCalendarMonths, differenceInCalendarYears } from 'date-fns'
 import { parseDateString, parseDateTime, fmtISO, parseDuration, serialiseDuration, formatHHMM } from '@/model'
 import type { MeanwhileGroup, Scheduled } from '@/types'
 
@@ -76,7 +76,7 @@ export function durationToEndDate(startStr: string, duration: string): string {
   const start = parseDateString(startStr) ?? new Date()
   const p = parseDuration(duration)
   if (!p) return fmtISO(addDays(start, 1))
-  if (p.unit === 'minutes') return fmtISO(start)
+  if (p.unit === 'minutes') return fmtISO(addDays(start, Math.floor(p.n / (24 * 60))))
   if (p.unit === 'hours')   return fmtISO(addDays(start, Math.floor(p.n / 24)))
   if (p.unit === 'days')    return fmtISO(addDays(start, p.n - 1))
   if (p.unit === 'weeks')   return fmtISO(addDays(addWeeks(start, p.n), -1))
@@ -84,16 +84,13 @@ export function durationToEndDate(startStr: string, duration: string): string {
   return fmtISO(inclusiveCalendarEnd(start, addYears(start, p.n)))
 }
 
-export function durationToEndDateTime(startDateStr: string, startTimeStr: string, duration: string): { date: string; time: string } {
-  const start = parseDateTime(startDateStr, startTimeStr) ?? new Date()
+/** Null for a duration that can't be read: there's no end to show. */
+export function durationToEndDateTime(startDateStr: string, startTimeStr: string, duration: string): { date: string; time: string } | null {
   const p = parseDuration(duration)
-  const end = p
-    ? p.unit === 'minutes' ? addMinutes(start, p.n)
-    : p.unit === 'hours'   ? addMinutes(start, p.n * 60)
-    : p.unit === 'days'    ? addDays(start, p.n)
-    : p.unit === 'weeks'   ? addWeeks(start, p.n)
-    : addMinutes(start, 60)
-    : addMinutes(start, 60)
+  if (!p) return null
+  const start = parseDateTime(startDateStr, startTimeStr) ?? new Date()
+  const add = { minutes: addMinutes, hours: addHours, days: addDays, weeks: addWeeks, months: addMonths, years: addYears }[p.unit]
+  const end = add(start, p.n)
   return {
     date: fmtISO(end),
     time: `${String(end.getHours()).padStart(2, '0')}:${String(end.getMinutes()).padStart(2, '0')}`,
@@ -188,8 +185,8 @@ export function fmtDurationCompact(duration: string): string {
 export function formatDurationChip(duration: string, scheduled: Scheduled, hour12 = false): string {
   const display = fmtDuration(duration)
   if (scheduled.time) {
-    const { time } = durationToEndDateTime(scheduled.date, scheduled.time, duration)
-    return `until ${fmtEndTime(time, hour12)} (${display})`
+    const end = durationToEndDateTime(scheduled.date, scheduled.time, duration)
+    return end ? `until ${fmtEndTime(end.time, hour12)} (${display})` : display
   }
   const p = parseDuration(duration)
   if (!p || p.unit === 'minutes' || p.unit === 'hours') return display

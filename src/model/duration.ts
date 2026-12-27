@@ -6,10 +6,9 @@
  *                 Singular forms also accepted: "1 minute", "1 hour", etc.
  *   Abbreviated — "30m", "2h", "3d", "1w", "2mo", "1y"
  *
- * parseDurationHours additionally accepts compound hand-written forms: "1h 30m",
- * "1 hour 30 minutes". These cannot be represented as { n, unit } so they are
- * supported only as a numeric hour value (read-only hand-edit feature; the UI
- * always writes single-unit full-word strings via serialise()).
+ * parseDuration also reads hand-written hour forms, "2h 30m", "1 hour 30 minutes"
+ * and "1.5 hours", as whole minutes. The stored text is left as written; the UI
+ * only writes single-unit full-word strings via serialise().
  */
 
 export type DurationUnit = 'minutes' | 'hours' | 'days' | 'weeks' | 'months' | 'years'
@@ -22,8 +21,8 @@ function toStr(v: unknown): string | undefined {
   return undefined
 }
 
-/** Canonical single-unit parse. Returns null for unrecognised or compound strings. */
-export function parseDuration(s: string): { n: number; unit: DurationUnit } | null {
+/** Single whole-number unit only; what a repeat interval accepts. */
+export function parseSingleDuration(s: string): { n: number; unit: DurationUnit } | null {
   const m = s.trim().match(/^(\d+)\s*(.+)$/i)
   if (!m) return null
   const n   = parseInt(m[1]!, 10)  // both capture groups matched
@@ -35,6 +34,17 @@ export function parseDuration(s: string): { n: number; unit: DurationUnit } | nu
   if (/^mo(nth)?s?$/.test(raw))                           return { n, unit: 'months'  }
   if (/^y(ear)?s?$/.test(raw))                            return { n, unit: 'years'   }
   return null
+}
+
+const HOURS_MINUTES = /^(\d+(?:\.\d+)?)\s*(?:h|hrs?|hours?)(?:\s*(?:,|and)?\s*(\d+(?:\.\d+)?)\s*(?:m|mins?|minutes?))?$/i
+
+/** Any accepted spelling. Returns null for unrecognised strings. */
+export function parseDuration(s: string): { n: number; unit: DurationUnit } | null {
+  const single = parseSingleDuration(s)
+  if (single) return single
+  const m = s.trim().match(HOURS_MINUTES)
+  if (!m) return null
+  return { n: Math.round(Number(m[1]) * 60 + Number(m[2] ?? 0)), unit: 'minutes' }
 }
 
 /** Canonical serialisation: { n: 2, unit: 'weeks' } -> "2 weeks" (singular when n === 1). */
@@ -72,15 +82,7 @@ export function parseDurationHours(dur: unknown): number {
     if (p.unit === 'months')  return p.n * 30 * 24
     return p.n * 365 * 24
   }
-  // Compound forms: "1h 30m", "1 hour 30 minutes"
-  const sl = s.toLowerCase()
-  const hm = sl.match(/(\d+(?:\.\d+)?)\s*h(?:our)?r?s?/)
-  const mm = sl.match(/(\d+(?:\.\d+)?)\s*m(?:in(?:ute)?s?)?/)
-  if (hm || mm) {
-    const total = (hm ? parseFloat(hm[1]!) : 0) + (mm ? parseFloat(mm[1]!) / 60 : 0)
-    return total > 0 ? total : 0.75
-  }
   // Bare number → hours
-  const n = parseFloat(sl)
-  return !isNaN(n) && n > 0 ? n : 0.75
+  const n = Number(s)
+  return n > 0 ? n : 0.75
 }

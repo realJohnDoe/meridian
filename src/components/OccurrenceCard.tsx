@@ -190,7 +190,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
   // common reason the meta row overflowed its single line.
   const end       = occ.time && rawDuration ? durationToEndDateTime(occ.date, occ.time, rawDuration) : null
   const timeRange = t && end?.date === occ.date ? `${t} – ${fmtEndTime(end.time, hour12)}` : null
-  const times     = (timeRange ? [timeRange] : [t, durationLabel]).filter(Boolean)
+  const times     = (timeRange ? [timeRange] : [t, end || !t ? durationLabel : null]).filter(Boolean)
 
   const dateBadge = (() => {
     const d = parseDateString(occ.date)

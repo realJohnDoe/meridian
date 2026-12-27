@@ -6,7 +6,7 @@
 
 import type { Repeat, Weekday } from '@/types'
 import { parseDateString } from './dateUtils'
-import { parseDuration, serialiseDuration, type DurationUnit } from './duration'
+import { parseSingleDuration, serialiseDuration, type DurationUnit } from './duration'
 
 // JS getDay() → Weekday code / full name
 const WDAY_CODE_BY_JS_DAY: Weekday[] = ['su', 'mo', 'tu', 'we', 'th', 'fr', 'sa']
@@ -23,12 +23,11 @@ const FREQ_TO_UNIT_SINGULAR: Record<ScheduleFreq, string> = { daily: 'day', week
 
 export type IntervalParts = { n: number; unit: DurationUnit }
 
-/** Parse "2 weeks" (or "2w") → { n: 2, unit: 'weeks' }. Delegates to the same
- * canonical parser `duration.ts` uses, so the engine and the dialogs agree on
- * exactly one unit vocabulary. */
+/** Parse "2 weeks" (or "2w") → { n: 2, unit: 'weeks' }. Shares `duration.ts`'s
+ * unit vocabulary; compound and decimal forms fall back to 1 day. */
 export function parseInterval(s: string): IntervalParts {
   if (!s) return { n: 1, unit: 'days' }
-  return parseDuration(s) ?? { n: 1, unit: 'days' }
+  return parseSingleDuration(s) ?? { n: 1, unit: 'days' }
 }
 
 /** Serialise { n: 2, unit: 'weeks' } → "2 weeks" (singular when n === 1). */
