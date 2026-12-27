@@ -84,7 +84,7 @@ export function hasSameStructure(a: StoreItem[], b: StoreItem[]): boolean {
       if ((ai.metadata.duration ?? '') !== (bi.metadata.duration ?? '')) return false
     } else if (!isSeries(ai) && !isSeries(bi)) {
       const oa = ai, ob = bi
-      if (oa.excluded !== ob.excluded) return false
+      if (oa.excluded !== ob.excluded || oa.noTime !== ob.noTime) return false
       if (oa.ownerId !== ob.ownerId) return false
       if ((oa.metadata.duration ?? '') !== (ob.metadata.duration ?? '')) return false
       // For after_completion overrides, done determines the next occurrence too.

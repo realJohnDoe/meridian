@@ -439,6 +439,48 @@ instances:
 
     expect(savedTimes()!.some(t => t.includes('10:00'))).toBe(true)
   })
+
+  /** The saved file as a fresh load sees it, over the edited week and the next. */
+  function reload() {
+    const parsed = parseToStoreItems('standup.md', persistence.contentByKey.get(testKey('standup'))!, TEST_VAULT)
+    const roots = new Map([[parsed.key, parsed.root]])
+    const occs = expandRange(parsed.items, roots, new Date(2026, 11, 21), new Date(2026, 11, 29))
+    return { items: parsed.items, occs, slots: occs.map(o => [o.date, o.time]) }
+  }
+
+  // 21 December has a record already, 28 December is generated.
+  it.each([21, 28])('a removed time stays removed (December %i)', day => {
+    const date = `2026-12-${day}`
+    const { occ: first } = open('single')
+    const { items, roots } = useStore.getState()
+    const occ = day === 21 ? first : expandRange(items, roots, new Date(2026, 11, 28), new Date(2026, 11, 29))[0]!
+    const scheduled = { date, time: '' }
+    const form = storeView(occ, 'single', items)
+
+    saveNode(occ, 'single', { ...form, scheduled }, { edits: { scheduled } })
+    // The editor still holds the occurrence from before the removal.
+    saveNode(occ, 'single', { ...form, scheduled, priority: 'high' }, { edits: { priority: 'high' } })
+
+    expect(applyScope(occ, 'single', useStore.getState().items).scheduled).toEqual({ date, time: '' })
+    const after = reload()
+    expect(after.slots).toEqual([21, 28].map(d => [`2026-12-${d}`, d === day ? null : '09:00']))
+    const reopened = after.occs.find(o => o.date === date)!
+    expect(applyScope(reopened, 'single', after.items).scheduled).toEqual({ date, time: '' })
+  })
+
+  it('gives the series time back when it is set again', () => {
+    const { occ, form } = open('single')
+    const set = (time: string) => {
+      const scheduled = { date: '2026-12-21', time }
+      saveNode(occ, 'single', { ...form, scheduled }, { edits: { scheduled } })
+    }
+
+    set('')
+    set('09:00')
+
+    expect(reload().slots[0]).toEqual(['2026-12-21', '09:00'])
+    expect(persistence.contentByKey.get(testKey('standup'))).not.toContain('time: null')
+  })
 })
 
 // plans/archived-entries.md PR 2 — archiving via the editor and its delete

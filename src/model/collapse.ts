@@ -147,7 +147,7 @@ function serializeChildren(
 ): Record<string, unknown>[] {
   return children.map(c => {
     const child: Record<string, unknown> = { date: c.date }
-    if (c.time) child.time = c.time
+    if (c.time || c.noTime) child.time = c.time
     if (c.excluded) child.excluded = true
     Object.assign(child, occMetaToYaml(c.metadata, seriesMeta))
     return child
