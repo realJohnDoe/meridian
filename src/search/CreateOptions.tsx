@@ -71,7 +71,7 @@ export default function CreateOptions(props: CreateOptionsProps) {
       {seed.itemType === 'note'
         ? <span>{destination}</span>
         : <>
-            <AddChip icon={CalendarDays} label={destination} name={`Date: ${destination}`} onClick={() => setDateOpen(true)} />
+            <AddChip icon={CalendarDays} label={destination} name={`Date: ${destination}`} set onClick={() => setDateOpen(true)} />
             <TypedDateChip {...props} />
           </>}
       <ListedOnRow
