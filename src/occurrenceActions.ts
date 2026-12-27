@@ -1,5 +1,5 @@
 import { toast } from 'sonner'
-import { parseDateString, toggleDone, excludeOccurrence, hasSiblingOccurrences, deletionEndsAfterCompletionSeries, deleteByEntryKey, deleteFollowing, deleteSeries, occFromAppMeta, freeEntryKey, moveEntryKey } from '@/model'
+import { parseDateString, toggleDone, undoToggleDone, excludeOccurrence, hasSiblingOccurrences, deletionEndsAfterCompletionSeries, deleteByEntryKey, deleteFollowing, deleteSeries, occFromAppMeta, freeEntryKey, moveEntryKey } from '@/model'
 import { occIsRecur } from './occView'
 import { isStandaloneOcc } from './types'
 import type { Occurrence, OccurrenceEntry, OccurrenceMetadata, Entries, Entry, StoreItem } from './types'
@@ -151,6 +151,33 @@ export function toggleOccDone(o: Occurrence): void {
   const snapshot = getSnapshot()
   const next = toggleDone(snapshot, o)
   commitNext(next, [o.entryKey])
+}
+
+/**
+ * `toggleOccDone` for a tick from Overdue, where the row leaves at once: says
+ * what was done, with an Undo of its own. Written straight away, unlike a delete.
+ */
+export function completeOverdueOcc(o: Occurrence): void {
+  const before = getEntries().get(o.entryKey)
+  toggleOccDone(o)
+  const after = getEntries().get(o.entryKey)
+  if (!before || !after) return
+  let id: string | number | undefined
+  const release = holdWhileFocused(duration => {
+    id = toast(`Done: ${o.metadata.title}`, {
+      id,
+      duration,
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          release()
+          commitNext(undoToggleDone(getSnapshot(), before, after), [o.entryKey])
+        },
+      },
+      onDismiss: () => release(),
+      onAutoClose: () => release(),
+    })
+  })
 }
 
 // Re-opens a done, undated occurrence: reuses an existing undated entry for

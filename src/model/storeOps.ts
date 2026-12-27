@@ -1244,6 +1244,29 @@ export function toggleDone(data: StoreData, occ: Occurrence): StoreData {
   return { ...data, entries: withEntry(data.entries, { ...entry, items }) }
 }
 
+/**
+ * Takes back the tick that turned `before` into `after`. Only that item's
+ * `done` goes back: ticks and edits made to the entry since stay.
+ */
+export function undoToggleDone(data: StoreData, before: Entry, after: Entry): StoreData {
+  const entry = data.entries.get(after.key)
+  const ticked = after.items.find(i => !before.items.includes(i))
+  if (!entry || !ticked || isSeries(ticked)) return data
+  // A reload from disk can give a new override another id: fall back to its slot.
+  const current = entry.items.find(i => i.id === ticked.id) ?? entry.items.find(i =>
+    !isSeries(i) && i.ownerId === ticked.ownerId && i.date === ticked.date && i.time === ticked.time)
+  if (!current || isSeries(current)) return data
+  const was = before.items.find(i => i.id === ticked.id)
+  const untouched = current === ticked
+  const restored = untouched ? was : { ...current, metadata: { ...current.metadata, done: was?.metadata.done ?? false } }
+  // No `restored` means the tick created this override, so it goes. Its series
+  // is still there, so the entry cannot end up empty.
+  const items = restored
+    ? mapItems(entry.items, i => i === current ? restored : i)
+    : filterItems(entry.items, i => i !== current)!
+  return { ...data, entries: withEntry(data.entries, { ...entry, items }) }
+}
+
 // ── Exclude / delete ──────────────────────────────────────────────────────────
 
 /**

@@ -4,7 +4,7 @@ import type { Occurrence, EditScope } from '@/types'
 
 import { parseDateString } from '@/model'
 import { useStore } from '@/store'
-import { toggleOccDone, beginSwipeDelete } from '@/occurrenceActions'
+import { toggleOccDone, completeOverdueOcc, beginSwipeDelete } from '@/occurrenceActions'
 import { VirtualRows } from '@/components/primitives/virtual-rows'
 import AgendaHeaderRow from './AgendaHeaderRow'
 import AgendaDividerRow from './AgendaDividerRow'
@@ -17,6 +17,7 @@ import { occRowKeyFor } from './agendaSections'
 import { useAgendaSections, estimateRow, type ExtraMetaProbe } from './useAgendaSections'
 import { useVirtualFlip, FLIP_KEY_ATTR } from './useVirtualFlip'
 import { useScrollabilityWarning } from './agendaScrollability'
+import { useOverdueTickFocus } from './useOverdueTickFocus'
 import { useToday, useOccPainter } from '@/hooks'
 import { useNow } from './useNow'
 import {
@@ -160,6 +161,14 @@ export default function AgendaView({ onOpen }: Props) {
   }, [excludeFromAnchor])
 
   const virtualItems = virtualizer.getVirtualItems()
+
+  const noteOverdueTick = useOverdueTickFocus(scRef, rows, virtualizer, virtualItems)
+  const handleOverdueDone = useCallback((occ: Occurrence) => {
+    const key = occRowKeyFor(occ)
+    if (key) excludeFromAnchor(key)
+    noteOverdueTick(occ)
+    completeOverdueOcc(occ)
+  }, [excludeFromAnchor, noteOverdueTick])
 
   // Glide rows between positions when the list's contents change (a task
   // completed, deleted, re-sorted). Keyed on `rows` identity, so scrolling
@@ -357,7 +366,7 @@ export default function AgendaView({ onOpen }: Props) {
                   count={row.count}
                   oldest={row.oldest}
                   onOpen={onOpen}
-                  onToggleDone={handleToggleDone}
+                  onToggleDone={handleOverdueDone}
                   onSwipeDelete={handleSwipeDelete}
                 />
               ) : (

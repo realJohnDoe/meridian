@@ -113,6 +113,10 @@ const OPERATIONS: Record<string, (data: StoreData) => StoreData> = {
   },
   toggleDone: d => storeOps.toggleDone(d, occOn(itemsOf(d), rootsIn(d), DIVERGING)),
   'toggleDone/generated': d => storeOps.toggleDone(d, occOn(itemsOf(d), rootsIn(d), GENERATED)),
+  undoToggleDone: d => {
+    const ticked = storeOps.toggleDone(d, occOn(itemsOf(d), rootsIn(d), DIVERGING))
+    return storeOps.undoToggleDone(ticked, [...d.entries.values()][0]!, [...ticked.entries.values()][0]!)
+  },
   excludeOccurrence: d => storeOps.excludeOccurrence(d, occOn(itemsOf(d), rootsIn(d), GENERATED)),
   deleteFollowing: d => storeOps.deleteFollowing(d, occOn(itemsOf(d), rootsIn(d), GENERATED)),
   // Removes the whole series — root included, since it's the fixture's only
