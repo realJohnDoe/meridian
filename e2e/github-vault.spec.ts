@@ -107,7 +107,7 @@ test('join: an invite link leads through sign-in to the shared calendar, with no
   repo.write('hello.md', note('Hello from GitHub', 'Stored on the remote.'))
   await approveSignIn(page)
   await page.goto('/join/octo/notes')
-  await expect(page.getByRole('heading', { name: 'Join octo/notes' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'octo shared a calendar with you' })).toBeVisible()
   const signIn = page.getByRole('button', { name: 'Sign in with GitHub' })
   await expect(signIn).toBeEnabled() // restore is over, which is when the tour would start
   await expect(page.getByRole('dialog')).toHaveCount(0)
