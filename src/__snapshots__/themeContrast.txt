@@ -172,24 +172,24 @@
  62  ok 60      6.82:1  meridian-next: primary-text on secondary
  62  ok 60      9.08:1  meridian-next: destructive-text on background
  60  ok 60      7.87:1  meridian-next: destructive-text on card
- 63  ok 60      9.20:1  meridian-next: note-text on background
- 62  ok 60      7.98:1  meridian-next: note-text on card
+ 68  ok 60     10.04:1  meridian-next: note-text on background
+ 66  ok 60      8.71:1  meridian-next: note-text on card
  78  ok 60     12.09:1  meridian-next: warning-text on background
  76  ok 60     10.49:1  meridian-next: warning-text on card
  92  ok 60      7.89:1  meridian-next: primary-foreground on primary
  58  below 60   2.80:1  meridian-next: destructive-foreground on destructive
  78  ok 60     12.09:1  meridian-next: warning-foreground on warning
- 56  below 60   7.72:1  meridian-next: event-foreground on event
+ 67  ok 60      9.80:1  meridian-next: event-foreground on event
  78  ok 60     12.06:1  meridian-next: task-foreground on task
- 65  ok 60      9.20:1  meridian-next: note-foreground on note
- 50  below 60   6.65:1  meridian-next: priority-1-foreground on priority-1
- 58  below 60   7.98:1  meridian-next: priority-2-foreground on priority-2
+ 69  ok 60     10.04:1  meridian-next: note-foreground on note
+ 55  below 60   7.46:1  meridian-next: priority-1-foreground on priority-1
+ 63  ok 60      9.01:1  meridian-next: priority-2-foreground on priority-2
  78  ok 60     12.09:1  meridian-next: priority-3-foreground on priority-3
- 95  ok 60      8.96:1  meridian-next: chip-tint-foreground on card + event-tint
+ 93  ok 60      8.14:1  meridian-next: chip-tint-foreground on card + event-tint
  91  ok 60      7.49:1  meridian-next: chip-tint-foreground on card + task-tint
- 94  ok 60      8.66:1  meridian-next: chip-tint-foreground on card + note-tint
- 97  ok 60      9.86:1  meridian-next: chip-tint-foreground on card + priority-1-tint
- 95  ok 60      9.09:1  meridian-next: chip-tint-foreground on card + priority-2-tint
+ 93  ok 60      8.26:1  meridian-next: chip-tint-foreground on card + note-tint
+ 96  ok 60      9.30:1  meridian-next: chip-tint-foreground on card + priority-1-tint
+ 94  ok 60      8.58:1  meridian-next: chip-tint-foreground on card + priority-2-tint
  90  ok 60      7.41:1  meridian-next: chip-tint-foreground on card + priority-3-tint
 103  ok 60     13.41:1  meridian-next: chip-tint-foreground on card + primary-tint
  90  ok 60      7.41:1  meridian-next: chip-tint-foreground on card + warning-tint

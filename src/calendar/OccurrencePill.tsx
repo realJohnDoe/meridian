@@ -79,7 +79,7 @@ export function OccurrencePill({
     // override: the interactive form below is a shadcn Button, whose base
     // classes carry gap-2 — without this the two forms would space their
     // chevrons differently.
-    'flex items-center gap-1 font-medium overflow-hidden',
+    'flex items-center gap-1 font-semibold overflow-hidden',
     useFlashClass(entryKey),
     className,
   )

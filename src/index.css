@@ -582,7 +582,7 @@
 
   --primary:            #4744A8;
   --primary-foreground: #FFFFFF;
-  --event:              oklch(0.74 0.15 278);
+  --event:              oklch(0.80 0.10 278);
   --event-foreground:   var(--ink-dark);
 
   --ink-dark:  var(--background);
@@ -592,9 +592,11 @@
   --input:  #5B667C;
 
   --task:         oklch(0.84 0.17 145);
-  --note:         oklch(0.75 0.17 215);
-  --priority-1:   oklch(0.72 0.19 22);
-  --priority-2:   oklch(0.76 0.17 48);
+  --note:         oklch(0.79 0.14 215);
+  --priority-1:   oklch(0.75 0.17 22);
+  /* Delete buttons carry white text, so their red stays deeper than a block's. */
+  --destructive: oklch(0.72 0.19 22);
+  --priority-2:   oklch(0.79 0.15 52);
   --priority-3:   oklch(0.88 0.18 82);
   --task-foreground:       var(--ink-dark);
   --note-foreground:       var(--ink-dark);
