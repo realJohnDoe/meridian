@@ -1,4 +1,4 @@
-import { Users } from 'lucide-react'
+import { Plus, Users } from 'lucide-react'
 import { AddChip, TagChip } from '@/components'
 import { CommandGroup } from '@/components/ui/command'
 import { CommandItem } from '@/components/primitives/command-item'
@@ -40,6 +40,7 @@ export function PersonPicker(props: PickerProps) {
         {(canAddNew(query) || filtered.length > 0) && <CommandGroup>
           {canAddNew(query) && (
             <CommandItem value="__new__" onSelect={() => pick(query)}>
+              <Plus className="size-3.25 opacity-60" />
               Add "{query.trim()}"
             </CommandItem>
           )}
@@ -81,20 +82,18 @@ interface Props {
   allParticipants?: string[]
   /** Everyone placed elsewhere in the event, on top of `participants`. */
   elsewhere?:       string[]
-  /** At most one person: the picker goes away once there is one. */
-  single?:          boolean
 }
 
 // Defaults are taken via `??` in the body rather than as destructured-parameter
 // defaults — that shape makes babel-plugin-react-compiler silently skip
 // memoizing this component. See OccurrenceCard.tsx for the full rationale.
-export default function ParticipantsRow(props: Props) {
+/** A chip per person and the "+ person" picker, for the caller's flex row. */
+export function PersonChips(props: Props) {
   const { participants, onChange, allParticipants } = props
   const elsewhere = props.elsewhere ?? EMPTY_PARTICIPANTS
 
   return (
-    <div className="flex flex-wrap gap-2 items-center">
-      <Users size={19} className="text-muted-foreground" />
+    <>
       {participants.map((p, i) => (
         <TagChip
           key={p}
@@ -103,14 +102,21 @@ export default function ParticipantsRow(props: Props) {
           onRemove={() => onChange(participants.filter((_, j) => j !== i))}
         />
       ))}
-      {!(props.single && participants.length > 0) && (
-        <PersonPicker
-          label="person"
-          placed={[...participants, ...elsewhere]}
-          allParticipants={allParticipants}
-          onPick={name => onChange([...participants, name])}
-        />
-      )}
+      <PersonPicker
+        label="person"
+        placed={[...participants, ...elsewhere]}
+        allParticipants={allParticipants}
+        onPick={name => onChange([...participants, name])}
+      />
+    </>
+  )
+}
+
+export default function ParticipantsRow(props: Props) {
+  return (
+    <div className="flex flex-wrap gap-2 items-center">
+      <Users size={19} className="text-muted-foreground" />
+      <PersonChips {...props} />
     </div>
   )
 }

@@ -99,6 +99,7 @@ function localChangeRow(
     version: existing?.version,
     baseContent: baseFor(existing),
     attempted: existing?.attempted,
+    lastModified: updatedAt,
   }
 }
 
@@ -206,7 +207,7 @@ function baseFor(existing: DexieFileRow | undefined): string | undefined {
  * local content has already been copied out to a conflict-copy path first. */
 export async function setResolvedClean(vaultId: string, path: string, content: string, version?: string): Promise<void> {
   const d = await cacheInit()
-  await d.files.put({ vaultPath: vp(vaultId, path), vaultId, path, content, dirty: DIRTY_BY_STATUS.clean, updatedAt: Date.now(), version })
+  await d.files.put({ vaultPath: vp(vaultId, path), vaultId, path, content, dirty: DIRTY_BY_STATUS.clean, updatedAt: Date.now(), version, lastModified: Date.now() })
   publishCacheChange(vaultId, [path])
 }
 
@@ -241,7 +242,7 @@ export async function markPushed(
       return
     }
     // Clean again: content is its own ancestor, so no separate base is kept.
-    await d.files.put({ vaultPath: key, vaultId, path, content: pushedContent, dirty: DIRTY_BY_STATUS.clean, updatedAt: Date.now(), version })
+    await d.files.put({ vaultPath: key, vaultId, path, content: pushedContent, dirty: DIRTY_BY_STATUS.clean, updatedAt: Date.now(), version, lastModified: existing?.lastModified ?? Date.now() })
   })
 }
 
@@ -272,7 +273,7 @@ export async function markMerged(
       await d.files.put({ ...existing, version, updatedAt: Date.now(), baseContent: mergedContent, attempted: undefined })
       return false
     }
-    await d.files.put({ vaultPath: key, vaultId, path, content: mergedContent, dirty: DIRTY_BY_STATUS.clean, updatedAt: Date.now(), version })
+    await d.files.put({ vaultPath: key, vaultId, path, content: mergedContent, dirty: DIRTY_BY_STATUS.clean, updatedAt: Date.now(), version, lastModified: Date.now() })
     return true
   })
   if (wrote) publishCacheChange(vaultId, [path])

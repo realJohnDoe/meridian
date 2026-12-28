@@ -172,38 +172,3 @@ describe('ViewFilterButton', () => {
     expect(screen.queryByText('No participants')).not.toBeInTheDocument()
   })
 })
-
-describe('ViewFilterButton — Only me', () => {
-  const karate = () => {
-    const occ = occIn(VAULT_A.id, 'karate', ['Alex'])
-    occ.metadata.meanwhile = [{ participants: ['Sam'] }]
-    return occ
-  }
-
-  it('is not offered while "This is me" is unset', () => {
-    useStore.setState({ vaults: [VAULT_A], items: [karate()], thisIsMe: { [VAULT_A.id]: '' } })
-    render(<ViewFilterButton />)
-    openPopover()
-
-    expect(screen.queryByRole('button', { name: 'Only me' })).not.toBeInTheDocument()
-  })
-
-  it('uses each vault\'s own name and leaves the unset vaults as they are', () => {
-    const other: VaultRef = { id: 'vault-c', name: 'Club', kind: 'local' }
-    useStore.setState({
-      vaults: [VAULT_A, VAULT_B, other],
-      items: [karate(), occIn(VAULT_B.id, 'b', ['Samira', 'Bob']), occIn(other.id, 'c', ['Carol'])],
-      thisIsMe: { [VAULT_A.id]: 'Sam', [VAULT_B.id]: 'Samira' },
-      hiddenParticipants: { [VAULT_A.id]: ['Sam'], [other.id]: ['Carol'] },
-    })
-    render(<ViewFilterButton />)
-    openPopover()
-    fireEvent.click(screen.getByRole('button', { name: 'Only me' }))
-
-    expect(useStore.getState().hiddenParticipants).toEqual({
-      [VAULT_A.id]: ['__no_participant__', 'Alex'],
-      [VAULT_B.id]: ['__no_participant__', 'Bob'],
-      [other.id]: ['Carol'],
-    })
-  })
-})

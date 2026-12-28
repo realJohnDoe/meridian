@@ -20,6 +20,9 @@ export class LocalBackend implements StorageBackend {
   readAll():                             Promise<RawFile[]>         { return diskReadAll(this._handle) }
   write(path: string, content: string, expectedVersion?: string): Promise<string | undefined> { return diskWrite(this._handle, path, content, expectedVersion) }
   delete(path: string, expectedVersion?: string): Promise<void>    { return diskDelete(this._handle, path, expectedVersion) }
+  async readDates(paths: string[]):      Promise<Map<string, number>> {
+    return new Map((await diskReadFiles(this._handle, paths)).map(f => [f.path, f.lastModified]))
+  }
 
   async ensurePermission(interactive: boolean): Promise<PermissionState> {
     const perm = await this._handle.queryPermission({ mode: 'readwrite' })

@@ -283,6 +283,14 @@ describe('cache/files — recordLocalEdit', () => {
 // ── files.ts: push confirmation (the mid-push CAS) ─────────────
 
 describe('cache/files — markPushed', () => {
+  it('keeps the edit time as lastModified, so the retention sweep knows the entry age', async () => {
+    await m.files.recordLocalEdit(V, 'a.md', 'body', 123)
+    expect((await m.files.cacheGetRecord(V, 'a.md'))?.lastModified).toBe(123)
+
+    await m.files.markPushed(V, 'a.md', 'body', 'sha1')
+    expect((await m.files.cacheGetRecord(V, 'a.md'))?.lastModified).toBe(123)
+  })
+
   it('marks the record clean and stamps the new version when the content still matches', async () => {
     await m.files.recordLocalEdit(V, 'a.md', 'body')
     await m.files.markPushed(V, 'a.md', 'body', 'sha1')
@@ -420,7 +428,7 @@ describe('cache/files — backfillLastModified', () => {
 
   it('skips a row that went dirty since the caller snapshotted it, and a path with no cache row at all', async () => {
     await m.files.setResolvedClean(V, 'clean.md', 'body', 'sha1')
-    await m.files.recordLocalEdit(V, 'dirty.md', 'local edit')
+    await m.files.recordLocalEdit(V, 'dirty.md', 'local edit', 5)
 
     await m.files.backfillLastModified(V, new Map([
       ['clean.md', 111],
@@ -432,23 +440,23 @@ describe('cache/files — backfillLastModified', () => {
     // An edit in flight owns this row's fate now, not a date lookup that raced it.
     const dirtyRow = await rawRow(V, 'dirty.md')
     expect(dirtyRow).toMatchObject({ content: 'local edit', dirty: 1 })
-    expect(dirtyRow?.lastModified).toBeUndefined()
+    expect(dirtyRow?.lastModified).toBe(5)
     expect(await rawRow(V, 'missing.md')).toBeUndefined()
   })
 
   it('does nothing when every path is skipped (dirty or never cached)', async () => {
-    await m.files.recordLocalEdit(V, 'dirty.md', 'local edit')
+    await m.files.recordLocalEdit(V, 'dirty.md', 'local edit', 5)
 
     await m.files.backfillLastModified(V, new Map([['dirty.md', 111], ['missing.md', 222]]))
 
     const dirtyRow = await rawRow(V, 'dirty.md')
     expect(dirtyRow).toMatchObject({ content: 'local edit', dirty: 1 })
-    expect(dirtyRow?.lastModified).toBeUndefined()
+    expect(dirtyRow?.lastModified).toBe(5)
     expect(await rawRow(V, 'missing.md')).toBeUndefined()
   })
 
   it('handles an empty dates map without opening a write', async () => {
-    await m.files.setResolvedClean(V, 'untouched.md', 'body', 'sha1')
+    await m.files.applyRemoteBatch(V, [{ path: 'untouched.md', content: 'body', version: 'sha1' }])
 
     await m.files.backfillLastModified(V, new Map())
 

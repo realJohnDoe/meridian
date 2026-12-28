@@ -93,7 +93,7 @@ function ResponsiveModalContent({ className, children }: {
 // Both modes use the same heading and a hairline separator.
 // Dialog: extra right padding to clear the built-in close button.
 
-const TITLE = 'font-heading text-lg font-semibold text-foreground px-4.5 pb-2'
+const TITLE = 'font-heading text-lg font-semibold text-foreground px-4 pb-2'
 
 function ResponsiveModalTitle({ children, className }: {
   children: React.ReactNode

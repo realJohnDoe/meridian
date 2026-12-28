@@ -1,4 +1,4 @@
-import { Plus, Tag, CircleCheck } from 'lucide-react'
+import { Plus, CircleCheck } from 'lucide-react'
 import type { Roots } from '@/types'
 import { fileEntries } from '@/fileOccurrence'
 import { rankByQuery } from '@/lib/matching'
@@ -36,7 +36,7 @@ export function ItemsPicker({ roots, vaultId, linkedSlugs, doneItems, onAddTask,
       <>
         {query.trim() && (
           <CommandItem value={`__task__${query}`} onSelect={() => done(() => onAddTask(query))}>
-            <Tag className="size-3.25 opacity-60" />
+            <Plus className="size-3.25 opacity-60" />
             <span>Add <strong>"{query.trim()}"</strong></span>
           </CommandItem>
         )}
