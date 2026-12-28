@@ -7,6 +7,7 @@ import { useCarouselPreview } from './useCarouselPreview'
 import { PANE_COUNT } from './snapCarousel'
 import { calendarView, setWeekPreview } from './viewState'
 import { useTimelineScrollSync } from './useTimelineScrollSync'
+import { HourGutter } from './timelineScaffold'
 import { useWeekSpan } from './useWeekSpan'
 
 const CENTER_PANE = Math.floor(PANE_COUNT / 2)
@@ -48,31 +49,39 @@ export default function WeekView({ date, onOpen, onNavigateWeek, onDayClick, onC
 
   // Vertical scroll position syncs across weeks (scroll to 6pm, swipe, still
   // at 6pm) — see useTimelineScrollSync.
-  const { registerScroller, handleVerticalScroll, getInitialScrollTop } = useTimelineScrollSync()
+  const { registerScroller, handleVerticalScroll, getInitialScrollTop, getScroller } = useTimelineScrollSync()
 
   return (
-    <div ref={emblaRef} className="flex-1 overflow-hidden touch-pan-y">
-      <div className="flex h-full">
-        {paneKeys.map((key, i) => (
-          <div
-            key={key}
-            className="flex-[0_0_100%] min-w-0 min-h-0 overflow-hidden flex flex-col"
-            inert={i === CENTER_PANE ? undefined : true}
-          >
-            <WeekPane
-              startKey={key}
-              dayCount={dayCount}
-              onOpen={onOpen}
-              onCreate={onCreate}
-              onDayClick={onDayClick}
-              registerScroller={registerScroller}
-              onVerticalScroll={handleVerticalScroll}
-              getInitialScrollTop={getInitialScrollTop}
-              live={i === CENTER_PANE}
-            />
-          </div>
-        ))}
+    <div className="relative flex-1 min-h-0 flex flex-col">
+      <div ref={emblaRef} className="flex-1 overflow-hidden touch-pan-y">
+        <div className="flex h-full">
+          {paneKeys.map((key, i) => (
+            <div
+              key={key}
+              className="flex-[0_0_100%] min-w-0 min-h-0 overflow-hidden flex flex-col"
+              inert={i === CENTER_PANE ? undefined : true}
+            >
+              <WeekPane
+                startKey={key}
+                dayCount={dayCount}
+                onOpen={onOpen}
+                onCreate={onCreate}
+                onDayClick={onDayClick}
+                registerScroller={registerScroller}
+                onVerticalScroll={handleVerticalScroll}
+                getInitialScrollTop={getInitialScrollTop}
+                live={i === CENTER_PANE}
+              />
+            </div>
+          ))}
+        </div>
       </div>
+      <HourGutter
+        paneKey={fmtISO(start)}
+        getScroller={getScroller}
+        registerScroller={registerScroller}
+        getInitialScrollTop={getInitialScrollTop}
+      />
     </div>
   )
 }

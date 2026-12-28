@@ -16,9 +16,9 @@ export const ROW_GAP = 2
 // none of them commits (route-navigates) before the next one fires. Chosen
 // over giving useCarousel its own mid-burst-recentering pane window: raising
 // the buffer needs no change to the delicate commit/recenter timing (see
-// useCarousel's own header comment), and the day/week carousel's live/
-// skeleton split already made the non-center panes cheap, so mounting more
-// of them costs little. It does not make swiping literally unbounded — a
+// useCarousel's own header comment), and off-centre panes fill in one
+// render after mounting (useReadyAfterMount), so mounting more of them
+// doesn't hold up the swipe. It does not make swiping literally unbounded — a
 // burst of six or more swipes with none of them committing could still
 // stall — but every measured/expected burst size fits comfortably underneath
 // it.

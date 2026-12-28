@@ -9,7 +9,7 @@ import { startTransition, useEffect, useState } from 'react'
  *
  * Two uses:
  *
- * - **Carousel panes** (MonthGrid). Every pane is keyed by its own month at
+ * - **Carousel panes** (MonthGrid; DayPane and WeekPane off-centre). Every pane is keyed by its own month at
  *   MonthView's wrapping div (see useCarousel), so a pane showing a new unit
  *   is always a fresh mount. Its first commit requests
  *   deferredExpansionWindow.ts's EMPTY_EXPANSION_WINDOW instead of its real
