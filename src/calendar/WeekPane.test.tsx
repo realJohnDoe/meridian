@@ -84,6 +84,18 @@ describe('WeekPane with three days', () => {
   })
 })
 
+// The strip's collapsed height is two rows (AllDaySlot), "+N" label included.
+describe('WeekPane all-day rows', () => {
+  it('folds the second bar lane when a day under it needs a "+N"', () => {
+    renderWeek([
+      multiday('first', '2026-06-08', '3 days'),
+      multiday('second', '2026-06-08', '3 days'),
+      multiday('third', '2026-06-08', '3 days'),
+    ])
+    expect(screen.getAllByText('+2')).toHaveLength(3)
+  })
+})
+
 // A non-centre carousel pane renders `live={false}` (see WeekPane's own `live`
 // prop comment) — it still shows its entries, preloaded for the swipe.
 describe('WeekPane live={false}', () => {

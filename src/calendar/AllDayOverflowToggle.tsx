@@ -2,17 +2,11 @@ import { ChevronDown, ChevronUp } from 'lucide-react'
 import { IconButton } from '@/components/primitives/icon-button'
 import { cn } from '@/lib/cn'
 
-// WeekPane's cap on the always-visible portion of its per-day-column
-// all-day strip (rows/items per day) before folding the rest behind this
-// same expand/collapse toggle (paired with the `.dv-adoverflow` CSS
-// animation class in index.css) — a "+N" label takes the last visible slot
-// once a day has more than this many items (see WeekPane's own overflow
-// layout). DayPane uses its own lower, unshared threshold
-// (ALL_DAY_VISIBLE_ROWS in DayPane.tsx) to keep a fixed two-row strip
-// matching Google Calendar's day view, so the two panes are intentionally
-// no longer in lockstep on this number — only this toggle component itself
-// is shared between them.
-export const ALL_DAY_THRESHOLD = 3
+// The rows of the all-day strip both panes show before folding the rest behind
+// this expand/collapse toggle (paired with `.dv-adoverflow` in index.css) —
+// see AllDaySlot, which reserves their height. A "+N" label takes the last row
+// once there is more.
+export const ALL_DAY_THRESHOLD = 2
 
 interface Props {
   hiddenCount: number

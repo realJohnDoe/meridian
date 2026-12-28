@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { differenceInCalendarDays } from 'date-fns'
 import { useStore } from '@/store'
 import { cn } from '@/lib/cn'
@@ -21,26 +21,18 @@ import { useCalendarWeekStartsOn } from './calendarLocale'
 import { daysFrom, weekNumberFor, weekStartFor } from './weekRange'
 import { GUTTER, COL_RIGHT_PAD, BADGE_CLASS, ALLDAY_ROW_H, HP, TOP_PAD, MORE_WIDTH } from './timelineGeometry'
 import { dayHeadClass, DayHeadText } from './DayHead'
-import { TimelineScroller, HourCells, ColumnCards, NowLine } from './timelineScaffold'
-
-// Fixed row height for the all-day strip's bars/pills — unlike MonthGrid's
-// rowH (measured via ResizeObserver so it can track responsive font/padding
-// changes), the strip here doesn't need to line up with anything else on the
-// page, so a literal pixel height keeps the marginTop reservation below
-// trivially correct with no measurement machinery.
+import { TimelineScroller, AllDaySlot, HourCells, ColumnCards, NowLine } from './timelineScaffold'
 
 interface LiveWeekAllDayStripProps {
   days: Date[]
   clockValue: Date
   onOpen: (occ: Occurrence, scope?: EditScope) => void
-  allDayExpanded: boolean
-  setAllDayExpanded: Dispatch<SetStateAction<boolean>>
 }
 
-// The all-day/multiday strip, occurrence expansion included. Unlike DayPane's
-// strip, this one is entirely absent (not just empty) when there's nothing to
-// show.
-function LiveWeekAllDayStrip({ days, clockValue, onOpen, allDayExpanded, setAllDayExpanded }: LiveWeekAllDayStripProps) {
+// The all-day/multiday strip, occurrence expansion included. Renders nothing
+// when there's nothing to show; AllDaySlot draws the empty cards.
+function LiveWeekAllDayStrip({ days, clockValue, onOpen }: LiveWeekAllDayStripProps) {
+  const [allDayExpanded, setAllDayExpanded] = useState(false)
   const painter = useOccPainter()
   const items = useStore(s => s.items)
   const roots = useStore(s => s.roots)
@@ -116,11 +108,20 @@ function LiveWeekAllDayStrip({ days, clockValue, onOpen, allDayExpanded, setAllD
     labelByDay,
     hiddenCount,
   } = useMemo(() => {
+    // Under two rows of bars there is no room left for a day's "+N", so a
+    // page that needs one there keeps only the first row of bars.
+    const labelCrowded = days.some((d, col) => {
+      const lanes = bars.filter(b => b.startCol <= col && col <= b.endCol).map(b => b.lane)
+      return lanes.some(l => l >= ALL_DAY_THRESHOLD)
+        || (lanes.includes(ALL_DAY_THRESHOLD - 1) && untimedByDay.has(fmtISO(d)))
+    })
+    const barRows = labelCrowded ? ALL_DAY_THRESHOLD - 1 : ALL_DAY_THRESHOLD
+
     const visibleBars: ((typeof bars)[number] & { row: number })[] = []
     const overflowBars: ((typeof bars)[number] & { row: number })[] = []
     for (const b of bars) {
-      if (b.lane < ALL_DAY_THRESHOLD) visibleBars.push({ ...b, row: b.lane })
-      else overflowBars.push({ ...b, row: b.lane - ALL_DAY_THRESHOLD })
+      if (b.lane < barRows) visibleBars.push({ ...b, row: b.lane })
+      else overflowBars.push({ ...b, row: b.lane - barRows })
     }
 
     // Pills start right after the lanes THIS day's own bars actually occupy
@@ -141,9 +142,9 @@ function LiveWeekAllDayStrip({ days, clockValue, onOpen, allDayExpanded, setAllD
       const key = fmtISO(d)
       const dayPills = untimedByDay.get(key) ?? []
       const dayBars = bars.filter(b => b.startCol <= col && col <= b.endCol)
-      const visRowStart = dayBars.reduce((max, b) => b.lane < ALL_DAY_THRESHOLD ? Math.max(max, b.lane + 1) : max, 0)
-      const ovfRowStart = dayBars.reduce((max, b) => b.lane >= ALL_DAY_THRESHOLD ? Math.max(max, b.lane - ALL_DAY_THRESHOLD + 1) : max, 0)
-      const barOverflowForDay = dayBars.filter(b => b.lane >= ALL_DAY_THRESHOLD).length
+      const visRowStart = dayBars.reduce((max, b) => b.lane < barRows ? Math.max(max, b.lane + 1) : max, 0)
+      const ovfRowStart = dayBars.reduce((max, b) => b.lane >= barRows ? Math.max(max, b.lane - barRows + 1) : max, 0)
+      const barOverflowForDay = dayBars.filter(b => b.lane >= barRows).length
 
       const pillCapacity = Math.max(0, ALL_DAY_THRESHOLD - visRowStart)
       const overflowing = dayPills.length > pillCapacity || barOverflowForDay > 0
@@ -230,8 +231,8 @@ function LiveWeekAllDayStrip({ days, clockValue, onOpen, allDayExpanded, setAllD
     // the chevron in the gutter — see AllDayOverflowToggle. Each day with
     // its own hidden items additionally gets a "+N" label in its own
     // column (labelByDay), which also expands the strip.
-    <div className="flex shrink-0 relative z-10">
-      <div style={{ width: GUTTER }} className="shrink-0 flex flex-col justify-end pb-1">
+    <div className={cn('flex min-h-15 bg-background', allDayExpanded && hiddenCount > 0 && 'pb-1')}>
+      <div style={{ width: GUTTER }} className="self-start h-15 shrink-0 flex flex-col justify-end pb-1">
         <AllDayOverflowToggle
           hiddenCount={hiddenCount}
           expanded={allDayExpanded}
@@ -241,9 +242,9 @@ function LiveWeekAllDayStrip({ days, clockValue, onOpen, allDayExpanded, setAllD
       </div>
       {/* pr-1 = COL_RIGHT_PAD, so the grid's columns share their edges with
           the header above and the hourly grid below. */}
-      <div className="flex-1 min-w-0 pr-1">
-        <div className="relative py-1">
-        <ColumnCards count={days.length} className="bg-day-sheet" />
+      <div className="flex-1 min-w-0 pr-1 flex flex-col">
+        <div className="relative flex-1 py-1">
+        <ColumnCards count={days.length} className={cn('bg-day-sheet', allDayExpanded && 'rounded-b-sm')} />
         <div className="relative grid gap-x-1 gap-y-0.5" style={gridStyle}>
           {visibleBars.map(renderBar)}
           {days.map((d, col) =>
@@ -279,7 +280,7 @@ function LiveWeekAllDayStrip({ days, clockValue, onOpen, allDayExpanded, setAllD
         </div>
 
         {hiddenCount > 0 && (
-          <div className={cn('dv-adoverflow', allDayExpanded && 'open')}>
+          <div className={cn('dv-adoverflow relative', allDayExpanded && 'open')}>
             <div className="grid gap-x-1 gap-y-0.5 mt-0.5" style={gridStyle}>
               {overflowBars.map(renderBar)}
               {days.map((d, col) => {
@@ -489,8 +490,6 @@ export default function WeekPane(props: Props) {
   const now = useNow(60_000, showsToday)
   const clockValue = showsToday ? now : today
 
-  const [allDayExpanded, setAllDayExpanded] = useState(false)
-
   return (
     <>
       {/* Day headers — gutter (week-number badge) + day columns, aligned
@@ -522,15 +521,9 @@ export default function WeekPane(props: Props) {
         </div>
       </div>
 
-      {filled && (
-        <LiveWeekAllDayStrip
-          days={days}
-          clockValue={clockValue}
-          onOpen={onOpen}
-          allDayExpanded={allDayExpanded}
-          setAllDayExpanded={setAllDayExpanded}
-        />
-      )}
+      <AllDaySlot columns={days.length} cardsRight={COL_RIGHT_PAD}>
+        {filled && <LiveWeekAllDayStrip days={days} clockValue={clockValue} onOpen={onOpen} />}
+      </AllDaySlot>
 
       {/* Scrollable timeline — the scroller, canvas and hour labels are the
           scaffold DayPane shares; what differs is only what's positioned

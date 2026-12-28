@@ -14,6 +14,7 @@ import {
 //   TimelineScroller — the scroller and the full-height canvas.
 //     Exactly one per pane, identical in both.
 //   HourGutter       — the hour labels. One per carousel, outside the panes.
+//   AllDaySlot       — the fixed space between a pane's header and timeline.
 //   HourCells        — one column's worth of click-to-create hour buttons.
 //     One per pane in the day view; one per day column in the week view.
 //   ColumnCards      — the day cards behind a pane's columns.
@@ -25,7 +26,7 @@ import {
 // flag to a single component would be the wrong seam — the week view needs the
 // column contents repeated inside its own flex row, not a variant of them.
 //
-// What is NOT here, on purpose: the two all-day strips. They are genuinely
+// What is NOT here, on purpose: the contents of the two all-day strips. They are genuinely
 // different components (WeekPane packs multiday bars into lanes across several
 // columns; DayPane keeps a fixed two-row Google-Calendar-style strip that
 // doubles as the view's header) and share only the AllDayOverflowToggle they
@@ -104,6 +105,23 @@ export function TimelineScroller({
         {children}
       </div>
       </div>
+    </div>
+  )
+}
+
+/**
+ * Two rows of all-day entries, reserved whether used or not, so every pane's
+ * timeline starts at the same height. The strip in `children` fills it
+ * (`min-h-15`); expanded, it grows out of the slot and over the timeline. Keep
+ * its controls inside the slot: HourGutter paints over the column below it.
+ */
+export function AllDaySlot({ columns, cardsRight, children }: { columns: number; cardsRight: number; children: ReactNode }) {
+  return (
+    <div className="relative shrink-0 h-15 z-20">
+      <div className="absolute inset-y-0" style={{ left: GUTTER, right: cardsRight }}>
+        <ColumnCards count={columns} className="bg-day-sheet" />
+      </div>
+      <div className="absolute inset-x-0 top-0">{children}</div>
     </div>
   )
 }

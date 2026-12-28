@@ -1,4 +1,4 @@
-import { useMemo, useState, type Dispatch, type SetStateAction } from 'react'
+import { useMemo, useState } from 'react'
 import { startOfDay } from 'date-fns'
 import { useStore } from '@/store'
 import { cn } from '@/lib/cn'
@@ -9,7 +9,7 @@ import { multidayDisplayTitle, fmtT, parseDateString, parseDurationDays, dayRang
 import { sameDay, addDays, fmtMeanwhile } from '@/format'
 import { sortOccs, isDimmed } from './occSort'
 import { OccurrencePill } from './OccurrencePill'
-import { AllDayOverflowToggle } from './AllDayOverflowToggle'
+import { AllDayOverflowToggle, ALL_DAY_THRESHOLD } from './AllDayOverflowToggle'
 import { useExpandWithMultiday } from './useExpandWithMultiday'
 import { useToday, useOccPainter, useReadyAfterMount } from '@/hooks'
 import { useFilteredOccs } from './useCalendarFilter'
@@ -18,12 +18,7 @@ import { computeColumns } from './computeColumns'
 import { TimedBlock } from './TimedBlock'
 import { dayHeadClass, DayHeadText } from './DayHead'
 import { GUTTER, RIGHT_PAD } from './timelineGeometry'
-import { TimelineScroller, HourCells, NowLine } from './timelineScaffold'
-
-// Google Calendar's day view always keeps 2 all-day rows visible (even when
-// empty) and only switches to a "+N" label once a 3rd item shows up — a
-// lower, DayPane-only threshold than WeekPane's shared ALL_DAY_THRESHOLD.
-const ALL_DAY_VISIBLE_ROWS = 2
+import { TimelineScroller, AllDaySlot, HourCells, NowLine } from './timelineScaffold'
 
 // ── Sub-components ────────────────────────────────────────────
 
@@ -61,109 +56,20 @@ function renderAllDayItem(
   )
 }
 
-interface AllDayStripViewProps {
-  allDay: Occurrence[]
-  dvDate: Date
-  dvMidnight: Date
-  isToday: boolean
-  onOpen: (occ: Occurrence, scope?: EditScope) => void
-  allDayExpanded: boolean
-  setAllDayExpanded: Dispatch<SetStateAction<boolean>>
-}
-
-// The all-day/multiday strip's chrome — pure and prop-driven, so a pane that isn't
-// filled yet can render the same fixed two-row header (badge, empty
-// placeholder rows) without pulling in any occurrence data: it's called
-// directly with `allDay={[]}` rather than through LiveAllDayStrip below. See
-// DayPane's own `live` comment for why the split is here and not, say, a
-// loading flag on this component itself.
-function AllDayStripView({ allDay, dvDate, dvMidnight, isToday, onOpen, allDayExpanded, setAllDayExpanded }: AllDayStripViewProps) {
-  const painter = useOccPainter()
-  // Unlike WeekPane's shared ALL_DAY_THRESHOLD, the day view always reserves
-  // at least ALL_DAY_VISIBLE_ROWS of height for all-day content (matching
-  // Google Calendar's fixed two-row day-view strip), but a bare 3rd item
-  // still gets its own row rather than folding behind "+N" — only the 4th+
-  // item does, leaving room for the label on that row instead.
-  const allDayOverflowing = allDay.length > ALL_DAY_VISIBLE_ROWS + 1
-  const shownAllDayCount = allDayOverflowing ? ALL_DAY_VISIBLE_ROWS : allDay.length
-  const hiddenCount = allDay.length - shownAllDayCount
-
-  return (
-    // The day card's head and all-day entries — a GUTTER column (matching the
-    // timeline gutter below) holding the expand/collapse chevron, plus the
-    // card. Unlike WeekPane's strip, this one is rendered even with no all-day
-    // content: it doubles as the day view's header. A "+N" label takes the
-    // last visible line instead of an item once there's overflow (see
-    // shownAllDayCount above) — a bare 3rd item still gets its own row rather
-    // than folding, so only 4+ items trigger that; empty placeholder rows fill
-    // out to ALL_DAY_VISIBLE_ROWS below that, so the strip's height never
-    // drops under a fixed two-row minimum.
-    <div className="flex shrink-0 relative z-10 pt-1">
-      <div style={{ width: GUTTER }} className="shrink-0 flex flex-col items-center justify-end pb-1">
-        <AllDayOverflowToggle
-          hiddenCount={hiddenCount}
-          expanded={allDayExpanded}
-          onToggle={() => setAllDayExpanded(v => !v)}
-          className="h-6 w-full p-0"
-        />
-      </div>
-      <div className="flex-1 min-w-0" style={{ marginRight: RIGHT_PAD }}>
-        <h2 aria-label={DAY_HEADING_FORMAT.format(dvDate)} className={dayHeadClass(dvDate, isToday)}>
-          <DayHeadText date={dvDate} isToday={isToday} />
-        </h2>
-        <div className="bg-day-sheet px-0.5 py-1">
-        {/* Always-visible first N items (capped at ALL_DAY_VISIBLE_ROWS once overflowing, to make room for the label below) */}
-        {allDay.slice(0, shownAllDayCount).map((o, i) => renderAllDayItem(o, i, dvMidnight, onOpen, painter))}
-
-        {/* Empty rows so the strip always reserves at least ALL_DAY_VISIBLE_ROWS of
-            height, even with fewer (or zero) items — a bare 3rd item (not overflowing)
-            already exceeds that minimum, hence the floor at 0. */}
-        {Array.from({ length: Math.max(0, ALL_DAY_VISIBLE_ROWS - shownAllDayCount) }, (_, i) => (
-          <div key={`ad-placeholder-${i}`} className="h-6 mb-0.5" aria-hidden />
-        ))}
-
-        {hiddenCount > 0 && !allDayExpanded && (
-          <button
-            type="button"
-            onClick={() => setAllDayExpanded(true)}
-            className="h-6 flex items-center text-xs text-muted-foreground hover:text-secondary-foreground active:opacity-70"
-          >
-            +{hiddenCount}
-          </button>
-        )}
-
-        {/* Animated overflow */}
-        {hiddenCount > 0 && (
-          <div className={cn('dv-adoverflow', allDayExpanded && 'open')}>
-            <div>
-              {allDay.slice(shownAllDayCount).map((o, i) =>
-                renderAllDayItem(o, shownAllDayCount + i, dvMidnight, onOpen, painter)
-              )}
-            </div>
-          </div>
-        )}
-        </div>
-      </div>
-    </div>
-  )
-}
-
 interface LiveAllDayStripProps {
   dvDate: Date
   dvMidnight: Date
-  isToday: boolean
   clockValue: Date
   onOpen: (occ: Occurrence, scope?: EditScope) => void
-  allDayExpanded: boolean
-  setAllDayExpanded: Dispatch<SetStateAction<boolean>>
 }
 
-// Owns the occurrence expansion for the all-day strip — only mounted for a
-// filled pane (see DayPane), so an unfilled one never pays for it: there is no
-// `enabled`-style flag threaded into useExpandWithMultiday, because the only
-// way to genuinely skip a hook's work (not just its output) is to not mount
-// the component that calls it.
-function LiveAllDayStrip({ dvDate, dvMidnight, isToday, clockValue, onOpen, allDayExpanded, setAllDayExpanded }: LiveAllDayStripProps) {
+// The all-day/multiday strip: a GUTTER column (matching the timeline gutter
+// below) holding the expand/collapse chevron, plus its part of the day card.
+// Owns the occurrence expansion for it — only mounted for a filled pane (see
+// DayPane), so an unfilled one never pays for it: the only way to genuinely
+// skip a hook's work is to not mount the component that calls it.
+function LiveAllDayStrip({ dvDate, dvMidnight, clockValue, onOpen }: LiveAllDayStripProps) {
+  const painter = useOccPainter()
   const items = useStore(s => s.items)
   const roots = useStore(s => s.roots)
   const { from: dvFrom, to: dvTo } = dayRange(dvDate, dvDate)
@@ -172,16 +78,46 @@ function LiveAllDayStrip({ dvDate, dvMidnight, isToday, clockValue, onOpen, allD
     () => sortOccs(dvOccs, clockValue).filter(o => !fmtT(o.time)),
     [dvOccs, clockValue],
   )
+  const [expanded, setExpanded] = useState(false)
+  // Once there is more than fits, the last row goes to the "+N" label.
+  const shownCount = allDay.length > ALL_DAY_THRESHOLD ? ALL_DAY_THRESHOLD - 1 : allDay.length
+  const hiddenCount = allDay.length - shownCount
+
   return (
-    <AllDayStripView
-      allDay={allDay}
-      dvDate={dvDate}
-      dvMidnight={dvMidnight}
-      isToday={isToday}
-      onOpen={onOpen}
-      allDayExpanded={allDayExpanded}
-      setAllDayExpanded={setAllDayExpanded}
-    />
+    <div className={cn('flex min-h-15 bg-background', expanded && hiddenCount > 0 && 'pb-1')}>
+      <div style={{ width: GUTTER }} className="self-start h-15 shrink-0 flex flex-col items-center justify-end pb-1">
+        <AllDayOverflowToggle
+          hiddenCount={hiddenCount}
+          expanded={expanded}
+          onToggle={() => setExpanded(v => !v)}
+          className="h-6 w-full p-0"
+        />
+      </div>
+      <div className={cn('flex-1 min-w-0 bg-day-sheet px-0.5 py-1', expanded && 'rounded-b-sm')} style={{ marginRight: RIGHT_PAD }}>
+        {allDay.slice(0, shownCount).map((o, i) => renderAllDayItem(o, i, dvMidnight, onOpen, painter))}
+
+        {hiddenCount > 0 && !expanded && (
+          <button
+            type="button"
+            onClick={() => setExpanded(true)}
+            className="h-6 flex items-center text-xs text-muted-foreground hover:text-secondary-foreground active:opacity-70"
+          >
+            +{hiddenCount}
+          </button>
+        )}
+
+        {/* Animated overflow */}
+        {hiddenCount > 0 && (
+          <div className={cn('dv-adoverflow', expanded && 'open')}>
+            <div>
+              {allDay.slice(shownCount).map((o, i) =>
+                renderAllDayItem(o, shownCount + i, dvMidnight, onOpen, painter)
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -278,31 +214,19 @@ export default function DayPane(props: Props) {
 
   const dvMidnight = startOfDay(dvDate)
 
-  const [allDayExpanded, setAllDayExpanded] = useState(false)
-
   return (
     <>
-      {filled ? (
-        <LiveAllDayStrip
-          dvDate={dvDate}
-          dvMidnight={dvMidnight}
-          isToday={isToday}
-          clockValue={clockValue}
-          onOpen={onOpen}
-          allDayExpanded={allDayExpanded}
-          setAllDayExpanded={setAllDayExpanded}
-        />
-      ) : (
-        <AllDayStripView
-          allDay={[]}
-          dvDate={dvDate}
-          dvMidnight={dvMidnight}
-          isToday={isToday}
-          onOpen={onOpen}
-          allDayExpanded={allDayExpanded}
-          setAllDayExpanded={setAllDayExpanded}
-        />
-      )}
+      {/* The day card's head. No occurrence dependency, so it renders from the
+          first commit. */}
+      <div className="shrink-0 pt-1" style={{ marginLeft: GUTTER, marginRight: RIGHT_PAD }}>
+        <h2 aria-label={DAY_HEADING_FORMAT.format(dvDate)} className={dayHeadClass(dvDate, isToday)}>
+          <DayHeadText date={dvDate} isToday={isToday} />
+        </h2>
+      </div>
+
+      <AllDaySlot columns={1} cardsRight={RIGHT_PAD}>
+        {filled && <LiveAllDayStrip dvDate={dvDate} dvMidnight={dvMidnight} clockValue={clockValue} onOpen={onOpen} />}
+      </AllDaySlot>
 
       {/* Scrollable timeline — the scroller, canvas and hour labels are the
           scaffold WeekPane shares; what differs is only what's positioned
