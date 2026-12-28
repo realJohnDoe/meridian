@@ -46,7 +46,7 @@ test('create: an entry shows on the list it was created from', async ({ page }) 
     // The "no date" seed has to survive the URL being parsed again.
     await page.reload()
     await title(page).fill(name)
-    await expect(page.getByRole('status')).toHaveText('Saved')
+    await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible()
     await card(page, 'Back').click()
     await expect(card(page, name)).toBeVisible()
   }
@@ -302,7 +302,7 @@ for (const itemType of ['task', 'event']) {
     await page.goto(`/entry/new?vault=${VAULT_ID}&itemType=${itemType}&date=2026-12-28`)
     await title(page).fill('Standup')
     // The bug needs the file to exist before the repeat is set.
-    await expect(page.getByRole('status')).toHaveText('Saved')
+    await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible()
     const chip = (label: string) => page.getByRole('button', { name: new RegExp(`^${label}`) })
     const dialog = page.getByRole('dialog')
     const set = async (label: string, pick?: string) => {

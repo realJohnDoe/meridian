@@ -2,13 +2,12 @@
 import { useState, type ComponentProps } from 'react'
 import { describe, it, expect, vi } from 'vitest'
 import { act, render, screen, fireEvent, waitFor, within } from '@testing-library/react'
-import ItemsList, { compareRows } from './ItemsList'
-import { parseItemEntry } from './items'
+import ItemsList from './ItemsList'
 import { ItemsPicker } from './ItemsPicker'
 import { setupStore, seedStore, installFakePersistence, makeOcc, makeSeries, makeRoots, testKey, makeRootMeta, TEST_VAULT } from '@/test-utils'
 import { toggleOccDone } from '@/occurrenceActions'
 import { useStore } from '@/store'
-import type { Occurrence, Roots, StoreOcc } from '@/types'
+import type { Roots, StoreOcc } from '@/types'
 
 // Counts row renders by what each row shows. The compiler doesn't run under
 // vitest, so a card re-renders exactly when the ItemRow around it does.
@@ -45,36 +44,6 @@ Element.prototype.getBoundingClientRect = () =>
 // any animation the unmount itself triggers.
 // eslint-disable-next-line @typescript-eslint/unbound-method, @typescript-eslint/no-unnecessary-condition -- polyfill assignment; DOM lib types claim this is always defined, but jsdom doesn't implement it, so the guard is load-bearing at runtime
 Element.prototype.animate ??= (() => ({ finished: new Promise(() => {/* never settles */}), cancel: vi.fn() })) as unknown as typeof Element.prototype.animate
-
-type Row = Parameters<typeof compareRows>[0]
-
-function linkRow(occ: Occurrence | undefined, ref = 'note.md'): Row {
-  return { entry: { ...parseItemEntry(`[[${ref}]]`), key: `link:${ref}` }, occ }
-}
-
-function taskRow(idx: number, raw: string): Row {
-  const entry = parseItemEntry(raw)
-  return { entry: { ...entry, key: `task:${idx}` }, occ: undefined }
-}
-
-const FUTURE = new Date('2099-01-01T09:00:00')
-
-describe('compareRows', () => {
-  it('puts dated rows first by time and leaves the rest in file order, priority included', () => {
-    const later   = makeOcc({ date: '2099-01-02', time: '09:00', metadata: { fileSlug: 'note', title: 'Later', jsTime: new Date('2099-01-02T09:00:00') } })
-    const sooner  = makeOcc({ date: '2099-01-01', time: '09:00', metadata: { fileSlug: 'note', title: 'Sooner', jsTime: FUTURE } })
-    const lowTask = makeOcc({ date: '', time: null, metadata: { fileSlug: 'note', title: 'Low prio', done: false, priority: 'low' } })
-    const highTask = makeOcc({ date: '', time: null, metadata: { fileSlug: 'note', title: 'High prio', done: false, priority: 'high' } })
-    const note    = makeOcc({ date: '', metadata: { fileSlug: 'note', title: 'Note' } })
-
-    const rows = [taskRow(0, '[ ] zucchini'), linkRow(later), linkRow(lowTask), linkRow(undefined), linkRow(highTask), linkRow(sooner), linkRow(note), taskRow(1, '[ ] apples')]
-    const titles = [...rows].sort(compareRows).map(({ entry, occ }) =>
-      entry.kind === 'link' ? occ?.metadata.title : entry.text,
-    )
-
-    expect(titles).toEqual(['Sooner', 'Later', 'zucchini', 'Low prio', undefined, 'High prio', 'Note', 'apples'])
-  })
-})
 
 function Harness({ initialItems, roots }: { initialItems: string[]; roots: Roots }) {
   const [items, setItems] = useState(initialItems)
@@ -263,6 +232,17 @@ describe('ItemsList wikilink rows', () => {
 })
 
 describe('ItemsList reordering', () => {
+  it('shows rows in file order, each movable, a dated one included', () => {
+    const roots = makeRoots('current.md')
+    roots.set(testKey('party.md'), makeRootMeta('party.md', { title: 'Party' }))
+    seedStore([makeOcc({ entryKey: testKey('party.md'), date: '2099-01-01', metadata: { vaultId: TEST_VAULT, fileSlug: 'party.md', title: 'Party' } })], roots)
+    render(<Harness initialItems={['[ ] zucchini', '[[party.md]]', '[ ] apples']} roots={roots} />)
+
+    const keys = [...document.querySelectorAll<HTMLElement>('[data-item-key]')].map(el => el.dataset.itemKey)
+    expect(keys).toEqual(['task:zucchini', 'link:party.md', 'task:apples'])
+    expect(screen.getAllByLabelText('Reorder')).toHaveLength(3)
+  })
+
   const grip = (text: string) => within(screen.getByText(text).closest<HTMLElement>('[data-item-key]')!).getByLabelText('Reorder')
 
   it('moves a line in the file, past a done one, from the grip\'s menu', () => {

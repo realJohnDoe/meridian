@@ -34,15 +34,6 @@ interface Props {
 type ParsedEntry = ItemEntry & { key: string }
 type Row = { entry: ParsedEntry; occ: Occurrence | undefined }
 
-// Dated rows lead, by time. Everything else compares equal, so the (stable)
-// sort leaves it in the order the file has it — which dragging edits.
-export function compareRows(a: Row, b: Row): number {
-  const at = a.occ?.date ? a.occ.metadata.jsTime?.getTime() : undefined
-  const bt = b.occ?.date ? b.occ.metadata.jsTime?.getTime() : undefined
-  if (at === undefined || bt === undefined) return Number(at === undefined) - Number(bt === undefined)
-  return at - bt
-}
-
 export default function ItemsList({ items, onChange, roots, currentKey, vaultId, onPromote, onOpenWikilink, onToggleDone }: Props) {
   const occBySlug = useFileOccurrenceMap()
   const backlinks = useStore(s => s.backlinks)
@@ -56,11 +47,12 @@ export default function ItemsList({ items, onChange, roots, currentKey, vaultId,
   // addLink), so it compares directly against FilePickerEntry.fileSlug.
   const linkedSlugs = new Set(entries.filter(e => e.kind === 'link').map(e => e.ref))
 
-  const sortedRows: Row[] = entries.map(entry => {
+  // In file order, which is what dragging edits.
+  const rows: Row[] = entries.map(entry => {
     if (entry.kind !== 'link') return { entry, occ: undefined }
     const target = vaultId ? resolveWikilink(entry.ref, roots, vaultId) : undefined
     return { entry, occ: target ? occBySlug.get(target) : undefined }
-  }).sort(compareRows)
+  })
 
   const addTask = (text: string) => {
     const t = text.trim()
@@ -88,8 +80,8 @@ export default function ItemsList({ items, onChange, roots, currentKey, vaultId,
     return entry.done
   }
 
-  const activeRows = sortedRows.filter(r => !isDoneRow(r))
-  const doneRows   = sortedRows.filter(r => isDoneRow(r))
+  const activeRows = rows.filter(r => !isDoneRow(r))
+  const doneRows   = rows.filter(r => isDoneRow(r))
 
   // A row ticked done drops straight out of `activeRows` (and an un-ticked one
   // out of `doneRows`), so it has to be held back here to have anything left to
@@ -109,7 +101,7 @@ export default function ItemsList({ items, onChange, roots, currentKey, vaultId,
   }
 
   const runAction = (key: string, action: RowAction) => {
-    const row = sortedRows.find(r => r.entry.key === key)
+    const row = rows.find(r => r.entry.key === key)
     const current = itemsRef.current
     const parsedNow = current.map(parseItemEntry)
     const idx = itemKeys(parsedNow).indexOf(key)
@@ -218,7 +210,7 @@ export default function ItemsList({ items, onChange, roots, currentKey, vaultId,
             only glides rows that *move*, and stands down while a collapse is
             running so the two never animate the same rows at once. */}
         <SortableRows
-          ids={activeRows.filter(r => !r.occ?.date).map(r => r.entry.key)}
+          ids={activeRows.map(r => r.entry.key)}
           onMove={moveRow}
           onActive={setDragging}
         >
