@@ -5,6 +5,7 @@ import { OccurrenceCard, TagChip } from '@/components'
 import { IconButton } from '@/components/primitives/icon-button'
 import { CollapseRow } from '@/components/primitives/collapse-row'
 import MarkdownTaskCard from './MarkdownTaskCard'
+import { DragGrip } from './SortableRows'
 
 /**
  * The gap between item rows. A plain `gap-1.5` class would do for layout, but
@@ -61,6 +62,7 @@ export const ItemRow = memo(function ItemRow({ rowKey, kind, text, done, occ, li
       gap={ROW_GAP}
     >
       <div className="flex items-start gap-1">
+        <DragGrip rowKey={rowKey} />
         <div className="flex-1 min-w-0">
           {kind === 'task' ? (
             <MarkdownTaskCard

@@ -71,6 +71,8 @@ export function ItemsPicker({ roots, vaultId, linkedSlugs, doneItems, onAddTask,
 
   return (
     <div className="flex items-start gap-1">
+      {/* The drag grip's width, likewise */}
+      <span className="w-6 shrink-0" aria-hidden="true" />
       <InlinePicker
         className="flex-1"
         trigger={open => (
