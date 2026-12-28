@@ -32,9 +32,6 @@ interface OccurrencePillProps {
    * views have room at every width and leave this off. See
    * ContinuationChevron's own doc comment for the rationale. */
   chevronHiddenOnMobile?: boolean
-  /** Below `sm:` draw a bare colour bar: the title is dropped (the day's own
-   * accessible name carries the entries). Month view's phone chips. */
-  titleHiddenBelowSm?: boolean
   style?: CSSProperties
   /** Per-view padding/text-size/spacing — deliberately left to the caller
    * rather than baked into a size variant here; see the views themselves for
@@ -63,14 +60,14 @@ interface OccurrencePillProps {
  */
 export function OccurrencePill({
   entryKey, hue, dimmed, title, note, occId, onClick, continuesLeft, continuesRight,
-  chevronHiddenOnMobile, titleHiddenBelowSm, style, className,
+  chevronHiddenOnMobile, style, className,
 }: OccurrencePillProps) {
   const chevronCls = chevronHiddenOnMobile ? 'hidden sm:block' : undefined
 
   const content = (
     <>
       {continuesLeft && <ContinuationChevron side="left" className={chevronCls} />}
-      <span className={cn('flex-1 truncate min-w-0', titleHiddenBelowSm && 'max-sm:hidden')}>{title}{note && <span className="font-normal"> {note}</span>}</span>
+      <span className="flex-1 truncate min-w-0">{title}{note && <span className="font-normal"> {note}</span>}</span>
       {continuesRight && <ContinuationChevron side="right" className={chevronCls} />}
     </>
   )

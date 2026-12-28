@@ -151,7 +151,7 @@ These are the Meridian Light and Dark themes (`-dark` tokens for dark).
 **Display font:** Besley 600, for date numbers, month names, the entry title in the editor and "Overdue".
 **Body font:** Libre Franklin 400 to 700, for everything else.
 
-Sizes are in the `typography` tokens. Nothing is below 13px in the agenda, month and editor on a phone.
+Sizes are in the `typography` tokens. Nothing is below 13px in the agenda, month and editor on a phone, except the titles in month cells: 10px, clipped without an ellipsis, so that a narrow cell still names its entries.
 
 ## Layout
 
