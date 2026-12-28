@@ -9,7 +9,7 @@ import { useStore } from '@/store'
 
 const MAX_RECENT = 5
 const MAX_LISTS  = 8
-const HEADING_CLS = 'px-1 pb-2 text-xs font-semibold text-muted-foreground'
+const HEADING_CLS = 'px-1 pb-2 font-heading text-base font-semibold text-muted-foreground'
 
 /** What search shows until something is typed: recently opened entries and the lists. */
 export default function BeforeTyping({ onOpen }: { onOpen: (occ: Occurrence) => void }) {

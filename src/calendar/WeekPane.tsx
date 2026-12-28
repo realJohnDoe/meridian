@@ -20,6 +20,7 @@ import { occRadius } from '@/components/primitives/occurrence-variants'
 import { useCalendarWeekStartsOn } from './calendarLocale'
 import { daysFrom, weekNumberFor, weekStartFor } from './weekRange'
 import { GUTTER, COL_RIGHT_PAD, BADGE_CLASS, ALLDAY_ROW_H, HP, TOP_PAD, MORE_WIDTH } from './timelineGeometry'
+import { dayNumberClass } from './weekdayClasses'
 import { TimelineScroller, HourCells, HourStripes, NowLine } from './timelineScaffold'
 
 // Fixed row height for the all-day strip's bars/pills — unlike MonthGrid's
@@ -514,7 +515,7 @@ export default function WeekPane(props: Props) {
                 <span className="text-2xs font-semibold tracking-[.06em] uppercase text-muted-foreground">
                   {d.toLocaleDateString(undefined, { weekday: 'short' })}
                 </span>
-                <span className={cn(BADGE_CLASS, isToday && 'bg-primary text-primary-foreground font-bold')}>
+                <span className={cn(BADGE_CLASS, dayNumberClass(d, isToday))}>
                   {d.getDate()}
                 </span>
               </button>

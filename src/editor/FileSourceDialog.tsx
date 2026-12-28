@@ -53,7 +53,7 @@ export default function FileSourceDialog({ fileKey, vaultId, open, onOpenChange 
   return (
     <ResponsiveModal open={open} onOpenChange={onOpenChange}>
       <ResponsiveModalContent className="sm:max-w-xl">
-        <ResponsiveModalTitle className="font-mono normal-case">{keySlug(fileKey)}.md</ResponsiveModalTitle>
+        <ResponsiveModalTitle className="font-mono">{keySlug(fileKey)}.md</ResponsiveModalTitle>
         <ResponsiveModalDescription>The Markdown file behind this entry.</ResponsiveModalDescription>
         <textarea
           readOnly
@@ -73,7 +73,7 @@ export default function FileSourceDialog({ fileKey, vaultId, open, onOpenChange 
               <a href={githubUrl} target="_blank" rel="noreferrer"><ExternalLink size={13} />Open on GitHub</a>
             </Button>
           )}
-          <span role="status" className="text-2xs text-muted-foreground">
+          <span role="status" className="text-[0.8125rem] text-muted-foreground">
             {copy === 'copied' && 'Copied'}
             {copy === 'failed' && 'Could not copy — select the text instead.'}
           </span>

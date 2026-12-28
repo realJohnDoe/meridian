@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { cn } from '@/lib/cn'
+import { SETTINGS_HEADING } from './SettingsSection'
 import { Button } from '@/components/primitives/button'
 import RepoPicker from './RepoPicker'
 import { useStore } from '@/store'
@@ -96,7 +98,7 @@ export default function GithubStep({ onBack, onDone }: { onBack: () => void; onD
   if (githubPhase.kind === 'connecting') {
     return (
       <div className="flex flex-col gap-4">
-        <h2 className="px-1 text-sm font-semibold text-foreground">Connecting…</h2>
+        <h2 className={cn('px-1', SETTINGS_HEADING)}>Connecting…</h2>
       </div>
     )
   }
@@ -106,7 +108,7 @@ export default function GithubStep({ onBack, onDone }: { onBack: () => void; onD
     return (
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-0.5 px-1">
-          <h2 className="text-sm font-semibold text-foreground">Connect a GitHub repository</h2>
+          <h2 className={SETTINGS_HEADING}>Connect a GitHub repository</h2>
           <p className="text-xs text-muted-foreground">
             Signed in as <span className="font-medium text-foreground">{session.login}</span>
           </p>
@@ -139,7 +141,7 @@ export default function GithubStep({ onBack, onDone }: { onBack: () => void; onD
 
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="px-1 text-sm font-semibold text-foreground">Connect a GitHub repository</h2>
+      <h2 className={cn('px-1', SETTINGS_HEADING)}>Connect a GitHub repository</h2>
 
       {githubPhase.kind === 'checking'
         ? <p className="text-sm text-muted-foreground">Checking GitHub sign-in…</p>

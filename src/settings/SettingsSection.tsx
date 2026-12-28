@@ -16,6 +16,8 @@ import { cn } from '@/lib/cn'
  * first-party primitive used by one feature dir belongs in that feature dir.
  */
 
+export const SETTINGS_HEADING = 'font-heading text-base font-semibold text-foreground'
+
 export function SettingsSection({ title, description, children, className }: {
   title?:       string
   description?: string
@@ -26,11 +28,11 @@ export function SettingsSection({ title, description, children, className }: {
     <section className={cn('flex flex-col gap-2.5', className)}>
       {(title ?? description) && (
         <div className="flex flex-col gap-0.5 px-1">
-          {title && <h2 className="text-sm font-semibold text-foreground">{title}</h2>}
+          {title && <h2 className={SETTINGS_HEADING}>{title}</h2>}
           {description && <p className="text-xs text-muted-foreground">{description}</p>}
         </div>
       )}
-      <div className="flex flex-col divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+      <div className="flex flex-col divide-y divide-border overflow-hidden rounded-xl border border-input bg-card">
         {children}
       </div>
     </section>

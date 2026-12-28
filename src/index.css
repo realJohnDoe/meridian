@@ -1293,6 +1293,7 @@
 [data-slot='drawer-overlay'] { @apply bg-black/70; }
 [data-slot='alert-dialog-overlay'], [data-slot='alert-dialog-content'] { @apply z-critical; }
 [data-slot='sidebar'][data-mobile] { @apply border-sidebar-border; }
+[data-slot='alert-dialog-title'] { @apply font-heading; }
 
 /* ── SWIPE GESTURES — kept: JS-toggled display and CSS-var-driven properties ── */
 /* display:none, not opacity:0: e2e/contrast-sweep.spec.ts's visibleRect()

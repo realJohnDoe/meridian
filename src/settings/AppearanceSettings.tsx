@@ -2,6 +2,7 @@ import { useTheme } from 'next-themes'
 import { Check } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { THEMES, SWATCH_CLASSES } from './themes'
+import { SETTINGS_HEADING } from './SettingsSection'
 
 /**
  * The theme picker, on a screen of its own.
@@ -23,7 +24,7 @@ export default function AppearanceSettings() {
   return (
     <section className="flex flex-col gap-2.5">
       <div className="flex flex-col gap-0.5 px-1">
-        <h2 className="text-sm font-semibold text-foreground">Theme</h2>
+        <h2 className={SETTINGS_HEADING}>Theme</h2>
         <p className="text-xs text-muted-foreground">
           Each card previews itself — the dots are event, high and low priority, task and note.
         </p>

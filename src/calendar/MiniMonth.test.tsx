@@ -81,19 +81,19 @@ describe('MiniMonth', () => {
       const { container } = renderMini([], { highlightDates: [new Date(2026, 7, 15)] })
       expect(dayButton(container, new Date(2026, 7, 15))).toHaveClass('bg-state-selected', 'ring-2', 'ring-ring')
       // The tint, not today's solid fill — the two must stay distinguishable.
-      expect(dayButton(container, new Date(2026, 7, 15))).not.toHaveClass('bg-primary')
+      expect(dayButton(container, new Date(2026, 7, 15))).not.toHaveClass('bg-weekday-sat')
       expect(dayButton(container, new Date(2026, 7, 16))).not.toHaveClass('ring-ring')
     } finally {
       vi.useRealTimers()
     }
   })
 
-  it('marks today with the solid primary fill even when it is also the highlighted day', () => {
+  it('marks today with the solid weekday fill even when it is also the highlighted day', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date(2026, 7, 15))
     try {
       const { container } = renderMini([], { highlightDates: [new Date(2026, 7, 15)] })
-      expect(dayButton(container, new Date(2026, 7, 15))).toHaveClass('bg-primary')
+      expect(dayButton(container, new Date(2026, 7, 15))).toHaveClass('bg-weekday-sat')
       expect(dayButton(container, new Date(2026, 7, 15))).not.toHaveClass('bg-state-selected')
       expect(dayButton(container, new Date(2026, 7, 15))).not.toHaveClass('ring-ring')
     } finally {

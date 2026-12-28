@@ -6,6 +6,7 @@ import { useStore } from '@/store'
 import { fmtISO, fmtMonth, parseMonth } from '@/model'
 import { sameDay } from '@/format'
 import { useResetOnChange, useToday, useOccPainter } from '@/hooks'
+import { weekdayClasses } from './weekdayClasses'
 import { cn } from '@/lib/cn'
 import { SurfaceButton } from '@/components/primitives/surface-button'
 import { IconButton } from '@/components/primitives/icon-button'
@@ -70,8 +71,7 @@ interface DayProps {
 }
 
 const DAY_BUTTON_CLASS = cn(
-  'group/day relative flex aspect-square w-full min-w-(--cell-size) flex-col items-center justify-center gap-1 rounded-md text-sm font-normal leading-none',
-  'hover:bg-accent hover:text-accent-foreground',
+  'group/day relative flex aspect-square w-full min-w-(--cell-size) flex-col items-center justify-center gap-1 rounded-full font-heading text-sm font-semibold leading-none',
 )
 
 // No memo() here, mirroring CalCell's own comment in MonthGrid.tsx: every
@@ -99,22 +99,19 @@ function MiniMonthDay({ date, other, isToday, highlight, dots, onSelectDay }: Da
       className={cn(
         DAY_BUTTON_CLASS,
         other && 'text-muted-foreground',
-        // Today always reads as primary, even when it's also the
-        // highlighted/selected day. A highlighted day that isn't today gets
-        // a primary tint ringed in primary instead: a flat `bg-accent` fill
-        // is near-invisible on the light themes, where --accent sits a hair
-        // off --background (see index.css), so the selected day was easy to
-        // lose in a grid of 35+ cells. The tint/outline split keeps it
-        // plainly distinct from today's solid fill.
-        isToday && 'bg-primary text-primary-foreground hover:bg-primary hover-layer hover:text-primary-foreground',
-        highlight && !isToday && 'bg-state-selected text-foreground font-semibold ring-2 ring-inset ring-ring',
+        // Today is filled with its weekday's colour, even when it's also the
+        // selected day. A selected day that isn't today gets a primary tint
+        // ringed in primary: a flat `bg-accent` fill is near-invisible on the
+        // light themes, where --accent sits a hair off --background.
+        isToday ? cn(weekdayClasses(date).head, 'hover-layer') : 'hover:bg-accent hover:text-accent-foreground',
+        highlight && !isToday && 'bg-state-selected text-foreground ring-2 ring-inset ring-ring',
       )}
     >
       {date.getDate()}
       {dots && (
         <div className="flex gap-0.5" aria-hidden>
           {(dots.split(' ') as OccHue[]).map(hue => (
-            <span key={hue} data-dot={hue} className={cn('size-1.5 rounded-full', HUE_SOLID[hue])} />
+            <span key={hue} data-dot={hue} className={cn('size-1.5 rounded-full', HUE_SOLID[hue], isToday && 'ring-1 ring-weekday-foreground')} />
           ))}
         </div>
       )}
@@ -165,7 +162,7 @@ function MiniMonthPane({ monthKey, highlightDates, onSelectDay, onMonthChange, i
           MiniMonth below). */}
       {monthNav === 'buttons' && (
         <div className="relative mb-2 flex h-9 w-full items-center justify-center">
-          <span className="select-none text-sm font-medium">{CALENDAR_FORMATTERS.formatCaption(month)}</span>
+          <span className="select-none font-heading text-base font-semibold">{CALENDAR_FORMATTERS.formatCaption(month)}</span>
           <IconButton
             variant="ghost"
             label="Go to the Previous Month"

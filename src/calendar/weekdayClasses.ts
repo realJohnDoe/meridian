@@ -1,3 +1,5 @@
+import { cn } from '@/lib/cn'
+
 // Written out in full so Tailwind finds them. Indexed by getDay(): Sunday is 0.
 const WEEKDAY_CLASSES = [
   { head: 'bg-weekday-sun text-weekday-foreground', number: 'text-weekday-sun-text' },
@@ -12,4 +14,10 @@ const WEEKDAY_CLASSES = [
 /** The classes of `date`'s weekday colour: today's head, and the date number. */
 export function weekdayClasses(date: Date) {
   return WEEKDAY_CLASSES[date.getDay()]!
+}
+
+/** The date number in the day and week headers; today's sits in a circle of its weekday colour. */
+export function dayNumberClass(date: Date, isToday: boolean) {
+  const { head, number } = weekdayClasses(date)
+  return cn('w-7 h-7 font-heading text-base font-semibold', isToday ? head : number)
 }

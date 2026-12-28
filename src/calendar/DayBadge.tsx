@@ -1,6 +1,7 @@
 import { cn } from '@/lib/cn'
 import { DAY_HEADING_FORMAT } from './calendarLocale'
 import { BADGE_CLASS } from './timelineGeometry'
+import { dayNumberClass } from './weekdayClasses'
 
 interface Props {
   date: Date
@@ -22,15 +23,8 @@ export function DayBadge({ date, isToday, className }: Props) {
       <span className="text-2xs font-semibold tracking-[.06em] uppercase text-muted-foreground">
         {date.toLocaleDateString(undefined, { weekday: 'short' })}
       </span>
-      <span className={cn(
-        BADGE_CLASS, 'text-base w-7 h-7',
-        // The fixed w-7 h-7 box exists for the today circle to sit in; its
-        // vertical centering leaves visible air above a plain (non-today)
-        // number that the circle's own visual weight otherwise justifies.
-        // Pull the number up to close that gap when there's no circle to
-        // fill it.
-        isToday ? 'bg-primary text-primary-foreground font-bold' : '-mt-1',
-      )}>
+      {/* The fixed box is for today's circle; without one, pull the number up. */}
+      <span className={cn(BADGE_CLASS, dayNumberClass(date, isToday), !isToday && '-mt-1')}>
         {date.getDate()}
       </span>
     </h2>
