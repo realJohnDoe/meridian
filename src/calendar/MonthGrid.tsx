@@ -1,10 +1,11 @@
 import { useMemo, type CSSProperties } from 'react'
 import { differenceInCalendarDays } from 'date-fns'
+import { Circle } from 'lucide-react'
 import { useStore } from '@/store'
-import { shownAs, type OccHue, type OccPainter } from '@/occView'
+import { occKind, occState, shownAs, type OccHue, type OccPainter } from '@/occView'
 import type { Occurrence } from '@/types'
 
-import { parseDurationDays, parseMonth, dayRange } from '@/model'
+import { fmtT, parseDurationDays, parseMonth, dayRange } from '@/model'
 import { sameDay } from '@/format'
 import { sortOccs, isDimmed } from './occSort'
 import { computeMultidayLanes, compactRowLanes, visibleLaneCount } from './computeMultidayLanes'
@@ -63,19 +64,26 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
   const isToday = sameDay(date, today)
   const weekday = weekdayClasses(date)
 
-  const occCount = dayOccs.length + barCoverCount
+  // Untimed tasks don't get a chip: the open ones are counted under the day's
+  // chips, and the done ones are left to the day view.
+  const isUntimedTask = (o: Occurrence) => occKind(o) === 'task' && !fmtT(o.time)
+  const chips = dayOccs.filter(o => !isUntimedTask(o))
+  const openTasks = dayOccs.filter(o => isUntimedTask(o) && occState(o) !== 'done').length
+
+  const occCount = chips.length + barCoverCount
   const ariaLabel = [
     date.toLocaleDateString(undefined, { month: 'long', day: 'numeric', ...(date.getFullYear() !== today.getFullYear() && { year: 'numeric' }) }),
     isToday ? 'today' : '',
     occCount ? `${occCount} event${occCount !== 1 ? 's' : ''}` : '',
+    openTasks ? `${openTasks} open task${openTasks !== 1 ? 's' : ''}` : '',
   ].filter(Boolean).join(', ')
 
-  // Reserve the last visible slot for the "+N more" line once there's overflow,
-  // so the total number of rendered lines never exceeds what MonthView measured as fitting.
+  // The bottom line holds "+N" and the task count together. Reserve it whenever
+  // either shows, so the lines never exceed what MonthView measured as fitting.
   const capacity = Math.max(1, maxVisible - reservedLanes)
-  const overflowing = dayOccs.length > capacity || hiddenBarCount > 0
-  const shown = overflowing ? Math.max(0, capacity - 1) : dayOccs.length
-  const hiddenCount = (dayOccs.length - shown) + hiddenBarCount
+  const overflowing = chips.length > capacity - (openTasks ? 1 : 0) || hiddenBarCount > 0
+  const shown = overflowing ? Math.max(0, capacity - 1) : chips.length
+  const hiddenCount = (chips.length - shown) + hiddenBarCount
 
   // The day button is a sibling layer behind the content, not an ancestor of
   // the pills — nested buttons are invalid HTML. The content layer is
@@ -96,7 +104,7 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
         className={cn(OCC_LIST_CLASS, 'pointer-events-none relative')}
         style={reservedLanes ? { marginTop: reservedLanes * (rowH + ROW_GAP) } : undefined}
       >
-        {dayOccs.slice(0, shown).map(o => (
+        {chips.slice(0, shown).map(o => (
           <OccurrencePill
             key={`${o.entryKey}-${o.date}`}
             entryKey={o.entryKey}
@@ -112,8 +120,17 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
             )}
           />
         ))}
-        {overflowing && (
-          <div className={cn('flex items-center h-3.5 sm:h-6 text-[0.8125rem] leading-none sm:text-2xs text-foreground px-0.5 sm:px-1', isToday && 'text-weekday-foreground')}>+{hiddenCount}</div>
+        {(overflowing || openTasks > 0) && (
+          <div className={cn('mt-auto flex shrink-0 items-center gap-1.5 h-3.5 sm:h-6 text-[0.8125rem] leading-none sm:text-2xs text-foreground px-0.5 sm:px-1', isToday && 'text-weekday-foreground')}>
+            {overflowing && <span>+{hiddenCount}</span>}
+            {openTasks > 0 && (
+              <span className="flex items-center gap-0.5">
+                <Circle className="size-2.5 shrink-0" strokeWidth={2.5} aria-hidden />
+                {openTasks}
+                <span className="max-sm:hidden">{openTasks === 1 ? 'task' : 'tasks'}</span>
+              </span>
+            )}
+          </div>
         )}
       </div>
     </div>

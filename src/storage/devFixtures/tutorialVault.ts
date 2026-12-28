@@ -171,7 +171,7 @@ items:
 A plain **task** — it has a checkbox, so it shows one in the Agenda too.
 
 Because a task is a list, its subtasks live in the **In this list** section below — tick them
-off as you shop.
+off as you shop. Drag the grip beside an item to put the list in your own order.
 
 (Ticks here reset when you reload. See [[tasks-and-events]].)`,
     },

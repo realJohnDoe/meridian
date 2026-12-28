@@ -2,14 +2,12 @@
 import { useState, type ComponentProps } from 'react'
 import { describe, it, expect, vi } from 'vitest'
 import { act, render, screen, fireEvent, waitFor, within } from '@testing-library/react'
-import ItemsList, { rowSortKey } from './ItemsList'
-import { parseItemEntry } from './items'
+import ItemsList from './ItemsList'
 import { ItemsPicker } from './ItemsPicker'
 import { setupStore, seedStore, installFakePersistence, makeOcc, makeSeries, makeRoots, testKey, makeRootMeta, TEST_VAULT } from '@/test-utils'
 import { toggleOccDone } from '@/occurrenceActions'
-import { compareSortKeys } from '@/calendar'
 import { useStore } from '@/store'
-import type { Occurrence, Roots, StoreOcc } from '@/types'
+import type { Roots, StoreOcc } from '@/types'
 
 // Counts row renders by what each row shows. The compiler doesn't run under
 // vitest, so a card re-renders exactly when the ItemRow around it does.
@@ -46,113 +44,6 @@ Element.prototype.getBoundingClientRect = () =>
 // any animation the unmount itself triggers.
 // eslint-disable-next-line @typescript-eslint/unbound-method, @typescript-eslint/no-unnecessary-condition -- polyfill assignment; DOM lib types claim this is always defined, but jsdom doesn't implement it, so the guard is load-bearing at runtime
 Element.prototype.animate ??= (() => ({ finished: new Promise(() => {/* never settles */}), cancel: vi.fn() })) as unknown as typeof Element.prototype.animate
-
-type Row = Parameters<typeof rowSortKey>[0]
-
-function linkRow(occ: Occurrence | undefined, ref = 'note.md'): Row {
-  return { entry: { ...parseItemEntry(`[[${ref}]]`), key: `link:${ref}` }, occ }
-}
-
-function taskRow(idx: number, raw: string): Row {
-  const entry = parseItemEntry(raw)
-  return { entry: { ...entry, key: `task:${idx}` }, occ: undefined }
-}
-
-const FUTURE = new Date('2099-01-01T09:00:00')
-const PAST   = new Date('2000-01-01T09:00:00')
-// Between PAST and FUTURE, so soonerEvent/laterEvent read as active and the
-// past-event fixture reads as dimmed.
-const NOW    = new Date('2020-06-15T12:00:00')
-
-describe('rowSortKey', () => {
-  it('groups an undone link to a note as active, typeKey -1, ahead of events and tasks', () => {
-    const occ = makeOcc({ date: '', metadata: { fileSlug: 'note', title: 'My Note' } })
-    expect(rowSortKey(linkRow(occ), NOW)).toEqual({ bucket: 0, typeKey: -1, prioKey: 3, jsTimeMs: 0, title: 'My Note' })
-  })
-
-  it('groups an undone link to a future timed event as active, typeKey 2, by time', () => {
-    const occ = makeOcc({ date: '2099-01-01', time: '09:00', metadata: { fileSlug: 'note', title: 'Launch', jsTime: FUTURE } })
-    expect(rowSortKey(linkRow(occ), NOW)).toEqual({ bucket: 0, typeKey: 2, prioKey: 3, jsTimeMs: FUTURE.getTime(), title: 'Launch' })
-  })
-
-  it.each([
-    ['high', 0], ['medium', 1], ['low', 2], [undefined, 3],
-  ] as const)('groups an undone link to a %s-priority task with prioKey %i', (priority, rank) => {
-    const occ = makeOcc({ time: null, metadata: { fileSlug: 'note', title: 'Task', done: false, priority } })
-    expect(rowSortKey(linkRow(occ), NOW)).toEqual({ bucket: 0, typeKey: 3, prioKey: rank, jsTimeMs: 0, title: 'Task' })
-  })
-
-  it('groups an open string task as an active, task-typed row past no-priority links, sorted by its own text', () => {
-    expect(rowSortKey(taskRow(7, '[ ] buy milk'), NOW)).toEqual({ bucket: 0, typeKey: 3, prioKey: 4, jsTimeMs: 0, title: 'buy milk' })
-  })
-
-  it('groups a done task-link into the dimmed bucket, same type/priority key as an open task', () => {
-    const occ = makeOcc({ time: null, metadata: { fileSlug: 'note', title: 'Finished', done: true } })
-    expect(rowSortKey(linkRow(occ), NOW)).toEqual({ bucket: 1, typeKey: 3, prioKey: 3, jsTimeMs: 0, title: 'Finished' })
-  })
-
-  it('groups a past event-link into the dimmed bucket, keeping its timed-event type key', () => {
-    const occ = makeOcc({ date: '2000-01-01', time: '09:00', metadata: { fileSlug: 'note', title: 'Old Meeting', jsTime: PAST } })
-    expect(rowSortKey(linkRow(occ), NOW)).toEqual({ bucket: 1, typeKey: 2, prioKey: 3, jsTimeMs: PAST.getTime(), title: 'Old Meeting' })
-  })
-
-  it('groups a done string task into the dimmed bucket', () => {
-    expect(rowSortKey(taskRow(0, '[x] buy milk'), NOW)).toEqual({ bucket: 1, typeKey: 3, prioKey: 4, jsTimeMs: 0, title: 'buy milk' })
-  })
-
-  it('groups a link with no resolvable occurrence into its own trailing bucket — broken link', () => {
-    expect(rowSortKey(linkRow(undefined), NOW)).toEqual({ bucket: 2, typeKey: 0, prioKey: 0, jsTimeMs: 0, title: 'note.md' })
-  })
-})
-
-describe('ItemsList sort order (end-to-end via rowSortKey)', () => {
-  // Mirrors the production comparator in ItemsList's `sortedRows`, built on
-  // top of the exported `rowSortKey` + `compareSortKeys` — the same rule
-  // sortOccs applies to every calendar view — so this exercises the real
-  // per-row logic rather than a copy of it.
-  function sortRows(rows: Row[], now: Date): Row[] {
-    return [...rows].sort((a, b) => compareSortKeys(rowSortKey(a, now), rowSortKey(b, now)))
-  }
-
-  it('orders active items by type/priority/time/title, then dimmed items the same way, then broken links', () => {
-    const note        = makeOcc({ date: '', metadata: { fileSlug: 'note', title: 'Note' } })
-    const laterEvent   = makeOcc({ date: '2099-01-02', time: '09:00', metadata: { fileSlug: 'note', title: 'Later', jsTime: new Date('2099-01-02T09:00:00') } })
-    const soonerEvent  = makeOcc({ date: '2099-01-01', time: '09:00', metadata: { fileSlug: 'note', title: 'Sooner', jsTime: FUTURE } })
-    const highTask     = makeOcc({ time: null, metadata: { fileSlug: 'note', title: 'High prio', done: false, priority: 'high' } })
-    const lowTask      = makeOcc({ time: null, metadata: { fileSlug: 'note', title: 'Low prio', done: false, priority: 'low' } })
-    const doneTaskLink = makeOcc({ time: null, metadata: { fileSlug: 'note', title: 'Done link', done: true } })
-
-    const rows: Row[] = [
-      linkRow(doneTaskLink),
-      linkRow(undefined),                           // broken link
-      taskRow(1, '[ ] second stored task'),
-      linkRow(lowTask),
-      taskRow(0, '[ ] first stored task'),
-      linkRow(highTask),
-      taskRow(2, '[x] done string task'),
-      linkRow(laterEvent),
-      linkRow(soonerEvent),
-      linkRow(note),
-    ]
-
-    const titles = sortRows(rows, NOW).map(({ entry, occ }) =>
-      entry.kind === 'link' ? occ?.metadata.title : entry.text,
-    )
-
-    // Notes (typeKey -1) lead, then timed items (typeKey 2) by time, then
-    // untimed task-typed rows (typeKey 3): prioritized links, then
-    // plain checklist-text tasks last (their own prio rank sits past every
-    // link's), each tier by title — then the same rule again for the
-    // dimmed bucket, then the broken link last.
-    expect(titles).toEqual([
-      'Note',
-      'Sooner', 'Later',
-      'High prio', 'Low prio', 'first stored task', 'second stored task',
-      'Done link', 'done string task',
-      undefined, // broken link has no title
-    ])
-  })
-})
 
 function Harness({ initialItems, roots }: { initialItems: string[]; roots: Roots }) {
   const [items, setItems] = useState(initialItems)
@@ -340,6 +231,35 @@ describe('ItemsList wikilink rows', () => {
 
     expect(onToggleDone).toHaveBeenCalledWith(expect.objectContaining({ entryKey: testKey('linked.md') }))
     expect(collapsingRows()).toHaveLength(0)
+  })
+})
+
+describe('ItemsList reordering', () => {
+  it('shows rows in file order, each movable, a dated one included', () => {
+    const roots = makeRoots('current.md')
+    roots.set(testKey('party.md'), makeRootMeta('party.md', { title: 'Party' }))
+    seedStore([makeOcc({ entryKey: testKey('party.md'), date: '2099-01-01', metadata: { vaultId: TEST_VAULT, fileSlug: 'party.md', title: 'Party' } })], roots)
+    render(<Harness initialItems={['[ ] zucchini', '[[party.md]]', '[ ] apples']} roots={roots} />)
+
+    const keys = [...document.querySelectorAll<HTMLElement>('[data-item-key]')].map(el => el.dataset.itemKey)
+    expect(keys).toEqual(['task:zucchini', 'link:party.md', 'task:apples'])
+    expect(screen.getAllByLabelText('Reorder')).toHaveLength(3)
+  })
+
+  const grip = (text: string) => within(screen.getByText(text).closest<HTMLElement>('[data-item-key]')!).getByLabelText('Reorder')
+
+  it('moves a line in the file, past a done one, from the grip\'s menu', () => {
+    const onItems = vi.fn()
+    function Recorder() {
+      const [items, setItems] = useState(['[ ] a', '[x] b', '[ ] c'])
+      return <ItemsList items={items} onChange={next => { onItems(next); setItems(next) }} roots={makeRoots('current.md')} currentKey={null} vaultId={TEST_VAULT} onPromote={() => null} recordUndo={a => a()} />
+    }
+    render(<Recorder />)
+
+    fireEvent.click(grip('c'))
+    fireEvent.click(screen.getByText('Move up'))
+
+    expect(onItems).toHaveBeenLastCalledWith(['[ ] c', '[ ] a', '[x] b'])
   })
 })
 
