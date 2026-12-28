@@ -11,17 +11,12 @@ Read the workshop plugin's `surveys` skill before starting; its conventions appl
 
 Survey this codebase for UI performance issues. The goal: the app should feel **instantly responsive** in everyday use. Find the **top 5 performance issues** affecting the most common user flows, each with a **measured baseline** so proposed fixes can be verified by re-measurement.
 
-Shared process, scoring, and reporting rules — model-tier ratings, the
-ranking formula, and how to report results — live in
-the shared survey conventions. Read that first; this file
-states only what's specific to this survey.
-
 ## Target user flows (the hot paths)
 
 Findings must be anchored to one or more of these flows — an issue that no common flow ever hits scores near zero regardless of how wasteful the code looks:
 
 1. **Toggling a task** — in agenda view and in the entry editor (checkbox click → visual feedback → persisted)
-2. **Switching views** — day ↔ month ↔ agenda, and navigating between dates
+2. **Switching views** — day ↔ week ↔ month ↔ agenda, and paging to the next/previous date in each (measure paging separately: a switch paints a skeleton first, a page turn doesn't)
 3. **Searching** — opening the search bar, typing a query, waiting for results to appear, then either clicking a result or creating a new entry from the search
 4. **Creating a new item** — opening the entry editor, typing, saving
 5. **Changing metadata** — editing dates, scopes, titles, repeat rules on an existing entry
@@ -40,12 +35,9 @@ Findings must be anchored to one or more of these flows — an issue that no com
   - Instrumentation is temporary — patch it in, measure, and revert; do not leave measurement code in the working tree.
 - **How to measure in this environment:** (base path `/`: see `docs/agents/dev-server.md`) Playwright, not `preview_*` tools —
   their absence is never a reason to skip phase 2. `scripts/perf/stress.mjs`
-  launches its own Chromium; for the four flows it does not cover, drive your own
-  the same way (`pnpm exec vite --port <unique> --strictPort`, then `chromium` from
-  `@playwright/test` with `executablePath: '/opt/pw-browsers/chromium'`, plus
-  `addInitScript` for `meridian_bigvault` and `probe.mjs`'s `PROBE`). A working
-  driver with all three instruments below is in #1250's body (additions in
-  #1289) — start from it rather than rewriting one. None needs a source patch:
+  launches its own Chromium; for everything it does not cover, start from the
+  driver in #1801's body, which has all three instruments below, rather than
+  rewriting one. None needs a source patch:
   - **Input → next paint** is the Event Timing API
     (`PerformanceObserver({ type: 'event', durationThreshold: 16 })`): `duration`
     is exactly the perceived-latency number below, `processingEnd −
@@ -66,11 +58,16 @@ Findings must be anchored to one or more of these flows — an issue that no com
     init script. Headless here is a *software* compositor, so paint-bound
     numbers (#1291's `backdrop-filter`) are upper bounds — say so, and ask for
     a GPU re-measure in the finding.
+  - **Ignore a flow's first key event when `duration` is large and the handler
+    near zero** (424 ms / 1.4 ms once): that is the profiler starting. Repeat
+    without it before believing the number.
   - **A cache miss that one sequence shows and another doesn't** is attributed
     by pushing hit/miss tuples from the render-phase cache into a global, then
     reverting. Whether a module-level cache hits depends on the steps before the
     measured one (#1290 only missed once the agenda's anchor had moved), so
     record the full sequence in the recipe.
+  - **Dry-run the fix** where it is small: patch, re-run the recipe, revert, and
+    report the measured "after". It also turns up the fix's own hazards (#1804).
 
   For bundle findings, `pnpm run build` output is the measurement; build once
   more with `--sourcemap --outDir <scratch>` to attribute a chunk to packages.
@@ -83,7 +80,7 @@ Findings must be anchored to one or more of these flows — an issue that no com
 
 ## Budget
 
-- **Use the existing big-vault generator — do not write a new one** (recipe in `docs/agents/survey.md`, `## Environment limits`). The example vault is too small to expose scaling problems; run all measurements against the generated one and note its size in the coverage statement.
+- **Use the existing big-vault generator — do not write a new one** (recipe in `docs/agents/survey.md`, `## Environment limits`). Note its size in the coverage statement. Its bodies are one line and its event series all fall on Mon/Wed/Fri at 09:00, so it hides costs that grow with text (use the driver's `BODY`) and exaggerates collisions; include a 300 or 1 000-file row in every finding.
 - **Use the existing stress harness too — do not hand-roll instrumentation it
   already has.** `scripts/perf/` measures cold start, toggling and agenda scroll
   plus the pipeline stage by stage; read its README (phases, caveats) first, and
@@ -100,9 +97,6 @@ Findings must be anchored to one or more of these flows — an issue that no com
 - Sample the rest. Record anything skipped in the coverage statement.
 
 ## Output structure
-
-**Reporting:** per the shared reporting conventions,
-including suggested improvements to this survey file itself.
 
 The four parts of the workshop `surveys` skill's **Report structure**, with:
 
@@ -131,15 +125,11 @@ note: "`sonnet` if the cache key is specified in the task; else `opus`."
 
 A `Fix` that adds a cache, memo or incremental path must name the recompute-equivalence test (conventions).
 
-Rank and report findings per the shared convention. Here, "confirming" a fix means re-running the measurement recipe.
-
 Prefer systemic findings: "every occurrence row subscribes to the whole store" beats "this one component lacks `useCallback`".
 
 ---
 
 ## Categories to scan — ranked by priority
-
-Ranking and bullets: see Running a survey.
 
 ### 1. Render amplification _(highest weight)_
 
@@ -174,7 +164,8 @@ Ranking and bullets: see Running a survey.
 **Scope:** the cost of moving between views and dates.
 
 - Views that fully unmount/remount and recompute everything on every switch when the data didn't change
-- Expensive derivations (expanded occurrences, month grids) not reused across navigation — most often a module-level cache that *exists* but is keyed on something minted per mount (a `useCallback`, a fresh object), so it misses on every remount; PRs #289, #417, #555 and the overdue pool's `filterOccs` key are this one class. Same for effects with unstable dependencies.
+- Expensive derivations (expanded occurrences, month grids) not reused across navigation — most often a module-level cache that *exists* but is keyed on something minted per mount, so it misses on every remount
+- Off-screen or capped content mounted in full and then hidden (carousel panes, "+N" overflow)
 - Missing `key`-stability causing list teardown/re-creation instead of reconciliation
 
 ### 5. Bundle size & startup
