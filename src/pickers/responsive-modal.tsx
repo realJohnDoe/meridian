@@ -60,7 +60,7 @@ function ResponsiveModalContent({ className, children }: {
         {...returnFocus}
         className={cn(
           'mx-auto w-full max-w-md border-border pt-3 pb-6 focus:outline-hidden lg:max-w-lg',
-          'data-[vaul-drawer-direction=bottom]:max-h-[85dvh] data-[vaul-drawer-direction=bottom]:rounded-t-3xl',
+          'data-[vaul-drawer-direction=bottom]:max-h-[85dvh] data-[vaul-drawer-direction=bottom]:rounded-t-xl',
           '[&>div:first-child]:mt-2 [&>div:first-child]:h-1 [&>div:first-child]:w-24',
           className,
         )}
@@ -90,10 +90,10 @@ function ResponsiveModalContent({ className, children }: {
 }
 
 // ── Title + separator ─────────────────────────────────────────────
-// Both modes use the same small-caps label and a hairline separator.
+// Both modes use the same heading and a hairline separator.
 // Dialog: extra right padding to clear the built-in close button.
 
-const TITLE = 'text-[0.8125rem] font-bold tracking-[.07em] uppercase text-muted-foreground px-4 pb-2'
+const TITLE = 'font-heading text-lg font-semibold text-foreground px-4 pb-2'
 
 function ResponsiveModalTitle({ children, className }: {
   children: React.ReactNode

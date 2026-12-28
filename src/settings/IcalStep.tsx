@@ -1,4 +1,6 @@
 import { useId, useRef, useState } from 'react'
+import { cn } from '@/lib/cn'
+import { SETTINGS_HEADING } from './SettingsSection'
 import { Button } from '@/components/primitives/button'
 import { Input } from '@/components/primitives/input'
 import { addIcalVault, previewIcalFeed, type ConnectedVault, type SkippedEvent } from '@/storage'
@@ -55,7 +57,7 @@ export default function IcalStep({ onBack, onDone }: { onBack: () => void; onDon
 
     return (
       <div className="flex flex-col gap-4">
-        <h2 className="px-1 text-sm font-semibold text-foreground">Subscribe to a calendar</h2>
+        <h2 className={cn('px-1', SETTINGS_HEADING)}>Subscribe to a calendar</h2>
 
         <div className="flex flex-col gap-1.5">
           <label className="flex flex-col gap-1.5">

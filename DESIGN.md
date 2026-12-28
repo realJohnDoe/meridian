@@ -125,12 +125,12 @@ Colour marks *when* (the weekday) and *what kind* (entry marks). Everything else
 
 The base values are the `monday-blue` to `sunday-brick` tokens, in `oklch(L C H)`. The same values serve all themes, the borrowed ones included.
 
-- **Head** (today's head, today's month cell): the token as listed in light themes, L + .02 in dark themes, with white text.
+- **Head** (today's head, today's month cell, today's head in the day and week views, today's circle in the small month): the token as listed in light themes, L + .02 in dark themes, with white text.
 - **Number** (date numbers): L + .04 and C × 1.25 in light themes; L .82 and C at most .085 in dark themes.
 
 Measured against each theme's `--background`, `--card` and `--muted`, numbers reach at least 4.8:1 in the light themes and 5.8:1 in the dark ones; white on a head reaches at least 6.3:1.
 
-**The Weekday Rule.** A weekday colour appears only on date numbers and on today's head or month cell. Never use one on an entry, a button or a link.
+**The Weekday Rule.** A weekday colour appears only on date numbers and on today's head, month cell or circle. Never use one on an entry, a button or a link.
 
 **Watch point:** Sunday's small number is the closest a weekday comes to the high-priority red. It is always next to the weekday's name.
 
@@ -148,7 +148,7 @@ These are the Meridian Light and Dark themes (`-dark` tokens for dark).
 
 ## Typography
 
-**Display font:** Besley 600, for date numbers, month names, the entry title in the editor and "Overdue".
+**Display font:** Besley 600, for date numbers, month names, headings (settings, dialogs, empty states), the entry title in the editor and "Overdue".
 **Body font:** Libre Franklin 400 to 700, for everything else.
 
 Sizes are in the `typography` tokens. Nothing is below 13px in the agenda, month and editor on a phone, except the titles in month cells: 10px, clipped without an ellipsis, so that a narrow cell still names its entries.

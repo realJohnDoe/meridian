@@ -107,15 +107,15 @@ export default function AppSidebar() {
                 toggle reads as scoped to all four views, not to the Day row it
                 happens to sit beneath. */}
             <SidebarGroup className="p-0 pt-3">
-              <div className="mx-2 rounded-lg border border-sidebar-border bg-muted-subtle overflow-hidden">
-                <SidebarGroupLabel className="h-auto px-3 pt-2 pb-1 text-2xs font-semibold uppercase tracking-wider text-sidebar-foreground">Calendar</SidebarGroupLabel>
-                <SidebarMenu>
+              <div className="mx-2 rounded-xl border border-sidebar-border bg-muted-subtle overflow-hidden">
+                <SidebarGroupLabel className="h-auto px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wider text-sidebar-foreground">Calendar</SidebarGroupLabel>
+                <SidebarMenu className="px-1">
                   {navItems.map(({ Icon, label, active, onClick }) => (
                     <SidebarMenuItem key={label}>
                       <SidebarMenuButton
                         isActive={active}
                         onClick={onClick}
-                        className="gap-3.5 px-3 py-3 h-auto text-sm font-medium rounded-none focus-visible:ring-inset"
+                        className="gap-3.5 px-2 py-3 h-auto text-sm font-medium rounded-full focus-visible:ring-inset"
                       >
                         <Icon className="size-5 stroke-[1.7] shrink-0" />
                         {label}
@@ -145,7 +145,7 @@ export default function AppSidebar() {
             {favorites.length > 0 && (
               <SidebarGroup className="p-0 pt-3">
                 <SidebarGroupLabel className="flex h-auto items-center px-5 py-1">
-                  <span className="flex-1 text-2xs font-semibold uppercase tracking-wider text-sidebar-foreground">Favorites</span>
+                  <span className="flex-1 text-xs font-semibold uppercase tracking-wider text-sidebar-foreground">Favorites</span>
                   <IconButton
                     label={editingFavorites ? 'Done editing favorites' : 'Reorder or remove favorites'}
                     title={editingFavorites ? 'Done' : 'Reorder / remove'}
@@ -162,7 +162,7 @@ export default function AppSidebar() {
                     box has to *be* the <li> — a wrapper between <ul> and <li>
                     would not be a list item. */}
                 <FlipList items={favRows} itemAttr="data-fav-key" suspended={anyLeaving}>
-                  <SidebarMenu>
+                  <SidebarMenu className="px-2">
                     {favRows.map(({ item: key, leaving }) => {
                       const meta = roots.get(key)
                       const title = meta?.title ?? meta?.fileSlug ?? key
@@ -190,7 +190,7 @@ export default function AppSidebar() {
                           ) : (
                             <SidebarMenuButton
                               onClick={() => { close(); void navigate(keyRoute(key)) }}
-                              className="px-5 h-auto py-3 text-sm font-medium rounded-none focus-visible:ring-inset"
+                              className="px-3 h-auto py-3 text-sm font-medium rounded-full focus-visible:ring-inset"
                             >
                               <span className="truncate">{title}</span>
                             </SidebarMenuButton>
@@ -208,13 +208,13 @@ export default function AppSidebar() {
             {/* Unscheduled Tasks & Notes — content destinations. Full-weight rows; their
                 position below Favorites is enough to signal lower priority. */}
             <SidebarGroup className="p-0">
-              <SidebarMenu>
+              <SidebarMenu className="px-2">
                 {collectionItems.map(({ Icon, label, active, onClick }) => (
                   <SidebarMenuItem key={label}>
                     <SidebarMenuButton
                       isActive={active}
                       onClick={onClick}
-                      className="gap-3.5 px-5 py-3 h-auto text-sm font-medium rounded-none focus-visible:ring-inset"
+                      className="gap-3.5 px-3 py-3 h-auto text-sm font-medium rounded-full focus-visible:ring-inset"
                     >
                       <Icon className="size-4.5 stroke-[1.7] shrink-0" />
                       {label}
@@ -235,12 +235,12 @@ export default function AppSidebar() {
                 ordinary navigation item rather than the owner of a dialog. */}
             <SidebarGroup className="p-0">
               <SidebarSeparator className="mb-2" />
-              <SidebarMenu>
+              <SidebarMenu className="px-2">
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     isActive={pathname.startsWith('/settings')}
                     onClick={() => { close(); void navigate({ to: '/settings' }) }}
-                    className="gap-3.5 px-5 h-auto py-3 text-sm font-medium rounded-none focus-visible:ring-inset"
+                    className="gap-3.5 px-3 h-auto py-3 text-sm font-medium rounded-full focus-visible:ring-inset"
                   >
                     <Settings2 className="size-4.5 stroke-[1.7] shrink-0" />
                     Settings

@@ -46,7 +46,7 @@ describe('ResponsiveModal — below the desktop breakpoint', () => {
   it('propagates the drawer branch to the title, which needs no close-button gutter', () => {
     renderModal()
     const title = screen.getByText('Pick a time')
-    expect(title).toHaveClass('uppercase')
+    expect(title).toHaveClass('font-heading')
     expect(title).not.toHaveClass('pr-10')
   })
 
@@ -68,7 +68,7 @@ describe('ResponsiveModal — at or above the desktop breakpoint', () => {
   it('propagates the dialog branch to the title, which gets a gutter for the close button', () => {
     renderModal()
     const title = screen.getByText('Pick a time')
-    expect(title).toHaveClass('uppercase')
+    expect(title).toHaveClass('font-heading')
     expect(title).toHaveClass('pr-10')
   })
 })
