@@ -1,7 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, type MouseEvent, type ReactNode } from 'react'
 import { useStore } from '@/store'
 import { cn } from '@/lib/cn'
-import { occRadius } from '@/components/primitives/occurrence-variants'
 import {
   HOURS, HP, GUTTER, TOP_PAD, BOTTOM_PAD, DEFAULT_CREATE_DURATION,
   formatHourBoundary, formatHourLabel, snapCreateTime,
@@ -194,13 +193,7 @@ export function ColumnCards({ count, className }: { count: number; className: st
   )
 }
 
-// Merged once at module load rather than per cell: the arguments are
-// constant, and `cn` parses them — which a week
-// pane was paying 7 columns × HOURS times, per mounted pane.
-const HOUR_CELL_CLASS = cn(
-  occRadius,
-  'absolute inset-x-0 active:bg-accent cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-)
+const HOUR_CELL_CLASS = 'absolute inset-x-0 active:bg-accent cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 interface HourCellsProps {
   /** The day a click in these cells creates into. */

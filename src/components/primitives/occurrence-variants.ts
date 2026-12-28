@@ -63,22 +63,6 @@ export const HUE_MARK: Record<OccHue, string> = {
   neutral:      'text-muted-foreground',
 }
 
-/**
- * Shared corner radius for every surface in the day/week/month grid views —
- * month-view day-cell chips/bars, day/week all-day pills, day/week
- * TimedBlocks, and the neutral bg-muted background rects behind them
- * (DayPane/WeekPane hour cells). Kept tight (4px) at
- * every width — including large screens — rather than growing to match the
- * agenda view's OccurrenceCard radius (rounded-lg). The agenda view itself
- * is deliberately excluded — OccurrenceCard/AgendaRow is a separate, more
- * widely-shared component (also used by search results and the editor's
- * items list) and keeps its own rounded-lg unconditionally. Kept in one
- * place so the grid views can't drift apart the way month view once did
- * (see git history on MonthGrid.tsx, when its chips were bumped to
- * rounded-sm/md without updating this radius).
- */
-export const occRadius = 'rounded-[4px]'
-
 /** Fill of a done/past block: its hue's tint, hover included (see `dvBlockVariants`). */
 const DIMMED_FILL = {
   event:        'bg-event-tint hover:bg-event-tint',

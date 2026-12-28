@@ -207,7 +207,7 @@ export function AllDayStrip({ days, cardsRight, clockValue, onOpen, allDayExpand
         onClick={() => onOpen(b.occ)}
         continuesLeft={b.continuesLeft}
         continuesRight={b.continuesRight}
-        className="mx-0.5 px-1.5 text-xs min-h-6"
+        className="px-1.5 text-xs min-h-6"
       />
     )
   }
@@ -224,7 +224,7 @@ export function AllDayStrip({ days, cardsRight, clockValue, onOpen, allDayExpand
       note={fmtMeanwhile(shownAs(o).meanwhile)}
       occId={o.id}
       onClick={() => onOpen(o)}
-      className="mx-0.5 px-1.5 text-xs min-h-6"
+      className="px-1.5 text-xs min-h-6"
     />
   )
 

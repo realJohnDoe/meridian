@@ -122,7 +122,7 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
           />
         ))}
         {(overflowing || openTasks > 0) && (
-          <div className={cn('mt-auto flex shrink-0 items-center gap-1.5 h-3.5 sm:h-6 text-[0.8125rem] leading-none sm:text-2xs text-foreground px-0.5 sm:px-1', isToday && 'text-weekday-foreground')}>
+          <div className={cn('mt-auto flex shrink-0 items-center gap-1.5 h-3.5 sm:h-6 text-[0.8125rem] leading-none sm:text-2xs text-foreground px-1 sm:px-2', isToday && 'text-weekday-foreground')}>
             {overflowing && <span>+{hiddenCount}</span>}
             {openTasks > 0 && (
               <span className="flex items-center gap-0.5">
@@ -317,9 +317,7 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClic
                       continuesLeft={b.continuesLeft}
                       continuesRight={b.continuesRight}
                       chevronHiddenOnMobile
-                      // The margin mirrors the day cell's horizontal padding so a
-                      // single-column bar aligns exactly with a single-day occurrence row.
-                      className={cn(MONTH_PILL_CLASS, 'mx-0.5 sm:mx-1', coversToday && [TODAY_RING, dimmed && DONE_ON_TODAY])}
+                      className={cn(MONTH_PILL_CLASS, coversToday && [TODAY_RING, dimmed && DONE_ON_TODAY])}
                     />
                   )
                 })}
