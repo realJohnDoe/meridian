@@ -2,13 +2,12 @@ import { useState, useDeferredValue, useRef, useLayoutEffect, useCallback, type 
 import { ChevronDown } from 'lucide-react'
 import { arrayMove } from '@dnd-kit/sortable'
 import type { Occurrence, Roots } from '@/types'
-import type { EntryKey } from '@/fileIO'
 import { parseItemEntry, itemKeys, serializeTaskEntry, type ItemEntry } from './items'
 import { fileOccurrenceMap } from '@/fileOccurrence'
 import { useStore } from '@/store'
 import { resolveWikilink } from '@/wikilinks'
 import { FlipList } from '@/components'
-import { ItemRow, ROW_GAP, type RowAction } from './ItemRow'
+import { ItemRow, type RowAction } from './ItemRow'
 import { isDimmed } from '@/calendar'
 import { SortableRows, SortableRow } from './SortableRows'
 import { Collapsible, CollapsibleTrigger } from '@/components/ui/collapsible'
@@ -21,7 +20,6 @@ interface Props {
   items:           string[]
   onChange:        (items: string[]) => void
   roots:           Roots
-  currentKey:      EntryKey | null
   /** Which vault this entry's links resolve in — never crosses a vault boundary. */
   vaultId:         string | null
   onPromote:       (title: string, done: boolean) => string | null
@@ -35,9 +33,8 @@ interface Props {
 type ParsedEntry = ItemEntry & { key: string }
 type Row = { entry: ParsedEntry; occ: Occurrence | undefined }
 
-export default function ItemsList({ items, onChange, roots, currentKey, vaultId, onPromote, onOpenWikilink, onToggleDone, recordUndo }: Props) {
+export default function ItemsList({ items, onChange, roots, vaultId, onPromote, onOpenWikilink, onToggleDone, recordUndo }: Props) {
   const occBySlug = useFileOccurrenceMap()
-  const backlinks = useStore(s => s.backlinks)
 
   const parsed = items.map(parseItemEntry)
   const keys = itemKeys(parsed)
@@ -171,16 +168,11 @@ export default function ItemsList({ items, onChange, roots, currentKey, vaultId,
     else if (occ) recordUndo(() => reopenOcc(occ))
   }
 
-  const listedOn = (occ: Occurrence) =>
-    (backlinks.get(occ.entryKey) ?? [])
-      .filter(key => key !== currentKey)
-      .map(key => roots.get(key)?.title ?? key)
-
   function renderSection({ rows, endLeave, anyLeaving }: typeof activeList, sortable = false) {
     return (
       // Suspended across a drag and its drop too: dnd-kit has already moved the rows.
       <FlipList items={rows} itemAttr="data-item-key" suspended={anyLeaving || dragging}>
-        <div className="flex flex-col" style={{ gap: ROW_GAP }}>
+        <div className="flex flex-col">
           {rows.map(({ item: { entry, occ }, key, leaving }) => {
             const row = (
             <ItemRow
@@ -190,7 +182,6 @@ export default function ItemsList({ items, onChange, roots, currentKey, vaultId,
               text={entry.kind === 'task' ? entry.text : entry.ref}
               done={entry.kind === 'task' && entry.done}
               occ={occ}
-              listedOn={JSON.stringify(occ ? listedOn(occ) : [])}
               leaving={leaving}
               onAction={onAction}
               onLeft={endLeave}
@@ -204,9 +195,10 @@ export default function ItemsList({ items, onChange, roots, currentKey, vaultId,
   }
 
   return (
-    <div className="mt-6 pt-5 border-t border-border">
+    <div className="mt-6">
       <div className="text-sm font-semibold text-muted-foreground mb-2.5">In this list</div>
-      <div className="flex flex-col gap-1.5">
+      {/* One sheet of plain lines, as the agenda and the undated lists draw them. */}
+      <div className="flex flex-col rounded-[1.25rem] bg-day-sheet px-1 py-2 [--row-bg:var(--day-sheet)]">
         {/* A leaving row squeezes shut in flow (CollapseRow), which is what
             shrinks the section — no height is measured or pinned. The FlipList
             only glides rows that *move*, and stands down while a collapse is
@@ -250,7 +242,7 @@ function DoneSection({ count, children }: { count: number; children: ReactNode }
   const rowsOpen = useDeferredValue(open)
   return (
     <Collapsible open={rowsOpen} onOpenChange={() => setOpen(o => !o)}>
-      <CollapsibleTrigger data-open={open} className="flex items-center gap-1 mt-1 min-h-11 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors [&[data-open=true]>svg]:rotate-180">
+      <CollapsibleTrigger data-open={open} className="flex items-center gap-1 mt-1 px-2 min-h-11 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors [&[data-open=true]>svg]:rotate-180">
         <ChevronDown size={12} className="transition-transform duration-200" />
         Done · {count}
       </CollapsibleTrigger>

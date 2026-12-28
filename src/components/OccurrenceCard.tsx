@@ -65,11 +65,13 @@ interface OccurrenceCardProps {
   /** Rendered at the card's right edge, e.g. search's hint that Enter opens this one. */
   trailing?: ReactNode
   /**
-   * A line on a sheet instead of a card, for the agenda and the undated lists:
+   * A line on a sheet instead of a card, for the agenda, the undated lists and an entry's items:
    * no border, shadow or scrim, and done or past fade by text colour alone. The
    * parent sets `--row-bg` to what the line sits on. Heights: agendaRowHeights.ts.
    */
   plain?: boolean
+  /** Drop the second line altogether, the painter's chip included. */
+  titleOnly?: boolean
   /** Rendered after the title; it takes its own pointer events. */
   titleSuffix?: ReactNode
 }
@@ -232,7 +234,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
 
   const hasDateTimeContent  = (showDate && !!dateBadge) || (showTime !== 'none' && times.length > 0)
   const hasTagsContent      = showTagsParticipants && listedOn.length > 0
-  const showMeta            = hasDateTimeContent || hasTagsContent || !!chip
+  const showMeta            = !props.titleOnly && (hasDateTimeContent || hasTagsContent || !!chip)
 
   const Box = plain ? 'div' : DimmableCard
 

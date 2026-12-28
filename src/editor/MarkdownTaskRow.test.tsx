@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { describe, it, expect, afterEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
-import MarkdownTaskCard from './MarkdownTaskCard'
+import MarkdownTaskRow from './MarkdownTaskRow'
 
 // jsdom doesn't implement caretRangeFromPoint, so it doesn't exist on
 // document at runtime even though the DOM lib types declare it as
@@ -12,13 +12,13 @@ afterEach(() => {
   Reflect.deleteProperty(document, 'caretRangeFromPoint')
 })
 
-// Mirrors how ItemsList wires this card: onClickText flips it into edit mode
+// Mirrors how ItemsList wires this row: onClickText flips it into edit mode
 // with the tapped text as the starting value.
 function Harness({ text }: { text: string }) {
   const [editing, setEditing] = useState(false)
   const [value, setValue] = useState(text)
   return (
-    <MarkdownTaskCard
+    <MarkdownTaskRow
       text={text}
       done={false}
       onToggle={() => {}}
@@ -32,7 +32,7 @@ function Harness({ text }: { text: string }) {
   )
 }
 
-describe('MarkdownTaskCard', () => {
+describe('MarkdownTaskRow', () => {
   it('names its checkbox after the item', () => {
     render(<Harness text="buy milk" />)
     expect(screen.getByRole('checkbox', { name: 'Mark buy milk done' })).toBeInTheDocument()

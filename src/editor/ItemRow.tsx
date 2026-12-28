@@ -4,16 +4,8 @@ import type { Occurrence } from '@/types'
 import { OccurrenceCard, TagChip } from '@/components'
 import { IconButton } from '@/components/primitives/icon-button'
 import { CollapseRow } from '@/components/primitives/collapse-row'
-import MarkdownTaskCard from './MarkdownTaskCard'
+import MarkdownTaskRow from './MarkdownTaskRow'
 import { DragGrip } from './SortableRows'
-
-/**
- * The gap between item rows. A plain `gap-1.5` class would do for layout, but
- * a collapsing row has to cancel exactly this much bottom margin on its way out
- * (see CollapseRow), so the value is named once and used by both rather than
- * written as a utility class in ItemsList and a matching number here.
- */
-export const ROW_GAP = '0.375rem'
 
 export type RowAction =
   | { type: 'toggle' | 'remove' | 'promote' | 'open' }
@@ -28,8 +20,6 @@ interface Props {
   done:     boolean
   /** The occurrence a link resolves to; undefined for a task or a broken link. */
   occ:      Occurrence | undefined
-  /** `string[]` as JSON: a fresh array per render would defeat the memo. */
-  listedOn: string
   leaving:  boolean
   onAction: (rowKey: string, action: RowAction) => void
   onLeft:   (rowKey: string) => void
@@ -40,7 +30,7 @@ interface Props {
  * not the whole list, which holds only while every prop is a primitive or
  * keeps its identity across renders.
  */
-export const ItemRow = memo(function ItemRow({ rowKey, kind, text, done, occ, listedOn, leaving, onAction, onLeft }: Props) {
+export const ItemRow = memo(function ItemRow({ rowKey, kind, text, done, occ, leaving, onAction, onLeft }: Props) {
   // Null while not editing.
   const [editText, setEditText] = useState<string | null>(null)
 
@@ -59,13 +49,12 @@ export const ItemRow = memo(function ItemRow({ rowKey, kind, text, done, occ, li
       {...(leaving ? {} : { 'data-item-key': rowKey })}
       collapsed={leaving}
       onCollapsed={() => onLeft(rowKey)}
-      gap={ROW_GAP}
     >
-      <div className="flex items-start gap-1">
+      <div className="flex items-center">
         <DragGrip rowKey={rowKey} />
         <div className="flex-1 min-w-0">
           {kind === 'task' ? (
-            <MarkdownTaskCard
+            <MarkdownTaskRow
               text={text}
               done={done}
               onToggle={() => onAction(rowKey, { type: 'toggle' })}
@@ -79,22 +68,23 @@ export const ItemRow = memo(function ItemRow({ rowKey, kind, text, done, occ, li
           ) : occ ? (
             <OccurrenceCard
               occ={occ}
+              plain
+              titleOnly
               leadingIcon="both"
-              showTime="badge"
-              showDate
-              showTagsParticipants
-              listedOn={JSON.parse(listedOn) as string[]}
               onOpen={() => onAction(rowKey, { type: 'open' })}
               onToggleDone={() => onAction(rowKey, { type: 'toggle' })}
               animate={false}
             />
           ) : (
-            <TagChip label={text} isTopic className="opacity-50 line-through" />
+            // pl-10 lines the chip up with the other rows' titles.
+            <div className="flex items-center min-h-13.5 pl-10">
+              <TagChip label={text} isTopic className="opacity-50 line-through" />
+            </div>
           )}
         </div>
         <IconButton
           label="Remove"
-          className="mt-2.5 p-1 text-muted-foreground hover:text-foreground"
+          className="mr-1 p-1 text-muted-foreground hover:text-foreground"
           onClick={() => onAction(rowKey, { type: 'remove' })}
         >
           <X size={13} />
