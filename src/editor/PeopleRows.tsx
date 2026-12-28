@@ -1,9 +1,10 @@
-import { useRef } from 'react'
-import { X } from 'lucide-react'
+import { useId, useRef } from 'react'
+import { Users, X } from 'lucide-react'
 import { IconButton } from '@/components/primitives/icon-button'
 import { Input } from '@/components/primitives/input'
+import { cn } from '@/lib/cn'
 import type { MeanwhileGroup } from '@/types'
-import ParticipantsRow, { PersonPicker } from './ParticipantsRow'
+import { PersonChips, PersonPicker } from './ParticipantsRow'
 
 /**
  * `group` with `patch` applied. A patched field drops its authored form from
@@ -20,6 +21,8 @@ function patchGroup(group: MeanwhileGroup, patch: { title?: string; participants
 }
 
 interface Props {
+  /** What the participants themselves do: heads their chips once there is a group. */
+  title:           string
   participants:    string[]
   meanwhile:       MeanwhileGroup[]
   allParticipants: string[]
@@ -30,9 +33,14 @@ interface Props {
   onTitleChange:   (meanwhile: MeanwhileGroup[]) => void
 }
 
-/** The participants, and under them a row per `meanwhile` group. */
-export default function PeopleRows({ participants, meanwhile, allParticipants, canAddGroup, onChange, onTitleChange }: Props) {
+/**
+ * One list of who does what: the participants under the entry's title, then
+ * each `meanwhile` group under its own. Without groups it is a single row.
+ */
+export default function PeopleRows({ title, participants, meanwhile, allParticipants, canAddGroup, onChange, onTitleChange }: Props) {
   const mainRef = useRef<HTMLDivElement>(null)
+  const titleId = useId()
+  const split = meanwhile.length > 0
   const grouped = meanwhile.flatMap(g => g.participants)
   const placed = [...participants, ...grouped]
   const withGroup = (i: number, group: MeanwhileGroup) => meanwhile.map((g, j) => j === i ? group : g)
@@ -44,53 +52,65 @@ export default function PeopleRows({ participants, meanwhile, allParticipants, c
   }
 
   return (
-    <>
-      <div ref={mainRef}>
-        <ParticipantsRow
-          participants={participants}
-          elsewhere={grouped}
-          allParticipants={allParticipants}
-          onChange={next => onChange({ participants: next })}
-        />
-      </div>
-      {meanwhile.map((g, i) => (
-        // eslint-disable-next-line @eslint-react/no-array-index-key -- groups have no id, and no row holds state of its own
-        <div key={i} role="group" aria-label={`Meanwhile group ${i + 1}`} className="mt-3.5 border-l-2 border-mark-event pl-3">
-          <div className="flex items-center gap-1 mb-1">
-            <span className="text-sm font-semibold text-muted-foreground shrink-0">Meanwhile</span>
-            <Input
-              variant="ghost"
-              className="h-11 min-w-0 flex-1 px-1"
-              placeholder="what (optional)"
-              aria-label="What this group does"
-              value={g.title ?? ''}
-              onChange={e => onTitleChange(withGroup(i, patchGroup(g, { title: e.target.value })))}
-            />
-            <IconButton variant="ghost" className="text-muted-foreground" label={`Remove Meanwhile group ${i + 1}`} onClick={() => removeGroup(i)}>
-              <X size={14} />
-            </IconButton>
+    <div className="flex items-start gap-2">
+      <Users size={19} className={cn('shrink-0 text-muted-foreground', split ? 'mt-0.5' : 'mt-1.5')} />
+      {/* Only classes change with `split`, so "+ meanwhile…" keeps the focus
+          when its first group appears. */}
+      <div className={cn('min-w-0 flex-1', !split && 'flex flex-wrap items-center gap-2')}>
+        {split && <div id={titleId} className="mb-2 font-semibold break-words">{title}</div>}
+        <div
+          ref={mainRef}
+          className={split ? 'flex flex-wrap items-center gap-2' : 'contents'}
+          {...(split && { role: 'group', 'aria-labelledby': titleId })}
+        >
+          <PersonChips
+            participants={participants}
+            elsewhere={grouped}
+            allParticipants={allParticipants}
+            onChange={next => onChange({ participants: next })}
+          />
+        </div>
+        {meanwhile.map((g, i) => (
+          // eslint-disable-next-line @eslint-react/no-array-index-key -- groups have no id, and no row holds state of its own
+          <div key={i} role="group" aria-label={`Meanwhile group ${i + 1}`} className="mt-2">
+            <div className="flex items-center gap-1">
+              <span className="text-sm text-muted-foreground shrink-0">meanwhile</span>
+              <Input
+                variant="ghost"
+                className="h-11 min-w-0 flex-1 px-1 font-semibold placeholder:font-normal"
+                placeholder="what (optional)"
+                aria-label="What this group does"
+                value={g.title ?? ''}
+                onChange={e => onTitleChange(withGroup(i, patchGroup(g, { title: e.target.value })))}
+              />
+              <IconButton variant="ghost" className="text-muted-foreground" label={`Remove Meanwhile group ${i + 1}`} onClick={() => removeGroup(i)}>
+                <X size={14} />
+              </IconButton>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <PersonChips
+                participants={g.participants}
+                elsewhere={placed}
+                allParticipants={allParticipants}
+                onChange={next => {
+                  if (next.length === 0) removeGroup(i)
+                  else onChange({ meanwhile: withGroup(i, patchGroup(g, { participants: next })) })
+                }}
+              />
+            </div>
           </div>
-          <ParticipantsRow
-            participants={g.participants}
-            elsewhere={placed}
-            allParticipants={allParticipants}
-            onChange={next => {
-              if (next.length === 0) removeGroup(i)
-              else onChange({ meanwhile: withGroup(i, patchGroup(g, { participants: next })) })
-            }}
-          />
-        </div>
-      ))}
-      {canAddGroup && (
-        <div className="mt-3.5">
-          <PersonPicker
-            label="meanwhile…"
-            placed={placed}
-            allParticipants={allParticipants}
-            onPick={name => onChange({ meanwhile: [...meanwhile, { participants: [name] }] })}
-          />
-        </div>
-      )}
-    </>
+        ))}
+        {canAddGroup && (
+          <div className={cn(split && 'mt-3.5')}>
+            <PersonPicker
+              label="meanwhile…"
+              placed={placed}
+              allParticipants={allParticipants}
+              onPick={name => onChange({ meanwhile: [...meanwhile, { participants: [name] }] })}
+            />
+          </div>
+        )}
+      </div>
+    </div>
   )
 }
