@@ -1,5 +1,3 @@
-import { occRadius } from '@/components/primitives/occurrence-variants'
-
 // Layout constants shared across the calendar views, in three clusters: the
 // day-cell chrome below, the agenda's paddings, and the day/week timeline
 // scale after it. Each lives
@@ -10,14 +8,17 @@ import { occRadius } from '@/components/primitives/occurrence-variants'
 // Cell-chrome class strings, shared between MonthGrid's CalCell and
 // MonthView's invisible chrome sentinel so the bar overlay's top offset can
 // be MEASURED from a real replica rather than hand-computed — the day-number
-// badge, cell padding, or the flex gap can change without silently breaking
+// number, cell padding, or the flex gap can change without silently breaking
 // bar↔row alignment (see `barTop`, hoisted and measured once in MonthView
-// since it's month-independent). BADGE_CLASS is reused beyond the month grid,
-// by WeekPane's week/day-number badges and by DayBadge.
-export const CELL_CLASS = `flex flex-col items-stretch p-[3px_2px_2px] ${occRadius} bg-muted-subtle transition-colors overflow-hidden min-h-0 w-full`
+// since it's month-independent). BADGE_CLASS is the week/day-number badge of
+// WeekPane and DayBadge.
+export const CELL_CLASS = 'flex flex-col items-stretch p-[3px_4px_2px] rounded-sm bg-day-sheet transition-colors overflow-hidden min-h-0 w-full'
+// The month cell's date number, top left, coloured by the caller. Its `h-5` is
+// BADGE_H below, like BADGE_CLASS's.
+export const MONTH_NUMBER_CLASS = 'self-start h-5 px-0.5 mb-px shrink-0 font-heading text-lg leading-5 font-semibold'
 export const BADGE_CLASS = 'text-xs font-medium text-muted-foreground w-5 h-5 flex items-center justify-center rounded-full shrink-0 mb-px'
 export const OCC_LIST_CLASS = 'flex flex-col gap-0.5 flex-1 overflow-hidden'
-// BADGE_CLASS's `h-5` as a number, for the callers that need the badge height
+// BADGE_CLASS's and MONTH_NUMBER_CLASS's `h-5` as a number, for the callers that need that height
 // in JS pixel math rather than as a class (WeekPane's all-day row height,
 // MonthView's pre-measurement bar offset). Tailwind's `5` step is 1.25rem =
 // 20px — keep the two in step if `h-5` above ever changes.

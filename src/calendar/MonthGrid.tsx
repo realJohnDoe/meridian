@@ -1,7 +1,7 @@
-import { useMemo } from 'react'
+import { useMemo, type CSSProperties } from 'react'
 import { differenceInCalendarDays } from 'date-fns'
 import { useStore } from '@/store'
-import { shownAs, type OccPainter } from '@/occView'
+import { shownAs, type OccHue, type OccPainter } from '@/occView'
 import type { Occurrence } from '@/types'
 
 import { parseDurationDays, parseMonth, dayRange } from '@/model'
@@ -9,8 +9,9 @@ import { sameDay } from '@/format'
 import { sortOccs, isDimmed } from './occSort'
 import { computeMultidayLanes, compactRowLanes, visibleLaneCount } from './computeMultidayLanes'
 import { maxVisibleFor, ROW_GAP } from './snapCarousel'
-import { CELL_CLASS, BADGE_CLASS, OCC_LIST_CLASS, MONTH_PILL_CLASS } from './timelineGeometry'
+import { CELL_CLASS, MONTH_NUMBER_CLASS, OCC_LIST_CLASS, MONTH_PILL_CLASS } from './timelineGeometry'
 import { monthGridCells } from './monthGridCells'
+import { weekdayClasses } from './weekdayClasses'
 
 const EMPTY: Occurrence[] = []
 import { useExpandWithMultiday } from './useExpandWithMultiday'
@@ -22,6 +23,15 @@ import { cn } from '@/lib/cn'
 import { OccurrencePill } from './OccurrencePill'
 import { EMPTY_EXPANSION_WINDOW } from './deferredExpansionWindow'
 
+
+// Entry hues can fall below 3:1 on today's weekday fill, so entries there are
+// ringed in its text colour. Chips draw it inset, as their list clips anything
+// outside them; bars outside, so a bar doesn't thin along its other days.
+const TODAY_RING = 'ring-1 ring-weekday-foreground'
+// A done entry's tint is translucent, and its ink can't read on the weekday
+// fill: there it is mixed with the plain sheet instead. Set --pill-hue with it.
+const DONE_ON_TODAY = 'bg-pill-on-sheet hover:bg-pill-on-sheet'
+const pillHue = (hue: OccHue) => ({ '--pill-hue': `var(--${hue === 'neutral' ? 'muted-foreground' : hue})` }) as CSSProperties
 
 // ── CalCell ───────────────────────────────────────────────────
 interface CalCellProps {
@@ -51,6 +61,7 @@ interface CalCellProps {
 // nothing relevant changed.
 function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes, hiddenBarCount, barCoverCount, onDayClick, onOpenEntry, painter }: CalCellProps) {
   const isToday = sameDay(date, today)
+  const weekday = weekdayClasses(date)
 
   const occCount = dayOccs.length + barCoverCount
   const ariaLabel = [
@@ -71,17 +82,16 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
   // pointer-events-none so the empty area and "+N" fall through to it; pills
   // opt back in.
   return (
-    <div className={cn(CELL_CLASS, 'relative hover:bg-muted', other && 'bg-transparent')}>
+    <div className={cn(CELL_CLASS, 'relative', other && 'bg-transparent', isToday ? [weekday.head, 'hover-layer forced-colors:outline-2 forced-colors:-outline-offset-2'] : 'hover:bg-muted')}>
       <SurfaceButton
-        className="absolute inset-0 h-full w-full rounded-[inherit]"
+        className={cn(
+          'absolute inset-0 h-full w-full rounded-[inherit] focus-visible:ring-inset focus-visible:ring-ring',
+          isToday && 'active:bg-current-tint focus-visible:ring-weekday-foreground',
+        )}
         onClick={() => onDayClick(date)}
         aria-label={ariaLabel}
       />
-      <span className={cn(
-        BADGE_CLASS,
-        'pointer-events-none relative',
-        isToday && 'bg-primary text-primary-foreground font-bold',
-      )}>{date.getDate()}</span>
+      <span className={cn(MONTH_NUMBER_CLASS, 'pointer-events-none relative', !isToday && (other ? 'text-muted-foreground' : weekday.number))}>{date.getDate()}</span>
       <div
         className={cn(OCC_LIST_CLASS, 'pointer-events-none relative')}
         style={reservedLanes ? { marginTop: reservedLanes * (rowH + ROW_GAP) } : undefined}
@@ -91,16 +101,20 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
             key={`${o.entryKey}-${o.date}`}
             entryKey={o.entryKey}
             hue={painter.hue(o)}
+            style={isToday ? pillHue(painter.hue(o)) : undefined}
             dimmed={isDimmed(o)}
             title={shownAs(o).title}
             titleHiddenBelowSm
             occId={o.id}
             onClick={onOpenEntry && (() => onOpenEntry(o))}
-            className={cn(MONTH_PILL_CLASS, 'w-full', onOpenEntry && 'pointer-events-auto')}
+            className={cn(
+              MONTH_PILL_CLASS, 'w-full', onOpenEntry && 'pointer-events-auto',
+              isToday && [TODAY_RING, 'ring-inset', isDimmed(o) && DONE_ON_TODAY],
+            )}
           />
         ))}
         {overflowing && (
-          <div className="flex items-center h-2.5 sm:h-6 text-2xs text-foreground px-0.5 sm:px-1">+{hiddenCount}</div>
+          <div className={cn('flex items-center h-2.5 sm:h-6 text-[0.8125rem] leading-none sm:text-2xs text-foreground px-0.5 sm:px-1', isToday && 'text-weekday-foreground')}>+{hiddenCount}</div>
         )}
       </div>
     </div>
@@ -214,7 +228,7 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClic
   const maxVisible = maxVisibleFor(gridH, weekRows, rowH)
 
   return (
-    <div className="flex flex-col gap-0.5 flex-1">
+    <div className="flex flex-col gap-[3px] flex-1">
       {weekRowsArr.map(row => {
         // `nc` above pads cells to a whole multiple of 7, so every row is full.
         const rowStart = row[0]!.date
@@ -236,10 +250,11 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClic
         }))
         const shownLanes = visibleLaneCount(laneMap.size, maxVisible)
         const shownBars = rowBars.filter(b => b.lane < shownLanes)
+        const todayCol = row.findIndex(c => sameDay(c.date, today))
 
         return (
           <div key={rowKey} className="relative flex-1">
-            <div className="grid grid-cols-7 gap-0.5 h-full">
+            <div className="grid grid-cols-7 gap-[3px] h-full">
               {row.map(({ date, other }) => {
                 const key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
                 const col = differenceInCalendarDays(date, rowStart)
@@ -271,26 +286,28 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClic
             </div>
             {shownBars.length > 0 && (
               <div
-                className="absolute inset-x-0 pointer-events-none grid grid-cols-7 gap-0.5"
+                className="absolute inset-x-0 pointer-events-none grid grid-cols-7 gap-x-[3px] gap-y-0.5"
                 style={{ top: barTop, gridAutoRows: rowH || undefined }}
               >
                 {shownBars.map(b => {
                   const dayEndOcc = { ...b.occ, metadata: { ...b.occ.metadata, jsTime: b.endD } }
+                  const dimmed = isDimmed(dayEndOcc)
+                  const coversToday = b.startCol <= todayCol && todayCol <= b.endCol
                   return (
                     <OccurrencePill
                       key={b.occ.id}
-                      style={{ gridColumn: `${b.startCol + 1} / span ${b.endCol - b.startCol + 1}`, gridRow: b.lane + 1 }}
+                      style={{ gridColumn: `${b.startCol + 1} / span ${b.endCol - b.startCol + 1}`, gridRow: b.lane + 1, ...(coversToday && pillHue(painter.hue(dayEndOcc))) }}
                       entryKey={b.occ.entryKey}
                       hue={painter.hue(dayEndOcc)}
-                      dimmed={isDimmed(dayEndOcc)}
+                      dimmed={dimmed}
                       title={shownAs(b.occ).title}
                       titleHiddenBelowSm
                       continuesLeft={b.continuesLeft}
                       continuesRight={b.continuesRight}
                       chevronHiddenOnMobile
-                      // mx-0.5 mirrors the day cell's 2px horizontal padding so a
+                      // mx-1 mirrors the day cell's 4px horizontal padding so a
                       // single-column bar aligns exactly with a single-day occurrence row.
-                      className={cn(MONTH_PILL_CLASS, 'mx-0.5')}
+                      className={cn(MONTH_PILL_CLASS, 'mx-1', coversToday && [TODAY_RING, dimmed && DONE_ON_TODAY])}
                     />
                   )
                 })}

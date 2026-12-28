@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useStore } from '@/store'
 import { fmtMonth, parseMonth, weekStartsOn } from '@/model'
 import MonthGrid from './MonthGrid'
-import { CELL_CLASS, BADGE_CLASS, OCC_LIST_CLASS, BADGE_H } from './timelineGeometry'
+import { CELL_CLASS, MONTH_NUMBER_CLASS, OCC_LIST_CLASS, BADGE_H } from './timelineGeometry'
 import { cn } from '@/lib/cn'
 import { useCarousel } from './useCarousel'
 import { useCarouselPreview } from './useCarouselPreview'
@@ -11,7 +11,7 @@ import { occRadius } from '@/components/primitives/occurrence-variants'
 import { calendarView, setMonthPreview } from './viewState'
 
 // Fallback for the occurrence-list start offset until it's measured: cell top
-// padding 3px + the badge's own height + badge mb-px 1px.
+// padding 3px + the date number's own height + its mb-px 1px.
 const BAR_TOP_FALLBACK = 3 + BADGE_H + 1
 const CENTER_PANE = Math.floor(PANE_COUNT / 2)
 
@@ -105,11 +105,9 @@ export default function MonthView({ month, onNavigateMonth, onDayClick }: Props)
 
   return (
     <div className="relative flex-1 flex flex-col overflow-hidden pb-5">
-      {/* px-0.5 matches MonthGrid's own gap-0.5 between day cells, so the
-          grid's outer columns sit the same distance from the pane edge as
-          they do from each other. */}
-      <div className="grid grid-cols-7 px-0.5 shrink-0 pt-2">
-        {weekdayLabels.map(d => <div key={d} className="text-center text-2xs font-semibold tracking-[.06em] uppercase text-muted-foreground py-0.75">{d}</div>)}
+      {/* px-[5px] matches the panes below, so each label sits over its column. */}
+      <div className="grid grid-cols-7 gap-[3px] px-[5px] shrink-0 pt-2">
+        {weekdayLabels.map(d => <div key={d} className="text-center text-[0.8125rem] leading-4 font-medium text-muted-foreground py-0.5">{d}</div>)}
       </div>
 
       <div
@@ -125,7 +123,7 @@ export default function MonthView({ month, onNavigateMonth, onDayClick }: Props)
           A plain div like CalCell's own — not a Button, whose gap-2 would put
           the bars 8px below the single-day rows. */}
       <div ref={chromeSentinelRef} aria-hidden className={cn('invisible absolute pointer-events-none', CELL_CLASS)}>
-        <span className={BADGE_CLASS}>0</span>
+        <span className={MONTH_NUMBER_CLASS}>0</span>
         <div ref={occListRef} className={OCC_LIST_CLASS} />
       </div>
 
@@ -138,7 +136,7 @@ export default function MonthView({ month, onNavigateMonth, onDayClick }: Props)
             {paneKeys.map((key, i) => (
               <div
                 key={key}
-                className="flex-[0_0_100%] min-w-0 overflow-hidden px-0.5 flex flex-col"
+                className="flex-[0_0_100%] min-w-0 overflow-hidden px-[5px] flex flex-col"
                 inert={i === CENTER_PANE ? undefined : true}
               >
                 <MonthGrid
