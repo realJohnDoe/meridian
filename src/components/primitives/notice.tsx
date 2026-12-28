@@ -18,7 +18,7 @@ interface NoticeProps {
   tone: keyof typeof TONE
   /** Overrides the tone's default icon. */
   icon?: LucideIcon
-  /** Rendered at the end, vertically centred (e.g. an Unarchive button or a link). */
+  /** Rendered at the end; it and the message are vertically centred (e.g. an Unarchive button or a link). */
   action?: ReactNode
   className?: string
   children: ReactNode
@@ -28,10 +28,12 @@ export function Notice(props: NoticeProps) {
   const tone = TONE[props.tone]
   const Icon = props.icon ?? tone.icon
   return (
-    <div className={cn('flex items-start gap-2 rounded-lg px-3 py-2 text-[0.8125rem]', tone.className, props.className)}>
-      <Icon size={14} className="mt-px shrink-0" />
-      <span className="flex-1">{props.children}</span>
-      {props.action != null && <span className="shrink-0 self-center">{props.action}</span>}
+    <div className={cn('flex items-center gap-2 rounded-lg px-3 py-2 text-[0.8125rem]', tone.className, props.className)}>
+      <span className="flex flex-1 items-start gap-2">
+        <Icon size={14} className="mt-px shrink-0" />
+        <span>{props.children}</span>
+      </span>
+      {props.action != null && <span className="shrink-0">{props.action}</span>}
     </div>
   )
 }
