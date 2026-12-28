@@ -63,7 +63,8 @@ export function SortableRow({ id, children }: { id: string; children: ReactNode 
       ref={setNodeRef}
       // Vertical only: a list has nowhere sideways to go.
       style={{ transform: transform ? `translate3d(0, ${transform.y}px, 0)` : undefined, transition }}
-      className={isDragging ? 'relative z-10 opacity-80' : undefined}
+      // The lifted row is filled, so it doesn't print over the ones it passes.
+      className={isDragging ? 'relative z-10 rounded-sm bg-card shadow-(--shadow-card) [--row-bg:var(--card)]' : undefined}
     >
       <RowContext value={movable ? sortable : null}>{children}</RowContext>
     </div>
@@ -78,7 +79,7 @@ export function DragGrip({ rowKey }: { rowKey: string }) {
   const sortable = use(RowContext)
   const { ids, onMove } = use(IdsContext)
   const [open, setOpen] = useState(false)
-  // Holds the grip's width, so every card lines up.
+  // Holds the grip's width, so every row lines up.
   if (!sortable) return <span aria-hidden className="w-6 shrink-0" />
 
   // Pulled apart here: react-hooks/refs takes `sortable.x` in JSX for a ref read.
@@ -97,7 +98,7 @@ export function DragGrip({ rowKey }: { rowKey: string }) {
           {...listeners}
           label="Reorder"
           hit="pad"
-          className="mt-2 w-6 touch-none cursor-grab text-muted-foreground hover:text-foreground"
+          className="w-6 touch-none cursor-grab text-muted-foreground hover:text-foreground"
         >
           <GripVertical size={14} />
         </IconButton>

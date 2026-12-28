@@ -10,9 +10,9 @@ import { useStore } from '@/store'
 import type { Roots, StoreOcc } from '@/types'
 
 // Counts row renders by what each row shows. The compiler doesn't run under
-// vitest, so a card re-renders exactly when the ItemRow around it does.
+// vitest, so a row re-renders exactly when the ItemRow around it does.
 const rendered = vi.hoisted((): string[] => [])
-vi.mock(import('./MarkdownTaskCard'), async importActual => {
+vi.mock(import('./MarkdownTaskRow'), async importActual => {
   const { default: Actual } = await importActual()
   return { default: (props: ComponentProps<typeof Actual>) => { rendered.push(props.text); return <Actual {...props} /> } }
 })
@@ -53,7 +53,6 @@ function Harness({ initialItems, roots }: { initialItems: string[]; roots: Roots
       onChange={setItems}
       recordUndo={a => a()}
       roots={roots}
-      currentKey={null}
       vaultId={TEST_VAULT}
       onPromote={() => null}
     />
@@ -169,7 +168,6 @@ describe('ItemsList wikilink rows', () => {
           onChange={setItems}
           recordUndo={a => a()}
           roots={roots}
-          currentKey={testKey('current.md')}
           vaultId={TEST_VAULT}
           onPromote={() => null}
           onToggleDone={onToggleDone}
@@ -217,7 +215,6 @@ describe('ItemsList wikilink rows', () => {
           onChange={setItems}
           recordUndo={a => a()}
           roots={roots}
-          currentKey={testKey('current.md')}
           vaultId={TEST_VAULT}
           onPromote={() => null}
           onToggleDone={onToggleDone}
@@ -252,7 +249,7 @@ describe('ItemsList reordering', () => {
     const onItems = vi.fn()
     function Recorder() {
       const [items, setItems] = useState(['[ ] a', '[x] b', '[ ] c'])
-      return <ItemsList items={items} onChange={next => { onItems(next); setItems(next) }} roots={makeRoots('current.md')} currentKey={null} vaultId={TEST_VAULT} onPromote={() => null} recordUndo={a => a()} />
+      return <ItemsList items={items} onChange={next => { onItems(next); setItems(next) }} roots={makeRoots('current.md')} vaultId={TEST_VAULT} onPromote={() => null} recordUndo={a => a()} />
     }
     render(<Recorder />)
 
@@ -272,7 +269,6 @@ describe('ItemsList row callbacks', () => {
         onChange={next => { onItems(next); setItems(next) }}
         recordUndo={a => a()}
         roots={roots}
-        currentKey={testKey('current.md')}
         vaultId={TEST_VAULT}
         onPromote={() => null}
         onToggleDone={toggleOccDone}

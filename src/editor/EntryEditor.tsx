@@ -455,7 +455,6 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
           onChange={its => saveMeta({ ...entry, items: its })}
           recordUndo={recordUndo}
           roots={roots}
-          currentKey={effectiveKey ?? null}
           vaultId={vaultId}
           onPromote={handlePromoteTask}
           onOpenWikilink={openWikilink}

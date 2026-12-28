@@ -509,12 +509,12 @@ renders here too, not just events.
 → `calendar/OccurrencePill.tsx` · `OccurrencePill`
 → `calendar/TimedBlock.tsx` · `TimedBlock`
 
-### MarkdownTaskCard
+### MarkdownTaskRow
 Despite the shape of the name, **not** a fourth occurrence renderer: it draws
 one `FileMetadata.items` checklist line (`text` + `done`), which is the other
 meaning of *items*. Its `onPromote` is what turns such a line into a real
 entry.
-→ `editor/MarkdownTaskCard.tsx` · `MarkdownTaskCard`
+→ `editor/MarkdownTaskRow.tsx` · `MarkdownTaskRow`
 
 ### View vs Pane / Grid
 A `*View` is the swipeable carousel container; the `*Pane` or `*Grid` inside it
