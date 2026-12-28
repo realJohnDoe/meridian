@@ -134,20 +134,20 @@ export default function SwipeToDeleteRow({ occ, onSwipeDelete, disabled, childre
 
   return (
     // overflow-hidden clips the delete panel to the row's rounded corners and
-    // the horizontal slide. Callers own the outer box that carries the card's
-    // elevation shadow, since that shadow would otherwise be clipped here too.
-    <div className="relative overflow-hidden rounded-lg" ref={wrapRef}>
+    // the horizontal slide. Callers own any outer box whose
+    // shadow (the flash on a new entry) would otherwise be clipped here.
+    <div className="relative overflow-hidden rounded-sm" ref={wrapRef}>
       {/* Full-bleed red backdrop, same box as the row it sits behind — it
           doesn't fade or saturate in, it's simply uncovered as the row (and
           the card inside it) slides away. display and layout (flex) driven
           by CSS (.swipe-hint/.active) rather than an inline `flex` utility —
           see index.css for why display:none/flex, not opacity, gates this.
-          rounded-lg here matches the row's own (see .swipe-row's rounding
+          rounded-sm here matches the row's own (see .swipe-row's rounding
           below) purely for belt-and-suspenders: wrap's clip already applies
           the same shape at rest. */}
       <div
         ref={hintRef}
-        className="swipe-hint absolute inset-0 items-center justify-end gap-2.5 px-5 pointer-events-none z-0 bg-destructive rounded-lg"
+        className="swipe-hint absolute inset-0 items-center justify-end gap-2.5 px-5 pointer-events-none z-0 bg-destructive rounded-sm"
       >
         <Trash2
           ref={iconRef}
@@ -158,7 +158,7 @@ export default function SwipeToDeleteRow({ occ, onSwipeDelete, disabled, childre
         <span className="text-xs font-bold text-primary-foreground whitespace-nowrap">Delete</span>
       </div>
 
-      {/* Main row — transform driven by CSS (.swipe-row). rounded-lg
+      {/* Main row — transform driven by CSS (.swipe-row). rounded-sm
           overflow-hidden here (not just on wrap) makes this box's own clip
           shape track the card it contains exactly, at every translateX
           offset while dragging — not just at rest. Without it, this row is a
@@ -166,8 +166,8 @@ export default function SwipeToDeleteRow({ occ, onSwipeDelete, disabled, childre
           corners; as it slides, that rectangle's square corners peek out
           past the card's rounded ones, right at the seam with the red
           backdrop, reading as a sharp notch cut into the reveal. It has no fill
-          of its own: the card is opaque, and what is behind it varies. */}
-      <div ref={rowRef} className="swipe-row relative z-10 touch-pan-y select-none rounded-lg overflow-hidden">
+          of its own: the line is opaque, in the colour of its sheet. */}
+      <div ref={rowRef} className="swipe-row relative z-10 touch-pan-y select-none rounded-sm overflow-hidden">
         {children}
       </div>
     </div>

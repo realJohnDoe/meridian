@@ -120,10 +120,9 @@ const isScrollContainer = (el: HTMLElement) => el.classList.contains('overflow-y
  * What `estimateRow` predicts for the row this wrapper holds, keyed off the
  * flip key's prefix (see agendaSections.ts's row keys). Every occurrence row
  * these tests build carries a meta row — an overdue group row has `showDate`,
- * and every fixture occurrence carries a `time` — so they all take the
- * meta-height branch (ROW_H_META and OVERDUE_GROUP_H are the same 73).
+ * and every fixture occurrence carries a `time` — so each is ROW_H.
  *
- * A day's *last* occurrence row has a larger bottom margin than the rest, and
+ * A day's *last* occurrence row has a bottom margin, and
  * the row list is what knows which one that is — so this reads it back off the
  * rendered classes.
  */
@@ -134,9 +133,10 @@ function estimatedRowHeight(el: HTMLElement): number {
   if (key.startsWith('h|'))  return 52  // HEADER_H
   if (key.startsWith('d|'))  return el.querySelector('.h-5') ? 20 : 138 // DAY_HEAD_H, TODAY_HEAD_H
   if (key.startsWith('e|'))  return el.querySelector('.mb-3') ? 62 : 65 // TODAY_EMPTY_H, EMPTY_H
-  if (key.startsWith('og|')) return 73  // OVERDUE_GROUP_H
-  // ROW_H_META, less the 6px it ends in for TODAY_END_H or DAY_END_H.
-  return el.querySelector('.mb-3') ? 79 : el.querySelector('.mb-2') ? 75 : 73
+  if (key.startsWith('og|')) return 54  // ROW_H
+  // ROW_H, plus TODAY_END_H or DAY_END_H on a day's last row.
+  // A day's only row is at least ONLY_ROW_H (57) before that margin.
+  return el.querySelector('.mb-3') ? 66 : el.querySelector('.min-h-14\\.25') ? 65 : el.querySelector('.mb-2') ? 62 : 54
 }
 
 /**
@@ -273,8 +273,7 @@ const today = FIXED_NOW
  * on its own past day, and one grouped row in the overdue block (see
  * overduePool.ts) — before grouping, the day row did not exist at all.
  *
- * Timed so its day row takes the same meta-height branch the harness above
- * measures; an untimed one estimates 50 and would measure 73.
+ * Timed, as the harness above assumes.
  */
 function overdueTask(i: number): Occurrence {
   const date = fmtISO(addDays(today, -(1 + (i % 300))))

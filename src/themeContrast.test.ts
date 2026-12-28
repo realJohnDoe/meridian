@@ -166,8 +166,9 @@ const rows = THEMES.flatMap(theme => PAIRS.map(p => ({
 /** Colored marks that aren't text: WCAG 1.4.11's 3:1, enforced. */
 const NON_TEXT_FLOOR = 3
 const MARKS = [
-  ...HUES.map(h => ({ mark: `mark-${h}`, on: ['card'] })),
-  { mark: 'muted-foreground', on: ['card'] }, // a vault without a color
+  // Entry lines sit on today's sheet and the lists (card), other days
+  // (day-sheet) and Overdue (background). muted-foreground: a vault without a color.
+  ...['card', 'day-sheet', 'background'].flatMap(s => [...HUES.map(h => `mark-${h}`), 'muted-foreground'].map(mark => ({ mark, on: [s] }))),
   // Selected segment's border on its track: the accent, or the entry type's hue.
   ...['primary-text', 'mark-event', 'mark-task', 'mark-note'].map(mark => ({ mark, on: ['background'] })),
   // The "+" button's ring, against the button inside it and the bar around it.
@@ -181,6 +182,11 @@ const markRows = THEMES.flatMap(theme => MARKS.map(m => ({
 describe('theme contrast (APCA)', () => {
   it('every colored mark clears 3:1', () => {
     expect(markRows.filter(r => r.wcag < NON_TEXT_FLOOR).map(r => `${r.key}: ${r.wcag.toFixed(2)}`)).toEqual([])
+  })
+
+  // Done and past entry lines fade to it.
+  it('faded entry text clears 4.5:1', () => {
+    expect(rows.filter(r => r.key.includes(' muted-foreground on ') && r.wcag < 4.5).map(r => `${r.key}: ${r.wcag.toFixed(2)}`)).toEqual([])
   })
 
   it('every weekday colour clears 4.5:1', () => {

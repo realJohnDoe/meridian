@@ -72,8 +72,8 @@ beforeEach(() => {
 describe('offsetOfRow', () => {
   it('sums estimated row sizes above the target when nothing is measured yet', () => {
     const { rows, goToRowIndex } = agenda()
-    // WEEK_H (48) + a timed occurrence row (ROW_H_META 73).
-    expect(offsetOfRow(rows, goToRowIndex, [], noExtra)).toBe(121)
+    // WEEK_H (48) + a timed occurrence row (ROW_H 54).
+    expect(offsetOfRow(rows, goToRowIndex, [], noExtra)).toBe(102)
   })
 
   it('prefers a measured size over the estimate, matched by row key', () => {
@@ -102,7 +102,7 @@ describe('computeAgendaScrollRestore', () => {
     // The week divider (48) plus one timed occurrence row (73) above the
     // overdue header. Starting anywhere else means the first painted frame
     // shows the wrong day and has to be corrected by a visible scroll.
-    expect(result.current.initialOffset).toBe(121)
+    expect(result.current.initialOffset).toBe(102)
   })
 
   it('prefers real measured sizes from the snapshot, matched by row key', () => {
@@ -129,7 +129,7 @@ describe('computeAgendaScrollRestore', () => {
 
     const { result } = renderHook(() => computeAgendaScrollRestore(true, rows, goToRowIndex, noExtra))
 
-    expect(result.current.initialOffset).toBe(30 + 73)
+    expect(result.current.initialOffset).toBe(30 + 54)
   })
 
   // The cold-start regression this whole seeding mechanism exists for: on a
@@ -144,7 +144,7 @@ describe('computeAgendaScrollRestore', () => {
     expect(pending).toBe(true)
 
     const { result } = renderHook(() => computeAgendaScrollRestore(pending, rows, goToRowIndex, noExtra))
-    expect(result.current.initialOffset).toBe(121)
+    expect(result.current.initialOffset).toBe(102)
     expect(result.current.initialOffset).not.toBe(calendarView.getState().agendaScrollOffset)
   })
 

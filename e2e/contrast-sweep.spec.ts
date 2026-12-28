@@ -162,23 +162,22 @@ const ROUTES = [
 /**
  * The ratchet floor, per (theme, route): how many text elements sit below
  * APCA Lc 45 today. Re-baselined when the sweep moved from WCAG 2 to APCA;
- * almost every remaining one is `text-muted-foreground` in meridian,
- * tokyo-night and catppuccin-mocha — the same pairs src/themeContrast.test.ts
- * reports below its muted target. Lower an entry whenever a fix drops that
- * combo's count; the test logs the new number to use.
+ * src/themeContrast.test.ts checks the same target on the theme tokens. Lower
+ * an entry whenever a fix drops that combo's count; the test logs the new
+ * number to use.
  */
 const FLOOR: Record<string, Record<string, number>> = {
   meridian: {
-    '/': 12, '/unscheduled': 12, '/notes': 12, '/day/2026-09-04': 12, '/week/2026-09-04': 12, '/calendar/2026-09-01': 12,
-    '/entry/example/01-start-here': 7, '/entry/new': 5, '/settings': 9, '/settings/appearance': 1, '/settings/vault/example': 7, 'delete dialog': 1,
+    '/': 0, '/unscheduled': 0, '/notes': 0, '/day/2026-09-04': 0, '/week/2026-09-04': 0, '/calendar/2026-09-01': 0,
+    '/entry/example/01-start-here': 0, '/entry/new': 0, '/settings': 0, '/settings/appearance': 0, '/settings/vault/example': 0, 'delete dialog': 0,
   },
   'meridian-light': {
     '/': 0, '/unscheduled': 0, '/notes': 0, '/day/2026-09-04': 0, '/week/2026-09-04': 0, '/calendar/2026-09-01': 0,
     '/entry/example/01-start-here': 0, '/entry/new': 0, '/settings': 0, '/settings/appearance': 0, '/settings/vault/example': 0,
   },
   'tokyo-night': {
-    '/': 12, '/unscheduled': 12, '/notes': 12, '/day/2026-09-04': 12, '/week/2026-09-04': 12, '/calendar/2026-09-01': 12,
-    '/entry/example/01-start-here': 7, '/entry/new': 5, '/settings': 9, '/settings/appearance': 1, '/settings/vault/example': 7, 'delete dialog': 1,
+    '/': 0, '/unscheduled': 0, '/notes': 0, '/day/2026-09-04': 0, '/week/2026-09-04': 0, '/calendar/2026-09-01': 0,
+    '/entry/example/01-start-here': 0, '/entry/new': 0, '/settings': 0, '/settings/appearance': 0, '/settings/vault/example': 0, 'delete dialog': 0,
   },
   'catppuccin-latte': {
     '/': 0, '/unscheduled': 0, '/notes': 0, '/day/2026-09-04': 0, '/week/2026-09-04': 0, '/calendar/2026-09-01': 0,

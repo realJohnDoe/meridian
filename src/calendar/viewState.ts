@@ -464,5 +464,5 @@ export function flashEntry(key: EntryKey): void {
 /** The class that lights up a card of `key` while `flashEntry` asks for it. */
 export function useFlashClass(key: EntryKey): string | undefined {
   // Lasts FLASH_MS; `flash` is in index.css.
-  return useZustandStore(calendarView, s => s.flashKey === key) ? 'animate-[flash_2s_ease-in]' : undefined
+  return useZustandStore(calendarView, s => s.flashKey === key) ? 'after:pointer-events-none after:absolute after:inset-0 after:rounded-sm after:animate-[flash_2s_ease-in]' : undefined
 }
