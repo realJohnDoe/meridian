@@ -12,7 +12,6 @@ import { useFilteredOccs } from './useCalendarFilter'
 import { useNow } from './useNow'
 import { computeColumns, capColumns } from './computeColumns'
 import { TimedBlock } from './TimedBlock'
-import { occRadius } from '@/components/primitives/occurrence-variants'
 import { useCalendarWeekStartsOn } from './calendarLocale'
 import { daysFrom, weekNumberFor, weekStartFor } from './weekRange'
 import { GUTTER, COL_RIGHT_PAD, BADGE_CLASS, HP, TOP_PAD, MORE_WIDTH } from './timelineGeometry'
@@ -128,7 +127,7 @@ function LiveWeekDayColumns({ days, clockValue, today, now, onCreate, onOpen, on
                 <button
                   key={startMs}
                   type="button"
-                  className={cn('absolute right-0 flex items-start justify-center pt-1 bg-muted text-2xs font-semibold text-muted-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', occRadius)}
+                  className="absolute right-0 flex items-start justify-center pt-1 bg-muted text-2xs font-semibold text-muted-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   style={{
                     top: (from.getHours() + from.getMinutes() / 60) * HP + TOP_PAD + 1,
                     height: ((endMs - startMs) / 3_600_000) * HP - 4,

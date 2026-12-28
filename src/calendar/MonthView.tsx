@@ -7,7 +7,6 @@ import { cn } from '@/lib/cn'
 import { useCarousel } from './useCarousel'
 import { useCarouselPreview } from './useCarouselPreview'
 import { PANE_COUNT } from './snapCarousel'
-import { occRadius } from '@/components/primitives/occurrence-variants'
 import { calendarView, setMonthPreview } from './viewState'
 
 // Fallback for the occurrence-list start offset until it's measured: cell top
@@ -113,7 +112,7 @@ export default function MonthView({ month, onNavigateMonth, onDayClick }: Props)
       <div
         ref={rowSentinelRef}
         aria-hidden
-        className={cn('invisible absolute pointer-events-none h-3.5 sm:h-6', occRadius)}
+        className="invisible absolute pointer-events-none h-3.5 sm:h-6"
       >
         &nbsp;
       </div>
