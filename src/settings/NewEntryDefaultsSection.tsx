@@ -37,7 +37,7 @@ export function NewEntryDefaultsSection({ vault }: { vault: VaultRef }) {
     <SettingsSection title="New entries" description="Applies to entries created in this folder.">
       <SettingsRow
         label="Default participants"
-        description="Added to new entries in this folder automatically. Stored on this device only, so each device (and each person sharing the folder) can set its own."
+        description="Added to new entries in this folder. Can be several people. Stored on this device only."
       >
         <ParticipantsRow
           participants={participants}
