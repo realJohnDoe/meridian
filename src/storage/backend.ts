@@ -119,9 +119,8 @@ export interface StorageBackend {
    * hasn't changed, without re-reading it — closes the gap `readFiles()`
    * leaves open per `RawFile.lastModified` above for a row that was never
    * backfilled and never changes again (see `reconcileWithBackend`'s use of
-   * this). Optional: a backend whose `readFiles()`/`readAll()` already
-   * return a real date on every call (local FS's `File.lastModified`) has no
-   * such gap to close. A path this can't resolve a date for is left out of
+   * this). Optional: only a backend with real modification dates implements
+   * it. A path this can't resolve a date for is left out of
    * the result rather than guessing — same fail-safe contract as
    * `RawFile.lastModified`.
    */

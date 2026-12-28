@@ -9,6 +9,7 @@
  */
 import { describe, it, expect } from 'vitest'
 import { diskWrite, diskDelete, diskReadFiles, diskReadAll, diskStatAll } from '@/storage/fs'
+import { LocalBackend } from '@/storage/localBackend'
 import { ConflictError } from '@/storage/conflictError'
 
 // ── In-memory FileSystemDirectoryHandle ────────────────────────
@@ -284,5 +285,13 @@ describe('diskStatAll / diskReadAll', () => {
 
     // And that token is accepted as the CAS precondition.
     await expect(diskWrite(dh, 'a.md', 'updated', tokens.get('a.md'))).resolves.toBeDefined()
+  })
+})
+
+describe('LocalBackend.readDates', () => {
+  it('answers each file\'s mtime, leaving out a path that is gone', async () => {
+    const backend = new LocalBackend('v', 'vault', makeHandle({ 'a.md': { content: 'body', lastModified: 1000 } }))
+
+    expect(await backend.readDates(['a.md', 'gone.md'])).toEqual(new Map([['a.md', 1000]]))
   })
 })

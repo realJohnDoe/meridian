@@ -44,7 +44,7 @@ export interface DexieFileRow {
   attempted?: string
   /**
    * The retention sweep's age signal — see `RawFile.lastModified`, whose
-   * value this carries forward into the cache. Same no-version-bump shape as
+   * value this carries forward into the cache, or the time of a local change. Same no-version-bump shape as
    * `baseContent` above, and the same rule for absence: a row written before
    * this field existed, or one the backend never supplied a value for, reads
    * back `undefined` — never defaulted to `updatedAt` (that is when *this
