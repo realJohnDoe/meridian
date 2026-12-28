@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { AlertDialog, AlertDialogDescription, AlertDialogTitle } from '@/components/ui/alert-dialog'
-import { ConfirmDialogContent, AlertDialogHeader } from '@/components/primitives/alert-dialog'
-import DeleteDialogFooter from './DeleteDialogFooter'
+import { ConfirmDialogContent, AlertDialogCancel, AlertDialogChoice, AlertDialogChoices, AlertDialogHeader } from '@/components/primitives/alert-dialog'
+import ArchiveChoice from './ArchiveChoice'
 
 interface Props {
   open: boolean
@@ -21,34 +21,31 @@ interface Props {
   heading?: string
   description?: ReactNode
   confirmLabel?: string
-  /**
-   * Archives the entry instead of deleting it. Optional so a caller with
-   * nothing archivable (there is none today, but the type shouldn't assume
-   * that forever) isn't forced to supply one — see `plans/archived-entries.md`
-   * PR 2. Rendered in the priority-3 (yellow) tone, deliberately not
-   * styled like `onConfirm`: it isn't destructive, but it's still a
-   * consequential alternative to plain "Cancel", not the primary choice
-   * either.
-   */
+  confirmHint?: string
+  /** Archives the entry instead of deleting it. */
   onArchive?: () => void
 }
 
-export default function DeleteDialog({ open, title, onConfirm, onClose, onArchive, heading, description, confirmLabel }: Props) {
+export default function DeleteDialog({ open, title, onConfirm, onClose, onArchive, heading, description, confirmLabel, confirmHint }: Props) {
   return (
     <AlertDialog open={open} onOpenChange={(o) => !o && onClose()}>
       <ConfirmDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{heading ?? 'Delete'}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {description ?? <>Delete &ldquo;{title}&rdquo;, or archive it instead?</>}
+        <AlertDialogHeader className="text-left">
+          <AlertDialogTitle>{heading ?? <>Delete &ldquo;{title}&rdquo;</>}</AlertDialogTitle>
+          <AlertDialogDescription className={description ? undefined : 'sr-only'}>
+            {description ?? 'Delete or archive this entry.'}
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <DeleteDialogFooter
-          onClose={onClose}
-          onDelete={() => { onConfirm(); onClose() }}
-          deleteLabel={confirmLabel}
-          onArchive={onArchive ? () => { onArchive(); onClose() } : undefined}
-        />
+        <AlertDialogChoices>
+          <AlertDialogChoice
+            destructive
+            label={confirmLabel ?? 'Delete'}
+            hint={confirmHint}
+            onClick={() => { onConfirm(); onClose() }}
+          />
+        </AlertDialogChoices>
+        {onArchive && <ArchiveChoice onClick={() => { onArchive(); onClose() }} />}
+        <AlertDialogCancel variant="ghost" onClick={onClose}>Cancel</AlertDialogCancel>
       </ConfirmDialogContent>
     </AlertDialog>
   )
