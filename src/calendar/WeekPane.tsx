@@ -20,8 +20,8 @@ import { occRadius } from '@/components/primitives/occurrence-variants'
 import { useCalendarWeekStartsOn } from './calendarLocale'
 import { daysFrom, weekNumberFor, weekStartFor } from './weekRange'
 import { GUTTER, COL_RIGHT_PAD, BADGE_CLASS, ALLDAY_ROW_H, HP, TOP_PAD, MORE_WIDTH } from './timelineGeometry'
-import { dayNumberClass } from './weekdayClasses'
-import { TimelineScroller, HourCells, HourStripes, NowLine } from './timelineScaffold'
+import { dayHeadClass, DayHeadText } from './DayHead'
+import { TimelineScroller, HourCells, ColumnCards, NowLine } from './timelineScaffold'
 
 // Fixed row height for the all-day strip's bars/pills — unlike MonthGrid's
 // rowH (measured via ResizeObserver so it can track responsive font/padding
@@ -199,7 +199,7 @@ function LiveWeekAllDayStrip({ days, clockValue, onOpen, allDayExpanded, setAllD
         onClick={() => onOpen(b.occ)}
         continuesLeft={b.continuesLeft}
         continuesRight={b.continuesRight}
-        className="px-1.5 text-xs min-h-6"
+        className="mx-0.5 px-1.5 text-xs min-h-6"
       />
     )
   }
@@ -214,7 +214,7 @@ function LiveWeekAllDayStrip({ days, clockValue, onOpen, allDayExpanded, setAllD
       title={shownAs(o).title}
       occId={o.id}
       onClick={() => onOpen(o)}
-      className="px-1.5 text-xs w-full min-h-6"
+      className="mx-0.5 px-1.5 text-xs min-h-6"
     />
   )
 
@@ -232,7 +232,7 @@ function LiveWeekAllDayStrip({ days, clockValue, onOpen, allDayExpanded, setAllD
     // the chevron in the gutter — see AllDayOverflowToggle. Each day with
     // its own hidden items additionally gets a "+N" label in its own
     // column (labelByDay), which also expands the strip.
-    <div className="flex border-b border-input bg-card shrink-0 shadow-md relative z-10">
+    <div className="flex shrink-0 relative z-10">
       <div style={{ width: GUTTER }} className="shrink-0 flex flex-col justify-end pb-1">
         <AllDayOverflowToggle
           hiddenCount={hiddenCount}
@@ -241,11 +241,12 @@ function LiveWeekAllDayStrip({ days, clockValue, onOpen, allDayExpanded, setAllD
           className="h-6 w-full p-0"
         />
       </div>
-      {/* pr-0.5 = COL_RIGHT_PAD, matching the gap-0.5 gap between the
-          grid's own columns, so its day columns share a right edge with
+      {/* pr-1 = COL_RIGHT_PAD, so the grid's columns share their edges with
           the header above and the hourly grid below. */}
-      <div className="flex-1 py-1 min-w-0 pr-0.5">
-        <div className="grid gap-0.5" style={gridStyle}>
+      <div className="flex-1 min-w-0 pr-1">
+        <div className="relative py-1">
+        <ColumnCards count={days.length} />
+        <div className="relative grid gap-x-1 gap-y-0.5" style={gridStyle}>
           {visibleBars.map(renderBar)}
           {days.map((d, col) =>
             (visiblePillsByDay.get(fmtISO(d)) ?? []).map(p => renderPill(p.o, col, p.row)),
@@ -281,7 +282,7 @@ function LiveWeekAllDayStrip({ days, clockValue, onOpen, allDayExpanded, setAllD
 
         {hiddenCount > 0 && (
           <div className={cn('dv-adoverflow', allDayExpanded && 'open')}>
-            <div className="grid gap-0.5 mt-0.5" style={gridStyle}>
+            <div className="grid gap-x-1 gap-y-0.5 mt-0.5" style={gridStyle}>
               {overflowBars.map(renderBar)}
               {days.map((d, col) => {
                 const key = fmtISO(d)
@@ -298,6 +299,7 @@ function LiveWeekAllDayStrip({ days, clockValue, onOpen, allDayExpanded, setAllD
             </div>
           </div>
         )}
+        </div>
       </div>
     </div>
   )
@@ -363,7 +365,7 @@ function LiveWeekDayColumns({ days, clockValue, today, now, onCreate, onOpen, on
     // "columns" are overlapping events within one day; here they're the days
     // themselves). That's also why HourCells and NowLine are repeated per
     // day here and rendered once there.
-    <div ref={rowRef} className="absolute inset-y-0 flex gap-0.5 divide-x divide-border" style={{ left: GUTTER, right: COL_RIGHT_PAD }}>
+    <div ref={rowRef} className="absolute inset-y-0 flex gap-1" style={{ left: GUTTER, right: COL_RIGHT_PAD }}>
       {days.map(d => {
         const dKey = fmtISO(d)
         const isToday = sameDay(d, today)
@@ -495,14 +497,12 @@ export default function WeekPane(props: Props) {
       {/* Day headers — gutter (week-number badge) + day columns, aligned
           with the grid below. No occurrence dependency, so this stays
           unconditional regardless of `live`. */}
-      <div className="flex shrink-0 border-b border-input">
+      <div className="flex shrink-0 pt-1">
         <div style={{ width: GUTTER }} className="shrink-0 flex items-center justify-center">
           <span className={BADGE_CLASS} aria-label={`Week ${weekNum}`}>{weekNum}</span>
         </div>
-        {/* pr-0.5 = COL_RIGHT_PAD, matching the gap-0.5 gap between day
-            buttons, so this row's columns line up with the all-day strip and
-            hourly grid below (see COL_RIGHT_PAD). */}
-        <div className="flex flex-1 gap-0.5 pr-0.5">
+        {/* pr-1 = COL_RIGHT_PAD, matching the gap-1 between day buttons. */}
+        <div className="flex flex-1 gap-1 pr-1">
           {days.map(d => {
             const isToday = sameDay(d, today)
             return (
@@ -510,14 +510,13 @@ export default function WeekPane(props: Props) {
                 key={fmtISO(d)}
                 type="button"
                 onClick={() => onDayClick(d)}
-                className="flex-1 min-w-0 flex flex-col items-center gap-0.5 py-1.5 hover:bg-muted-subtle active:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                className={cn(
+                  'flex-1 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+                  dayHeadClass(d, isToday),
+                  isToday ? 'hover-layer focus-visible:ring-weekday-foreground' : 'hover:bg-muted active:bg-accent transition-colors',
+                )}
               >
-                <span className="text-2xs font-semibold tracking-[.06em] uppercase text-muted-foreground">
-                  {d.toLocaleDateString(undefined, { weekday: 'short' })}
-                </span>
-                <span className={cn(BADGE_CLASS, dayNumberClass(d, isToday))}>
-                  {d.getDate()}
-                </span>
+                <DayHeadText date={d} isToday={isToday} />
               </button>
             )
           })}
@@ -543,8 +542,10 @@ export default function WeekPane(props: Props) {
         onVerticalScroll={onVerticalScroll}
         getInitialScrollTop={getInitialScrollTop}
         hour12={hour12}
+        cardsRight={COL_RIGHT_PAD}
+        columns={days.length}
       >
-        {live ? (
+        {live && (
           <LiveWeekDayColumns
             days={days}
             clockValue={clockValue}
@@ -555,10 +556,6 @@ export default function WeekPane(props: Props) {
             onDayClick={onDayClick}
             hour12={hour12}
           />
-        ) : (
-          <div className="absolute inset-y-0" style={{ left: GUTTER, right: COL_RIGHT_PAD }}>
-            <HourStripes />
-          </div>
         )}
       </TimelineScroller>
     </>

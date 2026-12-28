@@ -45,14 +45,14 @@ function renderWeek(overrides: Partial<Parameters<typeof WeekPane>[0]> = {}) {
 describe('timeline scaffold — shared across both panes', () => {
   it('gives both panes the same hour-boundary labels', () => {
     const { container: dayEl, unmount } = renderDay()
-    const dayLabels = [...dayEl.querySelectorAll('span.font-mono')].map(n => n.textContent)
+    const dayLabels = [...dayEl.querySelectorAll('[data-hour-label]')].map(n => n.textContent)
     unmount()
 
     const { container: weekEl } = renderWeek()
-    const weekLabels = [...weekEl.querySelectorAll('span.font-mono')].map(n => n.textContent)
+    const weekLabels = [...weekEl.querySelectorAll('[data-hour-label]')].map(n => n.textContent)
 
-    // 0:00 … 24:00 inclusive — a boundary label per hour plus the closing one.
-    expect(dayLabels).toHaveLength(HOURS + 1)
+    // 0:00 … 24:00 inclusive — every other boundary.
+    expect(dayLabels).toHaveLength(HOURS / 2 + 1)
     expect(dayLabels[0]).toBe('00:00')
     expect(dayLabels.at(-1)).toBe('24:00')
     expect(weekLabels).toEqual(dayLabels)

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { formatHourBoundary, blockGeometry, snapCreateTime } from './timelineGeometry'
+import { formatHourBoundary, formatHourLabel, blockGeometry, snapCreateTime } from './timelineGeometry'
 
 describe('formatHourBoundary', () => {
   it('formats 24h boundaries, with 24:00 as a special case past HOURS', () => {
@@ -83,5 +83,12 @@ describe('snapCreateTime', () => {
     // slot of the day (23:45) rather than spilling into the next day.
     expect(snapCreateTime(23, 59)).toBe('23:45')
     expect(snapCreateTime(23, 45)).toBe('23:45')
+  })
+})
+
+describe('formatHourLabel', () => {
+  it('drops the minutes on a 12h clock only', () => {
+    expect(formatHourLabel(14, true)).toMatch(/^2\s?PM$/i)
+    expect(formatHourLabel(14, false)).toBe('14:00')
   })
 })

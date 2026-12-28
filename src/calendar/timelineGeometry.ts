@@ -10,8 +10,7 @@
 // be MEASURED from a real replica rather than hand-computed — the day-number
 // number, cell padding, or the flex gap can change without silently breaking
 // bar↔row alignment (see `barTop`, hoisted and measured once in MonthView
-// since it's month-independent). BADGE_CLASS is the week/day-number badge of
-// WeekPane and DayBadge.
+// since it's month-independent). BADGE_CLASS is WeekPane's week-number badge.
 export const CELL_CLASS = 'flex flex-col items-stretch p-[3px_2px_2px] sm:px-1 rounded-sm bg-day-sheet transition-colors overflow-hidden min-h-0 w-full'
 // The month cell's date number, top left, coloured by the caller. Its `h-5` is
 // BADGE_H below, like BADGE_CLASS's.
@@ -50,15 +49,13 @@ export const AGENDA_DATE_INSET = 'pl-[min(5.25rem,22vw)] lg:pl-25'
 // a different number of columns.
 export const HOURS = 24               // hours shown on the timeline
 export const HP = 56                  // px per hour (timeline scale, not a spacing gap)
-export const GUTTER = 64              // px reserved for the left hour-label column — Tailwind `16` step
+export const GUTTER = 48              // px reserved for the left hour-label column — Tailwind `12` step
 export const RIGHT_PAD = 8            // px breathing room to the right edge of the screen — `2` step
 // px right padding for the week view's day-column rows (header, all-day
-// strip, hourly grid) — equals their own `gap-0.5` inter-column gap, so the
-// last day column sits the same distance from the pane edge as it does from
-// its neighbor, keeping all three rows' column edges aligned. Distinct from
-// RIGHT_PAD above: DayPane's all-day strip has no per-day columns to line
-// up, so it keeps using that arbitrary breathing-room value instead.
-export const COL_RIGHT_PAD = 2
+// strip, hourly grid) — equals the `gap-1` between their day cards, so the
+// last card sits as far from the pane edge as from its neighbour. Distinct
+// from RIGHT_PAD above, which the day view's single card uses.
+export const COL_RIGHT_PAD = 4
 export const COL_GAP = 6              // px gap between simultaneous (colliding) event columns — `1.5` step
 export const MIN_COL_WIDTH = 50       // px below which a week view block's title stops being readable
 export const MORE_WIDTH = 24          // px of the week view's "+N" strip — WCAG 2.5.8's minimum target
@@ -129,4 +126,10 @@ export function snapCreateTime(h: number, minutesWithinHour: number): string {
   const snapped = Math.round(minutesFromMidnight / CREATE_SNAP_MIN) * CREATE_SNAP_MIN
   const clamped = Math.min(Math.max(snapped, 0), HOURS * 60 - CREATE_SNAP_MIN)
   return `${String(Math.floor(clamped / 60)).padStart(2, '0')}:${String(clamped % 60).padStart(2, '0')}`
+}
+
+/** The gutter's short form of a boundary: "8 AM" on a 12h clock, "08:00" on a 24h one. */
+export function formatHourLabel(h: number, hour12: boolean): string {
+  const label = formatHourBoundary(h, hour12)
+  return hour12 ? label.replace(':00', '') : label
 }
