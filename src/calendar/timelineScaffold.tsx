@@ -22,12 +22,6 @@ import {
 // day view is one timeline column, a week view is several. Passing an `isWeek`
 // flag to a single component would be the wrong seam — the week view needs the
 // column contents repeated inside its own flex row, not a variant of them.
-//
-// What is NOT here, on purpose: the two all-day strips. They are genuinely
-// different components (WeekPane packs multiday bars into lanes across several
-// columns; DayPane keeps a fixed two-row Google-Calendar-style strip that
-// doubles as the view's header) and share only the AllDayOverflowToggle they
-// already both import.
 
 interface TimelineScrollerProps {
   /** The carousel's key for this pane (a date or week-start string) — what the scroll-sync layer registers it under. */

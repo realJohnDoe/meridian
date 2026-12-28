@@ -1211,7 +1211,7 @@
 /* .brand-ring kept: the "+" button as the icon's ring, two backgrounds clipped to different boxes */
 .brand-ring{border:2.5px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(125deg,var(--brand-1) 25%,var(--brand-2) 50%,var(--brand-3) 80%) border-box}
 
-/* ── DAY VIEW — animated all-day overflow (grid-template-rows transition) ── */
+/* ── DAY/WEEK VIEW — animated all-day overflow (grid-template-rows transition) ── */
 .dv-adoverflow{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}
 .dv-adoverflow.open{grid-template-rows:1fr}
 .dv-adoverflow>div{overflow:hidden}

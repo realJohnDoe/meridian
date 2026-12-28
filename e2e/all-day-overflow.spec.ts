@@ -5,12 +5,12 @@ import { addLocalVault } from './localVault'
 // which jsdom can't see. A phone width gives the 3-day page.
 test.use({ viewport: { width: 390, height: 780 } })
 
-test('expanding the all-day strip shows every item', async ({ page }) => {
+for (const view of ['week', 'day']) test(`expanding the all-day strip in the ${view} view shows every item`, async ({ page }) => {
   const names = [1, 2, 3, 4, 5].map(i => `Item ${i}`)
   await addLocalVault(page, Object.fromEntries(
     names.map(name => [`${name}.md`, `---\ntitle: ${name}\ndate: "2030-01-07"\n---\n`]),
   ))
-  await page.goto('/week/2030-01-07')
+  await page.goto(`/${view}/2030-01-07`)
   await page.getByRole('button', { name: 'Show more events' }).click()
 
   // A trial click passes only when nothing covers the pill. The day cards take
