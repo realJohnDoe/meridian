@@ -7,6 +7,7 @@ import { useCarouselPreview } from './useCarouselPreview'
 import { PANE_COUNT } from './snapCarousel'
 import { calendarView, setDayPreview } from './viewState'
 import { useTimelineScrollSync } from './useTimelineScrollSync'
+import { HourGutter } from './timelineScaffold'
 
 const CENTER_PANE = Math.floor(PANE_COUNT / 2)
 
@@ -44,32 +45,40 @@ export default function DayView({ date: dvDate, onOpen, onNavigateDate, onCreate
 
   // Vertical scroll position syncs across days (scroll to 6pm, swipe, still
   // at 6pm) — see useTimelineScrollSync.
-  const { registerScroller, handleVerticalScroll, getInitialScrollTop } = useTimelineScrollSync()
+  const { registerScroller, handleVerticalScroll, getInitialScrollTop, getScroller } = useTimelineScrollSync()
 
   return (
-    // Embla viewport → container → panes. touch-pan-y hands vertical drags to
-    // the browser (each pane's own timeline scroller) while Embla owns the
-    // horizontal axis.
-    <div ref={emblaRef} className="flex-1 overflow-hidden touch-pan-y">
-      <div className="flex h-full">
-        {paneKeys.map((key, i) => (
-          <div
-            key={key}
-            className="flex-[0_0_100%] min-w-0 min-h-0 overflow-hidden flex flex-col"
-            inert={i === CENTER_PANE ? undefined : true}
-          >
-            <DayPane
-              dateKey={key}
-              onOpen={onOpen}
-              onCreate={onCreate}
-              registerScroller={registerScroller}
-              onVerticalScroll={handleVerticalScroll}
-              getInitialScrollTop={getInitialScrollTop}
-              live={i === CENTER_PANE}
-            />
-          </div>
-        ))}
+    <div className="relative flex-1 min-h-0 flex flex-col">
+      {/* Embla viewport → container → panes. touch-pan-y hands vertical drags to
+          the browser (each pane's own timeline scroller) while Embla owns the
+          horizontal axis. */}
+      <div ref={emblaRef} className="flex-1 overflow-hidden touch-pan-y">
+        <div className="flex h-full">
+          {paneKeys.map((key, i) => (
+            <div
+              key={key}
+              className="flex-[0_0_100%] min-w-0 min-h-0 overflow-hidden flex flex-col"
+              inert={i === CENTER_PANE ? undefined : true}
+            >
+              <DayPane
+                dateKey={key}
+                onOpen={onOpen}
+                onCreate={onCreate}
+                registerScroller={registerScroller}
+                onVerticalScroll={handleVerticalScroll}
+                getInitialScrollTop={getInitialScrollTop}
+                live={i === CENTER_PANE}
+              />
+            </div>
+          ))}
+        </div>
       </div>
+      <HourGutter
+        paneKey={fmtISO(dvDate)}
+        getScroller={getScroller}
+        registerScroller={registerScroller}
+        getInitialScrollTop={getInitialScrollTop}
+      />
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import DayPane from './DayPane'
 import WeekPane from './WeekPane'
+import { HourGutter } from './timelineScaffold'
 import { GUTTER, HOURS, HP, TOP_PAD, DEFAULT_SCROLL_HOUR } from './timelineGeometry'
 import { weekStartFor } from './weekRange'
 import { fmtISO } from '@/model'
@@ -43,19 +44,15 @@ function renderWeek(overrides: Partial<Parameters<typeof WeekPane>[0]> = {}) {
 // normalization would quietly break.
 
 describe('timeline scaffold — shared across both panes', () => {
-  it('gives both panes the same hour-boundary labels', () => {
-    const { container: dayEl, unmount } = renderDay()
-    const dayLabels = [...dayEl.querySelectorAll('[data-hour-label]')].map(n => n.textContent)
-    unmount()
-
-    const { container: weekEl } = renderWeek()
-    const weekLabels = [...weekEl.querySelectorAll('[data-hour-label]')].map(n => n.textContent)
-
-    // 0:00 … 24:00 inclusive — every other boundary.
-    expect(dayLabels).toHaveLength(HOURS / 2 + 1)
-    expect(dayLabels[0]).toBe('00:00')
-    expect(dayLabels.at(-1)).toBe('24:00')
-    expect(weekLabels).toEqual(dayLabels)
+  it('labels every other hour boundary in the gutter', () => {
+    const { container } = render(
+      <HourGutter paneKey={DAY_KEY} getScroller={() => undefined} {...scrollerProps} />,
+    )
+    const labels = [...container.querySelectorAll('[data-hour-label]')].map(n => n.textContent)
+    // 0:00 … 24:00 inclusive.
+    expect(labels).toHaveLength(HOURS / 2 + 1)
+    expect(labels[0]).toBe('00:00')
+    expect(labels.at(-1)).toBe('24:00')
   })
 
   it('renders one hour cell per hour in the day view and per day-column hour in the week view', () => {
@@ -105,8 +102,7 @@ describe('timeline scaffold — shared across both panes', () => {
   })
 
   // A non-centre carousel pane renders `live={false}` — see DayPane/WeekPane's
-  // own `live` prop comment. It must drop the per-hour button DOM (that's the
-  // whole point) while still registering exactly one scroller, the seam a
+  // own `live` prop comment. It must drop the per-hour button DOM while still registering exactly one scroller, the seam a
   // previous attempt at this got wrong (see timelineScaffold.tsx's own header
   // comment and TimelineScroller's).
   it('drops the hour-cell buttons for a non-live pane but still registers its scroller', () => {

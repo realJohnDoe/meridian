@@ -5,6 +5,7 @@ interface TimelineScrollSync {
   registerScroller: (key: string, el: HTMLDivElement | null) => void
   handleVerticalScroll: (key: string, scrollTop: number) => void
   getInitialScrollTop: () => number
+  getScroller: (key: string) => HTMLDivElement | undefined
 }
 
 /**
@@ -37,7 +38,9 @@ export function useTimelineScrollSync(): TimelineScrollSync {
 
   const getInitialScrollTop = useCallback(() => sharedTopRef.current, [])
 
-  return { registerScroller, handleVerticalScroll, getInitialScrollTop }
+  const getScroller = useCallback((key: string) => scrollersRef.current.get(key), [])
+
+  return { registerScroller, handleVerticalScroll, getInitialScrollTop, getScroller }
 }
 
 // Plain helper, deliberately outside the hook: writing to a DOM element

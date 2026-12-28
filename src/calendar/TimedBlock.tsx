@@ -5,7 +5,7 @@ import { cn } from '@/lib/cn'
 import type { Occurrence } from '@/types'
 import { shownAs } from '@/occView'
 import { useOccPainter } from '@/hooks'
-import { dvBlockVariants, occRadius } from '@/components/primitives/occurrence-variants'
+import { dvBlockVariants } from '@/components/primitives/occurrence-variants'
 import { isDimmed } from './occSort'
 import { HP, TOP_PAD, blockGeometry } from './timelineGeometry'
 
@@ -109,7 +109,8 @@ export function TimedBlock({ o, dh, colIndex, totalCols, reserve, hour12, onOpen
         // what pushed a 1h block's content (8+16+8+14+8 = 54px) past the 52px
         // it has to render in. At gap-1 that comes to 50px and fits.
         '@container absolute flex flex-col items-start px-2 text-xs font-medium overflow-hidden transition-colors',
-        occRadius,
+        // Square, to fill the day column; Button's base classes round it otherwise.
+        'rounded-none',
         // Sub-hour blocks bottom out at a 28px floor, which py-2 would overflow
         // on the title's 16px line box alone (8+16+8), clipping its descenders.
         relaxed ? 'py-2 gap-1' : 'py-1 gap-0',

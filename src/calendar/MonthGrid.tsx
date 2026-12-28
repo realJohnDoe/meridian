@@ -122,7 +122,7 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
           />
         ))}
         {(overflowing || openTasks > 0) && (
-          <div className={cn('mt-auto flex shrink-0 items-center gap-1.5 h-3.5 sm:h-6 text-[0.8125rem] leading-none sm:text-2xs text-foreground px-0.5 sm:px-1', isToday && 'text-weekday-foreground')}>
+          <div className={cn('mt-auto flex shrink-0 items-center gap-1.5 h-3.5 sm:h-6 text-[0.8125rem] leading-none sm:text-2xs text-foreground px-1 sm:px-2', isToday && 'text-weekday-foreground')}>
             {overflowing && <span>+{hiddenCount}</span>}
             {openTasks > 0 && (
               <span className="flex items-center gap-0.5">
@@ -179,12 +179,7 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClic
   // pane's first commit. While it is, the occurrence expansion below
   // requests a cheap, reliably-empty window instead of this pane's real one,
   // filling in on a follow-up low-priority render instead of landing in the
-  // same commit that mounts this pane. See useReadyAfterMount. DayPane/
-  // WeekPane no longer use this trick — they skip expansion for a non-centre
-  // pane outright instead of merely deferring it a tick (see their own
-  // `live` prop) — but a month pane is 42 day cells, not 168 hour-cell
-  // buttons, so it doesn't carry the DOM cost that motivated the switch, and
-  // is left alone here.
+  // same commit that mounts this pane. See useReadyAfterMount.
   const ready = useReadyAfterMount()
 
   // useExpandWithMultiday caches by (fromMs, toMs, items structure, roots) so
@@ -322,9 +317,7 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClic
                       continuesLeft={b.continuesLeft}
                       continuesRight={b.continuesRight}
                       chevronHiddenOnMobile
-                      // The margin mirrors the day cell's horizontal padding so a
-                      // single-column bar aligns exactly with a single-day occurrence row.
-                      className={cn(MONTH_PILL_CLASS, 'mx-0.5 sm:mx-1', coversToday && [TODAY_RING, dimmed && DONE_ON_TODAY])}
+                      className={cn(MONTH_PILL_CLASS, coversToday && [TODAY_RING, dimmed && DONE_ON_TODAY])}
                     />
                   )
                 })}

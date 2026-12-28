@@ -18,8 +18,8 @@ import { GUTTER, ALLDAY_ROW_H } from './timelineGeometry'
 import { ColumnCards } from './timelineScaffold'
 
 // Rows visible before the rest folds behind the chevron; once a day has more,
-// a "+N" label takes its last visible slot.
-const ALL_DAY_THRESHOLD = 3
+// a "+N" label takes its last visible slot. AllDaySlot reserves their height.
+const ALL_DAY_THRESHOLD = 2
 
 // Fixed row height for the strip's bars/pills — unlike MonthGrid's rowH
 // (measured via ResizeObserver), the strip doesn't need to line up with
@@ -36,8 +36,9 @@ interface AllDayStripProps {
 }
 
 // The all-day/multiday strip of the day and week views, occurrence expansion
-// included — only mounted for a live pane (see DayPane's `live` comment), so a
-// skeleton pane never pays for it. Absent when there's nothing to show.
+// included — only mounted for a filled pane (see DayPane's `live` prop), so an
+// unfilled one never pays for it. Renders nothing when there's nothing to show;
+// AllDaySlot draws the empty cards.
 export function AllDayStrip({ days, cardsRight, clockValue, onOpen, allDayExpanded, setAllDayExpanded }: AllDayStripProps) {
   const painter = useOccPainter()
   const items = useStore(s => s.items)
@@ -113,11 +114,20 @@ export function AllDayStrip({ days, cardsRight, clockValue, onOpen, allDayExpand
     labelByDay,
     hiddenCount,
   } = useMemo(() => {
+    // Under two rows of bars there is no room left for a day's "+N", so a
+    // page that needs one there keeps only the first row of bars.
+    const labelCrowded = days.some((d, col) => {
+      const lanes = bars.filter(b => b.startCol <= col && col <= b.endCol).map(b => b.lane)
+      return lanes.some(l => l >= ALL_DAY_THRESHOLD)
+        || (lanes.includes(ALL_DAY_THRESHOLD - 1) && untimedByDay.has(fmtISO(d)))
+    })
+    const barRows = labelCrowded ? ALL_DAY_THRESHOLD - 1 : ALL_DAY_THRESHOLD
+
     const visibleBars: ((typeof bars)[number] & { row: number })[] = []
     const overflowBars: ((typeof bars)[number] & { row: number })[] = []
     for (const b of bars) {
-      if (b.lane < ALL_DAY_THRESHOLD) visibleBars.push({ ...b, row: b.lane })
-      else overflowBars.push({ ...b, row: b.lane - ALL_DAY_THRESHOLD })
+      if (b.lane < barRows) visibleBars.push({ ...b, row: b.lane })
+      else overflowBars.push({ ...b, row: b.lane - barRows })
     }
 
     // Pills start right after the lanes THIS day's own bars actually occupy
@@ -138,9 +148,9 @@ export function AllDayStrip({ days, cardsRight, clockValue, onOpen, allDayExpand
       const key = fmtISO(d)
       const dayPills = untimedByDay.get(key) ?? []
       const dayBars = bars.filter(b => b.startCol <= col && col <= b.endCol)
-      const visRowStart = dayBars.reduce((max, b) => b.lane < ALL_DAY_THRESHOLD ? Math.max(max, b.lane + 1) : max, 0)
-      const ovfRowStart = dayBars.reduce((max, b) => b.lane >= ALL_DAY_THRESHOLD ? Math.max(max, b.lane - ALL_DAY_THRESHOLD + 1) : max, 0)
-      const barOverflowForDay = dayBars.filter(b => b.lane >= ALL_DAY_THRESHOLD).length
+      const visRowStart = dayBars.reduce((max, b) => b.lane < barRows ? Math.max(max, b.lane + 1) : max, 0)
+      const ovfRowStart = dayBars.reduce((max, b) => b.lane >= barRows ? Math.max(max, b.lane - barRows + 1) : max, 0)
+      const barOverflowForDay = dayBars.filter(b => b.lane >= barRows).length
 
       const pillCapacity = Math.max(0, ALL_DAY_THRESHOLD - visRowStart)
       const overflowing = dayPills.length > pillCapacity || barOverflowForDay > 0
@@ -197,7 +207,7 @@ export function AllDayStrip({ days, cardsRight, clockValue, onOpen, allDayExpand
         onClick={() => onOpen(b.occ)}
         continuesLeft={b.continuesLeft}
         continuesRight={b.continuesRight}
-        className="mx-0.5 px-1.5 text-xs min-h-6"
+        className="px-1.5 text-xs min-h-6"
       />
     )
   }
@@ -214,7 +224,7 @@ export function AllDayStrip({ days, cardsRight, clockValue, onOpen, allDayExpand
       note={fmtMeanwhile(shownAs(o).meanwhile)}
       occId={o.id}
       onClick={() => onOpen(o)}
-      className="mx-0.5 px-1.5 text-xs min-h-6"
+      className="px-1.5 text-xs min-h-6"
     />
   )
 
@@ -232,8 +242,9 @@ export function AllDayStrip({ days, cardsRight, clockValue, onOpen, allDayExpand
     // the chevron in the gutter. Each day with
     // its own hidden items additionally gets a "+N" label in its own
     // column (labelByDay), which also expands the strip.
-    <div className="flex shrink-0 relative z-10">
-      <div style={{ width: GUTTER }} className="shrink-0 flex flex-col justify-end pb-1">
+    <div className={cn('flex min-h-15 bg-background', allDayExpanded && hiddenCount > 0 && 'pb-1')}>
+      {/* The chevron stays within the slot: below it, HourGutter covers this column. */}
+      <div style={{ width: GUTTER }} className="self-start h-15 shrink-0 flex flex-col justify-end pb-1">
         {hiddenCount > 0 && (
           <IconButton
             variant="plain"
@@ -248,9 +259,9 @@ export function AllDayStrip({ days, cardsRight, clockValue, onOpen, allDayExpand
       </div>
       {/* The grid's columns share their edges with the header above and the
           hourly grid below. */}
-      <div className="flex-1 min-w-0" style={{ marginRight: cardsRight }}>
-        <div className="relative py-1">
-        <ColumnCards count={days.length} className="bg-day-sheet" />
+      <div className="flex-1 min-w-0 flex flex-col" style={{ marginRight: cardsRight }}>
+        <div className="relative flex-1 py-1">
+        <ColumnCards count={days.length} className={cn('bg-day-sheet', allDayExpanded && 'rounded-b-sm')} />
         <div className="relative grid gap-x-1 gap-y-0.5" style={gridStyle}>
           {visibleBars.map(renderBar)}
           {days.map((d, col) =>

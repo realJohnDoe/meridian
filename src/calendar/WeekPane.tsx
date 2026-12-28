@@ -7,17 +7,16 @@ import { sameDay, fmtShort } from '@/format'
 import { sortOccs } from './occSort'
 import { AllDayStrip } from './AllDayStrip'
 import { useExpandWithMultiday } from './useExpandWithMultiday'
-import { useToday } from '@/hooks'
+import { useToday, useReadyAfterMount } from '@/hooks'
 import { useFilteredOccs } from './useCalendarFilter'
 import { useNow } from './useNow'
 import { computeColumns, capColumns } from './computeColumns'
 import { TimedBlock } from './TimedBlock'
-import { occRadius } from '@/components/primitives/occurrence-variants'
 import { useCalendarWeekStartsOn } from './calendarLocale'
 import { daysFrom, weekNumberFor, weekStartFor } from './weekRange'
 import { GUTTER, COL_RIGHT_PAD, BADGE_CLASS, HP, TOP_PAD, MORE_WIDTH } from './timelineGeometry'
 import { dayHeadClass, DayHeadText } from './DayHead'
-import { TimelineScroller, HourCells, NowLine } from './timelineScaffold'
+import { TimelineScroller, AllDaySlot, HourCells, NowLine } from './timelineScaffold'
 
 interface LiveWeekDayColumnsProps {
   days: Date[]
@@ -28,15 +27,15 @@ interface LiveWeekDayColumnsProps {
   onOpen: (occ: Occurrence, scope?: EditScope) => void
   onDayClick: (date: Date) => void
   hour12: boolean
+  /** Whether to render the hour-cell buttons — see WeekPane's `live`. */
+  live: boolean
 }
 
-// The hour timeline's day columns, occurrence expansion included — only
-// mounted for a live pane. See WeekPane's `live` comment for why this (and
-// AllDayStrip above) are separate mounts from TimelineScroller rather
-// than a hook call inside WeekPane itself: TimelineScroller has to stay the
-// same instance across a live/skeleton toggle, so the occurrence-dependent
-// content around it has to live in components that mount/unmount on their own.
-function LiveWeekDayColumns({ days, clockValue, today, now, onCreate, onOpen, onDayClick, hour12 }: LiveWeekDayColumnsProps) {
+// The hour timeline's day columns, occurrence expansion included. See
+// WeekPane's `filled` for why this (and AllDayStrip above) are separate mounts
+// from TimelineScroller rather than a hook call inside WeekPane itself:
+// TimelineScroller has to stay the same instance while they mount.
+function LiveWeekDayColumns({ days, clockValue, today, now, onCreate, onOpen, onDayClick, hour12, live }: LiveWeekDayColumnsProps) {
   const items = useStore(s => s.items)
   const roots = useStore(s => s.roots)
   const { from, to } = dayRange(days[0]!, days.at(-1)!)
@@ -92,12 +91,14 @@ function LiveWeekDayColumns({ days, clockValue, today, now, onCreate, onOpen, on
         const dayLabel = fmtShort(d)
         return (
           <div key={dKey} className="relative flex-1 min-w-0">
-            <HourCells
-              date={d}
-              hour12={hour12}
-              onCreate={onCreate}
-              hourAriaLabel={t => `Create event on ${dayLabel} at ${t}`}
-            />
+            {live && (
+              <HourCells
+                date={d}
+                hour12={hour12}
+                onCreate={onCreate}
+                hourAriaLabel={t => `Create event on ${dayLabel} at ${t}`}
+              />
+            )}
 
             {/* Current-time indicator, scoped to today's own column —
                 the default full span of whatever container it sits in,
@@ -126,7 +127,7 @@ function LiveWeekDayColumns({ days, clockValue, today, now, onCreate, onOpen, on
                 <button
                   key={startMs}
                   type="button"
-                  className={cn('absolute right-0 flex items-start justify-center pt-1 bg-muted text-2xs font-semibold text-muted-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', occRadius)}
+                  className="absolute right-0 flex items-start justify-center pt-1 bg-muted text-2xs font-semibold text-muted-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   style={{
                     top: (from.getHours() + from.getMinutes() / 60) * HP + TOP_PAD + 1,
                     height: ((endMs - startMs) / 3_600_000) * HP - 4,
@@ -173,11 +174,7 @@ interface Props {
   getInitialScrollTop: () => number
   /**
    * Whether this is the carousel's centre pane. Defaults to `true` — see
-   * DayPane's matching prop for the full rationale (non-centre panes are
-   * already `inert`, so dropping their per-hour DOM and occurrence work is
-   * unobservable; the toggle is driven off this prop, not a `key`, so
-   * TimelineScroller's own instance survives it). WeekView passes
-   * `i === CENTER_PANE`.
+   * DayPane's matching prop. WeekView passes `i === CENTER_PANE`.
    */
   live?: boolean
 }
@@ -185,6 +182,9 @@ interface Props {
 export default function WeekPane(props: Props) {
   const { startKey, dayCount, onOpen, onCreate, onDayClick, registerScroller, onVerticalScroll, getInitialScrollTop } = props
   const live = props.live ?? true
+  // An off-centre pane fills in just after it mounts, as MonthGrid's do.
+  const ready = useReadyAfterMount()
+  const filled = live || ready
 
   const days = useMemo(() => {
     const [y = NaN, m = NaN, d = NaN] = startKey.split('-').map(Number)
@@ -209,8 +209,8 @@ export default function WeekPane(props: Props) {
   return (
     <>
       {/* Day headers — gutter (week-number badge) + day columns, aligned
-          with the grid below. No occurrence dependency, so this stays
-          unconditional regardless of `live`. */}
+          with the grid below. No occurrence dependency, so these render
+          from the first commit. */}
       <div className="flex shrink-0 pt-1">
         <div style={{ width: GUTTER }} className="shrink-0 flex items-center justify-center">
           <span className={BADGE_CLASS} aria-label={`Week ${weekNum}`}>{weekNum}</span>
@@ -237,16 +237,18 @@ export default function WeekPane(props: Props) {
         </div>
       </div>
 
-      {live && (
-        <AllDayStrip
-          days={days}
-          cardsRight={COL_RIGHT_PAD}
-          clockValue={clockValue}
-          onOpen={onOpen}
-          allDayExpanded={allDayExpanded}
-          setAllDayExpanded={setAllDayExpanded}
-        />
-      )}
+      <AllDaySlot columns={days.length} cardsRight={COL_RIGHT_PAD}>
+        {filled && (
+          <AllDayStrip
+            days={days}
+            cardsRight={COL_RIGHT_PAD}
+            clockValue={clockValue}
+            onOpen={onOpen}
+            allDayExpanded={allDayExpanded}
+            setAllDayExpanded={setAllDayExpanded}
+          />
+        )}
+      </AllDaySlot>
 
       {/* Scrollable timeline — the scroller, canvas and hour labels are the
           scaffold DayPane shares; what differs is only what's positioned
@@ -256,12 +258,12 @@ export default function WeekPane(props: Props) {
         registerScroller={registerScroller}
         onVerticalScroll={onVerticalScroll}
         getInitialScrollTop={getInitialScrollTop}
-        hour12={hour12}
         cardsRight={COL_RIGHT_PAD}
         columns={days.length}
       >
-        {live && (
+        {filled && (
           <LiveWeekDayColumns
+            live={live}
             days={days}
             clockValue={clockValue}
             today={today}
