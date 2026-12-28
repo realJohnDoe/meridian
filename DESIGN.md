@@ -157,6 +157,8 @@ Sizes are in the `typography` tokens. Nothing is below 13px in the agenda, month
 
 Today's sheet sits 10px from the screen edge. Other days' sheets are 8px apart.
 
+Month cells show events and timed tasks as chips. Untimed tasks don't get one: the open ones are a count at the bottom of the cell.
+
 ## Elevation & Depth
 
 Sheets have no borders and no shadows, and there are no lines between entries.
