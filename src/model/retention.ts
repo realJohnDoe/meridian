@@ -10,9 +10,9 @@
  * the persisted shape), and `isTracked` is presence-based, so a task with
  * `done: false` is still open — never simplified to `!!done`.
  */
-import { startOfDay } from 'date-fns'
+import { addDays, startOfDay } from 'date-fns'
 import { isSeries, isStandaloneOcc } from '@/types'
-import type { StoreItem, StoreOcc, StoreSeries, Roots } from '@/types'
+import type { FileMetadata, StoreItem, StoreOcc, StoreSeries, Roots } from '@/types'
 import { parseDateString } from './dateUtils'
 import { expandRange } from './expansion'
 import { hasOpenAfterCompletionOccurrence } from './storeOps'
@@ -97,4 +97,17 @@ export function isEntryFinished(items: StoreItem[], today: Date): boolean {
   return items
     .filter(i => isSeries(i) || isStandaloneOcc(i))
     .every(item => isItemFinished(item, items, today))
+}
+
+/**
+ * What auto-delete will do with an archived entry: the day it deletes it,
+ * `'kept'` when Keep stops that, or null when it has no say — the entry isn't
+ * archived, its vault's `deleteAfterDays` is off, or it has no readable
+ * `archivedAt`. The one source of the date for the sweep, the entry's banner
+ * and the Archived list, so they can't disagree.
+ */
+export function archivedFate(root: FileMetadata, deleteAfterDays: number | undefined): Date | 'kept' | null {
+  const archivedAt = parseDateString(root.archivedAt)
+  if (!root.archived || !archivedAt || !deleteAfterDays || deleteAfterDays <= 0) return null
+  return root.retention === 'keep' ? 'kept' : addDays(archivedAt, deleteAfterDays)
 }

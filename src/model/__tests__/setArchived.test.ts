@@ -48,6 +48,20 @@ describe('setArchived', () => {
     expect(next.entries.get(k('project-alpha'))?.root.archived).toBe(true)
   })
 
+  it('writes archivedAt with it, and removes both on unarchive', () => {
+    const data = add(dataOf([]), 'project-alpha', ALPHA_YAML)
+    const next = setArchived(data, k('project-alpha'), true, new Date(2026, 1, 3, 23, 30))
+    expect(serializeOnly(next)).toMatch(/archivedAt: "?2026-02-03/)
+    expect(serializeOnly(setArchived(next, k('project-alpha'), false))).not.toMatch(/archived/)
+  })
+
+  it('replaces or removes an unreadable archivedAt, which would shadow the new one', () => {
+    const data = add(dataOf([]), 'project-alpha', ALPHA_YAML.replace('date:', 'archivedAt: last week\ndate:'))
+    const next = setArchived(data, k('project-alpha'), true, new Date(2026, 1, 3))
+    expect(serializeOnly(next)).toMatch(/archivedAt: "?2026-02-03/)
+    expect(serializeOnly(setArchived(data, k('project-alpha'), false))).not.toMatch(/archivedAt/)
+  })
+
   // The trap: an absent key and archived: false are not the same on save
   // (a non-required boolean's absent-value default is `undefined`, not
   // `false`), so unarchiving has to drop the key entirely — never leave
@@ -117,6 +131,15 @@ archived: true
     const occ = occOn(data)
     const next = applyEdit(data, occ, 'single', editFields(occ, { title: 'Project Beta' }), NEW_TARGET)
     expect(next.entries.get(k('project-alpha'))?.root.archived).toBe(true)
+  })
+
+  it.each(['2026-05-02', '2026-02-30', 'last week', '20260502', '[2026-05-02]'])('editing the title keeps archivedAt: %s', value => {
+    const data = add(dataOf([]), 'project-alpha', ARCHIVED_YAML.replace('archived:', `archivedAt: ${value}\narchived:`))
+    expect(data.entries.get(k('project-alpha'))?.root.archivedAt).toBe(value === '2026-05-02' ? value : undefined)
+    const occ = occOn(data)
+    const next = applyEdit(data, occ, 'single', editFields(occ, { title: 'Project Beta' }), NEW_TARGET)
+    expect(parseToStoreItems('a.md', serializeOnly(next), VAULT).root).toMatchObject(
+      value === '2026-05-02' ? { archivedAt: value } : { extra: { archivedAt: expect.anything() as unknown } })
   })
 
   it('an edit to an entry without the key does not add one', () => {

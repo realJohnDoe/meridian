@@ -6,6 +6,7 @@
 // duration and roundTripCheck. Deliberately NOT exported from model/index.ts:
 // this is the domain core's internals, not its public surface.
 
+import { isValid, parseISO } from 'date-fns'
 import type { FileMetadata, FileFields, MeanwhileGroup, OccurrenceMetadata, Priority } from '@/types'
 import { isRawScalar, rawScalarValue } from '@/fileIO'
 import type { KeyRole, KeyRoles, RawScalar } from '@/fileIO'
@@ -15,7 +16,7 @@ const PRIORITIES: readonly Priority[] = ['high', 'medium', 'low']
 // `level` distinguishes file-level fields (on the root, shared by all
 // occurrences) from occurrence-level fields (per series/occurrence).
 
-export type InlineFieldKind = 'string' | 'boolean' | 'priority' | 'retention' | 'stringArray' | 'groups'
+export type InlineFieldKind = 'string' | 'boolean' | 'priority' | 'retention' | 'day' | 'stringArray' | 'groups'
 
 interface InlineFieldSpec {
   key:    keyof (FileMetadata & OccurrenceMetadata)
@@ -33,6 +34,7 @@ const INLINE_FIELDS: readonly InlineFieldSpec[] = [
   // `false` must read back identically as "not archived" AND still round-trip
   // a hand-written `false` — see FileMetadata.archived's doc comment.
   { key: 'archived',     kind: 'boolean',     level: 'file' },
+  { key: 'archivedAt',   kind: 'day',         level: 'file' },
   { key: 'retention',    kind: 'retention',   level: 'file' },
   { key: 'done',         kind: 'boolean',     level: 'occurrence' },
   { key: 'participants', kind: 'stringArray', level: 'occurrence', required: true },
@@ -358,6 +360,11 @@ export function scalarToString(v: unknown): string | undefined {
   return undefined
 }
 
+/** A `YYYY-MM-DD` day that exists: `2026-02-30` is not one. */
+function isDay(raw: unknown): raw is string {
+  return typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw) && isValid(parseISO(raw))
+}
+
 /** One `meanwhile:` element, or undefined when it isn't a list of people with an optional title. */
 function parseGroup(raw: unknown): MeanwhileGroup | undefined {
   if (!isMapping(raw) || !Array.isArray(raw.participants) || raw.participants.length === 0) return undefined
@@ -407,6 +414,7 @@ function parseInlineField(spec: FieldShape, raw: unknown): unknown {
     // finding #1).
     case 'boolean':     return typeof raw === 'boolean' ? raw : undefined
     case 'retention':   return raw === 'keep' ? raw : undefined
+    case 'day':         return isDay(raw) ? raw : undefined
     case 'priority':    return typeof raw === 'string' && (PRIORITIES as readonly string[]).includes(raw) ? raw : undefined
     // Each element is coerced independently, same rule as the `string` kind
     // below: a bare number/boolean is text that happens to look like one and
@@ -459,6 +467,7 @@ function malformedKnownFields(
       : spec.kind === 'groups'      ? parseGroups(raw) === undefined
       : spec.kind === 'boolean'     ? typeof raw !== 'boolean'
       : spec.kind === 'retention'   ? raw !== 'keep'
+      : spec.kind === 'day'         ? !isDay(raw)
       : !(PRIORITIES as readonly unknown[]).includes(raw)
     if (malformed) out[spec.key] = raw
   }

@@ -101,11 +101,22 @@ function mergeRawNodes(
   for (const key of new Set([...Object.keys(base), ...Object.keys(local), ...Object.keys(remote)])) {
     const picked = pickValue(base[key], local[key], remote[key])
       ?? (key === 'items' ? mergeItems(base[key], local[key], remote[key]) : null)
+      ?? (key === 'archivedAt' ? laterDay(local[key], remote[key]) : null)
       ?? (key === 'instances' ? mergeInstances(base, local, remote) : null)
     if (!picked) return null
     if (picked.value !== undefined) out[key] = picked.value
   }
   return out
+}
+
+/**
+ * Both sides archived the entry, on different days: the later one, which
+ * deletes it last. Not an overlap worth a conflict copy.
+ */
+function laterDay(local: unknown, remote: unknown): { value: unknown } | null {
+  const [l, r] = [rawScalarValue(local), rawScalarValue(remote)]
+  if (typeof l !== 'string' || typeof r !== 'string') return null
+  return { value: l > r ? local : remote }
 }
 
 /**

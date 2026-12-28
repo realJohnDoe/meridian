@@ -4,7 +4,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react'
 import type * as ReactRouter from '@tanstack/react-router'
 import { useStore } from '@/store'
 import { setupStore, seedStore, installFakePersistence, makeOcc, makeSeries, makeRoots, testKey, TEST_VAULT } from '@/test-utils'
-import type { Occurrence, Roots } from '@/types'
+import type { FileMetadata, Occurrence, Roots } from '@/types'
 import { useEntryEditor } from './useEntryEditor'
 import { DEVICE_REF } from '@/vaultRef'
 import EntryEditor from './EntryEditor'
@@ -162,6 +162,48 @@ describe('EntryEditor — archived banner', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Unarchive' }))
 
     expect(useStore.getState().roots.get(testKey('unarchive-me.md'))?.archived).toBeUndefined()
+  })
+})
+
+describe('EntryEditor — archived banner with auto-delete', () => {
+  function LiveHarness({ occ }: { occ: Occurrence }) {
+    const hooks = useEntryEditor(occ)
+    return <EntryEditor hooks={hooks} items={[occ]} roots={useStore(s => s.roots)} />
+  }
+  function setup(root: Partial<FileMetadata>, deleteAfterDays?: number) {
+    vi.setSystemTime(new Date(2026, 1, 1))
+    useStore.setState({ vaults: [{ id: TEST_VAULT, name: 'Work', kind: 'local', deleteAfterDays }] })
+    const occ = makeOcc({ id: 'occ-del', entryKey: testKey('d.md'), metadata: { vaultId: TEST_VAULT, fileSlug: 'd.md', title: 'D' } })
+    seedStore([occ], makeRoots('d.md', { archived: true, ...root }))
+    render(<LiveHarness occ={occ} />)
+  }
+
+  it('shows the deletion date, and Keep stops it until undone', () => {
+    setup({ archivedAt: '2026-01-27' }, 30)
+    const dated = `Archived. Deletes on ${fmtShort(new Date(2026, 1, 26))}.`
+    expect(screen.getByText(dated)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Unarchive' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Keep' }))
+    expect(screen.getByText('Archived. Kept, won\'t be deleted.')).toBeInTheDocument()
+    expect(persistence.contentByKey.get(testKey('d.md'))).toContain('retention: keep')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(screen.getByText(dated)).toBeInTheDocument()
+  })
+
+  it('says the next sync once the date has passed', () => {
+    setup({ archivedAt: '2025-12-01' }, 30)
+    expect(screen.getByText('Archived. Deletes at the next sync.')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['the setting off', { archivedAt: '2026-01-27' }, undefined],
+    ['no archivedAt', {}, 30],
+  ])('is the plain banner with %s', (_, root, days) => {
+    setup(root, days)
+    expect(screen.getByText(/hidden from the calendar and search/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Keep' })).not.toBeInTheDocument()
   })
 })
 
