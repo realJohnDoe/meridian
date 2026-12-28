@@ -88,13 +88,13 @@ interface Props {
 // Defaults are taken via `??` in the body rather than as destructured-parameter
 // defaults — that shape makes babel-plugin-react-compiler silently skip
 // memoizing this component. See OccurrenceCard.tsx for the full rationale.
-export default function ParticipantsRow(props: Props) {
+/** A chip per person and the "+ person" picker, for the caller's flex row. */
+export function PersonChips(props: Props) {
   const { participants, onChange, allParticipants } = props
   const elsewhere = props.elsewhere ?? EMPTY_PARTICIPANTS
 
   return (
-    <div className="flex flex-wrap gap-2 items-center">
-      <Users size={19} className="text-muted-foreground" />
+    <>
       {participants.map((p, i) => (
         <TagChip
           key={p}
@@ -111,6 +111,15 @@ export default function ParticipantsRow(props: Props) {
           onPick={name => onChange([...participants, name])}
         />
       )}
+    </>
+  )
+}
+
+export default function ParticipantsRow(props: Props) {
+  return (
+    <div className="flex flex-wrap gap-2 items-center">
+      <Users size={19} className="text-muted-foreground" />
+      <PersonChips {...props} />
     </div>
   )
 }

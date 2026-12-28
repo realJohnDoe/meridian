@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import PeopleRows from './PeopleRows'
 import type { MeanwhileGroup } from '@/types'
@@ -12,7 +12,7 @@ Element.prototype.scrollIntoView = () => {}
 function setup(meanwhile: MeanwhileGroup[], canAddGroup = true) {
   const onChange = vi.fn()
   const onTitleChange = vi.fn()
-  render(<PeopleRows participants={['alex']} meanwhile={meanwhile} allParticipants={['alex', 'mia', 'sam']}
+  render(<PeopleRows title="Karate" participants={['alex']} meanwhile={meanwhile} allParticipants={['alex', 'mia', 'sam']}
     canAddGroup={canAddGroup} onChange={onChange} onTitleChange={onTitleChange} />)
   return { onChange, onTitleChange }
 }
@@ -44,6 +44,14 @@ describe('PeopleRows', () => {
     expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['mia'])
     fireEvent.click(screen.getByRole('option', { name: 'mia' }))
     expect(onChange).toHaveBeenLastCalledWith({ meanwhile: [{ participants: ['sam'] }, { participants: ['mia'] }] })
+  })
+
+  it('heads the participants with the title only once there is a group', () => {
+    setup([])
+    expect(screen.queryByText('Karate')).not.toBeInTheDocument()
+    cleanup()
+    setup([{ participants: ['sam'] }])
+    expect(within(screen.getByRole('group', { name: 'Karate' })).getByText('alex')).toBeInTheDocument()
   })
 
   it('shows existing groups without offering a new one', () => {

@@ -9,7 +9,7 @@ import { VaultChip } from '@/components'
 import EntryBody from './EntryBody'
 import { isSafeUrl } from './urlSafety'
 import { fmtT, parseDateString } from '@/model'
-import { fmtShort, formatDurationChip, fmtDuration, fmtMeanwhileGroup } from '@/format'
+import { fmtShort, formatDurationChip, fmtDuration } from '@/format'
 import { useStore } from '@/store'
 import { resolveWikilink } from '@/wikilinks'
 import { newEntryRoute, keyRoute } from '@/entryRoute'
@@ -91,17 +91,26 @@ export default function EntryViewOnly({ occ, vault, items, roots }: Props) {
           {dateBadge && <Badge variant="pillSet">{dateBadge}</Badge>}
           {timeBadge && <Badge variant="pillSet">{timeBadge}</Badge>}
           {durationBadge && <Badge variant="pillSet">{durationBadge}</Badge>}
-          {participants.map(p => <Badge key={p} variant="pillSet">{p}</Badge>)}
+          {!meanwhile?.length && participants.map(p => <Badge key={p} variant="pillSet">{p}</Badge>)}
         </div>
 
         {!!meanwhile?.length && (
-          <div className="flex flex-col gap-1 mb-4 text-sm text-foreground">
-            {meanwhile.map((g, i) => (
-              // eslint-disable-next-line @eslint-react/no-array-index-key -- a static list whose lines may repeat
-              <span key={i} className="break-words">
-                <span className="text-muted-foreground">Meanwhile</span> {fmtMeanwhileGroup(g)}
-              </span>
-            ))}
+          <div className="flex items-start gap-2 mb-4 text-sm">
+            <Users size={19} className="shrink-0 text-muted-foreground" />
+            <div className="min-w-0 flex-1 flex flex-col gap-3">
+              {[{ title, participants }, ...meanwhile].map((g, i) => (
+                // eslint-disable-next-line @eslint-react/no-array-index-key -- a static list whose rows may repeat
+                <div key={i} className="break-words">
+                  <p className="mb-1.5">
+                    {i > 0 && <span className="text-muted-foreground">meanwhile </span>}
+                    <span className="font-semibold text-foreground">{g.title}</span>
+                  </p>
+                  <div className="flex gap-2 flex-wrap">
+                    {g.participants.map(p => <Badge key={p} variant="pillSet">{p}</Badge>)}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
