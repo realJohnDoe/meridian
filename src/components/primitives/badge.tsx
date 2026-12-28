@@ -2,7 +2,7 @@ import type * as React from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/cn'
 
-const pill = 'h-8 px-2.25 text-[0.90625rem] font-normal rounded-lg'
+const pill = 'h-7 px-2 text-[0.8125rem] font-normal rounded-lg'
 
 const badgeVariants = cva(
   'inline-flex items-center gap-1.5 border font-medium whitespace-nowrap transition-colors',
@@ -19,11 +19,11 @@ const badgeVariants = cva(
         link: 'px-1.5 py-0.5 text-[0.8125rem] rounded-lg border-[var(--chip-border)] bg-primary-tint text-chip-tint-foreground',
         // Interactive toggle chip — replaces .fchip and .pchip
         // Active state driven by aria-pressed; domain colors via className override
-        // (see PRIORITY_CLASS/TYPE_CHIP_ACTIVE_CLS). The ::before takes the 40px
+        // (see PRIORITY_CLASS/TYPE_CHIP_ACTIVE_CLS). The ::before takes the 36px
         // chip to a 44px touch target.
         chip: [
-          'relative h-control min-w-11 justify-center px-2.75 text-[0.96875rem] font-normal rounded-lg border-input bg-transparent text-foreground cursor-pointer active:opacity-70',
-          "before:absolute before:inset-x-0 before:-inset-y-[3px] before:content-['']",
+          'relative h-control min-w-11 justify-center px-2.5 text-sm font-normal rounded-lg border-input bg-transparent text-foreground cursor-pointer active:opacity-70',
+          "before:absolute before:inset-x-0 before:-inset-y-[5px] before:content-['']",
           'aria-[pressed=true]:bg-chip-selected aria-[pressed=true]:text-chip-tint-foreground aria-[pressed=true]:border-chip-selected-outline',
           'data-[state=on]:bg-chip-selected data-[state=on]:text-chip-tint-foreground data-[state=on]:border-chip-selected-outline',
         ],

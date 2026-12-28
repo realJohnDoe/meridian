@@ -36,9 +36,6 @@ export const ALLDAY_ROW_H = 24
 // the sheets (dividers, Overdue) takes the second.
 export const AGENDA_SHEET_PAD = 'px-2 lg:px-6'
 export const AGENDA_BARE_PAD = 'px-1.5 lg:px-6'
-// Room for the date at the left of a day other than today: sheet pad + a 50px
-// column + 26px. 22vw keeps room for the entries at large text sizes.
-export const AGENDA_DATE_INSET = 'pl-[min(5.25rem,22vw)] lg:pl-25'
 
 // ── DAY/WEEK TIMELINE ────────────────────────────
 // Plain numbers, not Tailwind classes/vars, because they feed JS pixel math

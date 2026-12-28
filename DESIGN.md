@@ -35,30 +35,30 @@ colors:
 typography:
   today-number:
     fontFamily: "Besley, serif"
-    fontSize: "102px"
+    fontSize: "60px"
     fontWeight: 600
     lineHeight: 0.8
     letterSpacing: "-0.045em"
   today-weekday:
     fontFamily: "Besley, serif"
-    fontSize: "30px"
+    fontSize: "22px"
     fontWeight: 600
   day-number:
     fontFamily: "Besley, serif"
-    fontSize: "37px"
+    fontSize: "42px"
     fontWeight: 600
-    letterSpacing: "-0.03em"
+    letterSpacing: "-0.045em"
   day-weekday:
-    fontFamily: "Libre Franklin, sans-serif"
-    fontSize: "14.5px"
-    fontWeight: 500
+    fontFamily: "Besley, serif"
+    fontSize: "20px"
+    fontWeight: 600
   month-divider:
     fontFamily: "Besley, serif"
-    fontSize: "32px"
+    fontSize: "26px"
     fontWeight: 600
   editor-title:
     fontFamily: "Besley, serif"
-    fontSize: "28px"
+    fontSize: "24px"
     fontWeight: 600
   topbar-month:
     fontFamily: "Besley, serif"
@@ -86,7 +86,7 @@ rounded:
   sheet: "20px"
   panel: "20px"
   sheet-today: "26px"
-  leaf: "60px"
+  leaf: "44px"
   full: "9999px"
 spacing:
   day-gap: "8px"
@@ -116,7 +116,7 @@ Colour marks *when* (the weekday) and *what kind* (entry marks). Everything else
 **Key Characteristics:**
 - A rounded sheet per day, with a large date numeral.
 - One colour per weekday, calm everywhere else.
-- A leaf-shaped head on today's sheet, with the date number on the left.
+- A leaf-shaped head on every sheet, with the date number on the left: filled today, outlined otherwise.
 - No lines between entries, and no vertical meridian line.
 
 ## Colors
@@ -130,7 +130,7 @@ The base values are the `monday-indigo` to `sunday-plum` tokens, in `oklch(L C H
 
 Measured against each theme's `--background`, `--card` and `--muted`, numbers reach at least 4.8:1 in the light themes and 5.8:1 in the dark ones; white on a head reaches at least 6.3:1.
 
-**The Weekday Rule.** A weekday colour appears only on date numbers and on today's head, month cell or circle. Never use one on an entry, a button or a link.
+**The Weekday Rule.** A weekday colour appears only on date numbers, the outline of an agenda day's head, and today's head, month cell or circle. Never use one on an entry, a button or a link.
 
 **Watch point:** Saturday's small number is the closest a weekday comes to the high-priority red. It is always next to the weekday's name.
 
@@ -161,12 +161,12 @@ Month cells show events and timed tasks as chips. Untimed tasks don't get one: t
 
 ## Elevation & Depth
 
-Sheets have no borders and no shadows, and there are no lines between entries.
+Sheets have no borders and no shadows, and there are no lines between entries. The only outline is the head of a day other than today.
 
 ## Shapes
 
-- **Today's sheet:** 26px corners. Its head has corners `26px 26px 60px 0`, the "leaf".
-- **Other days' sheets:** 20px corners.
+- **Today's sheet:** 26px corners. Its head is 76px high and filled, with corners `26px 26px 44px 0`, the "leaf".
+- **Other days' sheets:** 20px corners. Their heads are 56px high with a 2px outline and corners `20px 20px 36px 0`.
 - **Panels:** 20px.
 - **Chips and segmented controls:** 16px, so small ones are pills.
 - **Search bar and its add button:** fully round.
@@ -179,5 +179,5 @@ Sheets have no borders and no shadows, and there are no lines between entries.
 
 ### Don't:
 - **Don't** use a weekday colour on an entry, a button or a link.
-- **Don't** put borders or shadows on sheets, or lines between entries.
+- **Don't** put borders or shadows on sheets, or lines between entries. A day's outlined head is not a sheet border.
 - **Don't** bring back the vertical meridian line.

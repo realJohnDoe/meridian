@@ -2,7 +2,7 @@ import { memo } from 'react'
 import { cn } from '@/lib/cn'
 import { Button } from '@/components/primitives/button'
 import type { Occurrence } from '@/types'
-import { AGENDA_DATE_INSET, AGENDA_SHEET_PAD } from './timelineGeometry'
+import { AGENDA_SHEET_PAD } from './timelineGeometry'
 import { showHiddenOcc } from './useCalendarFilter'
 
 interface Props {
@@ -19,10 +19,10 @@ interface Props {
 function AgendaEmptyDayRow({ isToday, hidden }: Props) {
   return (
     <div className={cn(
-      'flex items-center gap-2', AGENDA_SHEET_PAD,
-      isToday ? 'min-h-12.5 mb-3' : cn('min-h-14.25 mb-2', AGENDA_DATE_INSET),
+      'flex min-h-12.5 items-center gap-2', AGENDA_SHEET_PAD,
+      isToday ? 'mb-3' : 'mb-2',
     )}>
-      <span className="text-base text-muted-foreground">
+      <span className="pl-2 text-base text-muted-foreground">
         {hidden.length ? 'Hidden by your filter' : 'Nothing scheduled'}
       </span>
       {hidden.length > 0 && (

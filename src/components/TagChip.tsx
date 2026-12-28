@@ -32,7 +32,7 @@ export default function TagChip({ label, isTopic, interactive, onRemove, onNavig
     <button
       type="button"
       // 44px touch target; the hit area grows right only, so it never covers the name.
-      className="relative -ml-1.5 -mr-2.25 w-8 p-0 flex items-center justify-center self-stretch rounded-sm opacity-60 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring before:absolute before:-inset-y-[7px] before:-right-3 before:left-0 before:content-['']"
+      className="relative -ml-1.5 -mr-2.25 w-8 p-0 flex items-center justify-center self-stretch rounded-sm opacity-60 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring before:absolute before:-inset-y-[9px] before:-right-3 before:left-0 before:content-['']"
       onClick={e => { e.stopPropagation(); onRemove() }}
       aria-label={`Remove ${label}`}
     >
@@ -93,7 +93,7 @@ export function AddChip({ label, icon, name, set, onClick }: AddChipProps) {
   return (
     <button
       type="button"
-      className={cn(badgeVariants({ variant: set ? 'pillSet' : 'pill' }), "relative cursor-pointer active:opacity-70 gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring before:absolute before:-inset-y-[7px] before:inset-x-0 before:content-['']")}
+      className={cn(badgeVariants({ variant: set ? 'pillSet' : 'pill' }), "relative cursor-pointer active:opacity-70 gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring before:absolute before:-inset-y-[9px] before:inset-x-0 before:content-['']")}
       aria-label={name}
       onClick={onClick}
     >

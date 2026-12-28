@@ -128,15 +128,14 @@ const isScrollContainer = (el: HTMLElement) => el.classList.contains('overflow-y
  */
 function estimatedRowHeight(el: HTMLElement): number {
   const key = el.querySelector('[data-flip-key]')?.getAttribute('data-flip-key') ?? ''
-  if (key.startsWith('m|'))  return 68  // MONTH_H
+  if (key.startsWith('m|'))  return 62  // MONTH_H
   if (key.startsWith('w|'))  return 48  // WEEK_H
   if (key.startsWith('h|'))  return 52  // HEADER_H
-  if (key.startsWith('d|'))  return el.querySelector('.h-5') ? 20 : 138 // DAY_HEAD_H, TODAY_HEAD_H
-  if (key.startsWith('e|'))  return el.querySelector('.mb-3') ? 62 : 65 // TODAY_EMPTY_H, EMPTY_H
+  if (key.startsWith('d|'))  return el.querySelector('.pt-3') ? 96 : 72 // DAY_HEAD_H, TODAY_HEAD_H
+  if (key.startsWith('e|'))  return el.querySelector('.mb-3') ? 62 : 58 // TODAY_EMPTY_H, EMPTY_H
   if (key.startsWith('og|')) return 54  // ROW_H
   // ROW_H, plus TODAY_END_H or DAY_END_H on a day's last row.
-  // A day's only row is at least ONLY_ROW_H (57) before that margin.
-  return el.querySelector('.mb-3') ? 66 : el.querySelector('.min-h-14\\.25') ? 65 : el.querySelector('.mb-2') ? 62 : 54
+  return el.querySelector('.mb-3') ? 66 : el.querySelector('.mb-2') ? 62 : 54
 }
 
 /**
@@ -966,7 +965,7 @@ describe('AgendaView — incremental loading', () => {
     const before = calendarView.getState().agendaLoadedChunks!
     expect(before).not.toBeNull()
 
-    await scrollDownBy(2000)
+    await scrollDownBy(4000)
     const settledOffset = scrollContainer().scrollTop
 
     const after = calendarView.getState().agendaLoadedChunks!
