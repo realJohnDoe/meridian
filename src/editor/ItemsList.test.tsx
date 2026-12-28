@@ -51,6 +51,7 @@ function Harness({ initialItems, roots }: { initialItems: string[]; roots: Roots
     <ItemsList
       items={items}
       onChange={setItems}
+      recordUndo={a => a()}
       roots={roots}
       currentKey={null}
       vaultId={TEST_VAULT}
@@ -166,6 +167,7 @@ describe('ItemsList wikilink rows', () => {
         <ItemsList
           items={items}
           onChange={setItems}
+          recordUndo={a => a()}
           roots={roots}
           currentKey={testKey('current.md')}
           vaultId={TEST_VAULT}
@@ -213,6 +215,7 @@ describe('ItemsList wikilink rows', () => {
         <ItemsList
           items={items}
           onChange={setItems}
+          recordUndo={a => a()}
           roots={roots}
           currentKey={testKey('current.md')}
           vaultId={TEST_VAULT}
@@ -249,7 +252,7 @@ describe('ItemsList reordering', () => {
     const onItems = vi.fn()
     function Recorder() {
       const [items, setItems] = useState(['[ ] a', '[x] b', '[ ] c'])
-      return <ItemsList items={items} onChange={next => { onItems(next); setItems(next) }} roots={makeRoots('current.md')} currentKey={null} vaultId={TEST_VAULT} onPromote={() => null} />
+      return <ItemsList items={items} onChange={next => { onItems(next); setItems(next) }} roots={makeRoots('current.md')} currentKey={null} vaultId={TEST_VAULT} onPromote={() => null} recordUndo={a => a()} />
     }
     render(<Recorder />)
 
@@ -267,6 +270,7 @@ describe('ItemsList row callbacks', () => {
       <ItemsList
         items={items}
         onChange={next => { onItems(next); setItems(next) }}
+        recordUndo={a => a()}
         roots={roots}
         currentKey={testKey('current.md')}
         vaultId={TEST_VAULT}

@@ -48,6 +48,17 @@ describe('EntryTopbar', () => {
     expect(onDelete).toHaveBeenCalledTimes(1)
   })
 
+  it('offers Undo only when there is something to take back', () => {
+    const onUndo = vi.fn()
+    const props = { isFavorited: false, onToggleFavorite: vi.fn(), onBack: vi.fn() }
+    const { rerender } = render(<EntryTopbar {...props} />)
+    expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument()
+
+    rerender(<EntryTopbar {...props} onUndo={onUndo} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(onUndo).toHaveBeenCalledTimes(1)
+  })
+
   // view-only (an iCal subscription): no source to delete from.
   it('hides the delete button when hideDelete is set', () => {
     render(
