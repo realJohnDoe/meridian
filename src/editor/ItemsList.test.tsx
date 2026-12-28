@@ -160,6 +160,7 @@ function Harness({ initialItems, roots }: { initialItems: string[]; roots: Roots
     <ItemsList
       items={items}
       onChange={setItems}
+      recordUndo={a => a()}
       roots={roots}
       currentKey={null}
       vaultId={TEST_VAULT}
@@ -275,6 +276,7 @@ describe('ItemsList wikilink rows', () => {
         <ItemsList
           items={items}
           onChange={setItems}
+          recordUndo={a => a()}
           roots={roots}
           currentKey={testKey('current.md')}
           vaultId={TEST_VAULT}
@@ -322,6 +324,7 @@ describe('ItemsList wikilink rows', () => {
         <ItemsList
           items={items}
           onChange={setItems}
+          recordUndo={a => a()}
           roots={roots}
           currentKey={testKey('current.md')}
           vaultId={TEST_VAULT}
@@ -347,6 +350,7 @@ describe('ItemsList row callbacks', () => {
       <ItemsList
         items={items}
         onChange={next => { onItems(next); setItems(next) }}
+        recordUndo={a => a()}
         roots={roots}
         currentKey={testKey('current.md')}
         vaultId={TEST_VAULT}

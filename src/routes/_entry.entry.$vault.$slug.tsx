@@ -51,6 +51,7 @@ function EditableEntry({ occ, scope }: { occ: Occurrence; scope?: EditScope }) {
         onToggleFavorite={() => toggleFavorite(occ.entryKey)}
         onDelete={hooks.handleDelete}
         onBack={hooks.handleClose}
+        onUndo={hooks.handleUndo}
       />
       <Suspense fallback={<EntrySkeleton />}>
         {ready ? <EntryEditor hooks={hooks} items={items} roots={roots} /> : <EntrySkeleton />}

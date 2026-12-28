@@ -117,7 +117,10 @@ export interface EntryEditorHooks {
   handleOpenRepeatDlg: (onDismiss?: () => void) => void
   handlePromoteTask: (title: string, done: boolean) => string | null
   scheduleAutoSave: (body: string) => void
+  /** Puts `next` in the form and saves it. */
   saveMeta: (next: EntryState) => void
+  /** Runs `action` as one undo step, for writes that bypass `saveMeta`. */
+  recordUndo: (action: () => void) => void
   handleScopeChange: (scope: EditScope) => void
   handleTypeChange: (t: ItemType) => void
   handleDoneToggle: () => void
@@ -150,7 +153,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
     entry, series, vaultId, onVaultChange, pendingMove, onMoveConfirm, onMoveCancel,
     pendingLinks, handleCreateList, dialogHandlers,
     setEntry, handleSave, handleOpenDlg, handleOpenRepeatDlg, handlePromoteTask,
-    scheduleAutoSave, saveMeta, handleScopeChange, handleTypeChange, handleDoneToggle,
+    scheduleAutoSave, saveMeta, recordUndo, handleScopeChange, handleTypeChange, handleDoneToggle,
     handleUnarchive, handleOpenWikilink, handleToggleDoneBacklink, titleMissing, focusTitleTick,
     createdKey, saved,
   } = hooks
@@ -446,9 +449,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
               allParticipants={allParticipants}
               canAddGroup={!!scheduled}
               onChange={patch => {
-                const next = { ...entry, ...patch }
-                setEntry(() => next)
-                saveMeta(next)
+                saveMeta({ ...entry, ...patch })
               }}
               onTitleChange={groups => {
                 setEntry(prev => ({ ...prev, meanwhile: groups }))
@@ -470,11 +471,8 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
 
         <ItemsList
           items={listItems}
-          onChange={its => {
-            const next = { ...entry, items: its }
-            setEntry(() => next)
-            saveMeta(next)
-          }}
+          onChange={its => saveMeta({ ...entry, items: its })}
+          recordUndo={recordUndo}
           roots={roots}
           currentKey={effectiveKey ?? null}
           vaultId={vaultId}

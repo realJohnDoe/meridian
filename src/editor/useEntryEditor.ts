@@ -23,6 +23,7 @@ import { useAutoSave } from './useAutoSave'
 import { useVaultTarget } from './useVaultTarget'
 import { titleFromBody } from './titleFromBody'
 import { offerTypeUndo } from './typeUndo'
+import { useUndoHistory } from './useUndoHistory'
 import { foldEdits, applyEdits, editedFields, contestedFields, dropScopedEdits, type Edits } from './edits'
 
 export type { DialogHandlers } from './useEntryDialogs'
@@ -337,10 +338,21 @@ export function useEntryEditor(
   const { scheduleAutoSave, flushAutoSave, cancelAutoSave, bodyRef } = useAutoSave(commitEntry, entryRef, entry.body, settleTitle)
   useEffect(() => { flushEditsRef.current = flushAutoSave })
 
-  const saveMeta = (next: EntryState) => {
-    if (next.editScope === 'add') return
-    commitEntry({ ...next, body: bodyRef.current })
-  }
+  /** Type-change toasts whose Undo is void after a scope change, an undo or a delete. */
+  const typeToastsRef = useRef<Array<string | number>>([])
+  const dismissTypeToasts = () => { for (const id of typeToastsRef.current.splice(0)) toast.dismiss(id) }
+
+  const history = useUndoHistory(flushAutoSave, keys => {
+    dismissTypeToasts()
+    const own = entryRef.current.item?.entryKey ?? createdItemRef.current?.entryKey
+    if (own && keys.includes(own)) trackSave(own)
+  })
+
+  /** Puts `next` in the form and saves it, as one undo step. */
+  const saveMeta = (next: EntryState) => history.record(() => {
+    setEntry(next)
+    if (next.editScope !== 'add') commitEntry({ ...next, body: bodyRef.current })
+  })
 
   /**
    * Put this entry on `target`'s list — the "add to list" picker's action.
@@ -405,17 +417,9 @@ export function useEntryEditor(
     if (!occAtMount && entryRef.current.title) commitAtMount(entryRef.current)
   }, [])
 
-  const updateEntry = (next: EntryState) => {
-    setEntry(next)
-    saveMeta(next)
-  }
-
   // For an Undo pressed renders later.
-  const updateEntryRef = useRef(updateEntry)
-  useEffect(() => { updateEntryRef.current = updateEntry })
-  /** Type-change toasts whose Undo is void after a scope change or a delete. */
-  const typeToastsRef = useRef<Array<string | number>>([])
-  const dismissTypeToasts = () => { for (const id of typeToastsRef.current.splice(0)) toast.dismiss(id) }
+  const saveMetaRef = useRef(saveMeta)
+  useEffect(() => { saveMetaRef.current = saveMeta })
 
   const handleOpenWikilink = (ref: string) => {
     // Resolved inside this entry's own vault: a bare `[[slug]]` in a file means
@@ -449,7 +453,7 @@ export function useEntryEditor(
     setFocusTitleTick(t => t + 1)
   }
 
-  const dialogs = useEntryDialogs(entry, updateEntry)
+  const dialogs = useEntryDialogs(entry, saveMeta)
   const { setSeriesSheetConfig, setPendingDelete } = dialogs
 
   const handleDelete = () => {
@@ -531,7 +535,7 @@ export function useEntryEditor(
         : entry.scheduled,
     }
     if (t !== 'note') droppedScheduledRef.current = null
-    updateEntry(next)
+    saveMeta(next)
     const after = key && getEntries().get(key)
     const restore: Partial<EntryState> = {
       tracked: prev.tracked,
@@ -551,7 +555,7 @@ export function useEntryEditor(
         commitNext({ ...getSnapshot(), entries: new Map(getEntries()).set(key, { ...now, items: before.items }) }, [key])
         trackSave(key)
       } else {
-        updateEntryRef.current({ ...entryRef.current, ...restore })
+        saveMetaRef.current({ ...entryRef.current, ...restore })
       }
     }
     const isDefaultDate = !initialOcc && !prev.repeat && !prev.scheduled?.time && prev.scheduled?.date === fmtISO(today)
@@ -561,7 +565,7 @@ export function useEntryEditor(
   }
 
   const handleDoneToggle = () => {
-    updateEntry({ ...entry, done: !entry.done })
+    saveMeta({ ...entry, done: !entry.done })
   }
 
   // Promotes a checklist line into an entry of its own. No draft id: each
@@ -609,9 +613,16 @@ export function useEntryEditor(
     onMoveConfirm: vaultTarget.onMoveConfirm,
     onMoveCancel:  vaultTarget.onMoveCancel,
     series,
-    pendingLinks: { effectiveKey, pendingKeys, handleAdd: handleAddLink, handleRemove: handleRemoveLink },
+    pendingLinks: {
+      effectiveKey, pendingKeys,
+      handleAdd: (target: EntryKey) => history.record(() => handleAddLink(target)),
+      handleRemove: (target: EntryKey) => history.record(() => handleRemoveLink(target)),
+    },
     handleCreateList,
     saveMeta,
+    recordUndo: history.record,
+    /** Undefined while there is nothing to take back. */
+    handleUndo: history.canUndo ? history.undo : undefined,
     handleOpenWikilink,
     handleSave,
     handleDelete,
@@ -624,7 +635,7 @@ export function useEntryEditor(
     // Ticking a checklist line that points at another entry commits to *that*
     // file, not this one — it goes straight through the shared occurrence
     // action rather than this editor's save path.
-    handleToggleDoneBacklink: toggleOccDone,
+    handleToggleDoneBacklink: (occ: Occurrence) => history.record(() => toggleOccDone(occ)),
     handleOpenDlg: dialogs.handleOpenDlg,
     handleOpenRepeatDlg: dialogs.handleOpenRepeatDlg,
     dialogHandlers: dialogs.dialogHandlers,

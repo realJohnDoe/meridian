@@ -27,6 +27,7 @@ interface Props {
   onPromote:       (title: string, done: boolean) => string | null
   onOpenWikilink?: (ref: string) => void
   onToggleDone?:   (occ: Occurrence) => void
+  recordUndo:      (action: () => void) => void
 }
 
 // `key` is the row's identity (see itemKeys), and what every mutation below
@@ -64,7 +65,7 @@ export function rowSortKey({ entry, occ }: Row, now: Date): SortKey {
   return { bucket: entry.done ? 1 : 0, typeKey: 3, prioKey: priorityRank(undefined) + 1, jsTimeMs: 0, title: entry.text }
 }
 
-export default function ItemsList({ items, onChange, roots, currentKey, vaultId, onPromote, onOpenWikilink, onToggleDone }: Props) {
+export default function ItemsList({ items, onChange, roots, currentKey, vaultId, onPromote, onOpenWikilink, onToggleDone, recordUndo }: Props) {
   const occBySlug = useFileOccurrenceMap()
   const backlinks = useStore(s => s.backlinks)
 
@@ -99,7 +100,8 @@ export default function ItemsList({ items, onChange, roots, currentKey, vaultId,
   // file the link lives in.
   const addLink = (fileSlug: string) => {
     const stored = `[[${fileSlug}]]`
-    if (!items.includes(stored)) {
+    if (items.includes(stored)) return
+    recordUndo(() => {
       onChange([...items, stored])
       // Linking a file whose representative occurrence is done/past runs the
       // same reopen procedure as picking it from the "Done items" group below
@@ -107,7 +109,7 @@ export default function ItemsList({ items, onChange, roots, currentKey, vaultId,
       const target = vaultId ? resolveWikilink(fileSlug, roots, vaultId) : undefined
       const occ = target ? occBySlug.get(target) : undefined
       if (occ && isDimmed(occ)) reopenOcc(occ)
-    }
+    })
   }
 
   const isDoneRow = ({ entry, occ }: Row) => {
@@ -190,7 +192,7 @@ export default function ItemsList({ items, onChange, roots, currentKey, vaultId,
 
   const redoItem = ({ entry, occ }: Row) => {
     if (entry.kind === 'task') runAction(entry.key, { type: 'toggle' })
-    else if (occ) reopenOcc(occ)
+    else if (occ) recordUndo(() => reopenOcc(occ))
   }
 
   const listedOn = (occ: Occurrence) =>
