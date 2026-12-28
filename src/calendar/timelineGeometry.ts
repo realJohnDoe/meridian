@@ -12,7 +12,7 @@
 // bar↔row alignment (see `barTop`, hoisted and measured once in MonthView
 // since it's month-independent). BADGE_CLASS is the week/day-number badge of
 // WeekPane and DayBadge.
-export const CELL_CLASS = 'flex flex-col items-stretch p-[3px_4px_2px] rounded-sm bg-day-sheet transition-colors overflow-hidden min-h-0 w-full'
+export const CELL_CLASS = 'flex flex-col items-stretch p-[3px_2px_2px] sm:px-1 rounded-sm bg-day-sheet transition-colors overflow-hidden min-h-0 w-full'
 // The month cell's date number, top left, coloured by the caller. Its `h-5` is
 // BADGE_H below, like BADGE_CLASS's.
 export const MONTH_NUMBER_CLASS = 'self-start h-5 px-0.5 mb-px shrink-0 font-heading text-lg leading-5 font-semibold'
@@ -23,10 +23,11 @@ export const OCC_LIST_CLASS = 'flex flex-col gap-0.5 flex-1 overflow-hidden'
 // MonthView's pre-measurement bar offset). Tailwind's `5` step is 1.25rem =
 // 20px — keep the two in step if `h-5` above ever changes.
 export const BADGE_H = 20
-// Month-view chips: below `sm` a 6px colour bar without a title (10px slot
-// with its 2px margins), from `sm` up a 24px chip (WCAG 2.2 target size).
-// MonthView's row sentinel mirrors the two heights as `h-2.5 sm:h-6`.
-export const MONTH_PILL_CLASS = 'h-1.5 my-0.5 px-0.5 sm:h-auto sm:min-h-6 sm:my-0 sm:px-1.5 py-px text-xs'
+// Month-view chips: below `sm` a 14px chip whose 10px title is clipped without
+// an ellipsis, to fit as many letters as a phone's cell allows; from `sm` up a
+// 24px chip (WCAG 2.2 target size). MonthView's row sentinel mirrors the two
+// heights as `h-3.5 sm:h-6`.
+export const MONTH_PILL_CLASS = 'min-h-3.5 px-0.5 sm:min-h-6 sm:px-1.5 py-px text-2xs leading-3 sm:text-xs sm:leading-4 max-sm:[&>span]:text-clip'
 // Height of the week view's all-day rows and of every tappable chip there.
 export const ALLDAY_ROW_H = 24
 

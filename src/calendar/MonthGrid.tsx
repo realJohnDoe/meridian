@@ -104,7 +104,6 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
             style={isToday ? pillHue(painter.hue(o)) : undefined}
             dimmed={isDimmed(o)}
             title={shownAs(o).title}
-            titleHiddenBelowSm
             occId={o.id}
             onClick={onOpenEntry && (() => onOpenEntry(o))}
             className={cn(
@@ -114,7 +113,7 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
           />
         ))}
         {overflowing && (
-          <div className={cn('flex items-center h-2.5 sm:h-6 text-[0.8125rem] leading-none sm:text-2xs text-foreground px-0.5 sm:px-1', isToday && 'text-weekday-foreground')}>+{hiddenCount}</div>
+          <div className={cn('flex items-center h-3.5 sm:h-6 text-[0.8125rem] leading-none sm:text-2xs text-foreground px-0.5 sm:px-1', isToday && 'text-weekday-foreground')}>+{hiddenCount}</div>
         )}
       </div>
     </div>
@@ -301,13 +300,12 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClic
                       hue={painter.hue(dayEndOcc)}
                       dimmed={dimmed}
                       title={shownAs(b.occ).title}
-                      titleHiddenBelowSm
                       continuesLeft={b.continuesLeft}
                       continuesRight={b.continuesRight}
                       chevronHiddenOnMobile
-                      // mx-1 mirrors the day cell's 4px horizontal padding so a
+                      // The margin mirrors the day cell's horizontal padding so a
                       // single-column bar aligns exactly with a single-day occurrence row.
-                      className={cn(MONTH_PILL_CLASS, 'mx-1', coversToday && [TODAY_RING, dimmed && DONE_ON_TODAY])}
+                      className={cn(MONTH_PILL_CLASS, 'mx-0.5 sm:mx-1', coversToday && [TODAY_RING, dimmed && DONE_ON_TODAY])}
                     />
                   )
                 })}
