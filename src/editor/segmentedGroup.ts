@@ -7,8 +7,10 @@ import { cva } from 'class-variance-authority'
 const segmentedGroupVariants = cva('flex gap-0 bg-background rounded-lg border border-input w-fit shadow-(--shadow-inset)')
 
 const segmentedItemVariants = cva([
-  'inline-flex items-center gap-1.5 h-11 px-3.5 rounded-lg text-[0.96875rem] font-medium text-muted-foreground border-[1.5px] border-transparent',
+  'relative inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-sm font-medium text-muted-foreground border-[1.5px] border-transparent',
   'cursor-pointer transition-all whitespace-nowrap min-w-0 [&_svg]:size-4.5',
+  // Takes the 36px segment to a 44px touch target.
+  'before:absolute before:inset-x-0 before:-inset-y-1.5',
   'data-[state=on]:font-bold',
   'data-[state=on]:border-primary-text data-[state=on]:bg-state-selected data-[state=on]:text-foreground',
 ])

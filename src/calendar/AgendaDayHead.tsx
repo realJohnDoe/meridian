@@ -9,34 +9,29 @@ interface Props {
 }
 
 /**
- * The row that opens a day's sheet, with the day's date as a heading. Today's
- * is a coloured head across the sheet. Any other day's hangs out of the row's
- * bottom edge, beside the entries, so the row is only the space above them.
- * The vw caps hold it to its column at large text sizes.
+ * The row that opens a day's sheet, with the day's date as a heading in a
+ * leaf-shaped head across the sheet: filled with the weekday colour today,
+ * lower and only outlined on other days. The vw caps hold the date inside the
+ * head at large text sizes. A head's corners must fit its height, or the
+ * browser shrinks them and they no longer match the sheet's (AgendaView).
  * Heights: DAY_HEAD_H and TODAY_HEAD_H in agendaRowHeights.ts.
  */
 function AgendaDayHead({ date, isToday }: Props) {
   const { head, number } = weekdayClasses(date)
   const weekday = date.toLocaleDateString(undefined, { weekday: 'short' })
-  const label = DAY_HEADING_FORMAT.format(date)
-
-  if (isToday) return (
-    <div className="pt-3 pb-2">
-      <h2
-        aria-label={label}
-        className={cn('flex h-[min(7.375rem,37vw)] items-end gap-4 px-5 pb-4 font-heading font-semibold rounded-t-[1.625rem] rounded-br-[3.75rem] lg:px-6', head)}
-      >
-        <span className="text-[min(6.375rem,28vw)] leading-[.8] tracking-[-.045em] lining-nums">{date.getDate()}</span>
-        <span className="text-[min(1.875rem,10vw)] leading-[1.1]">{weekday}</span>
-      </h2>
-    </div>
-  )
 
   return (
-    <div className="relative h-5">
-      <h2 aria-label={label} className="absolute top-full left-2 flex w-12.5 flex-col pt-0.5 lg:left-6">
-        <span className="text-[min(0.90625rem,5vw)] leading-4.5 font-medium text-muted-foreground">{weekday}</span>
-        <span className={cn('font-heading text-[min(2.3125rem,11vw)] leading-none font-semibold tracking-[-.03em] lining-nums', number)}>{date.getDate()}</span>
+    <div className={cn('pb-2', isToday ? 'pt-3' : 'pt-2')}>
+      <h2
+        aria-label={DAY_HEADING_FORMAT.format(date)}
+        className={cn(
+          'flex items-end px-5 font-heading font-semibold lg:px-6',
+          isToday ? cn('h-[min(4.75rem,24vw)] gap-4 pb-3 rounded-t-[min(1.625rem,8.4vw)] rounded-br-[min(2.75rem,14.2vw)]', head)
+            : cn('h-[min(3.5rem,18vw)] gap-3 pb-2 rounded-t-[min(1.25rem,6.4vw)] rounded-br-[min(2.25rem,11.6vw)] border-2 border-current', number),
+        )}
+      >
+        <span className={cn(isToday ? 'text-[min(3.75rem,18vw)]' : 'text-[min(2.625rem,13vw)]', 'leading-[.8] tracking-[-.045em] lining-nums')}>{date.getDate()}</span>
+        <span className={cn(isToday ? 'text-[min(1.375rem,7vw)]' : 'text-[min(1.25rem,6vw)] text-muted-foreground', 'leading-[1.1]')}>{weekday}</span>
       </h2>
     </div>
   )

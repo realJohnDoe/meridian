@@ -17,7 +17,7 @@ interface Props {
  */
 function AgendaDividerRow({ variant, label }: Props) {
   if (variant === 'month') {
-    return <div className={cn('pt-8 pb-1 font-heading text-[2rem] leading-none font-semibold text-foreground', AGENDA_BARE_PAD)}>{label}</div>
+    return <div className={cn('pt-8 pb-1 font-heading text-[1.625rem] leading-none font-semibold text-foreground', AGENDA_BARE_PAD)}>{label}</div>
   }
   return <div className={cn('pt-7 pb-0.5 text-[0.90625rem] leading-4.5 font-semibold text-muted-foreground', AGENDA_BARE_PAD)}>{label}</div>
 }

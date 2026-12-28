@@ -315,7 +315,7 @@
   --event-border: color-mix(in oklab, var(--event), transparent 68%);
 
   /* Layout & fonts (not themed) */
-  --control-h: 2.5rem;
+  --control-h: 2.25rem;
   --font: 'Libre Franklin', 'Franklin Gothic Medium', system-ui, sans-serif;
   /* 54px content height + top safe-area inset, so anything sized off --th
      (main topbar, sidebar header, Sonner offset, search overlay max-height)

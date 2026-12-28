@@ -354,7 +354,7 @@ export default function AgendaView({ onOpen }: Props) {
               className="absolute inset-x-0 top-0"
               style={{ height: s.size, translate: `0 ${s.start}px` }}
             >
-              <div className={cn('absolute inset-x-0', s.isToday ? 'top-3 bottom-0.5 rounded-[1.625rem] bg-card' : 'top-2 bottom-0 rounded-[1.25rem] bg-day-sheet')} />
+              <div className={cn('absolute inset-x-0', s.isToday ? 'top-3 bottom-0.5 rounded-[min(1.625rem,8.4vw)] bg-card' : 'top-2 bottom-0 rounded-[min(1.25rem,6.4vw)] bg-day-sheet')} />
             </div>
           ))}
           renderRow={row => (
