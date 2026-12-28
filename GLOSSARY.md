@@ -119,7 +119,7 @@ is finished (see `archived` below) and its file's `lastModified` is older
 than this, unless it is set to `retention: keep` (see `retention` below).
 `undefined` means the sweep is off. Folders only.
 → `vaultRef.ts` · `VaultRefBase`
-→ `storage/retentionSweep.ts` · `sweepRetention`
+→ `storage/retentionSweep.ts` · `sweepRetention`, `readArchiveDate`
 
 ### needsAttention
 Replaces the boolean `needsReconnect`: null, or which of four actionable
@@ -186,7 +186,8 @@ field discards its own. Unknown keys don't appear here; theirs ride in `extra`.
 ### retention
 A file-level field. `keep` exempts the entry from the auto-archive sweep;
 absent is the default (archive after `retentionDays`). Unarchiving sets it when
-the vault's auto-archive is on. An enum, not a boolean, so `delete` can follow;
+the vault's auto-archive is on; otherwise it is set from the banner a finished
+entry shows in the editor. An enum, not a boolean, so `delete` can follow;
 unrecognised values round-trip through `extra`. Not `archived: false`.
 → `types.ts` · `FileMetadata`
 → `model/storeOps.ts` · `setRetention`

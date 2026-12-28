@@ -333,7 +333,7 @@ function hasAutoArchive(vaultId: string): boolean {
   return (getVaults().find(v => v.id === vaultId)?.retentionDays ?? 0) > 0
 }
 
-/** Choose "Keep" (true) or the default "Archive after N days" (false) for an entry's auto-archive. */
+/** Exempt an entry from auto-archive ("Keep"), or undo that. */
 export function setEntryRetention(entryKey: EntryKey, keep: boolean): void {
   commitNext(setRetention(getSnapshot(), entryKey, keep), [entryKey])
 }

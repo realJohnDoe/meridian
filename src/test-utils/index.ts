@@ -141,22 +141,26 @@ export interface FakePersistence {
   deletes: string[]
   /** `[fromKey, toKey, content]` per cross-vault move. */
   moves: Array<[string, string, string]>
+  /** What `readArchiveDate` answers for every entry. */
+  archiveDate: number | null
 }
 
 /** Registers a fake EntityPersistence so tests never touch IndexedDB/GitHub. */
 export function installFakePersistence(): FakePersistence {
-  const calls: FakePersistence = { writes: [], contentByKey: new Map(), deletes: [], moves: [] }
+  const calls: FakePersistence = { writes: [], contentByKey: new Map(), deletes: [], moves: [], archiveDate: null }
   beforeEach(() => {
     calls.writes = []
     calls.contentByKey = new Map()
     calls.deletes = []
     calls.moves = []
+    calls.archiveDate = null
     setEntityPersistence({
       writeEntity: (key, content) => { calls.writes.push(key); calls.contentByKey.set(key, content); return Promise.resolve(true) },
       deleteEntity: (key) => { calls.deletes.push(key) },
       moveEntity: (fromKey, toKey, content) => { calls.moves.push([fromKey, toKey, content]) },
       moveDeviceEntities: (toVaultId, only = []) => Promise.resolve(new Map(only.map(key => [key, makeEntryKey(toVaultId, keySlug(key))]))),
       readFile: () => Promise.resolve(null),
+      readArchiveDate: () => Promise.resolve(calls.archiveDate),
     })
   })
   return calls

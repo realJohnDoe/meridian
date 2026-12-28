@@ -31,9 +31,11 @@ vi.mock('@/storeCommit', () => ({
 
 vi.mock('../cache/files', () => ({
   cacheLoadAll: (vaultId: string) => Promise.resolve(cacheRecords.get(vaultId) ?? []),
+  cacheGetRecord: (vaultId: string, path: string) =>
+    Promise.resolve(cacheRecords.get(vaultId)?.find(r => r.path === path)),
 }))
 
-const { sweepRetention } = await import('../retentionSweep')
+const { sweepRetention, readArchiveDate } = await import('../retentionSweep')
 
 const VAULT = 'vault-1'
 const K = (slug: string): EntryKey => entryKey(VAULT, slug)
@@ -175,5 +177,14 @@ describe('sweepRetention', () => {
   it('is a no-op for an unregistered vault', async () => {
     await sweepRetention('nonexistent')
     expect(commitNextMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('readArchiveDate', () => {
+  it('is retentionDays after the last change, and null for an unknown age', async () => {
+    cacheRecords.set(VAULT, [{ path: 'dated.md', lastModified: 1000 }, { path: 'undated.md' }])
+
+    expect(await readArchiveDate(K('dated'), 7)).toBe(1000 + 7 * DAY_MS)
+    expect(await readArchiveDate(K('undated'), 7)).toBeNull()
   })
 })
