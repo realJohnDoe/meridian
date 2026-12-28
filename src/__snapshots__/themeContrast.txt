@@ -20,25 +20,25 @@
  61  ok 60      8.03:1  meridian: destructive-text on card
  63  ok 60      9.31:1  meridian: note-text on background
  62  ok 60      8.14:1  meridian: note-text on card
- 59  below 60   8.72:1  meridian: warning-text on background
- 58  below 60   7.62:1  meridian: warning-text on card
+ 78  ok 60     12.24:1  meridian: warning-text on background
+ 76  ok 60     10.69:1  meridian: warning-text on card
  65  ok 60      3.25:1  meridian: primary-foreground on primary
  58  below 60   2.80:1  meridian: destructive-foreground on destructive
- 61  ok 60      8.72:1  meridian: warning-foreground on warning
+ 78  ok 60     12.24:1  meridian: warning-foreground on warning
  65  ok 60      3.25:1  meridian: event-foreground on event
- 56  below 60   7.90:1  meridian: task-foreground on task
+ 78  ok 60     12.20:1  meridian: task-foreground on task
  65  ok 60      9.31:1  meridian: note-foreground on note
  50  below 60   6.73:1  meridian: priority-1-foreground on priority-1
- 48  below 60   6.60:1  meridian: priority-2-foreground on priority-2
- 61  ok 60      8.72:1  meridian: priority-3-foreground on priority-3
+ 58  below 60   8.07:1  meridian: priority-2-foreground on priority-2
+ 78  ok 60     12.24:1  meridian: priority-3-foreground on priority-3
  97  ok 60     10.14:1  meridian: chip-tint-foreground on card + event-tint
- 96  ok 60      9.21:1  meridian: chip-tint-foreground on card + task-tint
+ 91  ok 60      7.65:1  meridian: chip-tint-foreground on card + task-tint
  94  ok 60      8.63:1  meridian: chip-tint-foreground on card + note-tint
  98  ok 60     10.38:1  meridian: chip-tint-foreground on card + priority-1-tint
- 98  ok 60     10.17:1  meridian: chip-tint-foreground on card + priority-2-tint
- 95  ok 60      9.02:1  meridian: chip-tint-foreground on card + priority-3-tint
+ 96  ok 60      9.55:1  meridian: chip-tint-foreground on card + priority-2-tint
+ 92  ok 60      7.76:1  meridian: chip-tint-foreground on card + priority-3-tint
  97  ok 60     10.14:1  meridian: chip-tint-foreground on card + primary-tint
- 95  ok 60      9.02:1  meridian: chip-tint-foreground on card + warning-tint
+ 92  ok 60      7.76:1  meridian: chip-tint-foreground on card + warning-tint
  98  ok 60     10.54:1  meridian: chip-tint-foreground on avatar
  69  ok 60     10.60:1  meridian: weekday-mon-text on background
  68  ok 60      9.27:1  meridian: weekday-mon-text on card
@@ -101,21 +101,21 @@
  73  ok 60      5.16:1  meridian-light: warning-text on card
  82  ok 60      5.75:1  meridian-light: primary-foreground on primary
  81  ok 60      5.70:1  meridian-light: destructive-foreground on destructive
- 77  ok 60     12.10:1  meridian-light: warning-foreground on warning
+ 68  ok 60     10.10:1  meridian-light: warning-foreground on warning
  82  ok 60      5.75:1  meridian-light: event-foreground on event
- 78  ok 60      4.89:1  meridian-light: task-foreground on task
+ 77  ok 60      4.82:1  meridian-light: task-foreground on task
  76  ok 60      4.66:1  meridian-light: note-foreground on note
  81  ok 60      5.70:1  meridian-light: priority-1-foreground on priority-1
- 60  ok 60      8.69:1  meridian-light: priority-2-foreground on priority-2
- 77  ok 60     12.10:1  meridian-light: priority-3-foreground on priority-3
+ 50  below 60   6.80:1  meridian-light: priority-2-foreground on priority-2
+ 68  ok 60     10.10:1  meridian-light: priority-3-foreground on priority-3
  74  ok 60     11.65:1  meridian-light: chip-tint-foreground on card + event-tint
- 77  ok 60     12.18:1  meridian-light: chip-tint-foreground on card + task-tint
+ 77  ok 60     12.05:1  meridian-light: chip-tint-foreground on card + task-tint
  75  ok 60     11.66:1  meridian-light: chip-tint-foreground on card + note-tint
  71  ok 60     10.82:1  meridian-light: chip-tint-foreground on card + priority-1-tint
- 88  ok 60     14.67:1  meridian-light: chip-tint-foreground on card + priority-2-tint
- 94  ok 60     16.07:1  meridian-light: chip-tint-foreground on card + priority-3-tint
+ 83  ok 60     13.52:1  meridian-light: chip-tint-foreground on card + priority-2-tint
+ 90  ok 60     15.12:1  meridian-light: chip-tint-foreground on card + priority-3-tint
  74  ok 60     11.65:1  meridian-light: chip-tint-foreground on card + primary-tint
- 94  ok 60     16.07:1  meridian-light: chip-tint-foreground on card + warning-tint
+ 90  ok 60     15.12:1  meridian-light: chip-tint-foreground on card + warning-tint
  88  ok 60     14.66:1  meridian-light: chip-tint-foreground on avatar
  76  ok 60      6.76:1  meridian-light: weekday-mon-text on background
  83  ok 60      7.50:1  meridian-light: weekday-mon-text on card
@@ -179,13 +179,13 @@
  92  ok 60      7.89:1  meridian-next: primary-foreground on primary
  58  below 60   2.80:1  meridian-next: destructive-foreground on destructive
  62  ok 60      8.94:1  meridian-next: warning-foreground on warning
- 61  ok 60      8.77:1  meridian-next: event-foreground on event
+ 67  ok 60      9.80:1  meridian-next: event-foreground on event
  56  below 60   7.78:1  meridian-next: task-foreground on task
  69  ok 60     10.04:1  meridian-next: note-foreground on note
  55  below 60   7.46:1  meridian-next: priority-1-foreground on priority-1
  50  below 60   6.79:1  meridian-next: priority-2-foreground on priority-2
  62  ok 60      8.94:1  meridian-next: priority-3-foreground on priority-3
- 94  ok 60      8.53:1  meridian-next: chip-tint-foreground on card + event-tint
+ 93  ok 60      8.14:1  meridian-next: chip-tint-foreground on card + event-tint
  95  ok 60      9.01:1  meridian-next: chip-tint-foreground on card + task-tint
  93  ok 60      8.26:1  meridian-next: chip-tint-foreground on card + note-tint
  96  ok 60      9.30:1  meridian-next: chip-tint-foreground on card + priority-1-tint
@@ -255,21 +255,21 @@
  77  ok 60      5.46:1  meridian-light-next: warning-text on card
  96  ok 60      9.47:1  meridian-light-next: primary-foreground on primary
  83  ok 60      5.87:1  meridian-light-next: destructive-foreground on destructive
- 77  ok 60     12.10:1  meridian-light-next: warning-foreground on warning
+ 68  ok 60     10.10:1  meridian-light-next: warning-foreground on warning
  84  ok 60      5.92:1  meridian-light-next: event-foreground on event
- 78  ok 60      4.89:1  meridian-light-next: task-foreground on task
+ 77  ok 60      4.82:1  meridian-light-next: task-foreground on task
  76  ok 60      4.66:1  meridian-light-next: note-foreground on note
  81  ok 60      5.70:1  meridian-light-next: priority-1-foreground on priority-1
- 60  ok 60      8.69:1  meridian-light-next: priority-2-foreground on priority-2
- 77  ok 60     12.10:1  meridian-light-next: priority-3-foreground on priority-3
+ 50  below 60   6.80:1  meridian-light-next: priority-2-foreground on priority-2
+ 68  ok 60     10.10:1  meridian-light-next: priority-3-foreground on priority-3
  77  ok 60     12.21:1  meridian-light-next: chip-tint-foreground on card + event-tint
- 80  ok 60     12.76:1  meridian-light-next: chip-tint-foreground on card + task-tint
+ 79  ok 60     12.63:1  meridian-light-next: chip-tint-foreground on card + task-tint
  77  ok 60     12.20:1  meridian-light-next: chip-tint-foreground on card + note-tint
  74  ok 60     11.37:1  meridian-light-next: chip-tint-foreground on card + priority-1-tint
- 90  ok 60     15.33:1  meridian-light-next: chip-tint-foreground on card + priority-2-tint
- 96  ok 60     16.76:1  meridian-light-next: chip-tint-foreground on card + priority-3-tint
+ 86  ok 60     14.15:1  meridian-light-next: chip-tint-foreground on card + priority-2-tint
+ 93  ok 60     15.80:1  meridian-light-next: chip-tint-foreground on card + priority-3-tint
  73  ok 60     11.21:1  meridian-light-next: chip-tint-foreground on card + primary-tint
- 96  ok 60     16.76:1  meridian-light-next: chip-tint-foreground on card + warning-tint
+ 93  ok 60     15.80:1  meridian-light-next: chip-tint-foreground on card + warning-tint
  88  ok 60     14.66:1  meridian-light-next: chip-tint-foreground on avatar
  79  ok 60      7.04:1  meridian-light-next: weekday-mon-text on background
  87  ok 60      7.94:1  meridian-light-next: weekday-mon-text on card

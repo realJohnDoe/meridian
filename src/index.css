@@ -249,11 +249,11 @@
 
   /* Domain colors (no shadcn home). --event defaults to --primary, in the
      shared block below. */
-  --task:         oklch(0.72 0.10 150);   /* green */
+  --task:         oklch(0.84 0.17 145);   /* green */
   --note:         oklch(0.75 0.17 215);   /* sky blue */
   --priority-1:   oklch(0.72 0.19 22);    /* red */
-  --priority-2:   oklch(0.69 0.10 55);    /* orange */
-  --priority-3:   oklch(0.76 0.10 85);    /* yellow */
+  --priority-2:   oklch(0.76 0.17 48);    /* orange */
+  --priority-3:   oklch(0.88 0.18 82);    /* yellow */
 
   /* On-accent text — every domain color here is a light pastel where dark
      ink wins outright (WCAG agrees). */
@@ -519,11 +519,11 @@
   --input:  color-mix(in oklab, oklch(0.51 0.038 250), transparent 68%);
 
   /* Domain colors — .meridian's hues, darkened for a light ground. */
-  --task:         oklch(0.53 0.11 145);   /* green */
+  --task:         oklch(0.53 0.15 145);   /* green */
   --note:         oklch(0.53 0.13 215);   /* sky blue */
   --priority-1:   oklch(0.53 0.20 22);    /* red */
-  --priority-2:   oklch(0.76 0.11 60);    /* orange */
-  --priority-3:   oklch(0.85 0.10 88);    /* yellow */
+  --priority-2:   oklch(0.70 0.17 55);    /* orange */
+  --priority-3:   oklch(0.80 0.16 82);    /* yellow */
 
   /* On-accent text — light ink on every swatch except priority-2 and
      priority-3, which are kept light enough to stay legible as
@@ -582,7 +582,7 @@
 
   --primary:            #4744A8;
   --primary-foreground: #FFFFFF;
-  --event:              oklch(0.77 0.12 278);
+  --event:              oklch(0.80 0.10 278);
   --event-foreground:   var(--ink-dark);
 
   --ink-dark:  var(--background);
@@ -650,11 +650,11 @@
   --border: #DADCE3;
   --input:  #8D92A1;
 
-  --task:         oklch(0.53 0.11 145);
+  --task:         oklch(0.53 0.15 145);
   --note:         oklch(0.53 0.13 215);
   --priority-1:   oklch(0.53 0.20 22);
-  --priority-2:   oklch(0.76 0.11 60);
-  --priority-3:   oklch(0.85 0.10 88);
+  --priority-2:   oklch(0.70 0.17 55);
+  --priority-3:   oklch(0.80 0.16 82);
   --task-foreground:       var(--ink-light);
   --note-foreground:       var(--ink-light);
   --priority-1-foreground: var(--ink-light);
