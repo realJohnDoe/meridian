@@ -245,7 +245,7 @@ function LiveWeekAllDayStrip({ days, clockValue, onOpen, allDayExpanded, setAllD
           the header above and the hourly grid below. */}
       <div className="flex-1 min-w-0 pr-1">
         <div className="relative py-1">
-        <ColumnCards count={days.length} />
+        <ColumnCards count={days.length} className="bg-day-sheet" />
         <div className="relative grid gap-x-1 gap-y-0.5" style={gridStyle}>
           {visibleBars.map(renderBar)}
           {days.map((d, col) =>

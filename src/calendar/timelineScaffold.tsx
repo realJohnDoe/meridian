@@ -86,7 +86,9 @@ export function TimelineScroller({
   return (
     <div className="flex-1 min-h-0 flex flex-col relative">
       {/* Softens an entry cut off under the all-day strip; over an empty card it is invisible. */}
-      <div className="absolute top-0 h-4 z-10 pointer-events-none bg-linear-to-b from-day-sheet to-transparent" style={{ left: GUTTER, right: cardsRight }} />
+      <div className="absolute top-0 h-4 z-10 pointer-events-none" style={{ left: GUTTER, right: cardsRight }}>
+        <ColumnCards count={columns} className="bg-linear-to-b from-day-sheet to-transparent" />
+      </div>
       {/* pb-5 (20px) matches the search-bar gradient height so the 24:00
           boundary can scroll clear of the overlaid fade. */}
       <div
@@ -96,7 +98,7 @@ export function TimelineScroller({
       >
       <div className="relative" style={{ height: HOURS * HP + TOP_PAD + BOTTOM_PAD }}>
         <div className="absolute inset-y-0" style={{ left: GUTTER, right: cardsRight }}>
-          <ColumnCards count={columns} className="rounded-b-sm" />
+          <ColumnCards count={columns} className="rounded-b-sm bg-day-sheet" />
         </div>
 
         {/* Every other hour boundary (0:00 … 24:00) */}
@@ -121,12 +123,12 @@ export function TimelineScroller({
 /**
  * The day cards behind a pane's columns, filling the nearest positioned
  * ancestor. A card spans the header, the all-day strip and the timeline, so
- * each of those draws its own piece and `className` rounds the outer ends.
+ * each of those draws its own piece: `className` fills it and rounds its ends.
  */
-export function ColumnCards({ count, className }: { count: number; className?: string }) {
+export function ColumnCards({ count, className }: { count: number; className: string }) {
   return (
     <div className="absolute inset-0 flex gap-1 pointer-events-none" aria-hidden>
-      {Array.from({ length: count }, (_, i) => <div key={i} className={cn('flex-1 bg-day-sheet', className)} />)}
+      {Array.from({ length: count }, (_, i) => <div key={i} className={cn('flex-1', className)} />)}
     </div>
   )
 }
