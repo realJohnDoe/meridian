@@ -207,7 +207,9 @@ export function AllDayStrip({ days, cardsRight, clockValue, onOpen, allDayExpand
         onClick={() => onOpen(b.occ)}
         continuesLeft={b.continuesLeft}
         continuesRight={b.continuesRight}
-        className="px-1.5 text-xs min-h-6"
+        // Button widens a button holding an icon (`has-[>svg]:px-4`); a
+        // chevron bar keeps the pills' padding.
+        className="px-1.5 has-[>svg]:px-1.5 text-xs min-h-6"
       />
     )
   }
