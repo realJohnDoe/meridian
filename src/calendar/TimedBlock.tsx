@@ -102,7 +102,7 @@ export function TimedBlock({ o, dh, colIndex, totalCols, reserve, hour12, onOpen
   return (
     <SurfaceButton
       className={cn(
-        dvBlockVariants({ hue, dimmed }),
+        dvBlockVariants({ hue, dimmed, done: o.metadata.done }),
         // gap-1 both matches the title/meta spacing OccurrenceCard uses and
         // overrides the gap-2 Button's base classes apply — in this flex-col
         // that gap lands between the title and the badge row, and its 8px is

@@ -36,3 +36,19 @@ describe('TimedBlock meanwhile groups', () => {
     expect(block).toHaveAccessibleName('Standup, 09:00')
   })
 })
+
+describe('TimedBlock strikethrough', () => {
+  const show = (done?: boolean) => {
+    const o = makeOcc({ metadata: { done, jsTime: new Date('2020-01-01T09:00:00') } })
+    render(<TimedBlock o={o} dh={1} colIndex={0} totalCols={1} hour12={false} onOpen={vi.fn()} />)
+    return screen.getByRole('button')
+  }
+
+  it('strikes a done task through', () => {
+    expect(show(true)).toHaveClass('line-through')
+  })
+
+  it('leaves a past event unstruck', () => {
+    expect(show()).not.toHaveClass('line-through')
+  })
+})

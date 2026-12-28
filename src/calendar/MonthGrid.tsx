@@ -111,6 +111,7 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
             hue={painter.hue(o)}
             style={isToday ? pillHue(painter.hue(o)) : undefined}
             dimmed={isDimmed(o)}
+            done={o.metadata.done}
             title={shownAs(o).title}
             occId={o.id}
             onClick={onOpenEntry && (() => onOpenEntry(o))}
@@ -316,6 +317,7 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClic
                       entryKey={b.occ.entryKey}
                       hue={painter.hue(dayEndOcc)}
                       dimmed={dimmed}
+                      done={b.occ.metadata.done}
                       title={shownAs(b.occ).title}
                       continuesLeft={b.continuesLeft}
                       continuesRight={b.continuesRight}

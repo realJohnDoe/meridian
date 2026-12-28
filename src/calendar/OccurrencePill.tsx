@@ -14,8 +14,10 @@ interface OccurrencePillProps {
    *  (see `dimmed`) instead of losing its colour to a flat neutral fill. */
   hue: OccHue
   /** True for a done task or a past event. Swaps the solid fill for the hue's
-   *  tint and strikes the title through, without changing `hue`. */
+   *  tint, without changing `hue`. */
   dimmed?: boolean
+  /** Strikes the title through. */
+  done?: boolean
   title: string
   /** Follows the title in a lighter weight, truncated with it. */
   note?: string
@@ -59,7 +61,7 @@ interface OccurrencePillProps {
  * width so `truncate` still applies once the title itself is the long side.
  */
 export function OccurrencePill({
-  entryKey, hue, dimmed, title, note, occId, onClick, continuesLeft, continuesRight,
+  entryKey, hue, dimmed, done, title, note, occId, onClick, continuesLeft, continuesRight,
   chevronHiddenOnMobile, style, className,
 }: OccurrencePillProps) {
   const chevronCls = chevronHiddenOnMobile ? 'hidden sm:block' : undefined
@@ -73,7 +75,7 @@ export function OccurrencePill({
   )
 
   const cls = cn(
-    dvBlockVariants({ hue, dimmed }),
+    dvBlockVariants({ hue, dimmed, done }),
     occRadius,
     // gap-1 (4px between chevron and title) is also load-bearing as an
     // override: the interactive form below is a shadcn Button, whose base

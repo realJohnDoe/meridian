@@ -96,7 +96,8 @@ const DIMMED_FILL = {
  * own hue in every state (`hue`, from `OccPainter.hue`, which — unlike
  * `OccPainter.tone` — outlives completion). Active items are solid; past/done
  * ones take the hue's tint with `text-chip-tint-foreground` (`HUE_CHIP`'s
- * pairing) plus a line-through. Fading with opacity instead put the title
+ * pairing). Only done ones are struck through: the line means someone ticked
+ * it off, not that its time has passed. Fading with opacity instead put the title
  * below 4.5:1. A flat neutral swap (an earlier version of this) reads as a
  * different, disconnected block rather than a de-emphasized version of the
  * same one.
@@ -105,6 +106,10 @@ export const dvBlockVariants = cva('', {
   variants: {
     hue: TINT_CLASSES,
     dimmed: {
+      true:  '',
+      false: '',
+    },
+    done: {
       true:  'line-through',
       false: '',
     },
@@ -118,7 +123,7 @@ export const dvBlockVariants = cva('', {
     dimmed: true,
     class: [fill, 'text-chip-tint-foreground hover:text-chip-tint-foreground'],
   })),
-  defaultVariants: { hue: 'neutral', dimmed: false, bordered: false },
+  defaultVariants: { hue: 'neutral', dimmed: false, done: false, bordered: false },
 })
 
 /**
