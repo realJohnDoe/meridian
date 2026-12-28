@@ -62,6 +62,7 @@ export const ItemRow = memo(function ItemRow({ rowKey, kind, text, done, occ, li
       gap={ROW_GAP}
     >
       <div className="flex items-start gap-1">
+        <DragGrip rowKey={rowKey} />
         <div className="flex-1 min-w-0">
           {kind === 'task' ? (
             <MarkdownTaskCard
@@ -98,7 +99,6 @@ export const ItemRow = memo(function ItemRow({ rowKey, kind, text, done, occ, li
         >
           <X size={13} />
         </IconButton>
-        <DragGrip rowKey={rowKey} />
       </div>
     </CollapseRow>
   )

@@ -51,8 +51,8 @@ export function SortableRows({ ids, onMove, onActive, children }: Props) {
 const IdsContext = createContext<Pick<Props, 'ids' | 'onMove'>>({ ids: [], onMove: () => {} })
 
 type Sortable = ReturnType<typeof useSortable>
-/** Null outside a sortable list; `fixed` for a row in one that can't be moved. */
-const RowContext = createContext<Sortable | 'fixed' | null>(null)
+/** Null for a row that can't be moved: a done one, or one on its way out. */
+const RowContext = createContext<Sortable | null>(null)
 
 export function SortableRow({ id, children }: { id: string; children: ReactNode }) {
   const movable = use(IdsContext).ids.includes(id)
@@ -65,7 +65,7 @@ export function SortableRow({ id, children }: { id: string; children: ReactNode 
       style={{ transform: transform ? `translate3d(0, ${transform.y}px, 0)` : undefined, transition }}
       className={isDragging ? 'relative z-10 opacity-80' : undefined}
     >
-      <RowContext value={movable ? sortable : 'fixed'}>{children}</RowContext>
+      <RowContext value={movable ? sortable : null}>{children}</RowContext>
     </div>
   )
 }
@@ -78,9 +78,8 @@ export function DragGrip({ rowKey }: { rowKey: string }) {
   const sortable = use(RowContext)
   const { ids, onMove } = use(IdsContext)
   const [open, setOpen] = useState(false)
-  if (!sortable) return null
-  // Holds the grip's width, so every row's remove button lines up.
-  if (sortable === 'fixed') return <span aria-hidden className="w-6 shrink-0" />
+  // Holds the grip's width, so every card lines up.
+  if (!sortable) return <span aria-hidden className="w-6 shrink-0" />
 
   // Pulled apart here: react-hooks/refs takes `sortable.x` in JSX for a ref read.
   const { setActivatorNodeRef, attributes, listeners } = sortable
@@ -103,7 +102,7 @@ export function DragGrip({ rowKey }: { rowKey: string }) {
           <GripVertical size={14} />
         </IconButton>
       </PopoverTrigger>
-      <PopoverContent className="w-36 p-1 flex flex-col" align="end">
+      <PopoverContent className="w-36 p-1 flex flex-col" align="start">
         <Button variant="ghost" className="justify-start" disabled={at === 0} onClick={() => move(at - 1)}>Move up</Button>
         <Button variant="ghost" className="justify-start" disabled={at === ids.length - 1} onClick={() => move(at + 1)}>Move down</Button>
       </PopoverContent>
