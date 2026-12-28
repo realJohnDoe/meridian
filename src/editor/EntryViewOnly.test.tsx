@@ -57,12 +57,13 @@ describe('EntryViewOnly', () => {
     expect(screen.queryByText(/30m\b/)).not.toBeInTheDocument()
   })
 
-  it('lists each meanwhile group', () => {
-    const occ = makeOcc({ metadata: { meanwhile: [{ participants: ['Sam', 'Mia'] }, { title: 'Football', participants: ['Kim', 'Ben'] }] } })
+  it('lists who does what when there are meanwhile groups, each participant once', () => {
+    const occ = makeOcc({ metadata: { title: 'Karate', participants: ['Alex'], meanwhile: [{ participants: ['Sam'] }, { title: 'Football', participants: ['Kim'] }] } })
     render(<EntryViewOnly occ={occ} vault={VAULT} items={[occ]} roots={makeRoots('note.md')} />)
 
-    expect(screen.getAllByText('Meanwhile').map(el => el.parentElement?.textContent))
-      .toEqual(['Meanwhile Sam with Mia', 'Meanwhile Football: Kim with Ben'])
+    expect(screen.getAllByText('meanwhile').map(el => el.parentElement?.parentElement?.textContent))
+      .toEqual(['meanwhile Sam', 'meanwhile FootballKim'])
+    expect(screen.getAllByText('Alex')).toHaveLength(1)
   })
 
   it('renders location, url and organizer from extra, with url as a link', () => {

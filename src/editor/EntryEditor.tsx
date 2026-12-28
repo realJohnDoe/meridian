@@ -448,6 +448,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
             )}
 
             <PeopleRows
+              title={title.trim() || `This ${itemType}`}
               participants={participants}
               meanwhile={meanwhile}
               allParticipants={allParticipants}
