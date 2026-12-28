@@ -859,7 +859,7 @@ describe('estimateRow', () => {
   /** No chip, no backlinks — the two inputs only AgendaView can answer. */
   const noExtra: ExtraMetaProbe = () => false
 
-  it('estimates a plain day row shorter than one carrying a meta row', () => {
+  it('estimates a row with and without a second line alike', () => {
     const { rows } = compute(
       null,
       [
@@ -871,18 +871,17 @@ describe('estimateRow', () => {
       noGroups,
     )
 
-    // No meta row — the card sits on its min-h-11 floor.
-    expect(estimateRow(rowFor(rows, 'untimed'), noExtra)).toBe(50)
-    // A time badge or a duration chip each force the meta row.
-    expect(estimateRow(rowFor(rows, 'timed'), noExtra)).toBe(73)
-    expect(estimateRow(rowFor(rows, 'with-duration'), noExtra)).toBe(73)
+    // The min-h-13.5 floor, and what two lines come to.
+    expect(estimateRow(rowFor(rows, 'untimed'), noExtra)).toBe(54)
+    expect(estimateRow(rowFor(rows, 'timed'), noExtra)).toBe(54)
+    expect(estimateRow(rowFor(rows, 'with-duration'), noExtra)).toBe(54)
   })
 
-  it('estimates an overdue group row at the meta height — it always shows a date badge', () => {
+  it('estimates an overdue group row at two lines — it always shows a date', () => {
     const untimed = occ('overdue-untimed', '2026-06-10', { done: false })
     const { rows } = compute(null, [untimed], [group(untimed)])
 
-    expect(estimateRow(rows.find(r => r.kind === 'overdue-group')!, noExtra)).toBe(73)
+    expect(estimateRow(rows.find(r => r.kind === 'overdue-group')!, noExtra)).toBe(54)
   })
 
   it('estimates the overdue header at its own height', () => {
@@ -909,11 +908,11 @@ describe('estimateRow', () => {
       .filter(r => r.dateKey === dateKey && (r.kind === 'day-head' || r.kind === 'occ'))
       .map(r => estimateRow(r, noExtra))
 
-    expect(heights('2026-06-15')).toEqual([138, 50, 56])
-    expect(heights('2026-06-16')).toEqual([20, 50, 52])
+    expect(heights('2026-06-15')).toEqual([138, 54, 66])
+    expect(heights('2026-06-16')).toEqual([20, 54, 62])
     // The head's 12px of padding and 65 make the 77px the date needs.
     expect(heights('2026-06-17')).toEqual([20, 65])
-    expect(heights('2026-06-18')).toEqual([20, 75])
+    expect(heights('2026-06-18')).toEqual([20, 65])
   })
 
   it('adds a line per meanwhile group', () => {
@@ -924,22 +923,19 @@ describe('estimateRow', () => {
       occ('timed', '2026-06-16', { time: '11:00', meanwhile }),
       occ('zz-last', '2026-06-16', { time: '23:00' }),
     ], [group(occ('late', '2026-06-10', { done: false, meanwhile }))])
-    expect(estimateRow(rowFor(rows, 'plain'), noExtra)).toBe(84)
-    expect(estimateRow(rowFor(rows, 'timed'), noExtra)).toBe(109)
-    expect(estimateRow(rows.find(r => r.kind === 'overdue-group')!, noExtra)).toBe(109)
+    expect(estimateRow(rowFor(rows, 'plain'), noExtra)).toBe(74)
+    expect(estimateRow(rowFor(rows, 'timed'), noExtra)).toBe(94)
+    expect(estimateRow(rows.find(r => r.kind === 'overdue-group')!, noExtra)).toBe(94)
   })
 
-  it('takes the meta height for a row whose only meta content is a chip or a backlink', () => {
-    const { rows } = compute(null, [occ('a-plain', '2026-06-16'), occ('b-plain', '2026-06-16')], noGroups)
-    // Whichever of the two sorts first — a last row's margin is a separate
-    // term, and this test is only about the meta row.
+  it('takes a chip or a backlink for a second line, which holds a meanwhile line lower', () => {
+    const meanwhile = [{ participants: ['sam'] }]
+    const { rows } = compute(null, [occ('a-plain', '2026-06-16', { meanwhile }), occ('b-plain', '2026-06-16', { meanwhile })], noGroups)
+    // Whichever of the two sorts first — a last row's margin is a separate term.
     const later = rows.find(r => r.kind === 'occ' && r.end === null)!
 
-    // Nothing on the row itself says "meta row" — no date badge, no time, no
-    // duration — so without the probe this is the 50px branch. Under the
-    // default colorBy with two visible vaults every card carries a vault chip,
-    // which is what the probe reports.
-    expect(estimateRow(later, () => false)).toBe(50)
-    expect(estimateRow(later, () => true)).toBe(73)
+    // Nothing on the row itself says "second line" — no date, time or duration.
+    expect(estimateRow(later, () => false)).toBe(54)
+    expect(estimateRow(later, () => true)).toBe(74)
   })
 })

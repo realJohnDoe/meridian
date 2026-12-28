@@ -223,8 +223,9 @@
   /* Was oklch(0.54 0.04 250) — only 3.3-3.7:1 against --card/--background, under
      AA's 4.5:1 for the body text this renders (settings row descriptions,
      placeholders). Lightened to clear 4.5:1 against the tightest surface
-     (--secondary/--muted/--accent); same hue/chroma. */
-  --muted-foreground:     oklch(0.65 0.04 250);   /* dim labels, placeholders, weekdays, icons, unselected nav */
+     (--secondary/--muted/--accent); same hue/chroma. 0.68, not 0.65, for APCA Lc 45 as an entry line's
+     second line (e2e/contrast-sweep.spec.ts). */
+  --muted-foreground:     oklch(0.68 0.04 250);   /* dim labels, placeholders, weekdays, icons, unselected nav */
 
   /* Brand */
   --primary:            oklch(0.68 0.22 278);   /* indigo — balanced for text on dark surfaces and filled button bg */
@@ -693,8 +694,8 @@
   /* Tokyo Night's own comment/dark3 value was only 2.2-4.1:1 against
      --card/--secondary, under AA's 4.5:1 for the body/label/icon text it
      renders as. Lightened to clear 4.5:1+ against the tightest surface,
-     same hue. */
-  --muted-foreground:     #8792bf;
+     same hue, and again for APCA Lc 45 as an entry line's second line. */
+  --muted-foreground:     #8f9ac6;
 
   /* Brand — Tokyo Night magenta/pink as primary */
   --primary:            #bb9af7;
@@ -1319,7 +1320,7 @@
 .now-dot{position:absolute;left:-8px;top:-7px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle, var(--ring) 2.5px, var(--background) 3px);box-shadow:inset 0 0 0 2.5px var(--ring), 0 0 0 1px var(--background)}
 
 /* ── A NEWLY ADDED ENTRY'S CARD (calendar/viewState.ts's flashEntry) ── */
-@keyframes flash{from{box-shadow:0 0 0 2px var(--ring)}to{box-shadow:0 0 0 2px transparent}}
+@keyframes flash{from{box-shadow:inset 0 0 0 2px var(--ring)}to{box-shadow:inset 0 0 0 2px transparent}}
 
 /* ── OCCURRENCE CARD ENTRANCE ANIMATION ── */
 @keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}

@@ -31,6 +31,11 @@ interface VirtualRowsProps<T> {
  * doesn't animate and returns its row content directly.
  */
 export function VirtualRows<T>({ className, virtualizer, rows, rowStyle, renderRow, underlay }: VirtualRowsProps<T>) {
+  // The compiler would cache getTotalSize() and getVirtualItems() on the
+  // virtualizer, which stays one object while its sizes change, so the spacer
+  // kept its first height.
+  'use no memo'
+
   return (
     <div className={className}>
       <div style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>

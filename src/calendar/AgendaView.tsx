@@ -102,8 +102,8 @@ export default function AgendaView({ onOpen }: Props) {
   // top of the list.
   const scRef = useRef<HTMLDivElement>(null)
 
-  // The two things that decide whether a card carries a meta row — and so
-  // whether its row is ~50px or ~68px tall — which the row list itself can't
+  // The two things that decide whether a line carries a second line — and so
+  // where its `meanwhile` lines sit — which the row list itself can't
   // carry: the painter's chip (a colorBy/vault-list preference) and the file's
   // backlinks. See agendaSections' ExtraMetaProbe for why this is a probe
   // rather than a field on the row, and estimateRow for what a miss costs.

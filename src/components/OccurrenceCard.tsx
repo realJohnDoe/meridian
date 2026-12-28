@@ -64,6 +64,14 @@ interface OccurrenceCardProps {
   option?: { id: string; selected: boolean }
   /** Rendered at the card's right edge, e.g. search's hint that Enter opens this one. */
   trailing?: ReactNode
+  /**
+   * A line on a sheet instead of a card, for the agenda and the undated lists:
+   * no border, shadow or scrim, and done or past fade by text colour alone. The
+   * parent sets `--row-bg` to what the line sits on. Heights: agendaRowHeights.ts.
+   */
+  plain?: boolean
+  /** Rendered after the title; it takes its own pointer events. */
+  titleSuffix?: ReactNode
 }
 
 // Done and past cards fade by colour, not opacity, which put text below 4.5:1.
@@ -76,7 +84,7 @@ const FADED_CLS = 'text-muted-foreground'
  * It is hidden from assistive tech: keyboard and screen-reader users reach the
  * entry through that button, which names every participant in its description.
  */
-function ParticipantAvatars({ participants, dimmed, onOpen }: { participants: string[]; dimmed: boolean; onOpen: () => void }) {
+function ParticipantAvatars({ participants, dimmed, plain, onOpen }: { participants: string[]; dimmed: boolean; plain: boolean | undefined; onOpen: () => void }) {
   if (!participants.length) return null
   // A "+1" circle would take the room of the person it stands for.
   const shown = participants.slice(0, participants.length > 4 ? 3 : 4)
@@ -86,7 +94,9 @@ function ParticipantAvatars({ participants, dimmed, onOpen }: { participants: st
     'flex items-center justify-center text-2xs font-semibold text-chip-tint-foreground',
     // Opaque, so stacked circles don't show through each other.
     dimmed && ['bg-card ring-1 ring-inset ring-input', FADED_CLS],
+    plain && ['size-6 text-[0.8125rem] border-(--row-bg)', dimmed && 'bg-(--row-bg)'],
   )
+  const overlap = plain ? '-ml-1' : '-ml-2'
   return (
     <div
       aria-hidden
@@ -101,12 +111,12 @@ function ParticipantAvatars({ participants, dimmed, onOpen }: { participants: st
       </div>
       <div className={cn('items-center', 'hidden @min-[14rem]/occ:flex')}>
         {shown.map((name, i) => (
-          <div key={name} title={name} className={cn(avatarCls, i > 0 && '-ml-2')}>
+          <div key={name} title={name} className={cn(avatarCls, i > 0 && overlap)}>
             {name.trim().split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 2) || '?'}
           </div>
         ))}
         {hidden.length > 0 && (
-          <div title={hidden.join(', ')} className={cn(avatarCls, '-ml-2')}>
+          <div title={hidden.join(', ')} className={cn(avatarCls, overlap)}>
             +{hidden.length}
           </div>
         )}
@@ -120,6 +130,9 @@ function ParticipantAvatars({ participants, dimmed, onOpen }: { participants: st
 // height a chip has, so the plain-text "when" and list names pin it.
 const WHEN_CLS = 'inline-flex h-[21px] items-center text-xs text-foreground whitespace-nowrap'
 const LIST_CLS = 'inline-flex h-[21px] items-center gap-1 text-xs text-secondary-foreground whitespace-nowrap'
+// A plain line's second line is 20px, in 14px text.
+const PLAIN_WHEN_CLS = 'h-5 text-sm font-semibold'
+const PLAIN_LIST_CLS = 'h-5 text-sm text-muted-foreground'
 
 export default function OccurrenceCard(props: OccurrenceCardProps) {
   // Defaults are pulled out into `??` assignments below rather than written
@@ -136,6 +149,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
     onOpen,
     onToggleDone,
     leadingIcon,
+    plain,
   } = props
   const showTime = props.showTime ?? 'inline'
   const showDate = props.showDate ?? false
@@ -213,17 +227,25 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
   const describedBy   = cn(description && descriptionId, meanwhile.length > 0 && meanwhileId)
 
   const dimmed  = isDone || isPast
+  const slotCls = cn('shrink-0 flex justify-center', plain ? 'w-5.5' : 'w-5')
   const faded   = dimmed && FADED_CLS
 
   const hasDateTimeContent  = (showDate && !!dateBadge) || (showTime !== 'none' && times.length > 0)
   const hasTagsContent      = showTagsParticipants && listedOn.length > 0
   const showMeta            = hasDateTimeContent || hasTagsContent || !!chip
 
+  const Box = plain ? 'div' : DimmableCard
+
   return (
-    <DimmableCard
+    <Box
       data-testid="entry-card"
-      dimmed={dimmed}
-      className="@container/occ flex flex-wrap items-stretch gap-x-2 pl-2 pr-3.5 py-2 min-h-11"
+      {...(!plain && { dimmed })}
+      className={cn(
+        '@container/occ flex flex-wrap items-stretch gap-x-2',
+        plain
+          ? 'group/card relative isolate content-center px-2 py-1.5 min-h-13.5 rounded-sm bg-(--row-bg) transition-colors hover:bg-accent'
+          : 'pl-2 pr-3.5 py-2 min-h-11',
+      )}
       style={animate ? { animation: 'fadeUp .16s ease both', animationDelay: 'var(--stagger, 0s)' } : undefined}
     >
       <SurfaceButton
@@ -233,6 +255,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
         className={cn(
           'absolute inset-0 z-0 rounded-lg focus-visible:z-10 focus-visible:ring-inset focus-visible:ring-ring',
           props.option?.selected && 'focus-visible:ring-0',
+          plain && 'rounded-sm',
         )}
         aria-label={label}
         {...(props.option && { role: 'option', id: props.option.id, 'aria-selected': props.option.selected })}
@@ -241,13 +264,13 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
       />
       {description && <span id={descriptionId} hidden>{description}</span>}
 
-      <div className="relative z-20 flex flex-col flex-1 min-w-0 gap-1 py-0.5 pointer-events-none justify-center">
-        <div className="flex items-center gap-1.5">
+      <div className={cn('relative z-20 flex flex-col flex-1 min-w-0 pointer-events-none justify-center', !plain && 'gap-1 py-0.5')}>
+        <div className={cn('flex items-center', plain ? 'gap-2.5' : 'gap-1.5')}>
           {/* Icon / checkbox / dot: always 20px wide, so titles line up. It
               carries the card's hue, also when done. */}
           {(() => {
             const showKind = leadingIcon === 'kind' || (leadingIcon === 'both' && !hasTrack)
-            if (showKind) return <span className={cn('shrink-0 w-5 flex items-center justify-center', HUE_MARK[hue])}><KindIcon item={occ} size={13} /></span>
+            if (showKind) return <span className={cn(slotCls, 'items-center', HUE_MARK[hue])}><KindIcon item={occ} size={13} /></span>
             if (hasTrack) return (
               // The hue sits on the parent: a ticked checkbox inherits its color.
               <span className={cn('contents', HUE_MARK[hue])}>
@@ -263,21 +286,25 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
                   className={cn(
                     'pointer-events-auto border-current bg-current-tint hover:bg-current-tint-hover',
                     'data-[state=checked]:border-current-ticked data-[state=checked]:bg-current-ticked',
+                    // A 44px target that no neighbouring line's overlaps: it
+                    // hangs mostly above the tick, which sits high in the line.
+                    plain && 'size-5.5 border-[2.5px] before:-top-[8.5px] before:-bottom-[18.5px] before:-left-[10.5px] before:-right-[16.5px]',
                   )}
                   onPointerDown={e => e.stopPropagation()}
                   onClick={e => e.stopPropagation()}
                 />
               </span>
             )
-            return <span className={cn('shrink-0 w-5 flex justify-center', HUE_MARK[hue])}><span className="size-2.5 rounded-full bg-current" /></span>
+            return <span className={cn(slotCls, HUE_MARK[hue])}><span className={cn('rounded-full bg-current', plain ? 'size-3 self-center' : 'size-2.5')} /></span>
           })()}
 
           {/* Title + recurrence icon grouped so repeat stays left-adjacent to text */}
           <div className="flex items-center gap-2 flex-1 min-w-0">
-            <span className={cn('text-sm font-medium truncate text-foreground', isDone && 'line-through', !shown.title && 'text-muted-foreground', faded)}>{label}</span>
+            <span className={cn('text-sm font-medium truncate text-foreground', plain && 'text-[1.03125rem] leading-[1.375rem]', isDone && 'line-through', !shown.title && 'text-muted-foreground', faded)}>{label}</span>
             {!!occ.ownerId && (
-              <Repeat2 size={11} className="stroke-muted-foreground fill-none shrink-0" />
+              <Repeat2 size={plain ? 13 : 11} className="stroke-muted-foreground fill-none shrink-0" />
             )}
+            {props.titleSuffix}
           </div>
         </div>
 
@@ -290,18 +317,26 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
             more; chips are in priority order, so the trailing backlinks and
             the painter's chip are what get cut. */}
         {showMeta && (
-          <div className="flex gap-1.5 pl-6.5 overflow-hidden [mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)]">
-            {showDate && dateBadge && <span className={cn(WHEN_CLS, faded)}>{dateBadge}</span>}
-            {showTime !== 'none' && times.map(x => <span key={x} className={cn(WHEN_CLS, faded)}>{x}</span>)}
+          <div className={cn('flex gap-1.5 overflow-hidden', plain ? 'pl-8' : 'pl-6.5', '[mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)]')}>
+            {showDate && dateBadge && <span className={cn(WHEN_CLS, plain && PLAIN_WHEN_CLS, faded)}>{dateBadge}</span>}
+            {showTime !== 'none' && times.map(x => <span key={x} className={cn(WHEN_CLS, plain && PLAIN_WHEN_CLS, faded)}>{x}</span>)}
             {showTagsParticipants && listedOn.map((label, i) => (
-              <span key={label} className={cn(LIST_CLS, faded)}>
+              <span key={label} className={cn(LIST_CLS, plain && PLAIN_LIST_CLS, faded)}>
                 {i === 0 && <span>in</span>}
-                <List size={12} className="shrink-0 text-muted-foreground" aria-hidden />
+                <List size={plain ? 13 : 12} className="shrink-0 text-muted-foreground" aria-hidden />
                 {label}
               </span>
             ))}
             {chip && (
-              <Badge variant="tag" data-chip={chip.kind} className={chip.hue ? HUE_CHIP[chip.hue] : undefined}>
+              <Badge
+                variant="tag"
+                data-chip={chip.kind}
+                className={cn(
+                  chip.hue && HUE_CHIP[chip.hue],
+                  plain && 'py-0 text-[0.8125rem] leading-4.5',
+                  plain && faded && ['border-current bg-transparent', faded],
+                )}
+              >
                 {chip.label}
               </Badge>
             )}
@@ -312,7 +347,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
       {/* Participant avatar stack on the right */}
       {showTagsParticipants && (
         <div className="relative z-20 flex items-center pointer-events-none">
-          <ParticipantAvatars participants={participants} dimmed={dimmed} onOpen={onOpen} />
+          <ParticipantAvatars participants={participants} dimmed={dimmed} plain={plain} onOpen={onOpen} />
         </div>
       )}
       {props.trailing}
@@ -321,7 +356,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
           truncated line per group lets the agenda estimate the height
           (MEANWHILE_LINE_H in agendaRowHeights.ts). */}
       {meanwhile.length > 0 && (
-        <div id={meanwhileId} className={cn('relative z-20 basis-full min-w-0 pl-6.5 py-0.5 text-xs text-secondary-foreground pointer-events-none', faded)}>
+        <div id={meanwhileId} className={cn('relative z-20 basis-full min-w-0 pointer-events-none', plain ? 'pl-8 text-sm text-muted-foreground' : 'pl-6.5 py-0.5 text-xs text-secondary-foreground', faded)}>
           {meanwhile.map((g, i) => (
             // eslint-disable-next-line @eslint-react/no-array-index-key -- a static list whose lines may repeat
             <div key={i} className="truncate">
@@ -330,6 +365,6 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
           ))}
         </div>
       )}
-    </DimmableCard>
+    </Box>
   )
 }

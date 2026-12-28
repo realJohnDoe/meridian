@@ -30,13 +30,10 @@ const DONE_HEADER_KEY = '__done__'
 // (measureElement); accurate estimates just keep the scrollbar stable before a
 // row has been measured. Update these if the card/divider padding changes.
 //
-// ROW_H:     OccurrenceCard min-h-11 (44) + AgendaRow mb-1.5 (6) = 50px.
-//            Undated occurrences carry no time, duration or date badge, so the
-//            card's meta row only appears for an entry with backlinks (~68px).
-//            Those are the minority here, so estimate the bare row and let
-//            measurement correct the rest.
+// ROW_H:     a plain OccurrenceCard, with or without its second line (backlinks,
+//            the only source of one here): min-h-13.5 = 54px, no gap.
 // DONE_H:    the "Done · N" button — mt-2 (8) + text-xs line (16) + mb-1 (4).
-const ROW_H = 50
+const ROW_H = 54
 const DONE_HEADER_H = 28
 
 interface Props {
@@ -134,9 +131,11 @@ export default function OccurrenceList({ kind, occs, onOpen, onToggleDone, onSwi
   return (
     <div className="flex-1 overflow-y-auto [-webkit-overflow-scrolling:touch]" ref={scRef}>
       <VirtualRows
-        className="pt-2 pb-24 lg:max-w-3xl lg:mx-auto"
+        className="px-2.5 pt-4 pb-24 lg:max-w-3xl lg:mx-auto"
         virtualizer={virtualizer}
         rows={rows}
+        // One sheet behind the whole list.
+        underlay={<div className="absolute inset-x-0 -inset-y-2 rounded-[1.25rem] bg-card" />}
         renderRow={row => (
           // useVirtualFlip animates this inner element, never the positioned
           // one VirtualRows renders above: a WAAPI animation outranks inline
@@ -185,7 +184,7 @@ function DoneHeaderRow({ count, open, onToggle }: DoneHeaderProps) {
       type="button"
       aria-expanded={open}
       onClick={onToggle}
-      className="flex items-center gap-1 mx-3.5 mt-2 mb-1 text-xs font-bold text-secondary-foreground tracking-[.08em] uppercase hover:text-foreground active:opacity-70 transition-colors"
+      className="relative flex items-center gap-1 mx-4 lg:mx-8 mt-2 mb-1 text-xs font-bold text-secondary-foreground tracking-[.08em] uppercase hover:text-foreground active:opacity-70 transition-colors"
     >
       <ChevronDown size={12} className={cn('transition-transform duration-200', open && 'rotate-180')} />
       Done · {count}

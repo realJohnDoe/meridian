@@ -7,11 +7,11 @@
  95  ok 75     12.97:1  meridian: accent-foreground on accent
  94  ok 75     11.70:1  meridian: sidebar-accent-foreground on sidebar + state-selected
  93  ok 75     11.30:1  meridian: sidebar-accent-foreground on sidebar + muted-subtle + state-selected
- 42  below 45   5.84:1  meridian: muted-foreground on background
- 40  below 45   5.10:1  meridian: muted-foreground on card
- 41  below 45   5.50:1  meridian: muted-foreground on day-sheet
- 39  below 45   4.53:1  meridian: muted-foreground on muted
- 40  below 45   5.10:1  meridian: muted-foreground on sidebar
+ 46  ok 45      6.56:1  meridian: muted-foreground on background
+ 45  ok 45      5.73:1  meridian: muted-foreground on card
+ 46  ok 45      6.17:1  meridian: muted-foreground on day-sheet
+ 43  below 45   5.08:1  meridian: muted-foreground on muted
+ 45  ok 45      5.73:1  meridian: muted-foreground on sidebar
  73  ok 60     11.39:1  meridian: primary-text on background
  71  ok 60      9.04:1  meridian: primary-text on card + state-subtle
  72  ok 60     10.47:1  meridian: primary-text on background + state-subtle
@@ -315,11 +315,11 @@
  71  below 75   8.50:1  tokyo-night: accent-foreground on accent
  68  below 75   7.34:1  tokyo-night: sidebar-accent-foreground on sidebar + state-selected
  67  below 75   7.06:1  tokyo-night: sidebar-accent-foreground on sidebar + muted-subtle + state-selected
- 43  below 45   5.56:1  tokyo-night: muted-foreground on background
- 42  below 45   5.15:1  tokyo-night: muted-foreground on card
- 42  below 45   5.36:1  tokyo-night: muted-foreground on day-sheet
- 40  below 45   4.50:1  tokyo-night: muted-foreground on muted
- 42  below 45   5.15:1  tokyo-night: muted-foreground on sidebar
+ 47  ok 45      6.13:1  tokyo-night: muted-foreground on background
+ 46  ok 45      5.68:1  tokyo-night: muted-foreground on card
+ 46  ok 45      5.91:1  tokyo-night: muted-foreground on day-sheet
+ 44  below 45   4.97:1  tokyo-night: muted-foreground on muted
+ 46  ok 45      5.68:1  tokyo-night: muted-foreground on sidebar
  64  ok 60      8.79:1  tokyo-night: primary-text on background
  61  ok 60      7.20:1  tokyo-night: primary-text on card + state-subtle
  62  ok 60      7.81:1  tokyo-night: primary-text on background + state-subtle

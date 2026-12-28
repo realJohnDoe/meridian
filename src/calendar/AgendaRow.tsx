@@ -1,7 +1,6 @@
 import { memo } from 'react'
 import type { Occurrence } from '@/types'
 import { OccurrenceCard } from '@/components'
-import { occState } from '@/occView'
 import { cn } from '@/lib/cn'
 import { useStore } from '@/store'
 import { useEntryAccess } from '@/hooks'
@@ -33,11 +32,12 @@ interface Props {
   end?: 'last' | 'only' | null
 }
 
-// --done-overlay fades a done card towards what is behind it.
+// --row-bg is what each line sits on: opaque, so the swipe panel stays hidden.
+const SHEET_CLS = cn(AGENDA_SHEET_PAD, '[--row-bg:var(--card)]')
 const PLACE_CLS = {
-  today:   cn(AGENDA_SHEET_PAD, '[--done-overlay:color-mix(in_oklab,var(--card),transparent_30%)]'),
-  day:     cn(AGENDA_SHEET_PAD, AGENDA_DATE_INSET, '[--done-overlay:color-mix(in_oklab,var(--day-sheet),transparent_30%)]'),
-  undated: 'px-3.5',
+  today:   SHEET_CLS,
+  day:     cn(AGENDA_SHEET_PAD, AGENDA_DATE_INSET, '[--row-bg:var(--day-sheet)]'),
+  undated: SHEET_CLS,
 }
 
 // Memoized on purpose: now that `now` is an explicit, compared prop rather
@@ -51,15 +51,6 @@ function AgendaRow({ occ, now, onOpen, onToggleDone, onSwipeDelete, showDate, pl
   const backlinks = useStore(s => s.backlinks)
   const listedOn  = (backlinks.get(occ.entryKey) ?? []).map(key => roots.get(key)?.title ?? key)
 
-  // Mirrors OccurrenceCard's own `dimmed` (isDone || isPast) so this row's
-  // outer wrapper — which hosts the elevation shadow OccurrenceCard's own
-  // shadow can't show here (see the overflow-hidden comment below) — drops
-  // it for done/past items too. Deliberately doesn't chase OccurrenceCard's
-  // brief post-click optimistic-done state: the store commit that follows a
-  // toggle click lands within the same tick, so the two are indistinguishable
-  // in practice.
-  const dimmed = !!occ.metadata.done || occState(occ, now) === 'event-past'
-
   // View-only vaults (an iCal subscription) have no source to write back to —
   // see hooks/useEntryAccess — so the swipe gesture is disabled there. The
   // Tutorial's sandbox vault is deliberately excluded from this: its mode is
@@ -69,21 +60,15 @@ function AgendaRow({ occ, now, onOpen, onToggleDone, onSwipeDelete, showDate, pl
   const flashClass = useFlashClass(occ.entryKey)
 
   return (
-    // The space between cards belongs to this row, on the sheet. The card
-    // never stretches with it: its box carries the elevation shadow.
+    // The space below a day's last line belongs to this row, on the sheet.
     // min-h-14.25 makes room for the date beside a day's only entry.
     <div className={cn(
       PLACE_CLS[place],
-      !end ? 'mb-1.5' : place === 'today' ? 'mb-3' : 'mb-2',
+      end && (place === 'today' ? 'mb-3' : 'mb-2'),
       end === 'only' && place === 'day' && 'min-h-14.25',
     )}>
-      {/* Two nested boxes: the swipe reveal needs overflow-hidden (clips the
-          delete panel to the row's rounded corners and the horizontal slide),
-          but that same overflow-hidden clips any box-shadow on the card inside
-          it since the card fills this box exactly. So the shadow lives on this
-          outer, unclipped box instead, wrapping the actual clip boundary
-          (SwipeToDeleteRow owns the inner, clipped one). */}
-      <div className={cn('relative rounded-lg', !dimmed && 'shadow-(--shadow-card)', flashClass)} data-occ-key={occ.id}>
+      {/* The flash is on this box, outside SwipeToDeleteRow's clip. */}
+      <div className={cn('relative rounded-sm', flashClass)} data-occ-key={occ.id}>
         <SwipeToDeleteRow occ={occ} onSwipeDelete={onSwipeDelete} disabled={isViewOnly}>
           <OccurrenceCard
             occ={occ}
@@ -95,6 +80,7 @@ function AgendaRow({ occ, now, onOpen, onToggleDone, onSwipeDelete, showDate, pl
             listedOn={listedOn}
             animate={false}
             showSpanDay
+            plain
             // An undated entry has no "while".
             showMeanwhile={place !== 'undated'}
           />

@@ -5,10 +5,9 @@ import { OccurrenceCard } from '@/components'
 import { useStore } from '@/store'
 import { useEntryAccess } from '@/hooks'
 import { fmtShort } from '@/format'
-import { Badge } from '@/components/primitives/badge'
 import { cn } from '@/lib/cn'
 import SwipeToDeleteRow from './SwipeToDeleteRow'
-import { AGENDA_BARE_PAD } from './timelineGeometry'
+import { AGENDA_SHEET_PAD } from './timelineGeometry'
 
 interface Props {
   /** The group's oldest overdue occurrence — see overduePool.ts's OverdueGroup. */
@@ -29,9 +28,9 @@ interface Props {
  * Deliberately *not* AgendaRow with a different prop. One behaviour differs in
  * kind rather than degree:
  *
- *   - **It has a gutter with a count.** A group spans many days; the card's own
- *     date chip (`showDate`) says which day the representative is from, and the
- *     gutter says how many more there are behind it.
+ *   - **It has a count after its title.** A group spans many days; the line's own
+ *     date (`showDate`) says which day the representative is from, and the
+ *     count says how many there are behind it.
  *
  * Swipe-to-delete deletes the occurrence under the finger, same as the
  * checkbox: it means exactly what it shows (the count drops by one, and the
@@ -53,46 +52,8 @@ function AgendaOverdueGroupRow({ occ, count, oldest, onOpen, onToggleDone, onSwi
   const isViewOnly = useEntryAccess(occ).mode === 'view-only'
 
   return (
-    // items-start and no min-height, so the row sizes to the card alone and the
-    // elevation shadow doesn't paint empty space below it.
-    <div className={cn('flex items-start gap-2 mb-1.5', AGENDA_BARE_PAD)}>
-      <div className="relative w-9 shrink-0">
-        {count > 1 && (
-          <div className="absolute inset-x-0 top-0 flex justify-center">
-            {/* Same tint + text-chip-tint-foreground formula as the p3 chip
-                (HUE_CHIP in components/primitives/occurrence-variants.ts) —
-                bg-warning aliases bg-priority-3 in every theme, so this reads
-                with the same verified contrast rather than the plain
-                bg-warning/15 tint this replaced, which was barely visible on
-                light themes.
-
-                Wrapped in a button rather than relying on the Badge's own
-                `title`: a hover tooltip never surfaces on a touchscreen, which
-                is exactly where this chip is otherwise unexplained (#1129) —
-                a tap shows the same explanation as a toast instead. `title`
-                stays too, for a mouse user who hovers without clicking.
-                `className="contents"` keeps the button out of this box's own
-                layout, so wrapping it doesn't shift the centered Badge. */}
-            <button
-              type="button"
-              className="contents [&:active>*]:opacity-70"
-              title={`${count} overdue, oldest ${fmtShort(oldest)}`}
-              onClick={() => toast(`Missed ${count} times — oldest ${fmtShort(oldest)}`)}
-            >
-              <Badge
-                variant="tag"
-                className="bg-warning-tint text-chip-tint-foreground font-bold tabular-nums"
-              >
-                ×{count}
-              </Badge>
-            </button>
-          </div>
-        )}
-      </div>
-      {/* See AgendaRow's identical wrapper: the shadow lives on this outer,
-          unclipped box since SwipeToDeleteRow's own overflow-hidden would
-          otherwise clip it. */}
-      <div className="relative rounded-lg flex-1 min-w-0 shadow-(--shadow-card)" data-occ-key={occ.id}>
+    <div className={cn('[--row-bg:var(--background)]', AGENDA_SHEET_PAD)}>
+      <div className="relative rounded-sm" data-occ-key={occ.id}>
         <SwipeToDeleteRow occ={occ} onSwipeDelete={onSwipeDelete} disabled={isViewOnly}>
           <OccurrenceCard
             occ={occ}
@@ -103,6 +64,20 @@ function AgendaOverdueGroupRow({ occ, count, oldest, onOpen, onToggleDone, onSwi
             listedOn={listedOn}
             animate={false}
             showMeanwhile
+            plain
+            titleSuffix={count > 1 && (
+              // A button rather than a `title` alone: a hover tooltip never
+              // surfaces on a touchscreen (#1129), so a tap shows the same
+              // explanation as a toast.
+              <button
+                type="button"
+                className="pointer-events-auto -m-2 shrink-0 p-2 text-[0.9375rem] leading-[1.375rem] font-bold tabular-nums active:opacity-70"
+                title={`${count} overdue, oldest ${fmtShort(oldest)}`}
+                onClick={() => toast(`Missed ${count} times — oldest ${fmtShort(oldest)}`)}
+              >
+                ×{count}
+              </button>
+            )}
           />
         </SwipeToDeleteRow>
       </div>
