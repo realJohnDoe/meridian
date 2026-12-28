@@ -73,10 +73,17 @@ export interface FileMetadata {
    */
   archived?: boolean
   /**
-   * `'keep'` exempts the entry from the auto-archive sweep (`retentionSweep`).
-   * Absent means the default; choosing "Archive" removes the key. An enum
-   * rather than a boolean because `retention: delete` is a planned follow-up;
-   * any other value is not typed here but round-trips through `extra`
+   * The day the entry was archived (`YYYY-MM-DD`), which auto-delete counts
+   * from. Written and removed together with `archived` (`setArchived`). An
+   * archived entry without a readable one is never auto-deleted; anything but a
+   * real day is not typed here but round-trips through `extra`.
+   */
+  archivedAt?: string
+  /**
+   * `'keep'` exempts the entry from the retention sweep (`retentionSweep`):
+   * it is neither auto-archived nor, once archived, auto-deleted.
+   * Absent means the default; choosing "Archive" removes the key. Any other
+   * value is not typed here but round-trips through `extra`
    * (`malformedKnownFields`). Deliberately not `archived: false`, which is
    * documented as equivalent to an absent key.
    */

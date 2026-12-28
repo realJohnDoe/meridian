@@ -8,8 +8,9 @@ import { entryKey } from '@/fileIO'
 import type { Roots } from '@/types'
 import { DEVICE_REF } from '@/vaultRef'
 import type { VaultRef } from '@/vaultRef'
-import { setVaultColor, setVaultRetentionDays, removeVault } from '@/storage'
+import { setVaultColor, setVaultRetentionDays, setVaultDeleteAfterDays, removeVault } from '@/storage'
 import type * as Storage from '@/storage'
+import { fmtShort } from '@/format'
 import { VaultSettings } from './VaultSettings'
 
 // Only setVaultColor/setVaultRetentionDays are faked — everything else
@@ -20,6 +21,7 @@ vi.mock('@/storage', async (importOriginal) => ({
   ...(await importOriginal<typeof Storage>()),
   setVaultColor: vi.fn(),
   setVaultRetentionDays: vi.fn(),
+  setVaultDeleteAfterDays: vi.fn(),
   // Faked for the move-in tests below, which assert the subscription is
   // removed — the real one reaches Dexie and the vault registry.
   removeVault: vi.fn(),
@@ -148,17 +150,17 @@ describe('VaultSettings — auto-archive', () => {
 
   it('shows the current retentionDays value', () => {
     render(<VaultSettings vault={{ ...GITHUB_VAULT, retentionDays: 30 }} />)
-    expect(screen.getByPlaceholderText('Off')).toHaveValue(30)
+    expect(screen.getByLabelText('Auto-archive')).toHaveValue(30)
   })
 
   it('is blank when retentionDays is unset', () => {
     render(<VaultSettings vault={GITHUB_VAULT} />)
-    expect(screen.getByPlaceholderText('Off')).toHaveValue(null)
+    expect(screen.getByLabelText('Auto-archive')).toHaveValue(null)
   })
 
   it('sets retentionDays on blur after a valid value is typed', () => {
     render(<VaultSettings vault={GITHUB_VAULT} />)
-    const input = screen.getByPlaceholderText('Off')
+    const input = screen.getByLabelText('Auto-archive')
     fireEvent.change(input, { target: { value: '14' } })
     fireEvent.blur(input)
     expect(setVaultRetentionDays).toHaveBeenCalledWith(GITHUB_VAULT.id, 14)
@@ -166,7 +168,7 @@ describe('VaultSettings — auto-archive', () => {
 
   it('clears retentionDays on blur when the field is emptied', () => {
     render(<VaultSettings vault={{ ...GITHUB_VAULT, retentionDays: 30 }} />)
-    const input = screen.getByPlaceholderText('Off')
+    const input = screen.getByLabelText('Auto-archive')
     fireEvent.change(input, { target: { value: '' } })
     fireEvent.blur(input)
     expect(setVaultRetentionDays).toHaveBeenCalledWith(GITHUB_VAULT.id, null)
@@ -174,7 +176,7 @@ describe('VaultSettings — auto-archive', () => {
 
   it('treats a non-positive value as clearing it, not as zero', () => {
     render(<VaultSettings vault={{ ...GITHUB_VAULT, retentionDays: 30 }} />)
-    const input = screen.getByPlaceholderText('Off')
+    const input = screen.getByLabelText('Auto-archive')
     fireEvent.change(input, { target: { value: '0' } })
     fireEvent.blur(input)
     expect(setVaultRetentionDays).toHaveBeenCalledWith(GITHUB_VAULT.id, null)
@@ -182,19 +184,42 @@ describe('VaultSettings — auto-archive', () => {
 
   it('does not call the action when the value is unchanged', () => {
     render(<VaultSettings vault={{ ...GITHUB_VAULT, retentionDays: 30 }} />)
-    const input = screen.getByPlaceholderText('Off')
+    const input = screen.getByLabelText('Auto-archive')
     fireEvent.blur(input)
     expect(setVaultRetentionDays).not.toHaveBeenCalled()
   })
 
+  it('sets and clears the auto-delete days separately', () => {
+    render(<VaultSettings vault={{ ...GITHUB_VAULT, retentionDays: 30 }} />)
+    const input = screen.getByLabelText('Delete archived entries after')
+    expect(input).toHaveValue(null)
+    fireEvent.change(input, { target: { value: '14' } })
+    fireEvent.blur(input)
+    expect(setVaultDeleteAfterDays).toHaveBeenCalledWith(GITHUB_VAULT.id, 14)
+    expect(setVaultRetentionDays).not.toHaveBeenCalled()
+  })
+
+  it('caps the days, so the date they give still exists', () => {
+    render(<VaultSettings vault={GITHUB_VAULT} />)
+    const input = screen.getByLabelText('Delete archived entries after')
+    fireEvent.change(input, { target: { value: '999999999' } })
+    fireEvent.blur(input)
+    expect(input).toHaveValue(36_500)
+  })
+
+  it('says deletion is permanent in a local folder', () => {
+    render(<VaultSettings vault={{ id: 'l', name: 'Notes', kind: 'local' }} />)
+    expect(screen.getByText(/this is permanent/)).toBeInTheDocument()
+  })
+
   it('hides the row for the Tutorial vault (not writable)', () => {
     render(<VaultSettings vault={{ id: 'example', name: 'Tutorial', kind: 'example' }} />)
-    expect(screen.queryByPlaceholderText('Off')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Auto-archive')).not.toBeInTheDocument()
   })
 
   it('hides the row for an iCal subscription (not writable)', () => {
     render(<VaultSettings vault={{ id: 'cal', name: 'Calendar', kind: 'ical', ical: { url: 'https://example.com/feed.ics' } }} />)
-    expect(screen.queryByPlaceholderText('Off')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Auto-archive')).not.toBeInTheDocument()
   })
 })
 
@@ -324,6 +349,17 @@ describe('VaultSettings — archived', () => {
 
     expect(screen.getByRole('link', { name: 'Old Task' })).toHaveAttribute('href', `/entry/${TEST_VAULT}/old-task`)
     expect(screen.getByText(/1 entry is hidden/i)).toBeInTheDocument()
+  })
+
+  it('shows each row\'s deletion date, or Kept', () => {
+    const root = { title: 'A', tags: [], items: [], vaultId: TEST_VAULT, archived: true, archivedAt: '2099-01-27' }
+    seedStore(['a', 'b'].map(slug => makeOcc({ entryKey: testKey(slug), metadata: { vaultId: TEST_VAULT, fileSlug: slug } })), new Map([
+      [testKey('a'), { ...root, fileSlug: 'a' }],
+      [testKey('b'), { ...root, fileSlug: 'b', retention: 'keep' }],
+    ]))
+    render(<VaultSettings vault={{ ...LOCAL_VAULT, deleteAfterDays: 30 }} />)
+    expect(screen.getByText(`Deletes on ${fmtShort(new Date(2099, 1, 26))}`)).toBeInTheDocument()
+    expect(screen.getByText('Kept')).toBeInTheDocument()
   })
 
   it('unarchiving clears the flag in the store', () => {

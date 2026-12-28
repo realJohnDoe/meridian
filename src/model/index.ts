@@ -7,7 +7,7 @@ export type { StoreData, EditorFields, EditFields, SeriesContext, NewEntryTarget
 export { entryKeyItems, findSeries, seriesContext, upsertOverride, applyEdit, overridesLostTo, newEntryKey, draftEntryKey, freeEntryKey, moveEntryKey, moveLinkBreakage, toggleDone, undoToggleDone, excludeOccurrence, hasSiblingOccurrences, setArchived, setRetention, deletionEndsAfterCompletionSeries, hasOpenAfterCompletionOccurrence, deleteByEntryKey, deleteFollowing, deleteSeries, occFromAppMeta, liveOccurrence } from './storeOps'
 export { planGroupMove } from './groupMove'
 export type { GroupMove } from './groupMove'
-export { isEntryFinished } from './retention'
+export { isEntryFinished, archivedFate } from './retention'
 export { parseToStoreItems } from './storeItems'
 export type { ParseResult } from './storeItems'
 export { collapseToYaml, serializeEntry } from './collapse'

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { EditorView } from '@codemirror/view'
-import { Calendar, Clock, Timer, Flag, Repeat, CheckSquare, CalendarDays, FileText, Archive, ArchiveRestore } from 'lucide-react'
+import { Calendar, Clock, Timer, Flag, Repeat, CheckSquare, CalendarDays, FileText } from 'lucide-react'
 import type { Occurrence, StoreItem, Roots, EditScope } from '@/types'
 import type { SeriesContext } from '@/model'
 import { PRIORITY_LABELS } from '@/occView'
@@ -22,6 +22,7 @@ import { Card } from '@/components/primitives/card'
 import { ListedOnRow } from '@/pickers'
 import FileSourceDialog from './FileSourceDialog'
 import ItemsList from './ItemsList'
+import ArchivedBanner from './ArchivedBanner'
 import RetentionBanner from './RetentionBanner'
 import PeopleRows from './PeopleRows'
 import EntryBody from './EntryBody'
@@ -163,7 +164,6 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
   // saved" has to say *which* vault it is talking about. Retires the hardcoded
   // "Tutorial vault" string — the Tutorial vault is simply the read-only vault
   // most people meet first.
-  const vaultName          = useStore(s => s.vaults.find(v => v.id === vaultId)?.name)
   const readOnlyVault      = useStore(s =>
     s.vaults.find(v => v.id === vaultId && (s.syncByVault.get(v.id)?.readOnly ?? false)))
   const onDevice           = useStore(s => s.vaults.some(v => v.id === vaultId && v.kind === 'device'))
@@ -232,33 +232,14 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
   // even for a generated occurrence with no override of its own, and while
   // `effectiveKey` is still undefined for a brand-new, never-saved entry
   // (which can't be archived yet either).
-  const archived = !!(effectiveKey && roots.get(effectiveKey)?.archived)
+  const root = effectiveKey && roots.get(effectiveKey)
 
   return (
     <section className="flex-1 min-h-0 flex flex-col">
       <div className="flex-1 overflow-y-auto [-webkit-overflow-scrolling:touch]"><div className="px-3.5 pt-4.5 pb-30 lg:max-w-3xl lg:mx-auto">
 
-        {archived && (
-          <Notice
-            tone="warning"
-            icon={Archive}
-            className="mb-3"
-            action={
-              <Button variant="ghost" size="sm" className="gap-1.5" onClick={handleUnarchive}>
-                <ArchiveRestore className="size-3.5 stroke-[1.7]" />
-                Unarchive
-              </Button>
-            }
-          >
-            Archived — hidden from the calendar and search.
-            {vaultId && vaultName && (
-              <> Find it under Settings →{' '}
-                <Link to="/settings/vault/$vaultId" params={{ vaultId }} className="underline">
-                  {vaultName}
-                </Link>
-              </>
-            )}
-          </Notice>
+        {effectiveKey && root?.archived && (
+          <ArchivedBanner entryKey={effectiveKey} root={root} onUnarchive={handleUnarchive} />
         )}
 
         {effectiveKey && <RetentionBanner key={effectiveKey} entryKey={effectiveKey} />}

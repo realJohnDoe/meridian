@@ -121,6 +121,13 @@ than this, unless it is set to `retention: keep` (see `retention` below).
 → `vaultRef.ts` · `VaultRefBase`
 → `storage/retentionSweep.ts` · `sweepRetention`, `readArchiveDate`
 
+### deleteAfterDays
+Per-vault auto-delete threshold, in days: the sweep deletes an archived entry
+this long after its `archivedAt`, unless it is set to `retention: keep`.
+`undefined` means off; independent of `retentionDays`. Folders only.
+→ `vaultRef.ts` · `VaultRefBase`
+→ `model/retention.ts` · `archivedFate`
+
 ### needsAttention
 Replaces the boolean `needsReconnect`: null, or which of four actionable
 states a vault is in (`fs-permission`, `reauth`, `access`, `config`) plus a
@@ -184,13 +191,19 @@ field discards its own. Unknown keys don't appear here; theirs ride in `extra`.
 → `model/collapse.ts` · `authoredOrTyped`
 
 ### retention
-A file-level field. `keep` exempts the entry from the auto-archive sweep;
-absent is the default (archive after `retentionDays`). Unarchiving sets it when
-the vault's auto-archive is on; otherwise it is set from the banner a finished
-entry shows in the editor. An enum, not a boolean, so `delete` can follow;
-unrecognised values round-trip through `extra`. Not `archived: false`.
+A file-level field. `keep` exempts the entry from auto-archive and auto-delete;
+absent is the default (`retentionDays` and `deleteAfterDays` apply). Unarchiving
+sets it when the vault's auto-archive is on; otherwise it is set from the banner
+a finished or archived entry shows in the editor. Unrecognised values round-trip
+through `extra`. Not `archived: false`.
 → `types.ts` · `FileMetadata`
 → `model/storeOps.ts` · `setRetention`
+
+### archivedAt
+A file-level `YYYY-MM-DD`: the day the entry was archived, written and removed
+together with `archived`. Without a readable one the entry is never auto-deleted.
+→ `types.ts` · `FileMetadata`
+→ `model/storeOps.ts` · `setArchived`
 
 ### archived
 A file-level flag hiding the entry from every calendar surface and search. An

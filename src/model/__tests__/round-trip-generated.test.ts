@@ -103,7 +103,7 @@ const anyValueArb: fc.Arbitrary<FieldValue> = fc.oneof(
 )
 
 const RESERVED = new Set([
-  'title', 'tags', 'items', 'archived', 'done', 'participants', 'meanwhile', 'priority', 'duration', 'timezone',
+  'title', 'tags', 'items', 'archived', 'archivedAt', 'done', 'participants', 'meanwhile', 'priority', 'duration', 'timezone',
   'date', 'time', 'repeat', 'excluded', 'instances', 'defaults', 'body',
 ])
 const keyArb = fc.stringMatching(/^[a-z]{3,10}$/).filter(k => !RESERVED.has(k))
@@ -160,6 +160,7 @@ const FILE_FIELD_SPECS: FieldSpec[] = [
   { key: 'tags', value: fc.oneof(flowArrayArb.map(scalar), fc.constant(q('not-a-list')).map(scalar)) },
   { key: 'items', value: fc.oneof(flowArrayArb.map(scalar), fc.constant(q('not-a-list')).map(scalar)) },
   { key: 'archived', value: fc.oneof(fc.constantFrom('true', 'false').map(scalar), fc.constant(q('nope')).map(scalar)) },
+  { key: 'archivedAt', value: fc.constantFrom('2026-05-01', q('2026-05-01'), '2026-02-30', '0700', '[1, 2]').map(scalar) },
 ]
 
 /** Each spec independently present or absent, as a flat `Field[]`. */
