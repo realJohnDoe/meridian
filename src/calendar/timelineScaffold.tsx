@@ -14,7 +14,8 @@ import {
 //   TimelineScroller — the scroller and the full-height canvas.
 //     Exactly one per pane, identical in both.
 //   HourGutter       — the hour labels. One per carousel, outside the panes.
-//   AllDaySlot       — the fixed space between a pane's header and timeline.
+//   AllDaySlot       — the fixed space between a pane's header and timeline,
+//                      filled by AllDayStrip.
 //   HourCells        — one column's worth of click-to-create hour buttons.
 //     One per pane in the day view; one per day column in the week view.
 //   ColumnCards      — the day cards behind a pane's columns.
@@ -25,12 +26,6 @@ import {
 // day view is one timeline column, a week view is several. Passing an `isWeek`
 // flag to a single component would be the wrong seam — the week view needs the
 // column contents repeated inside its own flex row, not a variant of them.
-//
-// What is NOT here, on purpose: the contents of the two all-day strips. They are genuinely
-// different components (WeekPane packs multiday bars into lanes across several
-// columns; DayPane keeps a fixed two-row Google-Calendar-style strip that
-// doubles as the view's header) and share only the AllDayOverflowToggle they
-// already both import.
 
 interface TimelineScrollerProps {
   /** The carousel's key for this pane (a date or week-start string) — what the scroll-sync layer registers it under. */

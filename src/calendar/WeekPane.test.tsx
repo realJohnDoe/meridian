@@ -36,7 +36,7 @@ function chevronOf(title: string): SVGElement | null {
 }
 
 // Chevrons on week bars are deliberately NOT hidden below `sm:` the way
-// MonthGrid's are — see renderBar in WeekPane. The one-column case is the
+// MonthGrid's are — see renderBar in AllDayStrip. The one-column case is the
 // regression these guard: it used to fall back to MonthGrid's `hidden sm:block`
 // treatment, so a bar clipped to a single column showed no continuation cue on
 // mobile at all, even though the day view showed one for the same event.

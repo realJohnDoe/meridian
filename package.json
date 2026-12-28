@@ -96,7 +96,7 @@
       "name": "entry chunk",
       "path": "dist/assets/main-*.js",
       "gzip": true,
-      "limit": "349 kB"
+      "limit": "348 kB"
     }
   ]
 }
