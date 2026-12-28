@@ -3,7 +3,7 @@ import { cn } from '@/lib/cn'
 import { occRadius } from '@/components/primitives/occurrence-variants'
 import {
   HOURS, HP, GUTTER, TOP_PAD, BOTTOM_PAD, DEFAULT_CREATE_DURATION,
-  formatHourBoundary, snapCreateTime,
+  formatHourBoundary, formatHourLabel, snapCreateTime,
 } from './timelineGeometry'
 
 // The React scaffold DayPane and WeekPane share, in the same relationship
@@ -14,9 +14,7 @@ import {
 //     Exactly one per pane, identical in both.
 //   HourCells        — one column's worth of click-to-create hour buttons.
 //     One per pane in the day view; one per day column in the week view.
-//   HourStripes      — the same striped background with none of the per-hour
-//     button DOM, for a carousel pane that isn't live (see DayPane/WeekPane's
-//     `live` prop) — one set per *pane*, not per column.
+//   ColumnCards      — the day cards behind a pane's columns.
 //   NowLine          — the current-time indicator, positioned by the caller's
 //     own container.
 //
@@ -38,6 +36,10 @@ interface TimelineScrollerProps {
   onVerticalScroll: (key: string, scrollTop: number) => void
   getInitialScrollTop: () => number
   hour12: boolean
+  /** px between the day cards and the pane's right edge. */
+  cardsRight: number
+  /** One day card per column. */
+  columns: number
   /** The pane's own timeline body, positioned against the canvas this renders. */
   children: ReactNode
 }
@@ -50,7 +52,7 @@ interface TimelineScrollerProps {
  * absolutely against it exactly as they did when the pane owned this markup.
  */
 export function TimelineScroller({
-  paneKey, registerScroller, onVerticalScroll, getInitialScrollTop, hour12, children,
+  paneKey, registerScroller, onVerticalScroll, getInitialScrollTop, hour12, cardsRight, columns, children,
 }: TimelineScrollerProps) {
   const scRef = useRef<HTMLDivElement | null>(null)
   const setScrollerRef = useCallback((el: HTMLDivElement | null) => {
@@ -82,27 +84,51 @@ export function TimelineScroller({
   }, [])
 
   return (
-    // pb-5 (20px) matches the search-bar gradient height so the 24:00
-    // boundary can scroll clear of the overlaid fade.
-    <div
-      className="flex-1 overflow-y-auto [-webkit-overflow-scrolling:touch] relative pb-5"
-      ref={setScrollerRef}
-      onScroll={e => onVerticalScroll(paneKey, e.currentTarget.scrollTop)}
-    >
+    <div className="flex-1 min-h-0 flex flex-col relative">
+      {/* Softens an entry cut off under the all-day strip; over an empty card it is invisible. */}
+      <div className="absolute top-0 h-4 z-10 pointer-events-none" style={{ left: GUTTER, right: cardsRight }}>
+        <ColumnCards count={columns} className="bg-linear-to-b from-day-sheet to-transparent" />
+      </div>
+      {/* pb-5 (20px) matches the search-bar gradient height so the 24:00
+          boundary can scroll clear of the overlaid fade. */}
+      <div
+        className="flex-1 overflow-y-auto [-webkit-overflow-scrolling:touch] relative pb-5"
+        ref={setScrollerRef}
+        onScroll={e => onVerticalScroll(paneKey, e.currentTarget.scrollTop)}
+      >
       <div className="relative" style={{ height: HOURS * HP + TOP_PAD + BOTTOM_PAD }}>
-        {/* Hour-boundary labels (0:00 … 24:00) */}
-        {Array.from({ length: HOURS + 1 }, (_, h) => h).map(h => (
+        <div className="absolute inset-y-0" style={{ left: GUTTER, right: cardsRight }}>
+          <ColumnCards count={columns} className="rounded-b-sm bg-day-sheet" />
+        </div>
+
+        {/* Every other hour boundary (0:00 … 24:00) */}
+        {Array.from({ length: HOURS / 2 + 1 }, (_, i) => i * 2).map(h => (
           <span
             key={h}
-            className="absolute text-2xs font-mono text-muted-foreground text-right"
-            style={{ top: h * HP + TOP_PAD, left: 0, width: GUTTER - 8, transform: 'translateY(-50%)' }}
+            data-hour-label
+            className="absolute text-2xs text-muted-foreground text-right whitespace-nowrap"
+            style={{ top: h * HP + TOP_PAD, left: 0, width: GUTTER - 6, transform: 'translateY(-50%)' }}
           >
-            {formatHourBoundary(h, hour12)}
+            {formatHourLabel(h, hour12)}
           </span>
         ))}
 
         {children}
       </div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * The day cards behind a pane's columns, filling the nearest positioned
+ * ancestor. A card spans the header, the all-day strip and the timeline, so
+ * each of those draws its own piece: `className` fills it and rounds its ends.
+ */
+export function ColumnCards({ count, className }: { count: number; className: string }) {
+  return (
+    <div className="absolute inset-0 flex gap-1 pointer-events-none" aria-hidden>
+      {Array.from({ length: count }, (_, i) => <div key={i} className={cn('flex-1', className)} />)}
     </div>
   )
 }
@@ -112,7 +138,7 @@ export function TimelineScroller({
 // pane was paying 7 columns × HOURS times, per mounted pane.
 const HOUR_CELL_CLASS = cn(
   occRadius,
-  'absolute inset-x-0 bg-muted-subtle active:bg-accent cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+  'absolute inset-x-0 active:bg-accent cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
 )
 
 interface HourCellsProps {
@@ -158,37 +184,6 @@ export function HourCells({ date, hour12, onCreate, hourAriaLabel }: HourCellsPr
           style={{ top: h * HP + TOP_PAD + 1, height: HP - 2 }}
           onClick={handleHourClick(h)}
           aria-label={hourAriaLabel(formatHourBoundary(h, hour12))}
-        />
-      ))}
-    </>
-  )
-}
-
-// A plain background stripe, not the interactive HOUR_CELL_CLASS above — no
-// cursor/focus affordances, since a skeleton pane is already `inert`.
-const HOUR_STRIPE_CLASS = cn(
-  occRadius,
-  'absolute inset-x-0 bg-muted-subtle',
-)
-
-/**
- * A skeleton (non-live) pane's hour-grid background: HOURS full-width
- * stripes, one set per *pane* rather than one per column — the DOM cost
- * HourCells/HourStripes are the seam for (see DayPane/WeekPane's `live`
- * prop). Renders inside the same positioned container HourCells would (the
- * caller sets left/right insets), so a day view's stripes line up with its
- * live hour cells exactly; a week view's single stripe set runs straight
- * through the day columns' own inter-column gaps instead of breaking at each
- * one, which is the one visual difference from the live grid.
- */
-export function HourStripes() {
-  return (
-    <>
-      {Array.from({ length: HOURS }, (_, h) => h).map(h => (
-        <div
-          key={h}
-          className={HOUR_STRIPE_CLASS}
-          style={{ top: h * HP + TOP_PAD + 1, height: HP - 2 }}
         />
       ))}
     </>

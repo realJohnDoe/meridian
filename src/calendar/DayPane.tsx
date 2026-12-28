@@ -2,6 +2,7 @@ import { useMemo, useState, type Dispatch, type SetStateAction } from 'react'
 import { startOfDay } from 'date-fns'
 import { useStore } from '@/store'
 import { cn } from '@/lib/cn'
+import { DAY_HEADING_FORMAT } from './calendarLocale'
 import type { Occurrence, EditScope } from '@/types'
 import { shownAs, type OccPainter } from '@/occView'
 import { multidayDisplayTitle, fmtT, parseDateString, parseDurationDays, dayRange } from '@/model'
@@ -15,9 +16,9 @@ import { useFilteredOccs } from './useCalendarFilter'
 import { useNow } from './useNow'
 import { computeColumns } from './computeColumns'
 import { TimedBlock } from './TimedBlock'
-import { DayBadge } from './DayBadge'
+import { dayHeadClass, DayHeadText } from './DayHead'
 import { GUTTER, RIGHT_PAD } from './timelineGeometry'
-import { TimelineScroller, HourCells, HourStripes, NowLine } from './timelineScaffold'
+import { TimelineScroller, HourCells, NowLine } from './timelineScaffold'
 
 // Google Calendar's day view always keeps 2 all-day rows visible (even when
 // empty) and only switches to a "+N" label once a 3rd item shows up — a
@@ -87,25 +88,17 @@ function AllDayStripView({ allDay, dvDate, dvMidnight, isToday, onOpen, allDayEx
   const hiddenCount = allDay.length - shownAllDayCount
 
   return (
-    // All-day / multiday strip — a fixed-width GUTTER column (matching the
-    // timeline gutter below) plus a content column, mirroring WeekPane's
-    // layout. Unlike WeekPane, this strip is unconditionally rendered
-    // (not just when allDay.length > 0): it doubles as the day view's
-    // header, carrying the weekday + day-of-month badge in its gutter —
-    // mirroring the week-number badge in WeekPane's own header row — so
-    // there's always a "which day is this" indicator even with no
-    // all-day content. The badge sits above the expand/collapse chevron,
-    // which stays bottom-aligned right above the border into the hourly
-    // grid. pr-2 = RIGHT_PAD, so the all-day items share a right edge
-    // with the timeline's event blocks beneath them. A "+N" label takes
-    // the last visible line instead of an item once there's overflow
-    // (see shownAllDayCount above) — a bare 3rd item still gets its own
-    // row rather than folding, so only 4+ items trigger that; empty
-    // placeholder rows fill out to ALL_DAY_VISIBLE_ROWS below that, so
-    // the strip's height never drops under a fixed two-row minimum.
-    <div className="flex border-b border-input bg-card shrink-0 shadow-md relative z-10">
-      <div style={{ width: GUTTER }} className="shrink-0 flex flex-col items-center justify-between pb-1.5">
-        <DayBadge date={dvDate} isToday={isToday} className="pt-1" />
+    // The day card's head and all-day entries — a GUTTER column (matching the
+    // timeline gutter below) holding the expand/collapse chevron, plus the
+    // card. Unlike WeekPane's strip, this one is rendered even with no all-day
+    // content: it doubles as the day view's header. A "+N" label takes the
+    // last visible line instead of an item once there's overflow (see
+    // shownAllDayCount above) — a bare 3rd item still gets its own row rather
+    // than folding, so only 4+ items trigger that; empty placeholder rows fill
+    // out to ALL_DAY_VISIBLE_ROWS below that, so the strip's height never
+    // drops under a fixed two-row minimum.
+    <div className="flex shrink-0 relative z-10 pt-1">
+      <div style={{ width: GUTTER }} className="shrink-0 flex flex-col items-center justify-end pb-1">
         <AllDayOverflowToggle
           hiddenCount={hiddenCount}
           expanded={allDayExpanded}
@@ -113,7 +106,11 @@ function AllDayStripView({ allDay, dvDate, dvMidnight, isToday, onOpen, allDayEx
           className="h-6 w-full p-0"
         />
       </div>
-      <div className="flex-1 min-w-0 pr-2 py-1.5">
+      <div className="flex-1 min-w-0" style={{ marginRight: RIGHT_PAD }}>
+        <h2 aria-label={DAY_HEADING_FORMAT.format(dvDate)} className={dayHeadClass(dvDate, isToday)}>
+          <DayHeadText date={dvDate} isToday={isToday} />
+        </h2>
+        <div className="bg-day-sheet px-0.5 py-1">
         {/* Always-visible first N items (capped at ALL_DAY_VISIBLE_ROWS once overflowing, to make room for the label below) */}
         {allDay.slice(0, shownAllDayCount).map((o, i) => renderAllDayItem(o, i, dvMidnight, onOpen, painter))}
 
@@ -144,6 +141,7 @@ function AllDayStripView({ allDay, dvDate, dvMidnight, isToday, onOpen, allDayEx
             </div>
           </div>
         )}
+        </div>
       </div>
     </div>
   )
@@ -249,7 +247,7 @@ interface Props {
    * A non-live pane is already `inert` (DayView/WeekView), so it's out of the
    * a11y tree and non-interactive either way — dropping its per-hour DOM and
    * occurrence work removes nothing a user or screen reader could reach. It
-   * still renders the same striped background (HourStripes) and the same
+   * still renders the same day card and the same
    * fixed-height all-day strip chrome, just with no items and no hour-cell
    * buttons, so the pane looks the same as its live self at a glance.
    *
@@ -327,22 +325,21 @@ export default function DayPane(props: Props) {
         onVerticalScroll={onVerticalScroll}
         getInitialScrollTop={getInitialScrollTop}
         hour12={hour12}
+        cardsRight={RIGHT_PAD}
+        columns={1}
       >
-        {/* Hour cells (live) or their striped stand-in (skeleton). A single
-            column spanning the whole pane, inset past the label gutter —
-            unlike WeekPane, which repeats this once per day column. */}
-        <div className="absolute inset-y-0" style={{ left: GUTTER, right: RIGHT_PAD }}>
-          {live ? (
+        {/* Hour cells: a single column spanning the card — unlike WeekPane,
+            which repeats this once per day column. */}
+        {live && (
+          <div className="absolute inset-y-0" style={{ left: GUTTER, right: RIGHT_PAD }}>
             <HourCells
               date={dvDate}
               hour12={hour12}
               onCreate={onCreate}
               hourAriaLabel={t => `Create event at ${t}`}
             />
-          ) : (
-            <HourStripes />
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Current-time indicator. Hung off the canvas rather than the
             hour-cell container above, so it keeps running the extra RIGHT_PAD

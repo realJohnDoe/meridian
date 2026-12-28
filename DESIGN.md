@@ -125,7 +125,7 @@ Colour marks *when* (the weekday) and *what kind* (entry marks). Everything else
 
 The base values are the `monday-blue` to `sunday-brick` tokens, in `oklch(L C H)`. The same values serve all themes, the borrowed ones included.
 
-- **Head** (today's head, today's month cell, today's circle in the day, week and small month): the token as listed in light themes, L + .02 in dark themes, with white text.
+- **Head** (today's head, today's month cell, today's head in the day and week views, today's circle in the small month): the token as listed in light themes, L + .02 in dark themes, with white text.
 - **Number** (date numbers): L + .04 and C × 1.25 in light themes; L .82 and C at most .085 in dark themes.
 
 Measured against each theme's `--background`, `--card` and `--muted`, numbers reach at least 4.8:1 in the light themes and 5.8:1 in the dark ones; white on a head reaches at least 6.3:1.
