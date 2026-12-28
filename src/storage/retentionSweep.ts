@@ -11,13 +11,29 @@
 import { setArchived, isEntryFinished } from '@/model'
 import { isArchived } from '@/occView'
 import { isFolderVault } from '@/vaultRef'
-import { keyToPath } from '@/fileIO'
+import { keyToPath, keyVaultId } from '@/fileIO'
 import type { EntryKey } from '@/fileIO'
 import { getVaultLayer, getVaults, getSnapshot } from '@/storeBridge'
 import { commitNext } from '@/storeCommit'
-import { cacheLoadAll } from './cache/files'
+import { cacheLoadAll, cacheGetRecord } from './cache/files'
 
 const DAY_MS = 24 * 60 * 60 * 1000
+
+/**
+ * When the sweep may archive a file last changed at `lastModified`, or null for
+ * never. Absent lastModified — a cache row from before 4b, or a file the backend
+ * never reported a modification date for — never archives. Fails safe: see
+ * RawFile.lastModified's doc comment.
+ */
+function archiveDate(lastModified: number | undefined, retentionDays: number): number | null {
+  return lastModified === undefined ? null : lastModified + retentionDays * DAY_MS
+}
+
+/** `archiveDate` for one entry, read from its cache row — see `EntityPersistence.readArchiveDate`. */
+export async function readArchiveDate(key: EntryKey, retentionDays: number): Promise<number | null> {
+  const record = await cacheGetRecord(keyVaultId(key), keyToPath(key))
+  return archiveDate(record?.lastModified, retentionDays)
+}
 
 /**
  * Run the sweep for one vault. A no-op when the vault isn't registered, isn't a
@@ -31,17 +47,14 @@ export async function sweepRetention(vaultId: string): Promise<void> {
 
   const records = await cacheLoadAll(vaultId)
   const lastModifiedByPath = new Map(records.map(r => [r.path, r.lastModified]))
-  const cutoff = Date.now() - ref.retentionDays * DAY_MS
+  const now = Date.now()
   const today = new Date()
 
   const keys: EntryKey[] = []
   for (const [key, entry] of getVaultLayer(vaultId)) {
     if (isArchived(entry.root) || entry.root.retention === 'keep') continue
-    // Absent lastModified — a cache row from before 4b, or a file the
-    // backend never reported a modification date for — never archives.
-    // Fails safe: see RawFile.lastModified's doc comment.
-    const lastModified = lastModifiedByPath.get(keyToPath(key))
-    if (lastModified === undefined || lastModified > cutoff) continue
+    const due = archiveDate(lastModifiedByPath.get(keyToPath(key)), ref.retentionDays)
+    if (due === null || due > now) continue
     if (!isEntryFinished(entry.items, today)) continue
     keys.push(key)
   }

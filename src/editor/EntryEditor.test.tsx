@@ -8,6 +8,7 @@ import type { Occurrence, Roots } from '@/types'
 import { useEntryEditor } from './useEntryEditor'
 import { DEVICE_REF } from '@/vaultRef'
 import EntryEditor from './EntryEditor'
+import { fmtShort } from '@/format'
 
 const { navigateMock, backMock } = vi.hoisted(() => ({ navigateMock: vi.fn(), backMock: vi.fn() }))
 
@@ -164,38 +165,58 @@ describe('EntryEditor — archived banner', () => {
   })
 })
 
-describe('EntryEditor — When finished row', () => {
-  function RetentionHarness({ occ, roots }: { occ: Occurrence; roots: Roots }) {
+describe('EntryEditor — auto-archive banner', () => {
+  function RetentionHarness({ occ }: { occ: Occurrence }) {
     const hooks = useEntryEditor(occ)
-    return <EntryEditor hooks={hooks} items={[occ]} roots={roots} />
+    return <EntryEditor hooks={hooks} items={[occ]} roots={useStore.getState().roots} />
   }
-  const vault = (retentionDays?: number) => useStore.setState({
-    vaults: [{ id: TEST_VAULT, name: 'Work', kind: 'github', github: { owner: 'a', repo: 'b', branch: 'main' }, retentionDays }],
-  })
-  function setup(retention?: 'keep') {
-    const occ = makeOcc({ id: 'occ-ret', entryKey: testKey('r.md'), metadata: { vaultId: TEST_VAULT, fileSlug: 'r.md', title: 'R' } })
-    seedStore([occ], makeRoots('r.md'))
-    const { vaultId, fileSlug } = occ.metadata
-    const roots: Roots = new Map([[occ.entryKey, { title: 'R', tags: [], items: [], vaultId, fileSlug, ...(retention ? { retention } : {}) }]])
-    render(<RetentionHarness occ={occ} roots={roots} />)
+  async function setup({ retentionDays, retention, done = true, due = new Date(2026, 0, 27).getTime() }: {
+    retentionDays?: number; retention?: 'keep'; done?: boolean; due?: number | null
+  }) {
+    vi.setSystemTime(new Date(2026, 0, 1))
+    persistence.archiveDate = due
+    useStore.setState({
+      vaults: [{ id: TEST_VAULT, name: 'Work', kind: 'github', github: { owner: 'a', repo: 'b', branch: 'main' }, retentionDays }],
+    })
+    const occ = makeOcc({ id: 'occ-ret', entryKey: testKey('r.md'), metadata: { vaultId: TEST_VAULT, fileSlug: 'r.md', title: 'R', done } })
+    seedStore([occ], makeRoots('r.md', retention ? { retention } : {}))
+    render(<RetentionHarness occ={occ} />)
+    await act(() => vi.advanceTimersByTimeAsync(0))
   }
 
-  it('shows the row with the vault threshold when auto-archive is on', () => {
-    vault(30)
-    setup()
-    expect(screen.getByRole('combobox', { name: 'When finished' })).toHaveTextContent('Archive after 30 days')
+  it('shows the archive date on a finished entry, and Keep sets retention: keep until undone', async () => {
+    await setup({ retentionDays: 30 })
+    expect(screen.getByText(`Archives on ${fmtShort(new Date(2026, 0, 27))}.`)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Keep' }))
+    await act(() => vi.advanceTimersByTimeAsync(0))
+    expect(persistence.contentByKey.get(testKey('r.md'))).toContain('retention: keep')
+    expect(screen.getByText(/won't be archived automatically/i)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    await act(() => vi.advanceTimersByTimeAsync(0))
+    expect(persistence.contentByKey.get(testKey('r.md'))).not.toContain('retention')
+    expect(screen.getByRole('button', { name: 'Keep' })).toBeInTheDocument()
   })
 
-  it('is hidden with auto-archive off, unless the entry is set to Keep', () => {
-    vault(undefined)
-    setup()
-    expect(screen.queryByText('When finished')).not.toBeInTheDocument()
+  it('says the next sync once the date has passed', async () => {
+    await setup({ retentionDays: 30, due: new Date(2025, 11, 1).getTime() })
+    expect(screen.getByText('Archives at the next sync.')).toBeInTheDocument()
   })
 
-  it('shows Keep with auto-archive off', () => {
-    vault(undefined)
-    setup('keep')
-    expect(screen.getByRole('combobox', { name: 'When finished' })).toHaveTextContent('Keep')
+  it.each([
+    ['unfinished', { retentionDays: 30, done: false }],
+    ['of unknown age', { retentionDays: 30, due: null }],
+    ['in a vault with auto-archive off', {}],
+  ])('shows no banner for an entry %s', async (_, options) => {
+    await setup(options)
+    expect(screen.queryByText(/^Archives/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Keep' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the Kept banner with auto-archive off', async () => {
+    await setup({ retention: 'keep' })
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument()
   })
 })
 

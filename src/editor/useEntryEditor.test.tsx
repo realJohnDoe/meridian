@@ -1128,6 +1128,7 @@ describe('saved', () => {
       writeEntity: () => new Promise(resolve => { settle.push(resolve) }),
       deleteEntity: () => {},
       readFile: () => Promise.resolve(null),
+      readArchiveDate: () => Promise.resolve(null),
       moveEntity: () => {}, moveDeviceEntities: () => Promise.resolve(null),
     })
   })

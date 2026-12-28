@@ -47,6 +47,11 @@ export interface EntityPersistence {
    * new entry before its first save, or a vault that keeps no files (Tutorial).
    */
   readFile(key: EntryKey): Promise<{ content: string; synced: boolean } | null>
+  /**
+   * When the retention sweep may archive `key`, going by the file as stored on
+   * this device; null when its age is unknown, which never archives.
+   */
+  readArchiveDate(key: EntryKey, retentionDays: number): Promise<number | null>
 }
 
 let _impl: EntityPersistence | null = null
@@ -87,4 +92,10 @@ export function moveDeviceEntities(toVaultId: string, only?: EntryKey[]): Promis
 
 export function readEntityFile(key: EntryKey): Promise<{ content: string; synced: boolean } | null> {
   return requireImpl().readFile(key)
+}
+
+/** `EntityPersistence.readArchiveDate`, after the latest write of `key` has landed — any edit restarts the age. */
+export async function readArchiveDate(key: EntryKey, retentionDays: number): Promise<number | null> {
+  await lastWrite(key)
+  return requireImpl().readArchiveDate(key, retentionDays)
 }
