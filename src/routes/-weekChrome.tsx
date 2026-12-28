@@ -18,7 +18,7 @@ export function useWeekChrome(): ViewChrome | null {
   const today = useToday()
   const weekPreview = useWeekPreview()
   const quickNavOpen = useQuickNavOpen()
-  const { dayCount, startFor, selectedOn, landingInMonth } = useWeekSpan()
+  const { dayCount, name, startFor, selectedOn, landingInMonth } = useWeekSpan()
   const match = useMatch({ from: '/_app/week/$date', shouldThrow: false })
 
   if (!match) return null
@@ -38,7 +38,7 @@ export function useWeekChrome(): ViewChrome | null {
 
   return {
     kind: 'week',
-    name: 'Week',
+    name,
     label: fmtTopBarMonth(weekDisplayStart, today),
     paging: {
       unit: dayCount === 7 ? 'week' : `${dayCount} days`,
