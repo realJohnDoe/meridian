@@ -51,9 +51,9 @@ interface TimedBlockProps {
   compact?: boolean
 }
 // painter.hue(o)/isDimmed(o) intentionally keep occState's default (true wall
-// clock), not a pane-frozen clockValue a caller might have on hand — see
-// DayPane's AllDayItem for the fuller rationale (painting doesn't need the
-// same non-live-clock fallback sortOccs relies on).
+// clock), not a pane-frozen clockValue a caller might have on hand, which is
+// `today` midnight for other days and would misclassify a cross-midnight
+// duration. sortOccs runs inside a memo and accepts that imprecision.
 export function TimedBlock({ o, dh, colIndex, totalCols, reserve, hour12, onOpen, compact }: TimedBlockProps) {
   const h   = (o.metadata.jsTime?.getHours() ?? 0) + (o.metadata.jsTime?.getMinutes() ?? 0) / 60
   const top = h * HP + TOP_PAD + 1
