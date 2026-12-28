@@ -105,8 +105,6 @@ components:
 
 # Design System: Meridian
 
-> **The restyle is in progress.** This describes the approved target, not today's code. Progress and order of work: [#1754](https://github.com/realJohnDoe/meridian/issues/1754). Decision: [#1753](https://github.com/realJohnDoe/meridian/issues/1753).
-
 ## Overview
 
 **Creative North Star: "A printed wall calendar"**

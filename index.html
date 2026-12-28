@@ -31,9 +31,9 @@
          matches, so the unconditional fallback has to come last. That same rule
          is why ThemeColorSync inserts its tag *before* this block rather than
          appending it. -->
-    <meta name="theme-color" content="#011227" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#e8edf4" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#011227" />
+    <meta name="theme-color" content="#0F131B" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F1F1F4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0F131B" />
     <!-- Pre-paint theme class. next-themes ships the same script, but React never
          executes a script tag it renders client-side, so without this the first
          paint is :root's default (Meridian Dark) until ThemeProvider's effect
@@ -41,9 +41,16 @@
          routes/__root.test.tsx pins the two together. -->
     <script>
       (function () {
-        var m = {"light":"meridian-light","dark":"meridian","meridian":"meridian","meridian-light":"meridian-light","meridian-next":"meridian-next","meridian-light-next":"meridian-light-next","tokyo-night":"tokyo-night","catppuccin-latte":"catppuccin-latte","catppuccin-mocha":"catppuccin-mocha","rose-pine-dawn":"rose-pine-dawn","solarized-light":"solarized-light","solarized-dark":"solarized-dark","dracula":"dracula"};
+        var m = {"light":"meridian-light","dark":"meridian","meridian":"meridian","meridian-light":"meridian-light","tokyo-night":"tokyo-night","catppuccin-latte":"catppuccin-latte","catppuccin-mocha":"catppuccin-mocha","rose-pine-dawn":"rose-pine-dawn","solarized-light":"solarized-light","solarized-dark":"solarized-dark","dracula":"dracula"};
         var t = 'system';
-        try { t = localStorage.getItem('meridian_theme') || t; } catch (e) {}
+        try {
+          t = localStorage.getItem('meridian_theme') || t;
+          // The temporary restyle themes (#1754) became the Meridian pair.
+          if (t === 'meridian-next' || t === 'meridian-light-next') {
+            t = t === 'meridian-next' ? 'meridian' : 'meridian-light';
+            localStorage.setItem('meridian_theme', t);
+          }
+        } catch (e) {}
         if (t === 'system') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         if (m[t]) document.documentElement.classList.add(m[t]);
       })();

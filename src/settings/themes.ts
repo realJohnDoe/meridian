@@ -29,8 +29,6 @@ export const THEMES: ThemeChoice[] = [
   { id: 'system',            label: 'System' },
   { id: 'meridian',          label: 'Meridian Dark',    className: 'meridian' },
   { id: 'meridian-light',    label: 'Meridian Light',   className: 'meridian-light' },
-  { id: 'meridian-next',     label: 'Meridian Dark (new)', className: 'meridian-next' },
-  { id: 'meridian-light-next', label: 'Meridian Light (new)', className: 'meridian-light-next' },
   { id: 'catppuccin-latte',  label: 'Catppuccin Latte', className: 'catppuccin-latte' },
   { id: 'catppuccin-mocha',  label: 'Catppuccin Mocha', className: 'catppuccin-mocha' },
   { id: 'dracula',           label: 'Dracula',          className: 'dracula' },
