@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, fireEvent, act, within } from '@testing-library/react'
+import { render, screen, fireEvent, act } from '@testing-library/react'
 import type * as ReactRouter from '@tanstack/react-router'
 import { useStore, emptySyncStatus } from '@/store'
 import { setupStore, installFakePersistence, seedStore, makeOcc, makeRoots, testKey, TEST_VAULT } from '@/test-utils'
@@ -535,22 +535,5 @@ describe('VaultSettings — moving a subscription in', () => {
 
     expect(screen.getByRole('button', { name: /Move in/ })).toBeDisabled()
     expect(screen.getByText(/You need a folder Meridian can write to first/)).toBeInTheDocument()
-  })
-})
-
-describe('VaultSettings — This is me', () => {
-  it('takes one typed name, stores it on the device, and clears it', () => {
-    render(<VaultSettings vault={{ id: 'work', name: 'Work', kind: 'local' }} />)
-    const section = screen.getByText('This is me').closest('section')!
-    fireEvent.click(within(section).getByRole('button', { name: 'person' }))
-    const input = screen.getByPlaceholderText('Name…')
-    fireEvent.change(input, { target: { value: 'Sam' } })
-    fireEvent.keyDown(input, { key: 'Enter' })
-
-    expect(JSON.parse(localStorage.getItem('meridian_this_is_me')!)).toEqual({ work: 'Sam' })
-    expect(within(section).queryByRole('button', { name: 'person' })).not.toBeInTheDocument()
-
-    fireEvent.click(within(section).getByRole('button', { name: /remove/i }))
-    expect(useStore.getState().thisIsMe).toEqual({ work: '' })
   })
 })

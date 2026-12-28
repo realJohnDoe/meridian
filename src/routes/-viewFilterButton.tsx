@@ -87,21 +87,6 @@ function vaultCheckState(
   return hiddenRows >= rows ? 'none' : 'some'
 }
 
-function HeaderButton({ onClick, children }: { onClick: () => void; children: string }) {
-  return (
-    <button
-      type="button"
-      // Real padding (not the checkbox's overlapping ::before trick): the header
-      // has room to grow, so a plain 24px-plus hit area is simpler and clears
-      // the AA floor.
-      className="text-2xs text-muted-foreground hover:text-foreground transition-colors -my-2 last:-mr-1 px-1.5 py-2"
-      onClick={onClick}
-    >
-      {children}
-    </button>
-  )
-}
-
 function PersonRow({
   label, italic, checked, onToggle,
 }: { label: string; italic?: boolean; checked: boolean; onToggle: () => void }) {
@@ -138,8 +123,6 @@ export default function ViewFilterButton() {
   const toggleParticipantHidden  = useStore(s => s.toggleParticipantHidden)
   const clearVaultParticipants   = useStore(s => s.clearVaultParticipants)
   const clearViewFilter          = useStore(s => s.clearViewFilter)
-  const setHiddenParticipants    = useStore(s => s.setHiddenParticipants)
-  const thisIsMe                 = useStore(s => s.thisIsMe)
 
   const groups = useVaultGroups(items, vaults)
   const [expanded, setExpanded] = useState<string | null>(null)
@@ -158,13 +141,8 @@ export default function ViewFilterButton() {
   const flat = groups.length < 2
   const flatGroup = groups[0]
 
-  const mine = groups.filter(g => thisIsMe[g.vault.id])
-  // Everyone else and "No participants", in each vault where "This is me" is set.
-  const showOnlyMe = () => setHiddenParticipants(Object.fromEntries(mine.map(g =>
-    [g.vault.id, [NO_PARTICIPANT, ...g.participants.filter(p => p !== thisIsMe[g.vault.id])]])))
-
   if (groups.length === 0) return null
-  if (flat && flatGroup && flatGroup.participants.length === 0 && mine.length === 0) return null
+  if (flat && flatGroup && flatGroup.participants.length === 0) return null
 
   return (
     <Popover>
@@ -197,11 +175,17 @@ export default function ViewFilterButton() {
           <span className="flex-1 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
             {flat ? 'Filter by person' : 'Calendars & people'}
           </span>
-          {mine.length > 0 && (
-            <HeaderButton onClick={showOnlyMe}>Only me</HeaderButton>
-          )}
           {active && (
-            <HeaderButton onClick={clearViewFilter}>Clear</HeaderButton>
+            <button
+              type="button"
+              // Real padding (not the checkbox's overlapping ::before trick):
+              // this sits alone in the header with room to grow, so a plain
+              // 24px-plus hit area is simpler and clears the AA floor.
+              className="text-2xs text-muted-foreground hover:text-foreground transition-colors -my-2 -mr-1 px-1.5 py-2"
+              onClick={clearViewFilter}
+            >
+              Clear
+            </button>
           )}
         </div>
 
