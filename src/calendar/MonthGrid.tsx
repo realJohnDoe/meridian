@@ -25,10 +25,6 @@ import { OccurrencePill } from './OccurrencePill'
 import { EMPTY_EXPANSION_WINDOW } from './deferredExpansionWindow'
 
 
-// Entry hues can fall below 3:1 on today's weekday fill, so entries there are
-// ringed in its text colour. Chips draw it inset, as their list clips anything
-// outside them; bars outside, so a bar doesn't thin along its other days.
-const TODAY_RING = 'ring-1 ring-weekday-foreground'
 // A done entry's tint is translucent, and its ink can't read on the weekday
 // fill: there it is mixed with the plain sheet instead. Set --pill-hue with it.
 const DONE_ON_TODAY = 'bg-pill-on-sheet hover:bg-pill-on-sheet'
@@ -117,7 +113,7 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
             onClick={onOpenEntry && (() => onOpenEntry(o))}
             className={cn(
               MONTH_PILL_CLASS, 'w-full', onOpenEntry && 'pointer-events-auto',
-              isToday && [TODAY_RING, 'ring-inset', isDimmed(o) && DONE_ON_TODAY],
+              isToday && isDimmed(o) && DONE_ON_TODAY,
             )}
           />
         ))}
@@ -317,7 +313,7 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClic
                       continuesLeft={b.continuesLeft}
                       continuesRight={b.continuesRight}
                       chevronHiddenOnMobile
-                      className={cn(MONTH_PILL_CLASS, coversToday && [TODAY_RING, dimmed && DONE_ON_TODAY])}
+                      className={cn(MONTH_PILL_CLASS, coversToday && dimmed && DONE_ON_TODAY)}
                     />
                   )
                 })}
