@@ -25,13 +25,13 @@ colors:
   chip-selected-outline-dark: "#5E62AE"
   event: "oklch(0.52 0.2 278)"
   event-dark: "oklch(0.74 0.15 278)"
-  monday-blue: "oklch(0.43 0.095 248)"
-  tuesday-petrol: "oklch(0.43 0.075 195)"
-  wednesday-indigo: "oklch(0.41 0.13 285)"
+  monday-indigo: "oklch(0.41 0.13 285)"
+  tuesday-blue: "oklch(0.43 0.095 248)"
+  wednesday-petrol: "oklch(0.43 0.075 195)"
   thursday-moss: "oklch(0.44 0.075 122)"
   friday-ochre: "oklch(0.47 0.095 72)"
-  saturday-plum: "oklch(0.42 0.12 345)"
-  sunday-brick: "oklch(0.42 0.125 27)"
+  saturday-brick: "oklch(0.42 0.125 27)"
+  sunday-plum: "oklch(0.42 0.12 345)"
 typography:
   today-number:
     fontFamily: "Besley, serif"
@@ -123,7 +123,7 @@ Colour marks *when* (the weekday) and *what kind* (entry marks). Everything else
 
 ### Weekdays
 
-The base values are the `monday-blue` to `sunday-brick` tokens, in `oklch(L C H)`. The same values serve all themes, the borrowed ones included.
+The base values are the `monday-indigo` to `sunday-plum` tokens, in `oklch(L C H)`. The hues run once round the colour wheel from Monday to Sunday, so the week reads as a rainbow. The same values serve all themes, the borrowed ones included.
 
 - **Head** (today's head, today's month cell, today's head in the day and week views, today's circle in the small month): the token as listed in light themes, L + .02 in dark themes, with white text.
 - **Number** (date numbers): L + .04 and C × 1.25 in light themes; L .82 and C at most .085 in dark themes.
@@ -132,7 +132,7 @@ Measured against each theme's `--background`, `--card` and `--muted`, numbers re
 
 **The Weekday Rule.** A weekday colour appears only on date numbers and on today's head, month cell or circle. Never use one on an entry, a button or a link.
 
-**Watch point:** Sunday's small number is the closest a weekday comes to the high-priority red. It is always next to the weekday's name.
+**Watch point:** Saturday's small number is the closest a weekday comes to the high-priority red. It is always next to the weekday's name.
 
 ### Neutrals and accent
 
