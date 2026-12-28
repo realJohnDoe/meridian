@@ -49,6 +49,7 @@ function renderAllDayItem(
       entryKey={o.entryKey}
       hue={painter.hue(o)}
       dimmed={isDimmed(o)}
+      done={o.metadata.done}
       title={multidayDisplayTitle(o, dvMidnight) ?? shownAs(o).title}
       note={fmtMeanwhile(shownAs(o).meanwhile)}
       occId={o.id}
