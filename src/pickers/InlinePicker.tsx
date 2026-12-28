@@ -95,8 +95,8 @@ export function InlinePicker({ trigger, children, placeholder, title, className,
               <ResponsiveModalDescription>Type to search, then pick a suggestion.</ResponsiveModalDescription>
               <Command shouldFilter={false} className="min-h-0 flex-1 bg-transparent">
                 <div className={cn(inputBox, 'mx-4 mt-4 mb-2 shrink-0 rounded-lg')}>{input}</div>
-                {/* px-1.5, plus the group's and row's own padding, lines the rows up with the title. */}
-                <CommandList className="max-h-none min-h-0 flex-1 px-1.5 **:data-[slot=command-item]:py-3">{suggestions()}</CommandList>
+                {/* Rows as wide as the search box, their content under its magnifier. */}
+                <CommandList className="max-h-none min-h-0 flex-1 px-4 **:data-[slot=command-group]:px-0 **:data-[slot=command-item]:px-3 **:data-[slot=command-item]:py-3 **:[[cmdk-group-heading]]:px-3!">{suggestions()}</CommandList>
               </Command>
             </ResponsiveModalContent>
           </ResponsiveModal>
