@@ -22,7 +22,7 @@ import { Card } from '@/components/primitives/card'
 import { ListedOnRow } from '@/pickers'
 import FileSourceDialog from './FileSourceDialog'
 import ItemsList from './ItemsList'
-import { setEntryRetention } from './save'
+import RetentionBanner from './RetentionBanner'
 import PeopleRows from './PeopleRows'
 import EntryBody from './EntryBody'
 import { cn } from '@/lib/cn'
@@ -234,16 +234,6 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
   // (which can't be archived yet either).
   const archived = !!(effectiveKey && roots.get(effectiveKey)?.archived)
 
-  // "When finished" is file-level, so it sits below the items rather than in
-  // the occurrence card. Offered only for a saved entry, and only where it can
-  // matter: auto-archive is on, or the entry is already set to Keep.
-  const retentionDays = useStore(s => s.vaults.find(v => v.id === vaultId)?.retentionDays) ?? 0
-  const savedRoot = effectiveKey ? roots.get(effectiveKey) : undefined
-  const keep = savedRoot?.retention === 'keep'
-  const showRetention = !!savedRoot && (retentionDays > 0 || keep)
-  const retentionLabelId = useId()
-  const archiveLabel = retentionDays > 0 ? `Archive after ${retentionDays} ${retentionDays === 1 ? 'day' : 'days'}` : 'Archive'
-
   return (
     <section className="flex-1 min-h-0 flex flex-col">
       <div className="flex-1 overflow-y-auto [-webkit-overflow-scrolling:touch]"><div className="px-3.5 pt-4.5 pb-30 lg:max-w-3xl lg:mx-auto">
@@ -270,6 +260,8 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
             )}
           </Notice>
         )}
+
+        {effectiveKey && <RetentionBanner key={effectiveKey} entryKey={effectiveKey} />}
 
         {readOnlyVault && (
           <Notice tone="info" className="mb-3">
@@ -490,23 +482,6 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
           onOpenWikilink={openWikilink}
           onToggleDone={handleToggleDoneBacklink}
         />
-
-        {showRetention && effectiveKey && (
-          <div className="mt-4 flex items-center justify-between gap-3">
-            <span id={retentionLabelId} className="text-sm text-muted-foreground">When finished</span>
-            <Select value={keep ? 'keep' : 'archive'} onValueChange={v => setEntryRetention(effectiveKey, v === 'keep')}>
-              <SelectTrigger aria-labelledby={retentionLabelId} className="!h-11 w-auto min-w-0 gap-1.5">
-                <SelectValue>{keep ? 'Keep' : archiveLabel}</SelectValue>
-              </SelectTrigger>
-              <SelectContent align="end">
-                <SelectItem value="archive">{archiveLabel}</SelectItem>
-                <SelectItem value="keep">
-                  Keep <span className="text-xs text-muted-foreground">Never archived automatically</span>
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        )}
 
       </div></div>
 

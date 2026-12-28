@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Each scope is its own one-tap delete button; "Archive whole file instead" is
+ * Each scope is its own one-tap delete choice; "Archive instead" is
  * a separate, non-destructive action that must not touch any scope's onClick.
  */
 import { describe, it, expect, vi } from 'vitest'
@@ -13,8 +13,8 @@ const OPTION_CLICK = vi.fn()
 const CONFIG: SeriesSheetConfig = {
   title: 'Delete "Standup"',
   options: [
-    { label: 'Delete this occurrence', warning: 'The series ends here.', onClick: OPTION_CLICK },
-    { label: 'Delete all', onClick: vi.fn() },
+    { label: 'Only this occurrence', hint: 'The series ends here.', onClick: OPTION_CLICK },
+    { label: 'Whole series', hint: 'Every date.', onClick: vi.fn() },
   ],
 }
 
@@ -24,13 +24,13 @@ describe('SeriesDeleteDialog', () => {
     const onClose = vi.fn()
     render(<SeriesDeleteDialog config={CONFIG} onClose={onClose} />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete this occurrence' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Only this occurrence' }))
 
     expect(OPTION_CLICK).toHaveBeenCalledTimes(1)
     expect(onClose).toHaveBeenCalled()
   })
 
-  it("shows an option's warning up front, not only once it is chosen", () => {
+  it("shows an option's hint up front, not only once it is chosen", () => {
     render(<SeriesDeleteDialog config={CONFIG} onClose={vi.fn()} />)
     expect(screen.getByText('The series ends here.')).toBeInTheDocument()
   })
@@ -46,7 +46,7 @@ describe('SeriesDeleteDialog', () => {
     const onClose    = vi.fn()
     render(<SeriesDeleteDialog config={{ ...CONFIG, onArchive }} onClose={onClose} />)
 
-    fireEvent.click(screen.getByRole('button', { name: /archive whole file instead/i }))
+    fireEvent.click(screen.getByRole('button', { name: /archive instead/i }))
 
     expect(onArchive).toHaveBeenCalledTimes(1)
     expect(OPTION_CLICK).not.toHaveBeenCalled()

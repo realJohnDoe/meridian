@@ -195,7 +195,7 @@ export default function CoachTour({ isMobile, setSidebarOpen, goTo }: Props) {
 
         {/* Content */}
         <div className="flex flex-col gap-1">
-          <p className="text-base font-semibold text-foreground leading-snug">{step.title}</p>
+          <p className="font-heading text-lg font-semibold text-foreground leading-snug">{step.title}</p>
           <p className="text-sm text-muted-foreground leading-relaxed">{step.body}</p>
         </div>
 

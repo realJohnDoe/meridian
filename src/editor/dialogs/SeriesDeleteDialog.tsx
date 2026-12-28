@@ -1,8 +1,7 @@
 import { AlertDialog, AlertDialogDescription, AlertDialogTitle } from '@/components/ui/alert-dialog'
-import { ConfirmDialogContent, AlertDialogAction, AlertDialogHeader } from '@/components/primitives/alert-dialog'
-import { Notice } from '@/components/primitives/notice'
+import { ConfirmDialogContent, AlertDialogCancel, AlertDialogChoice, AlertDialogChoices, AlertDialogHeader } from '@/components/primitives/alert-dialog'
 import type { SeriesSheetConfig } from '@/editor/save'
-import DeleteDialogFooter from './DeleteDialogFooter'
+import ArchiveChoice from './ArchiveChoice'
 
 interface Props {
   config: SeriesSheetConfig | null
@@ -18,33 +17,25 @@ export default function SeriesDeleteDialog({ config, onClose }: Props) {
   return (
     <AlertDialog open={!!config} onOpenChange={(o) => !o && onClose()}>
       <ConfirmDialogContent>
-        <AlertDialogHeader>
+        <AlertDialogHeader className="text-left">
           <AlertDialogTitle>{config?.title ?? 'Delete recurring event'}</AlertDialogTitle>
           <AlertDialogDescription className="sr-only">Choose what to delete.</AlertDialogDescription>
         </AlertDialogHeader>
 
-        <div className="flex flex-col gap-2">
+        <AlertDialogChoices>
           {config?.options.map(opt => (
-            <div key={opt.label} className="flex flex-col gap-1">
-              <AlertDialogAction
-                variant="destructive"
-                className="w-full"
-                onClick={() => { opt.onClick(); onClose() }}
-              >
-                {opt.label}
-              </AlertDialogAction>
-              {opt.warning && (
-                <Notice tone="warning">{opt.warning}</Notice>
-              )}
-            </div>
+            <AlertDialogChoice
+              key={opt.label}
+              destructive
+              label={opt.label}
+              hint={opt.hint}
+              onClick={() => { opt.onClick(); onClose() }}
+            />
           ))}
-        </div>
+        </AlertDialogChoices>
 
-        <DeleteDialogFooter
-          onClose={onClose}
-          onArchive={config?.onArchive ? () => { config.onArchive?.(); onClose() } : undefined}
-          archiveLabel="Archive whole file instead"
-        />
+        {config?.onArchive && <ArchiveChoice onClick={() => { config.onArchive?.(); onClose() }} />}
+        <AlertDialogCancel variant="ghost" onClick={onClose}>Cancel</AlertDialogCancel>
       </ConfirmDialogContent>
     </AlertDialog>
   )

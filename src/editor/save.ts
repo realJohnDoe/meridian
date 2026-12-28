@@ -18,8 +18,8 @@ import { editFieldsOf } from './edits'
 
 type SeriesSheetOption = {
   label: string
-  /** Shown as a note under this option's button. */
-  warning?: string
+  /** What this option affects, shown under its label. */
+  hint:  string
   onClick: () => void
 }
 export type SeriesSheetConfig = {
@@ -28,7 +28,7 @@ export type SeriesSheetConfig = {
   /**
    * Archives the whole file instead of deleting some slice of its
    * occurrences. Deliberately not one of the `options`: those are all
-   * deletes, and archiving is the non-destructive alternative to them. Optional for the same reason `DeleteDialog`'s `onArchive` is.
+   * deletes, and archiving is the non-destructive alternative to them.
    */
   onArchive?: () => void
 }
@@ -333,7 +333,7 @@ function hasAutoArchive(vaultId: string): boolean {
   return (getVaults().find(v => v.id === vaultId)?.retentionDays ?? 0) > 0
 }
 
-/** Choose "Keep" (true) or the default "Archive after N days" (false) for an entry's auto-archive. */
+/** Exempt an entry from auto-archive ("Keep"), or undo that. */
 export function setEntryRetention(entryKey: EntryKey, keep: boolean): void {
   commitNext(setRetention(getSnapshot(), entryKey, keep), [entryKey])
 }
@@ -415,26 +415,28 @@ export function deleteNode(
 
   const options: SeriesSheetOption[] = [
     {
-      label: day ? `Delete only ${day}` : 'Delete this occurrence', onClick: excludeThis,
-      ...(endsSeries ? { warning: 'This series only creates its next occurrence when you complete the current one. Deleting this occurrence leaves nothing to complete, so the series ends here.' } : {}),
+      label: day ? `Only ${day}` : 'Only this occurrence', onClick: excludeThis,
+      hint: endsSeries
+        ? 'Ends the series: the next occurrence is only created when you complete this one.'
+        : `The rest of the ${isRecurring ? 'series' : 'entry'} stays.`,
     },
   ]
   if (isRecurring) {
     if (isScheduled) {
-      options.push({ label: day ? `Delete from ${day} on` : 'Delete this and following', onClick: deleteFuture })
+      options.push({ label: day ? `${day} and later` : 'This and later', hint: 'Earlier dates stay.', onClick: deleteFuture })
     }
-    options.push({ label: 'Delete all', onClick: deleteAllOfSeries })
+    options.push({
+      label: 'Whole series',
+      hint: hasOtherContent ? 'Every date in this series.' : 'Deletes the entry and all its dates.',
+      onClick: deleteAllOfSeries,
+    })
   }
   // Wider than the scopes above — it reaches past this occurrence's own
   // series into every other series/occurrence the file holds — so it only
   // appears when there is something else to lose, and says so.
   if (hasOtherContent) {
-    options.push({
-      label: 'Delete whole file',
-      warning: 'Also deletes the other events and series in this file.',
-      onClick: deleteWholeFile,
-    })
+    options.push({ label: 'Entire entry', hint: 'Including its other events and series.', onClick: deleteWholeFile })
   }
 
-  onShowSeries?.({ title: `Delete "${title}"`, options, onArchive: archiveThis })
+  onShowSeries?.({ title: `Delete “${title}”`, options, onArchive: archiveThis })
 }

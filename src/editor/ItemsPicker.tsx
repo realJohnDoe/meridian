@@ -56,7 +56,7 @@ export function ItemsPicker({ roots, vaultId, linkedSlugs, doneItems, onAddTask,
               <CommandItem key={e.fileSlug} value={e.fileSlug} onSelect={() => done(() => onAddLink(e.fileSlug))}>
                 <span className="truncate">{e.title}</span>
                 {e.tags[0] && (
-                  <span className="ml-auto text-2xs text-muted-foreground shrink-0">{e.tags[0]}</span>
+                  <span className="ml-auto text-[0.8125rem] text-muted-foreground shrink-0">{e.tags[0]}</span>
                 )}
               </CommandItem>
             ))}

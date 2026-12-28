@@ -26,7 +26,7 @@ export default function ListEmptyState({ Icon, title, hint, filtered, children }
     return (
       <div className="flex flex-col items-center justify-center gap-3 px-6 pt-24 text-center text-muted-foreground">
         <Users size={32} strokeWidth={1.5} className="opacity-60" />
-        <p className="text-base text-foreground">Nothing matches this filter</p>
+        <p className="font-heading text-lg font-semibold text-foreground">Nothing matches this filter</p>
         <p className="text-sm">Everything here is hidden by the calendar and people filter.</p>
         <Button variant="outline" size="sm" className="mt-1" onClick={clearViewFilter}>
           Clear filter
@@ -38,7 +38,7 @@ export default function ListEmptyState({ Icon, title, hint, filtered, children }
   return (
     <div className="flex flex-col items-center justify-center gap-3 px-6 pt-24 text-center text-muted-foreground">
       <Icon size={32} strokeWidth={1.5} className="opacity-60" />
-      <p className="text-base text-foreground">{title}</p>
+      <p className="font-heading text-lg font-semibold text-foreground">{title}</p>
       <p className="text-sm">{hint}</p>
       {children}
     </div>
