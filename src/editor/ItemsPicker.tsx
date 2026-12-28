@@ -90,8 +90,8 @@ export function ItemsPicker({ roots, vaultId, linkedSlugs, doneItems, onAddTask,
       >
         {suggestions}
       </InlinePicker>
-      {/* Spacer matching the X button so the card aligns with cards above */}
-      <span className="w-5 shrink-0" aria-hidden="true" />
+      {/* Spacer matching the X button and drag grip so the card aligns with cards above */}
+      <span className="w-12 shrink-0" aria-hidden="true" />
     </div>
   )
 }
