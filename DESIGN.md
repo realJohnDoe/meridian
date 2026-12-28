@@ -144,7 +144,7 @@ These are the Meridian Light and Dark themes (`-dark` tokens for dark).
 - **Lines** (`line`) and **control outlines** (`control-outline`).
 - **Buttons** (`button`) carry white text; **links and accent text** use `link`.
 - **Selected chips** are filled with `chip-selected` and outlined with `chip-selected-outline`.
-- **Events** use `event`. Task, note and priority colours stay as they are.
+- **Events** use `event`. In dark, a solid event block is filled with `button` and carries `button-text`: dark text on `event-dark` was hard to read at month-cell size. Task, note and priority colours stay as they are.
 
 ## Typography
 

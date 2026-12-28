@@ -150,7 +150,7 @@ const PAIRS: Pair[] = [
   { role: 'button', text: 'primary-foreground', on: ['primary'] },
   { role: 'button', text: 'destructive-foreground', on: ['destructive'] },
   { role: 'button', text: 'warning-foreground', on: ['warning'] },
-  ...HUES.map(h => ({ role: 'button' as const, text: `${h}-foreground`, on: [h] })),
+  ...HUES.map(h => ({ role: 'button' as const, text: `${h}-foreground`, on: [h === 'event' ? 'event-fill' : h] })),
   ...[...HUES, 'primary', 'warning'].map(h => ({ role: 'chip' as const, text: 'chip-tint-foreground', on: ['card', `${h}-tint`] })),
   { role: 'chip', text: 'chip-tint-foreground', on: ['avatar'] },
   ...WEEKDAYS.flatMap(d => ['background', 'card', 'day-sheet', 'muted'].map(s => ({ role: 'accent' as const, text: `weekday-${d}-text`, on: [s] }))),

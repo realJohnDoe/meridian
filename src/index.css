@@ -66,6 +66,7 @@
   /* Domain tokens */
   --color-backdrop:       var(--backdrop);
   --color-event:          var(--event);
+  --color-event-fill:     var(--event-fill);
   --color-task:           var(--task);
   --color-note:           var(--note);
   --color-priority-1:     var(--priority-1);
@@ -397,6 +398,9 @@
      copies of --muted (and the sidebar's accent-foreground of
      --accent-foreground) in every theme — aliased once here for the same
      reason as --ring above. */
+  /* A solid event block's fill. A theme whose --event is too pale for light
+     text overrides it, leaving marks, dots and tints on --event. */
+  --event-fill:                var(--event);
   --secondary:                 var(--muted);
   --accent:                    var(--muted);
   --sidebar-accent:            var(--muted);
@@ -583,7 +587,8 @@
   --primary:            #4744A8;
   --primary-foreground: #FFFFFF;
   --event:              oklch(0.74 0.15 278);
-  --event-foreground:   var(--ink-dark);
+  --event-fill:         var(--primary);
+  --event-foreground:   var(--primary-foreground);
 
   --ink-dark:  var(--background);
   --ink-light: oklch(1 0 0);

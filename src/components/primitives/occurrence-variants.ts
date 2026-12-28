@@ -39,7 +39,7 @@ export const HUE_SOLID: Record<OccHue, string> = {
  * wherever that one does.
  */
 const TINT_CLASSES = {
-  event:        'bg-event text-event-foreground hover:bg-event hover-layer hover:text-event-foreground',
+  event:        'bg-event-fill text-event-foreground hover:bg-event-fill hover-layer hover:text-event-foreground',
   task:         'bg-task text-task-foreground hover:bg-task hover-layer hover:text-task-foreground',
   'priority-1': 'bg-priority-1 text-priority-1-foreground hover:bg-priority-1 hover-layer hover:text-priority-1-foreground',
   'priority-2': 'bg-priority-2 text-priority-2-foreground hover:bg-priority-2 hover-layer hover:text-priority-2-foreground',
