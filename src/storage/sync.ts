@@ -564,9 +564,7 @@ export async function reconcileWithBackend(
   // which for a row cached before the age-backfill existed (or never synced
   // through a path that sets one) is permanently missing: nothing ever
   // revisits an unchanging path to learn one otherwise. Only worth asking the
-  // backend for when the retention sweep would use the answer, and only from
-  // a backend with a gap to close (`readDates` — local FS's own reads already
-  // carry a real mtime and never need this).
+  // backend for when the retention sweep would use the answer.
   const retentionDays = getVaults().find(v => v.id === vaultId)?.retentionDays
   if (backend.readDates && retentionDays) {
     const missingDatePaths = cached
