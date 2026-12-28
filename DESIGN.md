@@ -24,7 +24,7 @@ colors:
   chip-selected-outline: "#8F93D6"
   chip-selected-outline-dark: "#5E62AE"
   event: "oklch(0.52 0.2 278)"
-  event-dark: "oklch(0.74 0.15 278)"
+  event-dark: "oklch(0.8 0.1 278)"
   monday-indigo: "oklch(0.41 0.13 285)"
   tuesday-blue: "oklch(0.43 0.095 248)"
   wednesday-petrol: "oklch(0.43 0.075 195)"
@@ -144,7 +144,7 @@ These are the Meridian Light and Dark themes (`-dark` tokens for dark).
 - **Lines** (`line`) and **control outlines** (`control-outline`).
 - **Buttons** (`button`) carry white text; **links and accent text** use `link`.
 - **Selected chips** are filled with `chip-selected` and outlined with `chip-selected-outline`.
-- **Events** use `event`. In dark, a solid event block is filled with `button` and carries `button-text`: dark text on `event-dark` was hard to read at month-cell size. Task, note and priority colours stay as they are.
+- **Events** use `event`. In dark, note, high and medium priority are a little lighter than in the current theme, so the blocks read as one set under dark text. Delete buttons keep the deeper red.
 
 ## Typography
 

@@ -25,7 +25,7 @@
  65  ok 60      3.25:1  meridian: primary-foreground on primary
  58  below 60   2.80:1  meridian: destructive-foreground on destructive
  78  ok 60     12.24:1  meridian: warning-foreground on warning
- 65  ok 60      3.25:1  meridian: event-foreground on event-fill
+ 65  ok 60      3.25:1  meridian: event-foreground on event
  78  ok 60     12.20:1  meridian: task-foreground on task
  65  ok 60      9.31:1  meridian: note-foreground on note
  50  below 60   6.73:1  meridian: priority-1-foreground on priority-1
@@ -102,7 +102,7 @@
  82  ok 60      5.75:1  meridian-light: primary-foreground on primary
  81  ok 60      5.70:1  meridian-light: destructive-foreground on destructive
  68  ok 60     10.10:1  meridian-light: warning-foreground on warning
- 82  ok 60      5.75:1  meridian-light: event-foreground on event-fill
+ 82  ok 60      5.75:1  meridian-light: event-foreground on event
  77  ok 60      4.82:1  meridian-light: task-foreground on task
  76  ok 60      4.66:1  meridian-light: note-foreground on note
  81  ok 60      5.70:1  meridian-light: priority-1-foreground on priority-1
@@ -172,24 +172,24 @@
  62  ok 60      6.82:1  meridian-next: primary-text on secondary
  62  ok 60      9.08:1  meridian-next: destructive-text on background
  60  ok 60      7.87:1  meridian-next: destructive-text on card
- 63  ok 60      9.20:1  meridian-next: note-text on background
- 62  ok 60      7.98:1  meridian-next: note-text on card
+ 68  ok 60     10.04:1  meridian-next: note-text on background
+ 66  ok 60      8.71:1  meridian-next: note-text on card
  78  ok 60     12.09:1  meridian-next: warning-text on background
  76  ok 60     10.49:1  meridian-next: warning-text on card
  92  ok 60      7.89:1  meridian-next: primary-foreground on primary
  58  below 60   2.80:1  meridian-next: destructive-foreground on destructive
  78  ok 60     12.09:1  meridian-next: warning-foreground on warning
- 92  ok 60      7.89:1  meridian-next: event-foreground on event-fill
+ 67  ok 60      9.80:1  meridian-next: event-foreground on event
  78  ok 60     12.06:1  meridian-next: task-foreground on task
- 65  ok 60      9.20:1  meridian-next: note-foreground on note
- 50  below 60   6.65:1  meridian-next: priority-1-foreground on priority-1
- 58  below 60   7.98:1  meridian-next: priority-2-foreground on priority-2
+ 69  ok 60     10.04:1  meridian-next: note-foreground on note
+ 55  below 60   7.46:1  meridian-next: priority-1-foreground on priority-1
+ 63  ok 60      9.01:1  meridian-next: priority-2-foreground on priority-2
  78  ok 60     12.09:1  meridian-next: priority-3-foreground on priority-3
- 95  ok 60      8.96:1  meridian-next: chip-tint-foreground on card + event-tint
+ 93  ok 60      8.14:1  meridian-next: chip-tint-foreground on card + event-tint
  91  ok 60      7.49:1  meridian-next: chip-tint-foreground on card + task-tint
- 94  ok 60      8.66:1  meridian-next: chip-tint-foreground on card + note-tint
- 97  ok 60      9.86:1  meridian-next: chip-tint-foreground on card + priority-1-tint
- 95  ok 60      9.09:1  meridian-next: chip-tint-foreground on card + priority-2-tint
+ 93  ok 60      8.26:1  meridian-next: chip-tint-foreground on card + note-tint
+ 96  ok 60      9.30:1  meridian-next: chip-tint-foreground on card + priority-1-tint
+ 94  ok 60      8.58:1  meridian-next: chip-tint-foreground on card + priority-2-tint
  90  ok 60      7.41:1  meridian-next: chip-tint-foreground on card + priority-3-tint
 103  ok 60     13.41:1  meridian-next: chip-tint-foreground on card + primary-tint
  90  ok 60      7.41:1  meridian-next: chip-tint-foreground on card + warning-tint
@@ -256,7 +256,7 @@
  96  ok 60      9.47:1  meridian-light-next: primary-foreground on primary
  83  ok 60      5.87:1  meridian-light-next: destructive-foreground on destructive
  68  ok 60     10.10:1  meridian-light-next: warning-foreground on warning
- 84  ok 60      5.92:1  meridian-light-next: event-foreground on event-fill
+ 84  ok 60      5.92:1  meridian-light-next: event-foreground on event
  77  ok 60      4.82:1  meridian-light-next: task-foreground on task
  76  ok 60      4.66:1  meridian-light-next: note-foreground on note
  81  ok 60      5.70:1  meridian-light-next: priority-1-foreground on priority-1
@@ -333,7 +333,7 @@
  56  below 60   7.32:1  tokyo-night: primary-foreground on primary
  51  below 60   6.40:1  tokyo-night: destructive-foreground on destructive
  63  ok 60      8.47:1  tokyo-night: warning-foreground on warning
- 56  below 60   7.32:1  tokyo-night: event-foreground on event-fill
+ 56  below 60   7.32:1  tokyo-night: event-foreground on event
  68  ok 60      9.27:1  tokyo-night: task-foreground on task
  71  ok 60      9.87:1  tokyo-night: note-foreground on note
  51  below 60   6.40:1  tokyo-night: priority-1-foreground on priority-1
@@ -410,7 +410,7 @@
  68  ok 60      3.65:1  rose-pine-dawn: primary-foreground on primary
  83  ok 60      6.27:1  rose-pine-dawn: destructive-foreground on destructive
  56  below 60   7.52:1  rose-pine-dawn: warning-foreground on warning
- 68  ok 60      3.65:1  rose-pine-dawn: event-foreground on event-fill
+ 68  ok 60      3.65:1  rose-pine-dawn: event-foreground on event
  69  ok 60      3.73:1  rose-pine-dawn: task-foreground on task
  83  ok 60      5.88:1  rose-pine-dawn: note-foreground on note
  83  ok 60      6.27:1  rose-pine-dawn: priority-1-foreground on priority-1
@@ -487,7 +487,7 @@
  70  ok 60      4.06:1  solarized-light: primary-foreground on primary
  70  ok 60      4.29:1  solarized-light: destructive-foreground on destructive
  59  below 60   2.98:1  solarized-light: warning-foreground on warning
- 70  ok 60      4.06:1  solarized-light: event-foreground on event-fill
+ 70  ok 60      4.06:1  solarized-light: event-foreground on event
  59  below 60   2.97:1  solarized-light: task-foreground on task
  58  below 60   2.93:1  solarized-light: note-foreground on note
  70  ok 60      4.29:1  solarized-light: priority-1-foreground on priority-1
@@ -564,7 +564,7 @@
  70  ok 60      4.06:1  solarized-dark: primary-foreground on primary
  70  ok 60      4.29:1  solarized-dark: destructive-foreground on destructive
  59  below 60   2.98:1  solarized-dark: warning-foreground on warning
- 70  ok 60      4.06:1  solarized-dark: event-foreground on event-fill
+ 70  ok 60      4.06:1  solarized-dark: event-foreground on event
  59  below 60   2.97:1  solarized-dark: task-foreground on task
  58  below 60   2.93:1  solarized-dark: note-foreground on note
  70  ok 60      4.29:1  solarized-dark: priority-1-foreground on priority-1
@@ -641,7 +641,7 @@
  55  below 60   7.19:1  dracula: primary-foreground on primary
  45  below 60   5.52:1  dracula: destructive-foreground on destructive
  97  ok 60     15.52:1  dracula: warning-foreground on warning
- 55  below 60   7.19:1  dracula: event-foreground on event-fill
+ 55  below 60   7.19:1  dracula: event-foreground on event
  84  ok 60     12.63:1  dracula: task-foreground on task
  83  ok 60     12.53:1  dracula: note-foreground on note
  45  below 60   5.52:1  dracula: priority-1-foreground on priority-1
@@ -718,7 +718,7 @@
  72  ok 60      4.79:1  catppuccin-latte: primary-foreground on primary
  71  ok 60      4.80:1  catppuccin-latte: destructive-foreground on destructive
  77  ok 60     11.98:1  catppuccin-latte: warning-foreground on warning
- 72  ok 60      4.79:1  catppuccin-latte: event-foreground on event-fill
+ 72  ok 60      4.79:1  catppuccin-latte: event-foreground on event
  57  below 60   2.96:1  catppuccin-latte: task-foreground on task
  61  ok 60      3.31:1  catppuccin-latte: note-foreground on note
  71  ok 60      4.80:1  catppuccin-latte: priority-1-foreground on priority-1
@@ -795,7 +795,7 @@
  64  ok 60      9.23:1  catppuccin-mocha: primary-foreground on primary
  58  below 60   8.10:1  catppuccin-mocha: destructive-foreground on destructive
  89  ok 60     14.76:1  catppuccin-mocha: warning-foreground on warning
- 64  ok 60      9.23:1  catppuccin-mocha: event-foreground on event-fill
+ 64  ok 60      9.23:1  catppuccin-mocha: event-foreground on event
  80  ok 60     12.61:1  catppuccin-mocha: task-foreground on task
  80  ok 60     12.59:1  catppuccin-mocha: note-foreground on note
  58  below 60   8.10:1  catppuccin-mocha: priority-1-foreground on priority-1

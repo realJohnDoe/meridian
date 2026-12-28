@@ -66,7 +66,6 @@
   /* Domain tokens */
   --color-backdrop:       var(--backdrop);
   --color-event:          var(--event);
-  --color-event-fill:     var(--event-fill);
   --color-task:           var(--task);
   --color-note:           var(--note);
   --color-priority-1:     var(--priority-1);
@@ -398,9 +397,6 @@
      copies of --muted (and the sidebar's accent-foreground of
      --accent-foreground) in every theme — aliased once here for the same
      reason as --ring above. */
-  /* A solid event block's fill. A theme whose --event is too pale for light
-     text overrides it, leaving marks, dots and tints on --event. */
-  --event-fill:                var(--event);
   --secondary:                 var(--muted);
   --accent:                    var(--muted);
   --sidebar-accent:            var(--muted);
@@ -586,9 +582,8 @@
 
   --primary:            #4744A8;
   --primary-foreground: #FFFFFF;
-  --event:              oklch(0.74 0.15 278);
-  --event-fill:         var(--primary);
-  --event-foreground:   var(--primary-foreground);
+  --event:              oklch(0.80 0.10 278);
+  --event-foreground:   var(--ink-dark);
 
   --ink-dark:  var(--background);
   --ink-light: oklch(1 0 0);
@@ -597,9 +592,11 @@
   --input:  #5B667C;
 
   --task:         oklch(0.84 0.17 145);
-  --note:         oklch(0.75 0.17 215);
-  --priority-1:   oklch(0.72 0.19 22);
-  --priority-2:   oklch(0.76 0.17 48);
+  --note:         oklch(0.79 0.14 215);
+  --priority-1:   oklch(0.75 0.17 22);
+  /* Delete buttons carry white text, so their red stays deeper than a block's. */
+  --destructive: oklch(0.72 0.19 22);
+  --priority-2:   oklch(0.79 0.15 52);
   --priority-3:   oklch(0.88 0.18 82);
   --task-foreground:       var(--ink-dark);
   --note-foreground:       var(--ink-dark);
