@@ -93,7 +93,7 @@ function ResponsiveModalContent({ className, children }: {
 // Both modes use the same small-caps label and a hairline separator.
 // Dialog: extra right padding to clear the built-in close button.
 
-const TITLE = 'text-[0.8125rem] font-bold tracking-[.07em] uppercase text-muted-foreground px-4.5 pb-2'
+const TITLE = 'text-[0.8125rem] font-bold tracking-[.07em] uppercase text-muted-foreground px-4 pb-2'
 
 function ResponsiveModalTitle({ children, className }: {
   children: React.ReactNode

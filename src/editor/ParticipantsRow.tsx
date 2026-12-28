@@ -1,4 +1,4 @@
-import { Users } from 'lucide-react'
+import { Plus, Users } from 'lucide-react'
 import { AddChip, TagChip } from '@/components'
 import { CommandGroup } from '@/components/ui/command'
 import { CommandItem } from '@/components/primitives/command-item'
@@ -40,6 +40,7 @@ export function PersonPicker(props: PickerProps) {
         {(canAddNew(query) || filtered.length > 0) && <CommandGroup>
           {canAddNew(query) && (
             <CommandItem value="__new__" onSelect={() => pick(query)}>
+              <Plus className="size-3.25 opacity-60" />
               Add "{query.trim()}"
             </CommandItem>
           )}
