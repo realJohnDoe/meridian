@@ -10,7 +10,7 @@ import { sortOccs, isDimmed } from './occSort'
 import { OccurrencePill } from './OccurrencePill'
 import { AllDayOverflowToggle, ALL_DAY_THRESHOLD } from './AllDayOverflowToggle'
 import { useExpandWithMultiday } from './useExpandWithMultiday'
-import { useToday, useOccPainter } from '@/hooks'
+import { useToday, useOccPainter, useReadyAfterMount } from '@/hooks'
 import { useFilteredOccs } from './useCalendarFilter'
 import { useNow } from './useNow'
 import { computeColumns, capColumns } from './computeColumns'
@@ -37,13 +37,9 @@ interface LiveWeekAllDayStripProps {
   setAllDayExpanded: Dispatch<SetStateAction<boolean>>
 }
 
-// The all-day/multiday strip, occurrence expansion included — only mounted
-// for a live pane (see WeekPane's `live` comment), so a skeleton pane never
-// pays for it. Unlike DayPane's strip, this one is entirely absent (not just
-// empty) when there's nothing to show, so a skeleton pane looks exactly like
-// a live pane that happens to have no all-day content this week — the one
-// case this doesn't cover, a skeleton pane for a week that *does* have
-// all-day content, briefly shows a shorter header until it goes live.
+// The all-day/multiday strip, occurrence expansion included. Unlike DayPane's
+// strip, this one is entirely absent (not just empty) when there's nothing to
+// show.
 function LiveWeekAllDayStrip({ days, clockValue, onOpen, allDayExpanded, setAllDayExpanded }: LiveWeekAllDayStripProps) {
   const painter = useOccPainter()
   const items = useStore(s => s.items)
@@ -316,15 +312,15 @@ interface LiveWeekDayColumnsProps {
   onOpen: (occ: Occurrence, scope?: EditScope) => void
   onDayClick: (date: Date) => void
   hour12: boolean
+  /** Whether to render the hour-cell buttons — see WeekPane's `live`. */
+  live: boolean
 }
 
-// The hour timeline's day columns, occurrence expansion included — only
-// mounted for a live pane. See WeekPane's `live` comment for why this (and
-// LiveWeekAllDayStrip above) are separate mounts from TimelineScroller rather
-// than a hook call inside WeekPane itself: TimelineScroller has to stay the
-// same instance across a live/skeleton toggle, so the occurrence-dependent
-// content around it has to live in components that mount/unmount on their own.
-function LiveWeekDayColumns({ days, clockValue, today, now, onCreate, onOpen, onDayClick, hour12 }: LiveWeekDayColumnsProps) {
+// The hour timeline's day columns, occurrence expansion included. See
+// WeekPane's `filled` for why this (and LiveWeekAllDayStrip above) are separate
+// mounts from TimelineScroller rather than a hook call inside WeekPane itself:
+// TimelineScroller has to stay the same instance while they mount.
+function LiveWeekDayColumns({ days, clockValue, today, now, onCreate, onOpen, onDayClick, hour12, live }: LiveWeekDayColumnsProps) {
   const items = useStore(s => s.items)
   const roots = useStore(s => s.roots)
   const { from, to } = dayRange(days[0]!, days.at(-1)!)
@@ -380,12 +376,14 @@ function LiveWeekDayColumns({ days, clockValue, today, now, onCreate, onOpen, on
         const dayLabel = fmtShort(d)
         return (
           <div key={dKey} className="relative flex-1 min-w-0">
-            <HourCells
-              date={d}
-              hour12={hour12}
-              onCreate={onCreate}
-              hourAriaLabel={t => `Create event on ${dayLabel} at ${t}`}
-            />
+            {live && (
+              <HourCells
+                date={d}
+                hour12={hour12}
+                onCreate={onCreate}
+                hourAriaLabel={t => `Create event on ${dayLabel} at ${t}`}
+              />
+            )}
 
             {/* Current-time indicator, scoped to today's own column —
                 the default full span of whatever container it sits in,
@@ -461,11 +459,7 @@ interface Props {
   getInitialScrollTop: () => number
   /**
    * Whether this is the carousel's centre pane. Defaults to `true` — see
-   * DayPane's matching prop for the full rationale (non-centre panes are
-   * already `inert`, so dropping their per-hour DOM and occurrence work is
-   * unobservable; the toggle is driven off this prop, not a `key`, so
-   * TimelineScroller's own instance survives it). WeekView passes
-   * `i === CENTER_PANE`.
+   * DayPane's matching prop. WeekView passes `i === CENTER_PANE`.
    */
   live?: boolean
 }
@@ -473,6 +467,9 @@ interface Props {
 export default function WeekPane(props: Props) {
   const { startKey, dayCount, onOpen, onCreate, onDayClick, registerScroller, onVerticalScroll, getInitialScrollTop } = props
   const live = props.live ?? true
+  // An off-centre pane fills in just after it mounts, as MonthGrid's do.
+  const ready = useReadyAfterMount()
+  const filled = live || ready
 
   const days = useMemo(() => {
     const [y = NaN, m = NaN, d = NaN] = startKey.split('-').map(Number)
@@ -497,8 +494,8 @@ export default function WeekPane(props: Props) {
   return (
     <>
       {/* Day headers — gutter (week-number badge) + day columns, aligned
-          with the grid below. No occurrence dependency, so this stays
-          unconditional regardless of `live`. */}
+          with the grid below. No occurrence dependency, so these render
+          from the first commit. */}
       <div className="flex shrink-0 pt-1">
         <div style={{ width: GUTTER }} className="shrink-0 flex items-center justify-center">
           <span className={BADGE_CLASS} aria-label={`Week ${weekNum}`}>{weekNum}</span>
@@ -525,7 +522,7 @@ export default function WeekPane(props: Props) {
         </div>
       </div>
 
-      {live && (
+      {filled && (
         <LiveWeekAllDayStrip
           days={days}
           clockValue={clockValue}
@@ -543,12 +540,12 @@ export default function WeekPane(props: Props) {
         registerScroller={registerScroller}
         onVerticalScroll={onVerticalScroll}
         getInitialScrollTop={getInitialScrollTop}
-        hour12={hour12}
         cardsRight={COL_RIGHT_PAD}
         columns={days.length}
       >
-        {live && (
+        {filled && (
           <LiveWeekDayColumns
+            live={live}
             days={days}
             clockValue={clockValue}
             today={today}

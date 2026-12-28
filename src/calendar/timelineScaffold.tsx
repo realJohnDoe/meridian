@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, type MouseEvent, type ReactNode } from 'react'
+import { useStore } from '@/store'
 import { cn } from '@/lib/cn'
 import { occRadius } from '@/components/primitives/occurrence-variants'
 import {
@@ -8,10 +9,11 @@ import {
 
 // The React scaffold DayPane and WeekPane share, in the same relationship
 // timelineGeometry.ts already has to both: the *scale* lives there, the
-// *chrome drawn at that scale* lives here. Three pieces, deliberately not one:
+// *chrome drawn at that scale* lives here. Separate pieces, deliberately not one:
 //
-//   TimelineScroller — the scroller, the full-height canvas, the hour labels.
+//   TimelineScroller — the scroller and the full-height canvas.
 //     Exactly one per pane, identical in both.
+//   HourGutter       — the hour labels. One per carousel, outside the panes.
 //   HourCells        — one column's worth of click-to-create hour buttons.
 //     One per pane in the day view; one per day column in the week view.
 //   ColumnCards      — the day cards behind a pane's columns.
@@ -35,7 +37,6 @@ interface TimelineScrollerProps {
   registerScroller: (key: string, el: HTMLDivElement | null) => void
   onVerticalScroll: (key: string, scrollTop: number) => void
   getInitialScrollTop: () => number
-  hour12: boolean
   /** px between the day cards and the pane's right edge. */
   cardsRight: number
   /** One day card per column. */
@@ -45,14 +46,13 @@ interface TimelineScrollerProps {
 }
 
 /**
- * A pane's vertical timeline scroller: the scroll container, the
- * HOURS-tall canvas every timed thing positions against, and the 0:00…24:00
- * hour-boundary labels in the gutter. The pane fills the rest via `children`,
+ * A pane's vertical timeline scroller: the scroll container and the
+ * HOURS-tall canvas every timed thing positions against. The pane fills the rest via `children`,
  * which land inside the canvas (a positioning context), so they can position
  * absolutely against it exactly as they did when the pane owned this markup.
  */
 export function TimelineScroller({
-  paneKey, registerScroller, onVerticalScroll, getInitialScrollTop, hour12, cardsRight, columns, children,
+  paneKey, registerScroller, onVerticalScroll, getInitialScrollTop, cardsRight, columns, children,
 }: TimelineScrollerProps) {
   const scRef = useRef<HTMLDivElement | null>(null)
   const setScrollerRef = useCallback((el: HTMLDivElement | null) => {
@@ -101,7 +101,58 @@ export function TimelineScroller({
           <ColumnCards count={columns} className="rounded-b-sm bg-day-sheet" />
         </div>
 
-        {/* Every other hour boundary (0:00 … 24:00) */}
+        {children}
+      </div>
+      </div>
+    </div>
+  )
+}
+
+// The gutter's key among the synced scrollers; pane keys are dates.
+const GUTTER_KEY = 'gutter'
+
+interface HourGutterProps {
+  /** The centre pane's key — the gutter lines up with its scroller. */
+  paneKey: string
+  getScroller: (key: string) => HTMLDivElement | undefined
+  registerScroller: (key: string, el: HTMLDivElement | null) => void
+  getInitialScrollTop: () => number
+}
+
+/**
+ * The 0:00…24:00 hour-boundary labels, held still while the panes swipe
+ * underneath. It lies over the carousel's left GUTTER px, spans the centre
+ * pane's scroller, and is registered as one more synced scroller so it follows
+ * the vertical position. Opaque so that sliding cards pass under it, and below
+ * the now-line's z-index so that the line's dot still overhangs it.
+ */
+export function HourGutter({ paneKey, getScroller, registerScroller, getInitialScrollTop }: HourGutterProps) {
+  const hour12 = useStore(s => s.localePrefs.hour12)
+  const ref = useRef<HTMLDivElement | null>(null)
+  const setRef = useCallback((el: HTMLDivElement | null) => {
+    ref.current = el
+    registerScroller(GUTTER_KEY, el)
+  }, [registerScroller])
+
+  useLayoutEffect(() => {
+    const el = ref.current
+    const scroller = getScroller(paneKey)
+    if (!el || !scroller) return
+    // An all-day strip appearing or expanding resizes the scroller.
+    const align = () => {
+      el.style.top = `${scroller.getBoundingClientRect().top - el.parentElement!.getBoundingClientRect().top}px`
+      el.scrollTop = getInitialScrollTop()
+    }
+    align()
+    const ro = new ResizeObserver(align)
+    ro.observe(scroller)
+    return () => ro.disconnect()
+  }, [paneKey, getScroller, getInitialScrollTop])
+
+  return (
+    <div ref={setRef} className="absolute bottom-0 left-0 z-1 overflow-hidden pb-5 bg-background pointer-events-none" style={{ width: GUTTER }}>
+      <div className="relative" style={{ height: HOURS * HP + TOP_PAD + BOTTOM_PAD }}>
+        {/* Every other boundary */}
         {Array.from({ length: HOURS / 2 + 1 }, (_, i) => i * 2).map(h => (
           <span
             key={h}
@@ -112,9 +163,6 @@ export function TimelineScroller({
             {formatHourLabel(h, hour12)}
           </span>
         ))}
-
-        {children}
-      </div>
       </div>
     </div>
   )

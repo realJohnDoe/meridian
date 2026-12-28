@@ -11,7 +11,7 @@ import { sortOccs, isDimmed } from './occSort'
 import { OccurrencePill } from './OccurrencePill'
 import { AllDayOverflowToggle } from './AllDayOverflowToggle'
 import { useExpandWithMultiday } from './useExpandWithMultiday'
-import { useToday, useOccPainter } from '@/hooks'
+import { useToday, useOccPainter, useReadyAfterMount } from '@/hooks'
 import { useFilteredOccs } from './useCalendarFilter'
 import { useNow } from './useNow'
 import { computeColumns } from './computeColumns'
@@ -71,8 +71,8 @@ interface AllDayStripViewProps {
   setAllDayExpanded: Dispatch<SetStateAction<boolean>>
 }
 
-// The all-day/multiday strip's chrome — pure and prop-driven, so a skeleton
-// (non-live) pane can render the same fixed two-row header (badge, empty
+// The all-day/multiday strip's chrome — pure and prop-driven, so a pane that isn't
+// filled yet can render the same fixed two-row header (badge, empty
 // placeholder rows) without pulling in any occurrence data: it's called
 // directly with `allDay={[]}` rather than through LiveAllDayStrip below. See
 // DayPane's own `live` comment for why the split is here and not, say, a
@@ -159,7 +159,7 @@ interface LiveAllDayStripProps {
 }
 
 // Owns the occurrence expansion for the all-day strip — only mounted for a
-// live pane (see DayPane), so a skeleton pane never pays for it: there is no
+// filled pane (see DayPane), so an unfilled one never pays for it: there is no
 // `enabled`-style flag threaded into useExpandWithMultiday, because the only
 // way to genuinely skip a hook's work (not just its output) is to not mount
 // the component that calls it.
@@ -195,7 +195,7 @@ interface LiveTimedBlocksProps {
 // Owns the occurrence expansion for the timed event blocks — see
 // LiveAllDayStrip's comment for why this is a separate mount rather than a
 // shared hook call in DayPane itself: TimelineScroller has to stay the same
-// instance across a live/skeleton toggle (see DayPane's own comment), so the
+// instance across a unfilled/filled toggle (see DayPane's own comment), so the
 // occurrence-dependent pieces around it have to live in components that
 // mount/unmount independently instead.
 function LiveTimedBlocks({ dvDate, clockValue, onOpen, hour12 }: LiveTimedBlocksProps) {
@@ -240,26 +240,10 @@ interface Props {
   onVerticalScroll: (key: string, scrollTop: number) => void
   getInitialScrollTop: () => number
   /**
-   * Whether this is the carousel's centre pane. Defaults to `true`, which is
-   * what every existing render site (including every test that renders a
-   * pane directly) gets: a lone pane not swimming in a carousel is the centre
-   * one. DayView passes `i === CENTER_PANE`.
-   *
-   * A non-live pane is already `inert` (DayView/WeekView), so it's out of the
-   * a11y tree and non-interactive either way — dropping its per-hour DOM and
-   * occurrence work removes nothing a user or screen reader could reach. It
-   * still renders the same day card and the same
-   * fixed-height all-day strip chrome, just with no items and no hour-cell
-   * buttons, so the pane looks the same as its live self at a glance.
-   *
-   * Driven as a prop on this same component instance, not a `key` — a `key`
-   * change would remount TimelineScroller and lose this pane's scroll
-   * position (see TimelineScroller's own comment on seeding scroll from the
-   * shared offset). The occurrence-dependent pieces (LiveAllDayStrip,
-   * LiveTimedBlocks) are mounted only while live, which is what actually
-   * skips their expansion work — TimelineScroller itself is always rendered,
-   * unconditionally, at the same position in this component's return, so it
-   * is never touched by that toggle.
+   * Whether this is the carousel's centre pane (default `true`). Another pane
+   * is `inert`, so it gets no hour-cell buttons, and fills in its entries one
+   * render after mounting (useReadyAfterMount). A prop, not a `key`: a remount
+   * would lose TimelineScroller's scroll position.
    */
   live?: boolean
 }
@@ -267,6 +251,9 @@ interface Props {
 export default function DayPane(props: Props) {
   const { dateKey, onOpen, onCreate, registerScroller, onVerticalScroll, getInitialScrollTop } = props
   const live = props.live ?? true
+  // An off-centre pane fills in just after it mounts, as MonthGrid's do.
+  const ready = useReadyAfterMount()
+  const filled = live || ready
 
   const dvDate = useMemo(() => {
     const [y = NaN, m = NaN, d = NaN] = dateKey.split('-').map(Number)
@@ -295,7 +282,7 @@ export default function DayPane(props: Props) {
 
   return (
     <>
-      {live ? (
+      {filled ? (
         <LiveAllDayStrip
           dvDate={dvDate}
           dvMidnight={dvMidnight}
@@ -325,7 +312,6 @@ export default function DayPane(props: Props) {
         registerScroller={registerScroller}
         onVerticalScroll={onVerticalScroll}
         getInitialScrollTop={getInitialScrollTop}
-        hour12={hour12}
         cardsRight={RIGHT_PAD}
         columns={1}
       >
@@ -350,7 +336,7 @@ export default function DayPane(props: Props) {
             on occurrence data), so it stays on in both states. */}
         {isToday && <NowLine now={now} left={GUTTER} />}
 
-        {/* Timed event blocks, live pane only — a skeleton pane renders none
+        {/* Timed event blocks — an unfilled pane renders none
             (see LiveTimedBlocks's comment on why this is a separate mount
             rather than a conditional inside it). Same gutter/right-pad inset
             as the hour cells above, so TimedBlock's column geometry is
@@ -358,7 +344,7 @@ export default function DayPane(props: Props) {
             pointer-events-none so empty timeline space still click-creates
             through to the hour-cell button beneath; TimedBlock opts itself
             back in with pointer-events-auto. */}
-        {live && (
+        {filled && (
           <div className="absolute inset-y-0 pointer-events-none" style={{ left: GUTTER, right: RIGHT_PAD }}>
             <LiveTimedBlocks dvDate={dvDate} clockValue={clockValue} onOpen={onOpen} hour12={hour12} />
           </div>

@@ -84,13 +84,11 @@ describe('WeekPane with three days', () => {
   })
 })
 
-// A non-centre carousel pane renders `live={false}` (see WeekPane's own
-// `live` prop comment) — it must render no occurrence pills at all, even for
-// a week that has them, since it skips occurrence expansion entirely rather
-// than just hiding what it computed.
+// A non-centre carousel pane renders `live={false}` (see WeekPane's own `live`
+// prop comment) — it still shows its entries, preloaded for the swipe.
 describe('WeekPane live={false}', () => {
-  it('renders no occurrence pills for a week that has them', () => {
+  it('fills in the week’s entries after mounting', () => {
     renderWeek([multiday('wide', '2026-06-05', '5 days')], { live: false })
-    expect(screen.queryByText('Note')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Note' })).toBeInTheDocument()
   })
 })
