@@ -81,6 +81,7 @@ export default function DialogStack({ entry, handlers }: Props) {
       <DeleteDialog
         open={!!pendingDelete}
         title={pendingDelete?.title ?? ''}
+        confirmHint="You can undo this right after."
         onConfirm={() => pendingDelete?.onConfirm()}
         onArchive={() => pendingDelete?.onArchive()}
         onClose={onDeleteClose}
@@ -97,11 +98,11 @@ export default function DialogStack({ entry, handlers }: Props) {
             {pendingLoss?.lost === 1
               ? 'Its 1 changed occurrence'
               : `Its ${pendingLoss?.lost ?? 0} changed occurrences`}
-            {pendingLoss?.kind === 'change' ? ' on days it no longer repeats' : ''} will be deleted.{' '}
-            This cannot be undone.
+            {pendingLoss?.kind === 'change' ? ' on days it no longer repeats' : ''} will be deleted.
           </>
         }
         confirmLabel={pendingLoss?.kind === 'change' ? 'Change repeat' : 'Remove repeat'}
+        confirmHint="This cannot be undone."
         onConfirm={() => pendingLoss?.onConfirm()}
         onClose={onLossClose}
       />
