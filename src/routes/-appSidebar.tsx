@@ -12,7 +12,7 @@ import { AlignLeft, CalendarDays, CalendarRange, CalendarClock, Settings2, Penci
 import { useNavigate, useRouterState } from '@tanstack/react-router'
 import { useStore } from '@/store'
 import { useResetOnChange, useLeavingRows } from '@/hooks'
-import { useCurrentDate, requestScrollToDate } from '@/calendar'
+import { useCurrentDate, requestScrollToDate, useWeekSpan } from '@/calendar'
 import { FlipList } from '@/components'
 import { Checkbox } from '@/components/primitives/checkbox'
 import { IconButton } from '@/components/primitives/icon-button'
@@ -41,6 +41,7 @@ export default function AppSidebar() {
   const navigate    = useNavigate()
   const pathname    = useRouterState({ select: s => s.location.pathname })
   const currentDate = useCurrentDate()
+  const { name: weekViewName } = useWeekSpan()
   const { isMobile, setOpenMobile } = useSidebar()
 
   const defaultVaultId          = useStore(s => s.defaultVaultId)
@@ -74,7 +75,7 @@ export default function AppSidebar() {
       onClick: () => { close(); if (pathname !== '/') requestScrollToDate(currentDate); void navigate({ to: '/' }) },
     },
     { Icon: CalendarDays,  label: 'Month',  active: pathname.startsWith('/calendar'), onClick: () => { close(); void navigate({ to: '/calendar/$date', params: { date: currentDate } }) } },
-    { Icon: CalendarRange, label: 'Week',   active: pathname.startsWith('/week'),     onClick: () => { close(); void navigate({ to: '/week/$date', params: { date: currentDate } }) } },
+    { Icon: CalendarRange, label: weekViewName, active: pathname.startsWith('/week'),     onClick: () => { close(); void navigate({ to: '/week/$date', params: { date: currentDate } }) } },
     { Icon: CalendarClock, label: 'Day',    active: isDayView,                        onClick: () => { close(); void navigate({ to: '/day/$date', params: { date: currentDate } }) } },
   ]
 

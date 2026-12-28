@@ -235,3 +235,17 @@ describe('AppSidebar — Ctrl+B', () => {
     expect(state()).toBe('collapsed')
   })
 })
+
+describe('AppSidebar — on a phone', () => {
+  it('calls the week view by the three days it shows', () => {
+    // Only the week view's own breakpoint: matching the sidebar's too would
+    // render it as a closed drawer.
+    const original = window.matchMedia.bind(window)
+    const spy = vi.spyOn(window, 'matchMedia').mockImplementation(query =>
+      query === '(max-width: 639px)' ? Object.defineProperty(original(query), 'matches', { value: true }) : original(query))
+    renderSidebar()
+    expect(screen.getByRole('button', { name: '3 days' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Week' })).not.toBeInTheDocument()
+    spy.mockRestore()
+  })
+})
