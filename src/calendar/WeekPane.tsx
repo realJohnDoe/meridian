@@ -283,7 +283,7 @@ function LiveWeekAllDayStrip({ days, clockValue, onOpen, allDayExpanded, setAllD
         </div>
 
         {hiddenCount > 0 && (
-          <div className={cn('dv-adoverflow', allDayExpanded && 'open')}>
+          <div className={cn('dv-adoverflow relative', allDayExpanded && 'open')}>
             <div className="grid gap-x-1 gap-y-0.5 mt-0.5" style={gridStyle}>
               {overflowBars.map(renderBar)}
               {days.map((d, col) => {
