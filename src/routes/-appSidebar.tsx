@@ -59,6 +59,7 @@ export default function AppSidebar() {
 
   const isDayView = pathname.startsWith('/day/')
 
+  const rowText = isMobile ? 'text-[1.03125rem]' : 'text-sm'
   const close = () => { if (isMobile) setOpenMobile(false) }
 
   // Calendar views — the four time-based views the tasks toggle below scopes
@@ -108,14 +109,14 @@ export default function AppSidebar() {
                 happens to sit beneath. */}
             <SidebarGroup className="p-0 pt-3">
               <div className="mx-2 rounded-xl border border-sidebar-border bg-muted-subtle overflow-hidden">
-                <SidebarGroupLabel className="h-auto px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wider text-sidebar-foreground">Calendar</SidebarGroupLabel>
+                <SidebarGroupLabel className="h-auto px-3 pt-2 pb-1 font-heading text-base font-semibold text-sidebar-foreground">Calendar</SidebarGroupLabel>
                 <SidebarMenu>
                   {navItems.map(({ Icon, label, active, onClick }) => (
                     <SidebarMenuItem key={label}>
                       <SidebarMenuButton
                         isActive={active}
                         onClick={onClick}
-                        className="gap-3.5 px-3 py-3 h-auto text-sm font-medium focus-visible:ring-inset"
+                        className={`gap-3.5 px-3 py-3 h-auto ${rowText} font-medium focus-visible:ring-inset`}
                       >
                         <Icon className="size-5 stroke-[1.7] shrink-0" />
                         {label}
@@ -136,7 +137,7 @@ export default function AppSidebar() {
                       onCheckedChange={() => toggleShowTasks()}
                       className="size-4.5 data-[state=checked]:bg-sidebar-foreground data-[state=checked]:border-sidebar-foreground [&_svg]:stroke-sidebar"
                     />
-                    <span className="text-sm">Show tasks on calendar</span>
+                    <span className={rowText}>Show tasks on calendar</span>
                   </label>
                 </div>
               </div>
@@ -145,7 +146,7 @@ export default function AppSidebar() {
             {favorites.length > 0 && (
               <SidebarGroup className="p-0 pt-3">
                 <SidebarGroupLabel className="flex h-auto items-center px-5 py-1">
-                  <span className="flex-1 text-xs font-semibold uppercase tracking-wider text-sidebar-foreground">Favorites</span>
+                  <span className="flex-1 font-heading text-base font-semibold text-sidebar-foreground">Favorites</span>
                   <IconButton
                     label={editingFavorites ? 'Done editing favorites' : 'Reorder or remove favorites'}
                     title={editingFavorites ? 'Done' : 'Reorder / remove'}
@@ -181,7 +182,7 @@ export default function AppSidebar() {
                           className="group/menu-item relative"
                         >
                           {editingFavorites ? (
-                            <div className="flex items-center gap-1 px-5 py-3 text-sm font-medium text-muted-foreground">
+                            <div className={`flex items-center gap-1 px-5 py-3 ${rowText} font-medium text-muted-foreground`}>
                               <span className="flex-1 truncate">{title}</span>
                               <IconButton hit="pad" label="Move up" title="Move up" disabled={at === 0} onClick={() => reorderFavorites(at, at - 1)} className="disabled:opacity-30 hover:text-sidebar-foreground"><ChevronUp size={13} /></IconButton>
                               <IconButton hit="pad" label="Move down" title="Move down" disabled={at === favorites.length - 1} onClick={() => reorderFavorites(at, at + 1)} className="disabled:opacity-30 hover:text-sidebar-foreground"><ChevronDown size={13} /></IconButton>
@@ -190,7 +191,7 @@ export default function AppSidebar() {
                           ) : (
                             <SidebarMenuButton
                               onClick={() => { close(); void navigate(keyRoute(key)) }}
-                              className="px-5 h-auto py-3 text-sm font-medium focus-visible:ring-inset"
+                              className={`px-5 h-auto py-3 ${rowText} font-medium focus-visible:ring-inset`}
                             >
                               <span className="truncate">{title}</span>
                             </SidebarMenuButton>
@@ -214,7 +215,7 @@ export default function AppSidebar() {
                     <SidebarMenuButton
                       isActive={active}
                       onClick={onClick}
-                      className="gap-3.5 px-5 py-3 h-auto text-sm font-medium focus-visible:ring-inset"
+                      className={`gap-3.5 px-5 py-3 h-auto ${rowText} font-medium focus-visible:ring-inset`}
                     >
                       <Icon className="size-4.5 stroke-[1.7] shrink-0" />
                       {label}
@@ -240,7 +241,7 @@ export default function AppSidebar() {
                   <SidebarMenuButton
                     isActive={pathname.startsWith('/settings')}
                     onClick={() => { close(); void navigate({ to: '/settings' }) }}
-                    className="gap-3.5 px-5 h-auto py-3 text-sm font-medium focus-visible:ring-inset"
+                    className={`gap-3.5 px-5 h-auto py-3 ${rowText} font-medium focus-visible:ring-inset`}
                   >
                     <Settings2 className="size-4.5 stroke-[1.7] shrink-0" />
                     Settings

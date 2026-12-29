@@ -163,7 +163,7 @@ These are the Meridian Light and Dark themes (`-dark` tokens for dark).
 
 ## Typography
 
-**Display font:** Besley 600, for date numbers, month names, headings (settings, dialogs, empty states), the entry title in the editor and "Overdue".
+**Display font:** Besley 600, for date numbers, month names, headings (settings, dialogs, empty states), the entry title in the editor, the sidebar section labels and "Overdue".
 **Body font:** Libre Franklin 400 to 700, for everything else.
 
 Sizes are in the `typography` tokens. Section headings in Settings are `settings-heading` (Besley 18px). Libre Franklin text in Settings takes one of three roles, none below 13px:
