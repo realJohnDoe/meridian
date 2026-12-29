@@ -158,13 +158,13 @@ export default function DayPane(props: Props) {
           </div>
         )}
 
-        {/* Current-time indicator. Hung off the canvas rather than the
-            hour-cell container above, so it keeps running the extra RIGHT_PAD
-            to the pane's edge (left={GUTTER}, right 0) — WeekPane's is scoped
-            to one day column instead and takes the default full span. Cheap
+        {/* Current-time indicator, spanning the day card. Hung off the canvas
+            rather than the hour-cell container above, so it takes the card's
+            insets itself — WeekPane's is scoped to one day column instead and
+            takes the default full span. Cheap
             regardless of `live` (a single div whose geometry doesn't depend
             on occurrence data), so it stays on in both states. */}
-        {isToday && <NowLine now={now} left={GUTTER} />}
+        {isToday && <NowLine now={now} left={GUTTER} right={RIGHT_PAD} />}
 
         {/* Timed event blocks — an unfilled pane renders none
             (see LiveTimedBlocks's comment on why this is a separate mount
