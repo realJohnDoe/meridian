@@ -49,11 +49,11 @@ function VaultRow({ vault, status }: { vault: VaultRef; status: VaultSyncStatus 
     <div className="flex flex-col gap-0.5 py-1.5 border-t border-border first:border-t-0">
       <div className="flex items-center gap-1.5">
         <VaultIcon kind={vault.kind} className="size-3.5 stroke-[1.7] shrink-0 text-muted-foreground" />
-        <span className="flex-1 truncate text-xs font-medium">{vault.name}</span>
+        <span className="flex-1 truncate text-sm font-medium">{vault.name}</span>
         {status.inProgress && <RefreshCw size={11} className="animate-spin text-muted-foreground shrink-0" />}
       </div>
 
-      {lastSynced && <p className="text-2xs text-muted-foreground pl-5">{files ? lastSynced : capitalised}</p>}
+      {lastSynced && <p className="text-[0.8125rem] text-muted-foreground pl-5">{files ? lastSynced : capitalised}</p>}
 
       {/* Generalized from the two hardcoded "Tutorial vault — changes aren't
           saved." strings: any read-only vault says so in its own name. A
@@ -61,22 +61,22 @@ function VaultRow({ vault, status }: { vault: VaultRef; status: VaultSyncStatus 
           at all, so "changes aren't saved" would describe an act the UI never
           lets the user attempt. */}
       {status.readOnly && (
-        <p className="text-2xs text-muted-foreground pl-5">
+        <p className="text-[0.8125rem] text-muted-foreground pl-5">
           {vault.kind === 'ical' ? 'Subscription — read-only.' : 'Sandbox — your changes last until you reload.'}
         </p>
       )}
 
       {status.dirtyCount > 0 && (
-        <p className="text-2xs text-warning-text pl-5">
+        <p className="text-[0.8125rem] text-warning-text pl-5">
           {status.dirtyCount} change{status.dirtyCount > 1 ? 's' : ''} waiting to sync
         </p>
       )}
 
       {status.offline && !status.error && (
-        <p className="text-2xs text-warning-text pl-5">Offline — changes are saved locally.</p>
+        <p className="text-[0.8125rem] text-warning-text pl-5">Offline — changes are saved locally.</p>
       )}
 
-      {status.error && <p className="text-2xs text-destructive-text pl-5">{status.error}</p>}
+      {status.error && <p className="text-[0.8125rem] text-destructive-text pl-5">{status.error}</p>}
 
       {/* Absorbed from the sidebar's old per-vault list, which is gone: this is
           now the one place a local vault can ask for its permission back, and
@@ -84,7 +84,7 @@ function VaultRow({ vault, status }: { vault: VaultRef; status: VaultSyncStatus 
       {status.needsAttention?.kind === 'fs-permission' && (
         <button
           type="button"
-          className="flex items-center gap-1 pl-5 text-2xs text-note-text hover:underline text-left"
+          className="flex items-center gap-1 pl-5 text-[0.8125rem] text-note-text hover:underline text-left"
           onClick={() => void reconnectVault(vault.id)}
         >
           <AlertCircle className="size-3 shrink-0" />
@@ -95,7 +95,7 @@ function VaultRow({ vault, status }: { vault: VaultRef; status: VaultSyncStatus 
       {status.needsAttention?.kind === 'reauth' && (
         <button
           type="button"
-          className="flex items-center gap-1 pl-5 text-2xs text-note-text hover:underline text-left"
+          className="flex items-center gap-1 pl-5 text-[0.8125rem] text-note-text hover:underline text-left"
           onClick={() => void startGitHubSignIn({ reconnectVaultId: vault.id })}
         >
           <AlertCircle className="size-3 shrink-0" />
@@ -108,7 +108,7 @@ function VaultRow({ vault, status }: { vault: VaultRef; status: VaultSyncStatus 
           href={GITHUB_APP_INSTALL_URL}
           target="_blank"
           rel="noreferrer"
-          className="flex items-center gap-1 pl-5 text-2xs text-note-text hover:underline text-left"
+          className="flex items-center gap-1 pl-5 text-[0.8125rem] text-note-text hover:underline text-left"
         >
           <AlertCircle className="size-3 shrink-0" />
           Meridian no longer has access to {vault.github.owner}/{vault.github.repo}
@@ -122,7 +122,7 @@ function VaultRow({ vault, status }: { vault: VaultRef; status: VaultSyncStatus 
         <Link
           to="/settings/vault/$vaultId"
           params={{ vaultId: vault.id }}
-          className="flex items-center gap-1 pl-5 text-2xs text-note-text hover:underline text-left"
+          className="flex items-center gap-1 pl-5 text-[0.8125rem] text-note-text hover:underline text-left"
         >
           <AlertCircle className="size-3 shrink-0" />
           {vault.github.owner}/{vault.github.repo} ({vault.github.branch}) isn&rsquo;t reachable — it may have been renamed or deleted

@@ -65,6 +65,14 @@ function useVaultGroups(items: StoreItem[], vaults: VaultRef[]): VaultGroup[] {
   }, [items, vaults])
 }
 
+/** Neutral ticks, as the sidebar's: green means low priority. */
+const NEUTRAL_CHECK = cn(
+  'size-4 [&_svg]:stroke-background',
+  'data-[state=checked]:border-foreground data-[state=checked]:bg-foreground',
+  'data-[state=indeterminate]:border-foreground data-[state=indeterminate]:bg-foreground',
+  'data-[state=indeterminate]:[&>span]:after:bg-background',
+)
+
 type VaultCheckState = 'all' | 'some' | 'none'
 
 /**
@@ -96,7 +104,7 @@ function PersonRow({
     // reaches ~40px via `before:-inset-3`, and a shorter row would let
     // neighbouring rows' zones overlap and mis-tap the wrong person.
     <label className="flex items-center gap-2 cursor-pointer px-1 py-3">
-      <Checkbox checked={checked} onCheckedChange={onToggle} className="size-4" />
+      <Checkbox checked={checked} onCheckedChange={onToggle} className={NEUTRAL_CHECK} />
       <span className={cn('text-sm truncate', italic && 'text-muted-foreground italic')}>{label}</span>
     </label>
   )
@@ -172,7 +180,7 @@ export default function ViewFilterButton() {
           back in line for the common (nothing expanded) resting state. */}
       <PopoverContent className="w-64 px-2 pt-2 pb-0.5" align="end" aria-label="Filter">
         <div className="flex items-center px-1 pb-1">
-          <span className="flex-1 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <span className="flex-1 text-[0.8125rem] font-semibold text-muted-foreground">
             {flat ? 'Filter by person' : 'Calendars & people'}
           </span>
           {active && (
@@ -181,7 +189,7 @@ export default function ViewFilterButton() {
               // Real padding (not the checkbox's overlapping ::before trick):
               // this sits alone in the header with room to grow, so a plain
               // 24px-plus hit area is simpler and clears the AA floor.
-              className="text-2xs text-muted-foreground hover:text-foreground transition-colors -my-2 -mr-1 px-1.5 py-2"
+              className="text-[0.8125rem] text-muted-foreground hover:text-foreground transition-colors -my-2 -mr-1 px-1.5 py-2"
               onClick={clearViewFilter}
             >
               Clear
@@ -233,7 +241,7 @@ export default function ViewFilterButton() {
                       onCheckedChange={() => state === 'some'
                         ? clearVaultParticipants(group.vault.id)
                         : toggleVaultHidden(group.vault.id)}
-                      className="size-4"
+                      className={NEUTRAL_CHECK}
                     />
                     <VaultIcon kind={group.vault.kind} className="size-3.5 stroke-[1.7] shrink-0 text-muted-foreground" />
                     <span className="text-sm truncate">{group.vault.name}</span>
@@ -273,7 +281,7 @@ export default function ViewFilterButton() {
                       onCheckedChange={() => state === 'some'
                         ? clearVaultParticipants(group.vault.id)
                         : toggleVaultHidden(group.vault.id)}
-                      className="size-4"
+                      className={NEUTRAL_CHECK}
                     />
                     <VaultIcon kind={group.vault.kind} className="size-3.5 stroke-[1.7] shrink-0 text-muted-foreground" />
                     <span className="text-sm truncate">{group.vault.name}</span>
