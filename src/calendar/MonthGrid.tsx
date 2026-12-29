@@ -118,7 +118,7 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
           />
         ))}
         {(overflowing || openTasks > 0) && (
-          <div className={cn('mt-auto flex shrink-0 items-center gap-1.5 h-3.5 sm:h-6 text-[0.8125rem] leading-none sm:text-2xs text-foreground px-1 sm:px-2', isToday && 'text-weekday-foreground')}>
+          <div className={cn('mt-auto flex shrink-0 items-center gap-1.5 h-3.5 sm:h-6 sm:items-end sm:pb-0.5 text-[0.8125rem] leading-none sm:text-2xs text-foreground pl-1.25 pr-1', isToday && 'text-weekday-foreground')}>
             {overflowing && <span>+{hiddenCount}</span>}
             {openTasks > 0 && (
               <span className="flex items-center gap-0.5">
