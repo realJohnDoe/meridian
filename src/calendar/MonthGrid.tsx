@@ -1,8 +1,8 @@
-import { useMemo, type CSSProperties } from 'react'
+import { useMemo } from 'react'
 import { differenceInCalendarDays } from 'date-fns'
 import { Circle } from 'lucide-react'
 import { useStore } from '@/store'
-import { occKind, occState, shownAs, type OccHue, type OccPainter } from '@/occView'
+import { occKind, occState, shownAs, type OccPainter } from '@/occView'
 import type { Occurrence } from '@/types'
 
 import { fmtT, parseDurationDays, parseMonth, dayRange } from '@/model'
@@ -25,11 +25,6 @@ import { OccurrencePill } from './OccurrencePill'
 import { EMPTY_EXPANSION_WINDOW } from './deferredExpansionWindow'
 
 
-// A done entry's tint is translucent, and its ink can't read on the weekday
-// fill: there it is mixed with the plain sheet instead. Set --pill-hue with it.
-const DONE_ON_TODAY = 'bg-pill-on-sheet hover:bg-pill-on-sheet'
-const pillHue = (hue: OccHue) => ({ '--pill-hue': `var(--${hue === 'neutral' ? 'muted-foreground' : hue})` }) as CSSProperties
-
 // ── CalCell ───────────────────────────────────────────────────
 interface CalCellProps {
   date: Date
@@ -38,6 +33,7 @@ interface CalCellProps {
   today: Date
   maxVisible: number
   rowH: number
+  barTop: number
   reservedLanes: number
   hiddenBarCount: number
   barCoverCount: number
@@ -56,7 +52,7 @@ interface CalCellProps {
 // auto-caches occsByDay, and useToday only updates at midnight), so the
 // React Compiler's own per-prop memoization already skips this render when
 // nothing relevant changed.
-function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes, hiddenBarCount, barCoverCount, onDayClick, onOpenEntry, painter }: CalCellProps) {
+function CalCell({ date, other, dayOccs, today, maxVisible, rowH, barTop, reservedLanes, hiddenBarCount, barCoverCount, onDayClick, onOpenEntry, painter }: CalCellProps) {
   const isToday = sameDay(date, today)
   const weekday = weekdayClasses(date)
 
@@ -80,6 +76,8 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
   const overflowing = chips.length > capacity - (openTasks ? 1 : 0) || hiddenBarCount > 0
   const shown = overflowing ? Math.max(0, capacity - 1) : chips.length
   const hiddenCount = (chips.length - shown) + hiddenBarCount
+  // Bar lanes and pills, which today sit on a band of the plain sheet.
+  const entryRows = reservedLanes + Math.min(shown, chips.length)
 
   // The day button is a sibling layer behind the content, not an ancestor of
   // the pills — nested buttons are invalid HTML. The content layer is
@@ -87,6 +85,15 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
   // opt back in.
   return (
     <div className={cn(CELL_CLASS, 'relative', other && 'bg-transparent', isToday ? [weekday.head, 'hover-layer forced-colors:outline-2 forced-colors:-outline-offset-2'] : 'hover:bg-muted')}>
+      {/* Before the day button, so its focus ring and press tint paint over it. */}
+      {isToday && entryRows > 0 && (
+        <div
+          data-today-band
+          aria-hidden
+          className={cn('absolute inset-x-0', other ? 'bg-background' : 'bg-day-sheet')}
+          style={{ top: barTop - ROW_GAP, height: entryRows * (rowH + ROW_GAP) + ROW_GAP }}
+        />
+      )}
       <SurfaceButton
         className={cn(
           'absolute inset-0 h-full w-full rounded-[inherit] focus-visible:ring-inset focus-visible:ring-ring',
@@ -105,16 +112,12 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
             key={`${o.entryKey}-${o.date}`}
             entryKey={o.entryKey}
             hue={painter.hue(o)}
-            style={isToday ? pillHue(painter.hue(o)) : undefined}
             dimmed={isDimmed(o)}
             done={o.metadata.done}
             title={shownAs(o).title}
             occId={o.id}
             onClick={onOpenEntry && (() => onOpenEntry(o))}
-            className={cn(
-              MONTH_PILL_CLASS, 'w-full', onOpenEntry && 'pointer-events-auto',
-              isToday && isDimmed(o) && DONE_ON_TODAY,
-            )}
+            className={cn(MONTH_PILL_CLASS, 'w-full', onOpenEntry && 'pointer-events-auto')}
           />
         ))}
         {(overflowing || openTasks > 0) && (
@@ -258,7 +261,6 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClic
         }))
         const shownLanes = visibleLaneCount(laneMap.size, maxVisible)
         const shownBars = rowBars.filter(b => b.lane < shownLanes)
-        const todayCol = row.findIndex(c => sameDay(c.date, today))
 
         return (
           <div key={rowKey} className="relative flex-1">
@@ -282,6 +284,7 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClic
                     today={today}
                     maxVisible={maxVisible}
                     rowH={rowH}
+                    barTop={barTop}
                     reservedLanes={reservedLanes}
                     hiddenBarCount={hiddenBarCount}
                     barCoverCount={dayBars.length}
@@ -300,11 +303,10 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClic
                 {shownBars.map(b => {
                   const dayEndOcc = { ...b.occ, metadata: { ...b.occ.metadata, jsTime: b.endD } }
                   const dimmed = isDimmed(dayEndOcc)
-                  const coversToday = b.startCol <= todayCol && todayCol <= b.endCol
                   return (
                     <OccurrencePill
                       key={b.occ.id}
-                      style={{ gridColumn: `${b.startCol + 1} / span ${b.endCol - b.startCol + 1}`, gridRow: b.lane + 1, ...(coversToday && pillHue(painter.hue(dayEndOcc))) }}
+                      style={{ gridColumn: `${b.startCol + 1} / span ${b.endCol - b.startCol + 1}`, gridRow: b.lane + 1 }}
                       entryKey={b.occ.entryKey}
                       hue={painter.hue(dayEndOcc)}
                       dimmed={dimmed}
@@ -313,7 +315,7 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClic
                       continuesLeft={b.continuesLeft}
                       continuesRight={b.continuesRight}
                       chevronHiddenOnMobile
-                      className={cn(MONTH_PILL_CLASS, coversToday && dimmed && DONE_ON_TODAY)}
+                      className={MONTH_PILL_CLASS}
                     />
                   )
                 })}
