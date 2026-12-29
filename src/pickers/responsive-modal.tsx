@@ -65,7 +65,7 @@ function ResponsiveModalContent({ className, children }: {
           className,
         )}
       >
-        <div className="min-h-0 overflow-y-auto overscroll-contain">{children}</div>
+        <div className="min-h-0 overflow-y-auto overscroll-contain scroll-pb-20">{children}</div>
       </DrawerContent>
     )
   }
@@ -74,7 +74,7 @@ function ResponsiveModalContent({ className, children }: {
       {...returnFocus}
       showCloseButton={false}
       className={cn(
-        'top-[calc(var(--vv-top,0px)+var(--vv-height,100svh)/2)] max-h-[calc(var(--vv-height,100svh)-2rem)] overflow-x-hidden overflow-y-auto',
+        'top-[calc(var(--vv-top,0px)+var(--vv-height,100svh)/2)] max-h-[calc(var(--vv-height,100svh)-2rem)] flex flex-col overflow-x-hidden overflow-y-auto scroll-pb-20',
         'gap-0 rounded-xl p-0 sm:max-w-sm',
         className,
       )}
@@ -151,8 +151,9 @@ interface ResponsiveModalActionsProps {
 
 function ResponsiveModalActions({ onRemove, onCancel, onSet, removeLabel, setDisabled }: ResponsiveModalActionsProps) {
   const isDesktop = React.use(ModalContext)
+  // Pinned, so a body taller than the shell scrolls behind the buttons.
   return (
-    <>
+    <div className="sticky bottom-0 z-10 bg-background">
       <Separator />
       <div className={cn('flex items-center px-4 pt-4', isDesktop && 'pb-4')}>
         {onRemove && (
@@ -171,7 +172,7 @@ function ResponsiveModalActions({ onRemove, onCancel, onSet, removeLabel, setDis
           {onSet && <Button size="sm" className={FOOTER_BUTTON} disabled={setDisabled} onClick={onSet}>Set</Button>}
         </div>
       </div>
-    </>
+    </div>
   )
 }
 
