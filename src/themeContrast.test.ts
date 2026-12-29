@@ -131,7 +131,7 @@ const KNOWN_BELOW_FLOOR: Record<string, number> = {}
 type Role = keyof typeof TARGET
 type Pair = { role: Role; text: string; on: string[] }
 
-const HUES = ['event', 'task', 'note', 'priority-1', 'priority-2', 'priority-3']
+const HUES = ['event', 'green', 'note', 'red', 'orange', 'yellow']
 const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
 const PAIRS: Pair[] = [
   ...['background', 'card', 'popover'].map(s => ({ role: 'body' as const, text: 'foreground', on: [s] })),
@@ -170,7 +170,7 @@ const MARKS = [
   // (day-sheet) and Overdue (background). muted-foreground: a vault without a color.
   ...['card', 'day-sheet', 'background'].flatMap(s => [...HUES.map(h => `mark-${h}`), 'muted-foreground'].map(mark => ({ mark, on: [s] }))),
   // Selected segment's border on its track: the accent, or the entry type's hue.
-  ...['primary-text', 'mark-event', 'mark-task', 'mark-note'].map(mark => ({ mark, on: ['background'] })),
+  ...['primary-text', 'mark-event', 'mark-green', 'mark-note'].map(mark => ({ mark, on: ['background'] })),
   // The "+" button's ring, against the button inside it and the bar around it.
   ...[1, 2, 3].flatMap(n => ['card', 'search-bar-bg'].map(s => ({ mark: `brand-${n}`, on: [s] }))),
 ]

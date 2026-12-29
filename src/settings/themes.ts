@@ -41,7 +41,7 @@ export const THEMES: ThemeChoice[] = [
 ]
 
 /** The five most identity-defining domain tokens, previewed as swatches. */
-export const SWATCH_CLASSES = ['bg-event', 'bg-priority-1', 'bg-priority-3', 'bg-task', 'bg-note']
+export const SWATCH_CLASSES = ['bg-event', 'bg-red', 'bg-yellow', 'bg-green', 'bg-note']
 
 /** The label shown for `theme` on the Appearance row, falling back to System. */
 export function themeLabel(themeId: string | undefined): string {

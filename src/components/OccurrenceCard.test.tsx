@@ -34,7 +34,7 @@ describe('OccurrenceCard', () => {
     it.each([false, true])('the checkbox carries the priority color (done: %s)', done => {
       const occ = makeOcc({ metadata: { fileSlug: 'note', title: 'Task', done, priority: 'high' } })
       render(<OccurrenceCard occ={occ} onOpen={vi.fn()} onToggleDone={vi.fn()} leadingIcon="checkbox" />)
-      expect(screen.getByRole('checkbox').closest('.text-mark-priority-1')).toBeInTheDocument()
+      expect(screen.getByRole('checkbox').closest('.text-mark-red')).toBeInTheDocument()
     })
 
     it('leadingIcon="kind" always shows KindIcon, even for a trackable occurrence', () => {
@@ -189,7 +189,7 @@ describe('OccurrenceCard', () => {
       const { container } = render(<OccurrenceCard occ={occ} onOpen={vi.fn()} onToggleDone={vi.fn()} leadingIcon="kind" />)
       expect(screen.queryByText('Work')).toBeNull()
       const badge = screen.getByText('High')
-      expect(badge).toHaveClass('bg-priority-1-tint', 'border-[var(--chip-border)]')
+      expect(badge).toHaveClass('bg-red-tint', 'border-[var(--chip-border)]')
       // …and the mark takes the vault's color, not the priority's.
       expect(container.querySelector('.text-mark-note')).not.toBeNull()
     })
@@ -218,7 +218,7 @@ describe('OccurrenceCard', () => {
       const occ = makeOcc({ metadata: { fileSlug: 'note', title: 'Task', done: false, priority: 'high' } })
       const { container } = render(<OccurrenceCard occ={occ} onOpen={vi.fn()} onToggleDone={vi.fn()} leadingIcon="kind" />)
       expect(container.querySelector('.text-muted-foreground:has(svg)')).not.toBeNull()
-      expect(container.querySelector('.text-mark-priority-1')).toBeNull()
+      expect(container.querySelector('.text-mark-red')).toBeNull()
     })
 
     it('leaves the vault-source badge uncolored when the vault has no color', () => {
