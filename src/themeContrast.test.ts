@@ -170,7 +170,7 @@ const MARKS = [
   // (day-sheet) and Overdue (background). muted-foreground: a vault without a color.
   ...['card', 'day-sheet', 'background'].flatMap(s => [...HUES.map(h => `mark-${h}`), 'muted-foreground'].map(mark => ({ mark, on: [s] }))),
   // Selected segment's border on its track: the accent, or the entry type's hue.
-  ...['primary-text', 'mark-event', 'muted-foreground', 'mark-note'].map(mark => ({ mark, on: ['background'] })),
+  ...['primary-text', 'mark-event', 'mark-green', 'mark-note'].map(mark => ({ mark, on: ['background'] })),
   // The "+" button's ring, against the button inside it and the bar around it.
   ...[1, 2, 3].flatMap(n => ['card', 'search-bar-bg'].map(s => ({ mark: `brand-${n}`, on: [s] }))),
 ]

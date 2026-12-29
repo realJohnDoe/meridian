@@ -62,14 +62,14 @@ function PropChip({ icon: Icon, label, value, pressed, onClick, className }: {
 const ITEM_TYPES: ItemType[] = ['task', 'event', 'note']
 
 const TYPE_CHIP_ACTIVE_CLS: Record<string, string> = {
-  task:  'data-[state=on]:[&>svg]:text-muted-foreground',
+  task:  'data-[state=on]:[&>svg]:text-green',
   event: 'data-[state=on]:[&>svg]:text-event',
   note:  'data-[state=on]:[&>svg]:text-note',
 }
 
 // The sliding pill in the type's own hue; event's is the accent.
 const TYPE_PILL_CLS: Record<ItemType, string> = {
-  task:  'border-muted-foreground bg-muted',
+  task:  'border-mark-green bg-green-selected',
   event: 'border-mark-event bg-state-selected',
   note:  'border-mark-note bg-note-selected',
 }
