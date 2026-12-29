@@ -43,7 +43,7 @@ export default function VaultChip({ vaultId, onChange, className }: Props) {
   if (!vault) return null
 
   const base = cn(
-    'inline-flex items-center gap-1.5 h-7.5 rounded-lg border border-input bg-transparent',
+    'inline-flex items-center gap-1.5 h-7.5 max-sm:h-7.5 rounded-lg border border-input bg-transparent',
     'px-2.5 text-sm font-normal text-foreground max-w-40',
     className,
   )
