@@ -81,7 +81,7 @@ typography:
     fontSize: "14px"
     fontWeight: 400
 rounded:
-  month-cell: "12px"
+  month-cell: "10px"
   chip: "16px"
   sheet: "20px"
   panel: "20px"
@@ -170,7 +170,7 @@ Sheets have no borders and no shadows, and there are no lines between entries. T
 - **Panels:** 20px.
 - **Chips and segmented controls:** 16px, so small ones are pills.
 - **Search bar and its add button:** fully round.
-- **Month cells:** 12px.
+- **Month cells:** 10px, with the date number and task count 5px in from the sides.
 
 ## Do's and Don'ts
 

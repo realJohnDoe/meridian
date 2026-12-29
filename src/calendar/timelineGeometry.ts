@@ -11,10 +11,12 @@
 // number, cell padding, or the flex gap can change without silently breaking
 // bar↔row alignment (see `barTop`, hoisted and measured once in MonthView
 // since it's month-independent). BADGE_CLASS is WeekPane's week-number badge.
-export const CELL_CLASS = 'flex flex-col items-stretch pt-[3px] pb-0.5 rounded-sm bg-day-sheet transition-colors overflow-hidden min-h-0 w-full'
+// The month cell's corners are concentric with the task count's circle: a 10px
+// radius is the 5px inset (`px-1.25`, also the date number's) plus the circle's 5px.
+export const CELL_CLASS = 'flex flex-col items-stretch py-[3px] rounded-[0.625rem] bg-day-sheet transition-colors overflow-hidden min-h-0 w-full'
 // The month cell's date number, top left, coloured by the caller. Its `h-5` is
 // BADGE_H below, like BADGE_CLASS's.
-export const MONTH_NUMBER_CLASS = 'self-start h-5 px-1 sm:px-1.5 mb-px shrink-0 font-heading text-lg leading-5 font-semibold'
+export const MONTH_NUMBER_CLASS = 'self-start h-5 px-1.25 mb-px shrink-0 font-heading text-lg leading-5 font-semibold'
 export const BADGE_CLASS = 'text-xs font-medium text-muted-foreground w-5 h-5 flex items-center justify-center rounded-full shrink-0 mb-px'
 export const OCC_LIST_CLASS = 'flex flex-col gap-0.5 flex-1 overflow-hidden'
 // BADGE_CLASS's and MONTH_NUMBER_CLASS's `h-5` as a number, for the callers that need that height
