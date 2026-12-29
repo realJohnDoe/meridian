@@ -298,7 +298,7 @@ async function measurePipeline(browser, spec) {
       const store = await import('/src/store.ts')
       const sections = await import('/src/calendar/agendaSections.ts')
       const chunks = await import('/src/calendar/agendaChunks.ts')
-      const matching = await import('/src/lib/matching.ts')
+      const searchMatch = await import('/src/search/searchMatch.ts')
       // Repeat cheap sizes for a median; at the top end one run each, since a
       // single pass already takes seconds and the extra copies are what push
       // the tab into an out-of-memory kill rather than a measurement.
@@ -370,9 +370,9 @@ async function measurePipeline(browser, spec) {
 
       // search ranking, one keystroke's worth
       const fileList = fom.fileEntries(views.roots)
-      r.rankByQuery = await b(() => {
-        const ranked = matching.rankByQuery('review', fileList,
-          e => [e.title, ...e.tags, ...e.items].join(' '), e => e.title)
+      r.searchEntries = await b(() => {
+        const ranked = searchMatch.searchEntries('review',
+          fileList.map(e => ({ ...e, body: views.roots.get(e.entryKey)?.body, bodyKey: views.roots.get(e.entryKey) })))
         r.searchHits = ranked.length
       }, 5)
 

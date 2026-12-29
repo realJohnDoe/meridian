@@ -5,12 +5,23 @@
 
 import { parseSingleWikilink } from '@/wikilinks'
 
-export interface SearchableEntry { title: string; tags: string[]; body?: string }
+/** `bodyKey`, when given, names the entry's stored object: its body's words are kept until the body changes. */
+export interface SearchableEntry { title: string; tags: string[]; body?: string; bodyKey?: object }
 export interface SearchHit<T> { entry: T; snippet?: string }
 
 const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 const wordsOf = (s: string) => fold(s).match(/[\p{L}\p{N}]+/gu) ?? []
 const hasPrefix = (words: string[], q: string) => words.some(w => w.startsWith(q))
+
+const bodyWordsCache = new WeakMap<object, { body: string; words: string[] }>()
+function bodyWords(e: SearchableEntry, body: string): string[] {
+  if (!e.bodyKey) return wordsOf(body)
+  const hit = bodyWordsCache.get(e.bodyKey)
+  if (hit?.body === body) return hit.words
+  const words = wordsOf(body)
+  bodyWordsCache.set(e.bodyKey, { body, words })
+  return words
+}
 
 /** How far a snippet starts before its first match, so the match stays inside a phone's cut-off edge. */
 const SNIPPET_LEAD = 24
@@ -44,7 +55,7 @@ function leadFrom(line: string, qs: string[]): string {
 function fieldRank(q: string, e: SearchableEntry): number {
   if (hasPrefix(wordsOf(e.title), q)) return 0
   if (e.tags.some(t => hasPrefix(wordsOf(t), q))) return 1
-  if (e.body && hasPrefix(wordsOf(e.body), q)) return 2
+  if (e.body && hasPrefix(bodyWords(e, e.body), q)) return 2
   return -1
 }
 
