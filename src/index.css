@@ -1311,14 +1311,15 @@
 
 /* ── CURRENT-TIME LINE — functional indicator, kept ── */
 /* The accent colour (--ring), not red, which means overdue and high priority. A thin gap
-   in the background colour keeps it visible across blocks of its own colour,
-   and the ring is the icon's. */
+   in the background colour keeps it visible across blocks of its own colour. */
 /* Horizontal span comes from the NowLine component (calendar/timelineScaffold.tsx),
    not from here: the day and week views hang the line off different
    containers, and the inset that separates them is GUTTER — a JS constant in
-   timelineGeometry.ts that a stylesheet can only mirror, never track. */
-.now-line{position:absolute;height:2px;background:var(--ring);z-index:5;box-shadow:0 0 0 1px var(--background);pointer-events:none}
-.now-dot{position:absolute;left:-8px;top:-7px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle, var(--ring) 2.5px, var(--background) 3px);box-shadow:inset 0 0 0 2.5px var(--ring), 0 0 0 1px var(--background)}
+   timelineGeometry.ts that a stylesheet can only mirror, never track.
+   The insets are the day card's edges; the margin starts the line inside the
+   card so that the whole dot stays on it. */
+.now-line{position:absolute;height:2px;margin-left:6px;border-radius:2px;background:var(--ring);z-index:5;box-shadow:0 0 0 1px var(--background);pointer-events:none}
+.now-dot{position:absolute;left:-3px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--ring);box-shadow:0 0 0 1px var(--background)}
 
 /* ── A NEWLY ADDED ENTRY'S CARD (calendar/viewState.ts's flashEntry) ── */
 @keyframes flash{from{box-shadow:inset 0 0 0 2px var(--ring)}to{box-shadow:inset 0 0 0 2px transparent}}

@@ -135,8 +135,7 @@ interface HourGutterProps {
  * The 0:00…24:00 hour-boundary labels, held still while the panes swipe
  * underneath. It lies over the carousel's left GUTTER px, spans the centre
  * pane's scroller, and is registered as one more synced scroller so it follows
- * the vertical position. Opaque so that sliding cards pass under it, and below
- * the now-line's z-index so that the line's dot still overhangs it.
+ * the vertical position. Opaque so that sliding cards pass under it.
  */
 export function HourGutter({ paneKey, getScroller, registerScroller, getInitialScrollTop }: HourGutterProps) {
   const hour12 = useStore(s => s.localePrefs.hour12)
@@ -249,8 +248,8 @@ interface NowLineProps {
   /**
    * Horizontal insets in px within the caller's positioned container. Both
    * default to 0 (span it fully), which is what a week day column wants; the
-   * day view passes `left={GUTTER}` because it hangs the line off the pane's
-   * whole canvas rather than off its hour-cell container.
+   * day view passes the day card's insets because it hangs the line off the
+   * pane's whole canvas rather than off its hour-cell container.
    *
    * These are props rather than a `.now-line` default precisely because the
    * two panes want different spans: the CSS class used to hardcode `left:64px`
