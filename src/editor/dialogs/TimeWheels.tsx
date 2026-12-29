@@ -35,7 +35,7 @@ export function geometry(len: number) {
 }
 
 const rowClass =
-  'w-full h-10 flex items-center justify-center snap-center font-mono text-sm select-none cursor-pointer shrink-0'
+  'w-full h-10 flex items-center justify-center snap-center text-sm select-none cursor-pointer shrink-0'
 
 // Rows are memoised and clicks are delegated to the scroller, so a value
 // change re-renders only the few rows whose selected state actually flipped
@@ -329,7 +329,7 @@ export default function TimeWheels({ value, onChange }: Props) {
     return (
       <div className="flex items-center gap-1">
         <ScrollColumn items={HOURS12} value={h % 12} fmt={fmt12} onChange={onHour12} label="Hour" />
-        <span className="text-muted-foreground font-mono text-lg leading-none">:</span>
+        <span className="text-muted-foreground text-lg leading-none">:</span>
         <ScrollColumn items={MINUTES} value={m} fmt={pad2} onChange={onMinute} label="Minute" />
         <ScrollColumn items={MERIDIEM} value={h >= 12 ? 1 : 0} fmt={fmtAmPm} onChange={onMeridiem} label="AM or PM" />
       </div>
@@ -339,7 +339,7 @@ export default function TimeWheels({ value, onChange }: Props) {
   return (
     <div className="flex items-center gap-1">
       <ScrollColumn items={HOURS}   value={h} fmt={pad2} onChange={onHour}   label="Hour" />
-      <span className="text-muted-foreground font-mono text-lg leading-none">:</span>
+      <span className="text-muted-foreground text-lg leading-none">:</span>
       <ScrollColumn items={MINUTES} value={m} fmt={pad2} onChange={onMinute} label="Minute" />
     </div>
   )

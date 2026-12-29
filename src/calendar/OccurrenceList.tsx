@@ -32,9 +32,9 @@ const DONE_HEADER_KEY = '__done__'
 //
 // ROW_H:     a plain OccurrenceCard, with or without its second line (backlinks,
 //            the only source of one here): min-h-13.5 = 54px, no gap.
-// DONE_H:    the "Done · N" button — mt-2 (8) + text-xs line (16) + mb-1 (4).
+// DONE_H:    the "Done · N" button — mt-2 (8) + text-sm line (20) + mb-1 (4).
 const ROW_H = 54
-const DONE_HEADER_H = 28
+const DONE_HEADER_H = 32
 
 interface Props {
   /** Which list this is — its scroll position is restored on the next mount. */
@@ -184,7 +184,7 @@ function DoneHeaderRow({ count, open, onToggle }: DoneHeaderProps) {
       type="button"
       aria-expanded={open}
       onClick={onToggle}
-      className="relative flex items-center gap-1 mx-4 lg:mx-8 mt-2 mb-1 text-xs font-bold text-secondary-foreground tracking-[.08em] uppercase hover:text-foreground active:opacity-70 transition-colors"
+      className="relative flex items-center gap-1 mx-4 lg:mx-8 mt-2 mb-1 text-sm font-semibold text-secondary-foreground hover:text-foreground active:opacity-70 transition-colors"
     >
       <ChevronDown size={12} className={cn('transition-transform duration-200', open && 'rotate-180')} />
       Done · {count}

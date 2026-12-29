@@ -26,8 +26,8 @@ function CalendarDayButton(props: React.ComponentProps<typeof ShadcnCalendarDayB
     <ShadcnCalendarDayButton
       {...props}
       className={cn(
-        'shrink transition-colors',
-        today && !selected && 'bg-state-selected font-semibold text-foreground ring-2 ring-ring ring-inset hover:bg-state-selected-hover',
+        'shrink font-heading font-semibold transition-colors',
+        today && !selected && 'bg-state-selected text-foreground ring-2 ring-ring ring-inset hover:bg-state-selected-hover',
         props.className,
       )}
     />
@@ -42,6 +42,7 @@ const NAV_BUTTON = cn(buttonVariants({ variant: 'ghost' }), "size-(--cell-size) 
 const CLASS_NAMES = {
   button_previous: NAV_BUTTON,
   button_next: NAV_BUTTON,
+  caption_label: 'font-heading text-sm font-semibold select-none',
   month_grid: 'w-full table-fixed border-separate border-spacing-1',
   weekdays: '',
   weekday: 'rounded-md text-[0.8125rem] font-normal text-muted-foreground select-none',

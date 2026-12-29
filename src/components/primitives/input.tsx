@@ -12,7 +12,7 @@ const inputVariants = cva(
     variants: {
       variant: {
         // Boxed control — the house style used across dialogs and forms
-        default: 'h-(--control-h) max-sm:h-11 rounded-lg border border-input bg-secondary px-3 font-mono text-base focus:border-ring focus-visible:border-ring sm:text-[0.96875rem] md:text-[0.96875rem]',
+        default: 'h-(--control-h) max-sm:h-11 rounded-lg border border-input bg-secondary px-3 text-base focus:border-ring focus-visible:border-ring sm:text-[0.96875rem] md:text-[0.96875rem]',
         // Chromeless — for inputs embedded in an already-styled wrapper (e.g. a search bar)
         ghost: 'h-auto rounded-none border-none bg-transparent px-0 text-base sm:text-sm md:text-sm',
       },

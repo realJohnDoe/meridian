@@ -355,7 +355,7 @@ export default function RepeatDialog({
                     className={cn(inputVariants(), 'items-center justify-between gap-2 cursor-pointer')}
                   >
                     <span>On date</span>
-                    <span className="font-mono text-muted-foreground">
+                    <span className="text-muted-foreground">
                       {endVal ? fmtEndDate(endVal) : 'Select date'}
                     </span>
                   </button>
