@@ -44,3 +44,17 @@ describe('MonthGrid tasks', () => {
     await vi.waitFor(async () => expect((await day()).parentElement!.textContent).toMatch(/\+\d1task$/))
   })
 })
+
+describe('MonthGrid today', () => {
+  it("puts the plain sheet behind today's entries only, and only when it has some", async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 5, 10, 12) })
+    renderMonth([occ('a', null), occ('b', null)])
+    await vi.waitFor(async () => expect((await day()).getAttribute('aria-label')).toMatch(/2 events$/))
+    const bands = document.querySelectorAll<HTMLElement>('[data-today-band]')
+    expect(bands).toHaveLength(1)
+    // barTop 20, rows of 16 with a 2px gap: one gap above the first and below the last.
+    expect(bands[0]!.style.top).toBe('18px')
+    expect(bands[0]!.style.height).toBe('38px')
+    vi.useRealTimers()
+  })
+})

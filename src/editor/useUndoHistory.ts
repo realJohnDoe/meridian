@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react'
+import type { EditorView } from '@codemirror/view'
+import { undo as undoBody, undoDepth } from '@codemirror/commands'
 import { sameValue } from '@/model'
 import { getEntries, getSnapshot } from '@/storeBridge'
 import { commitNext } from '@/storeCommit'
@@ -27,16 +29,35 @@ function revertEntry(current: Entry, before: Entry, after: Entry): Entry {
   return { ...current, root, items }
 }
 
-/** One user action: each file it changed, before and after. */
-type Step = Array<[before: Entry, after: Entry]>
+/** Typing in a burst, as CodeMirror groups it. */
+const TYPING_GROUP_MS = 500
+
+/**
+ * One user action: the files it changed (before and after), a burst of title
+ * typing (the title it started from), or a burst of description typing (taken
+ * back by CodeMirror's own history, in the view it happened in).
+ */
+type Files = Array<[before: Entry, after: Entry]>
+type Step =
+  | { kind: 'files', files: Files }
+  | { kind: 'title', before: string }
+  | { kind: 'body', view: EditorView }
 
 /**
  * The open editor's undo history. `flush` writes pending typing first, so it
  * is never counted as part of the action being recorded.
  */
-export function useUndoHistory(flush: () => void, onRestored: (keys: EntryKey[]) => void) {
+export function useUndoHistory(
+  flush: () => void,
+  onRestored: (keys: EntryKey[]) => void,
+  /** Puts a title back through the form. False when the form already shows it. */
+  restoreTitle: (title: string) => boolean,
+) {
   const stepsRef = useRef<Step[]>([])
   const recordingRef = useRef(false)
+  const lastTitleTypedRef = useRef(0)
+  /** CodeMirror's undo depth after the last description change, to tell a new group from a joined one or an undo. */
+  const bodyDepthRef = useRef<{ view: EditorView | null, depth: number }>({ view: null, depth: 0 })
   const [canUndo, setCanUndo] = useState(false)
 
   /** Runs `action` as one undo step. A nested call joins the outer step. */
@@ -49,12 +70,33 @@ export function useUndoHistory(flush: () => void, onRestored: (keys: EntryKey[])
     try { action() } catch (e) { recordingRef.current = false; throw e }
     recordingRef.current = false
     // New files are not recorded: undo never deletes an entry.
-    const step = [...getEntries().values()].flatMap((after): Step => {
+    const files = [...getEntries().values()].flatMap((after): Files => {
       const was = before.get(after.key)
       return was && was !== after && !sameValue(revertEntry(after, was, after), after) ? [[was, after]] : []
     })
-    if (step.length === 0) return
-    stepsRef.current.push(step)
+    if (files.length === 0) return
+    stepsRef.current.push({ kind: 'files', files })
+    setCanUndo(true)
+  }
+
+  /** The title is being typed: `before` is what it was. A burst is one step. */
+  const typedTitle = (before: string) => {
+    const now = Date.now()
+    const joins = stepsRef.current.at(-1)?.kind === 'title' && now - lastTitleTypedRef.current < TYPING_GROUP_MS
+    lastTitleTypedRef.current = now
+    if (joins) return
+    stepsRef.current.push({ kind: 'title', before })
+    setCanUndo(true)
+  }
+
+  /** The description changed in `view`. Only a change CodeMirror starts a new history group for is a step. */
+  const typedBody = (view: EditorView) => {
+    const seen = bodyDepthRef.current
+    const depth = undoDepth(view.state)
+    bodyDepthRef.current = { view, depth }
+    if (seen.view === view && depth <= seen.depth) return
+    if (seen.view !== view && depth === 0) return
+    stepsRef.current.push({ kind: 'body', view })
     setCanUndo(true)
   }
 
@@ -62,11 +104,23 @@ export function useUndoHistory(flush: () => void, onRestored: (keys: EntryKey[])
     flush()
     const entries = new Map(getSnapshot().entries)
     const keys: EntryKey[] = []
+    lastTitleTypedRef.current = 0
+    let done = false
     // A step overtaken elsewhere has nothing left to take back: go on to the one before.
-    while (keys.length === 0) {
+    while (!done) {
       const step = stepsRef.current.pop()
       if (!step) break
-      for (const [before, after] of step) {
+      if (step.kind === 'title') { done = restoreTitle(step.before); continue }
+      if (step.kind === 'body') {
+        // Ctrl+Z may have used up some of CodeMirror's groups, and a remount empties them all.
+        const { view } = step
+        const owed = 1 + stepsRef.current.filter(s => s.kind === 'body' && s.view === view).length
+        if (!view.dom.isConnected || undoDepth(view.state) < owed) continue
+        undoBody(view)
+        done = true
+        continue
+      }
+      for (const [before, after] of step.files) {
         const current = entries.get(after.key)
         if (!current) continue // deleted or moved since
         const restored = revertEntry(current, before, after)
@@ -74,6 +128,7 @@ export function useUndoHistory(flush: () => void, onRestored: (keys: EntryKey[])
         entries.set(after.key, restored)
         keys.push(after.key)
       }
+      done = keys.length > 0
     }
     setCanUndo(stepsRef.current.length > 0)
     if (keys.length === 0) return
@@ -81,5 +136,5 @@ export function useUndoHistory(flush: () => void, onRestored: (keys: EntryKey[])
     onRestored(keys)
   }
 
-  return { record, undo, canUndo }
+  return { record, undo, canUndo, typedTitle, typedBody }
 }

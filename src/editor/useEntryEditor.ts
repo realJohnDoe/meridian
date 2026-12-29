@@ -346,6 +346,11 @@ export function useEntryEditor(
     dismissTypeToasts()
     const own = entryRef.current.item?.entryKey ?? createdItemRef.current?.entryKey
     if (own && keys.includes(own)) trackSave(own)
+  }, title => {
+    if (entryRef.current.title === title) return false
+    setEntry(prev => ({ ...prev, title }))
+    if (entryRef.current.editScope !== 'add') { markUnsaved(); scheduleAutoSave(bodyRef.current) }
+    return true
   })
 
   /** Puts `next` in the form and saves it, as one undo step. */
@@ -621,6 +626,8 @@ export function useEntryEditor(
     handleCreateList,
     saveMeta,
     recordUndo: history.record,
+    typedTitle: history.typedTitle,
+    typedBody: history.typedBody,
     /** Undefined while there is nothing to take back. */
     handleUndo: history.canUndo ? history.undo : undefined,
     handleOpenWikilink,

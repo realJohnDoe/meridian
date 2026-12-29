@@ -67,3 +67,19 @@ describe('searchMatch', () => {
     expect(highlightParts('sam', 'Lunch with Sam today')).toEqual(['Lunch with ', 'Sam', ' today'])
   })
 })
+
+describe('searchEntries word cache', () => {
+  const run = (q: string, e: { title: string; tags: string[]; body: string }, key?: object) =>
+    searchEntries(q, [{ ...e, bodyKey: key }]).map(h => h.snippet ?? h.entry.title)
+
+  it('gives the same hits warm as without a key, after each edit', () => {
+    const key = {}
+    const e = { title: 'Plan', tags: ['work'], body: 'budget review' }
+    const qs = ['budget', 'plan', 'work', 'trip', 'beach']
+    const same = (x: typeof e) => qs.forEach(q => expect(run(q, x, key)).toEqual(run(q, x)))
+    same(e); same(e)
+    same({ ...e, title: 'Trip' })
+    same({ ...e, tags: ['beach'] })
+    same({ ...e, body: 'beach trip' })
+  })
+})

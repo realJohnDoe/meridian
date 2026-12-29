@@ -17,8 +17,12 @@ const SIDE_ICON = {
  * this edge (out of the visible week row / day). Muted (70% opacity) so it
  * reads as a subtle continuation cue rather than competing with the title.
  *
+ * The lucide glyph fills only the middle of its box, so `-mx-[3px]` trims
+ * the blank sides: the arrow sits on the pill's padding, in line with the
+ * titles of pills without one.
+ *
  * An ordinary flex child of OccurrencePill's row, not an absolutely
- * positioned overlay: it takes its own 10px of the row and the title
+ * positioned overlay: it takes its own 4px of the row and the title
  * truncates against it, so the two can't overlap or clip each other at any
  * width. It used to be absolute, with the pill reserving matching padding on
  * the same side — two numbers kept in sync by hand across three views, and
@@ -51,7 +55,7 @@ export function ContinuationChevron({ side, className }: ContinuationChevronProp
       // overrides `size` and renders the icon at 16px instead of 10px. Only
       // an inline style reliably wins here.
       style={{ width: 10, height: 10 }}
-      className={cn('block shrink-0 opacity-70', className)}
+      className={cn('block shrink-0 -mx-[3px] opacity-70', className)}
     />
   )
 }

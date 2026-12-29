@@ -527,6 +527,8 @@ export default function NodeInheritanceDebugger() {
                 scheduleAutoSave: () => {},
                 saveMeta: next => setDebugEntry(next),
                 recordUndo: action => action(),
+                typedTitle: () => {},
+                typedBody: () => {},
                 handleScopeChange: handleDebugScopeChange,
                 handleTypeChange: () => {},
                 handleDoneToggle: () => {},

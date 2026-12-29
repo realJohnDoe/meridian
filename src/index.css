@@ -66,11 +66,11 @@
   /* Domain tokens */
   --color-backdrop:       var(--backdrop);
   --color-event:          var(--event);
-  --color-task:           var(--task);
+  --color-green:          var(--green);
   --color-note:           var(--note);
-  --color-priority-1:     var(--priority-1);
-  --color-priority-2:     var(--priority-2);
-  --color-priority-3:     var(--priority-3);
+  --color-red:            var(--red);
+  --color-orange:         var(--orange);
+  --color-yellow:         var(--yellow);
   /* Weekday heads and date numbers; calendar/weekdayClasses.ts */
   --color-weekday-mon: var(--weekday-mon);
   --color-weekday-mon-text: var(--weekday-mon-text);
@@ -102,11 +102,11 @@
   /* Chip tint — always paired with text-chip-tint-foreground (see badge.tsx) */
   --color-primary-tint:            color-mix(in oklab, var(--primary) 30%, transparent);
   --color-event-tint:              color-mix(in oklab, var(--event) 30%, transparent);
-  --color-task-tint:               color-mix(in oklab, var(--task) 30%, transparent);
+  --color-green-tint:              color-mix(in oklab, var(--green) 30%, transparent);
   --color-note-tint:               color-mix(in oklab, var(--note) 30%, transparent);
-  --color-priority-1-tint:         color-mix(in oklab, var(--priority-1) 30%, transparent);
-  --color-priority-2-tint:         color-mix(in oklab, var(--priority-2) 30%, transparent);
-  --color-priority-3-tint:         color-mix(in oklab, var(--priority-3) 30%, transparent);
+  --color-red-tint:                color-mix(in oklab, var(--red) 30%, transparent);
+  --color-orange-tint:             color-mix(in oklab, var(--orange) 30%, transparent);
+  --color-yellow-tint:             color-mix(in oklab, var(--yellow) 30%, transparent);
   --color-muted-foreground-tint:   color-mix(in oklab, var(--muted-foreground) 30%, transparent);
   --color-warning-tint:            color-mix(in oklab, var(--warning) 30%, transparent);
   --color-muted-subtle:            color-mix(in oklab, var(--muted) 30%, transparent);
@@ -116,7 +116,7 @@
   /* Primary washes: resting and selected */
   --color-state-subtle:            color-mix(in oklab, var(--primary) 7%, transparent);
   --color-state-selected:          color-mix(in oklab, var(--primary) 15%, transparent);
-  --color-task-selected:           color-mix(in oklab, var(--task) 15%, transparent);
+  --color-green-selected:          color-mix(in oklab, var(--green) 15%, transparent);
   --color-note-selected:           color-mix(in oklab, var(--note) 15%, transparent);
   /* currentColor resolves where the utility is used, so these follow the text */
   --color-current-hover:           color-mix(in oklab, currentColor 10%, transparent);
@@ -125,11 +125,9 @@
   --color-current-tint-hover:      color-mix(in oklab, currentColor 30%, transparent);
   --color-current-ticked:          color-mix(in oklab, currentColor 60%, transparent);
   --color-current-underline:       color-mix(in oklab, currentColor 60%, transparent);
-  /* A done month entry on today's filled cell: its tint, opaque. The element sets --pill-hue. */
-  --color-pill-on-sheet:           color-mix(in oklab, var(--pill-hue) 30%, var(--day-sheet));
   /* The restyled shadcn controls (components/primitives/) */
   --color-state-selected-hover:    color-mix(in oklab, var(--primary) 25%, transparent);
-  --color-task-ticked:             color-mix(in oklab, var(--task) 60%, transparent);
+  --color-green-ticked:            color-mix(in oklab, var(--green) 60%, transparent);
   --color-border-subtle:           color-mix(in oklab, var(--border) 50%, transparent);
   --color-border-card:             color-mix(in oklab, var(--border) 60%, transparent);
   --color-ring-tint:               color-mix(in oklab, var(--ring) 50%, transparent);
@@ -139,11 +137,11 @@
      that specific swatch, so swatches can stay at their vivid brand hue
      instead of being darkened/lightened to fit one universal ink. */
   --color-event-foreground:      var(--event-foreground);
-  --color-task-foreground:       var(--task-foreground);
+  --color-green-foreground:      var(--green-foreground);
   --color-note-foreground:       var(--note-foreground);
-  --color-priority-1-foreground: var(--priority-1-foreground);
-  --color-priority-2-foreground: var(--priority-2-foreground);
-  --color-priority-3-foreground: var(--priority-3-foreground);
+  --color-red-foreground:        var(--red-foreground);
+  --color-orange-foreground:     var(--orange-foreground);
+  --color-yellow-foreground:     var(--yellow-foreground);
   /* Ink for any low-opacity color-tinted chip (priority chip, type toggle,
      wikilink/topic chips, the shared "pressed" chip tint) — bg-{color}/30
      still doesn't flip a surface's own lightness, so which ink wins depends
@@ -157,11 +155,11 @@
      doesn't always have, so each theme bounds its lightness (--mark-l-*);
      hue and chroma stay. Checked in src/themeContrast.test.ts. */
   --color-mark-event:      oklch(from var(--event) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
-  --color-mark-task:       oklch(from var(--task) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
+  --color-mark-green:      oklch(from var(--green) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
   --color-mark-note:       oklch(from var(--note) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
-  --color-mark-priority-1: oklch(from var(--priority-1) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
-  --color-mark-priority-2: oklch(from var(--priority-2) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
-  --color-mark-priority-3: oklch(from var(--priority-3) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
+  --color-mark-red:        oklch(from var(--red) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
+  --color-mark-orange:     oklch(from var(--orange) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
+  --color-mark-yellow:     oklch(from var(--yellow) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
   /* Surface for past/done */
 
   --height-control: var(--control-h);
@@ -249,19 +247,19 @@
 
   /* Domain colors (no shadcn home). --event defaults to --primary, in the
      shared block below. */
-  --task:         oklch(0.84 0.17 145);   /* green */
+  --green:        oklch(0.84 0.17 145);   /* green */
   --note:         oklch(0.75 0.17 215);   /* sky blue */
-  --priority-1:   oklch(0.72 0.19 22);    /* red */
-  --priority-2:   oklch(0.76 0.17 48);    /* orange */
-  --priority-3:   oklch(0.88 0.18 82);    /* yellow */
+  --red:          oklch(0.72 0.19 22);    /* red */
+  --orange:       oklch(0.76 0.17 48);    /* orange */
+  --yellow:       oklch(0.88 0.18 82);    /* yellow */
 
   /* On-accent text — every domain color here is a light pastel where dark
      ink wins outright (WCAG agrees). */
-  --task-foreground:       var(--ink-dark);
+  --green-foreground:      var(--ink-dark);
   --note-foreground:       var(--ink-dark);
-  --priority-1-foreground: var(--ink-dark);
-  --priority-2-foreground: var(--ink-dark);
-  --priority-3-foreground: var(--ink-dark);
+  --red-foreground:        var(--ink-dark);
+  --orange-foreground:     var(--ink-dark);
+  --yellow-foreground:     var(--ink-dark);
 
   /* Ink for any bg-{color}/30 tinted chip — see the shared comment on
      --color-chip-tint-foreground above. Verified 6.9–12.0:1 across every
@@ -347,7 +345,7 @@
   --toast-bottom: calc(var(--kb-inset, 0px) + var(--search-bottom-inset) + 60px);
 }
 
-/* Destructive / warning — aliased to priority-1/priority-3 so the
+/* Destructive / warning — aliased to red/yellow so the
    Delete/Archive dialog buttons (and every other destructive/warning
    usage) match the same reds/yellows used for task priority, rather than
    an independently-tuned rose/amber pair that can drift from them.
@@ -360,13 +358,13 @@
    other genuine per-theme divergence in this file). Every theme selector
    is listed explicitly, not just :root, because AppearanceSettings
    previews each theme by applying its class to a nested swatch element
-   rather than to <html> — a var(--priority-1)/var(--primary) reference
+   rather than to <html> — a var(--red)/var(--primary) reference
    declared only on :root would resolve against whichever theme is active
    on <html>, not the theme the swatch is previewing. */
 :root, .meridian, .meridian-light, .meridian-next, .meridian-light-next, .tokyo-night,
 .rose-pine-dawn, .solarized-light, .solarized-dark, .dracula, .catppuccin-latte, .catppuccin-mocha {
-  --destructive: var(--priority-1);
-  --warning:     var(--priority-3);
+  --destructive: var(--red);
+  --warning:     var(--yellow);
   --warning-foreground: var(--ink-dark);
   --ring:        var(--primary);
   --event:            var(--primary);
@@ -422,8 +420,8 @@
      from their own palette (accent, red softened with it, yellow), within the
      same lightness bounds. */
   --brand-1: oklch(from var(--primary) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
-  --brand-2: color-mix(in oklab, var(--brand-1) 30%, oklch(from var(--priority-1) min(calc(l + 0.08), 0.85, var(--mark-l-max)) c h));
-  --brand-3: oklch(from var(--priority-3) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
+  --brand-2: color-mix(in oklab, var(--brand-1) 30%, oklch(from var(--red) min(calc(l + 0.08), 0.85, var(--mark-l-max)) c h));
+  --brand-3: oklch(from var(--yellow) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
 }
 
 /* Measured with APCA (src/themeContrast.test.ts): --primary as text was Lc
@@ -508,7 +506,7 @@
   --primary-foreground: var(--ink-light);
 
   /* On-accent ink pair. ink-dark is a deep indigo-black rather than this
-     theme's --foreground: --foreground clears only ~3.2:1 on priority-3
+     theme's --foreground: --foreground clears only ~3.2:1 on yellow
      yellow, under AA, while this clears ~10:1 — the same substitution
      .rose-pine-dawn and .catppuccin-latte make for the same reason. */
   --ink-light: oklch(0.99 0.004 252);
@@ -519,22 +517,22 @@
   --input:  color-mix(in oklab, oklch(0.51 0.038 250), transparent 68%);
 
   /* Domain colors — .meridian's hues, darkened for a light ground. */
-  --task:         oklch(0.53 0.15 145);   /* green */
+  --green:        oklch(0.53 0.15 145);   /* green */
   --note:         oklch(0.53 0.13 215);   /* sky blue */
-  --priority-1:   oklch(0.53 0.20 22);    /* red */
-  --priority-2:   oklch(0.70 0.17 55);    /* orange */
-  --priority-3:   oklch(0.80 0.16 82);    /* yellow */
+  --red:          oklch(0.53 0.20 22);    /* red */
+  --orange:       oklch(0.70 0.17 55);    /* orange */
+  --yellow:       oklch(0.80 0.16 82);    /* yellow */
 
-  /* On-accent text — light ink on every swatch except priority-2 and
-     priority-3, which are kept light enough to stay legible as
+  /* On-accent text — light ink on every swatch except orange and
+     yellow, which are kept light enough to stay legible as
      orange/yellow and so take dark ink instead. Unlike the borrowed light
      themes, this is not a judgment call against the metric: each choice
      wins on merit for its own swatch. */
-  --task-foreground:       var(--ink-light);
+  --green-foreground:      var(--ink-light);
   --note-foreground:       var(--ink-light);
-  --priority-1-foreground: var(--ink-light);
-  --priority-2-foreground: var(--ink-dark);
-  --priority-3-foreground: var(--ink-dark);
+  --red-foreground:        var(--ink-light);
+  --orange-foreground:     var(--ink-dark);
+  --yellow-foreground:     var(--ink-dark);
 
   /* Ink for any bg-{color}/30 tinted chip — see the shared comment on
      --color-chip-tint-foreground in the @theme block. Verified 9.9–15.6:1
@@ -591,18 +589,18 @@
   --border: #273145;
   --input:  #5B667C;
 
-  --task:         oklch(0.84 0.17 145);
+  --green:        oklch(0.72 0.09 150);
   --note:         oklch(0.79 0.14 215);
-  --priority-1:   oklch(0.75 0.17 22);
+  --red:          oklch(0.75 0.17 22);
   /* Delete buttons carry white text, so their red stays deeper than a block's. */
   --destructive: oklch(0.72 0.19 22);
-  --priority-2:   oklch(0.79 0.15 52);
-  --priority-3:   oklch(0.88 0.18 82);
-  --task-foreground:       var(--ink-dark);
+  --orange:       oklch(0.70 0.09 55);
+  --yellow:       oklch(0.78 0.12 92);
+  --green-foreground:      var(--ink-dark);
   --note-foreground:       var(--ink-dark);
-  --priority-1-foreground: var(--ink-dark);
-  --priority-2-foreground: var(--ink-dark);
-  --priority-3-foreground: var(--ink-dark);
+  --red-foreground:        var(--ink-dark);
+  --orange-foreground:     var(--ink-dark);
+  --yellow-foreground:     var(--ink-dark);
   --chip-tint-foreground:  var(--ink-light);
   --chip-selected:         #2B2F5A;
   --chip-selected-outline: #5E62AE;
@@ -650,16 +648,16 @@
   --border: #DADCE3;
   --input:  #8D92A1;
 
-  --task:         oklch(0.53 0.15 145);
+  --green:        oklch(0.53 0.15 145);
   --note:         oklch(0.53 0.13 215);
-  --priority-1:   oklch(0.53 0.20 22);
-  --priority-2:   oklch(0.70 0.17 55);
-  --priority-3:   oklch(0.80 0.16 82);
-  --task-foreground:       var(--ink-light);
+  --red:          oklch(0.53 0.20 22);
+  --orange:       oklch(0.70 0.17 55);
+  --yellow:       oklch(0.78 0.15 90);
+  --green-foreground:      var(--ink-light);
   --note-foreground:       var(--ink-light);
-  --priority-1-foreground: var(--ink-light);
-  --priority-2-foreground: var(--ink-dark);
-  --priority-3-foreground: var(--ink-dark);
+  --red-foreground:        var(--ink-light);
+  --orange-foreground:     var(--ink-dark);
+  --yellow-foreground:     var(--ink-dark);
   --chip-tint-foreground:  var(--ink-dark);
   --chip-selected:         #E7E9FB;
   --chip-selected-outline: #8F93D6;
@@ -712,18 +710,18 @@
   --input:  color-mix(in oklab, #565f89, transparent 70%);
 
   /* Domain colors */
-  --task:         #9ece6a;   /* green */
+  --green:        #9ece6a;   /* green */
   --note:         #7dcfff;   /* cyan */
-  --priority-1:   #f7768e;   /* red */
-  --priority-2:   #ff9e64;   /* orange */
-  --priority-3:   #e0af68;   /* yellow */
+  --red:          #f7768e;   /* red */
+  --orange:       #ff9e64;   /* orange */
+  --yellow:       #e0af68;   /* yellow */
 
   /* On-accent text — all domain colors here are light pastels, so dark ink wins */
-  --task-foreground:       var(--ink-dark);
+  --green-foreground:      var(--ink-dark);
   --note-foreground:       var(--ink-dark);
-  --priority-1-foreground: var(--ink-dark);
-  --priority-2-foreground: var(--ink-dark);
-  --priority-3-foreground: var(--ink-dark);
+  --red-foreground:        var(--ink-dark);
+  --orange-foreground:     var(--ink-dark);
+  --yellow-foreground:     var(--ink-dark);
 
   /* Ink for any bg-{color}/30 tinted chip — see the shared comment on
      --color-chip-tint-foreground in the @theme block. Verified 6.8–10.0:1. */
@@ -769,7 +767,7 @@
 
   /* On-accent ink pair — see --*-foreground assignments below.
      ink-dark uses Rosé Pine's own dark-variant "base" (#191724) rather than
-     this theme's --foreground: the latter only clears ~3.1:1 on priority-3
+     this theme's --foreground: the latter only clears ~3.1:1 on yellow
      yellow, well under AA; the dark-variant base clears ~7.5:1. */
   --ink-light: #fffaf3;
   --ink-dark:  #191724;
@@ -779,22 +777,22 @@
   --input:  color-mix(in oklab, #9893a5, transparent 68%);
 
   /* Domain colors — vivid, undarkened brand hues. */
-  --task:         #6a8c3a;   /* olive green */
+  --green:        #6a8c3a;   /* olive green */
   --note:         #286983;   /* pine */
-  --priority-1:   #b02840;   /* red */
-  --priority-2:   #c4621a;   /* orange */
-  --priority-3:   #c4a800;   /* yellow */
+  --red:          #b02840;   /* red */
+  --orange:       #c4621a;   /* orange */
+  --yellow:       #c4a800;   /* yellow */
 
-  /* On-accent text — light ink on every swatch except priority-3 (yellow),
+  /* On-accent text — light ink on every swatch except yellow (yellow),
      which is the only one dark ink actually wins by a decisive margin.
      WCAG's luminance-only math prefers dark ink for event/task too (this
      theme sits chips on a light row background, which the metric doesn't
      model), but light reads better in practice here; kept per design call. */
-  --task-foreground:       var(--ink-light);
+  --green-foreground:      var(--ink-light);
   --note-foreground:       var(--ink-light);
-  --priority-1-foreground: var(--ink-light);
-  --priority-2-foreground: var(--ink-light);
-  --priority-3-foreground: var(--ink-dark);
+  --red-foreground:        var(--ink-light);
+  --orange-foreground:     var(--ink-light);
+  --yellow-foreground:     var(--ink-dark);
 
   /* Ink for any bg-{color}/30 tinted chip — see the shared comment on
      --color-chip-tint-foreground in the @theme block. Verified 9.2–13.5:1. */
@@ -828,22 +826,22 @@
   --primary-foreground: var(--ink-light);
 
   /* Domain colors — vivid, undarkened brand hues. */
-  --task:         #859900;   /* green */
+  --green:        #859900;   /* green */
   --note:         #2aa198;   /* cyan */
-  --priority-1:   #dc322f;   /* red */
-  --priority-2:   #cb4b16;   /* orange */
-  --priority-3:   #b58900;   /* yellow */
+  --red:          #dc322f;   /* red */
+  --orange:       #cb4b16;   /* orange */
+  --yellow:       #b58900;   /* yellow */
 
-  /* On-accent text — light ink on every swatch, including priority-3
+  /* On-accent text — light ink on every swatch, including yellow
      (yellow): pure black ink technically wins every swatch by WCAG's
      luminance-only math (see .solarized-light's own --ink-dark comment,
      below), but light ink reads better in practice here (this theme sits
      chips on a light row background, which the metric doesn't model). */
-  --task-foreground:       var(--ink-light);
+  --green-foreground:      var(--ink-light);
   --note-foreground:       var(--ink-light);
-  --priority-1-foreground: var(--ink-light);
-  --priority-2-foreground: var(--ink-light);
-  --priority-3-foreground: var(--ink-light);
+  --red-foreground:        var(--ink-light);
+  --orange-foreground:     var(--ink-light);
+  --yellow-foreground:     var(--ink-light);
 }
 
 .solarized-light {
@@ -986,10 +984,10 @@
   --primary-foreground: var(--ink-dark);
 
   /* On-accent ink pair — see --*-foreground assignments below.
-     ink-dark was --card (#282a36), which leaves priority-1 at only ~4.5:1 —
+     ink-dark was --card (#282a36), which leaves red at only ~4.5:1 —
      right at the AA edge. Swapping in --backdrop (#191a21, already part of
      this theme's own elevation ramp) widens every swatch's margin, e.g.
-     priority-1 to ~5.5:1. */
+     red to ~5.5:1. */
   --ink-dark:  #191a21;
   --ink-light: #ffffff;
 
@@ -998,18 +996,18 @@
   --input:  color-mix(in oklab, #6272a4, transparent 70%);
 
   /* Domain colors */
-  --task:         #50fa7b;   /* green */
+  --green:        #50fa7b;   /* green */
   --note:         #8be9fd;   /* cyan */
-  --priority-1:   #ff5555;   /* red */
-  --priority-2:   #ffb86c;   /* orange */
-  --priority-3:   #f1fa8c;   /* yellow */
+  --red:          #ff5555;   /* red */
+  --orange:       #ffb86c;   /* orange */
+  --yellow:       #f1fa8c;   /* yellow */
 
   /* On-accent text — all domain colors here are light pastels, so dark ink wins */
-  --task-foreground:       var(--ink-dark);
+  --green-foreground:      var(--ink-dark);
   --note-foreground:       var(--ink-dark);
-  --priority-1-foreground: var(--ink-dark);
-  --priority-2-foreground: var(--ink-dark);
-  --priority-3-foreground: var(--ink-dark);
+  --red-foreground:        var(--ink-dark);
+  --orange-foreground:     var(--ink-dark);
+  --yellow-foreground:     var(--ink-dark);
 
   /* Ink for any bg-{color}/30 tinted chip — see the shared comment on
      --color-chip-tint-foreground in the @theme block. Verified 4.9–10.6:1. */
@@ -1058,7 +1056,7 @@
 
   /* On-accent ink pair — see --*-foreground assignments below.
      ink-dark uses Catppuccin Mocha's "crust" (#11111b) rather than this
-     theme's --foreground: the latter only clears ~3.1:1 on priority-3
+     theme's --foreground: the latter only clears ~3.1:1 on yellow
      yellow, well under AA; Mocha's crust clears ~7.2:1. */
   --ink-light: #eff1f5;
   --ink-dark:  #11111b;
@@ -1068,25 +1066,25 @@
   --input:  color-mix(in oklab, #9ca0b0, transparent 68%);
 
   /* Domain colors — vivid Catppuccin hues, dark enough to read on light bg. */
-  --task:         #40a02b;   /* green */
+  --green:        #40a02b;   /* green */
   --note:         #179299;   /* teal */
-  --priority-1:   #d20f39;   /* red */
-  --priority-2:   #fe640b;   /* peach — Catppuccin's official swatch, undarkened;
+  --red:          #d20f39;   /* red */
+  --orange:       #fe640b;   /* peach — Catppuccin's official swatch, undarkened;
                                  vs light ink this is only ~2.6:1, well under
                                  AA, but matches the palette's actual peach */
-  --priority-3:   #f2cc0d;   /* yellow — pushed to a clearer, more saturated
-                                 gold so it reads apart from priority-2 */
+  --yellow:       #f2cc0d;   /* yellow — pushed to a clearer, more saturated
+                                 gold so it reads apart from orange */
 
-  /* On-accent text — light ink on every swatch except priority-3 (yellow),
+  /* On-accent text — light ink on every swatch except yellow (yellow),
      which is the only one dark ink actually wins by a decisive margin.
-     WCAG's luminance-only math prefers dark ink for task/note/priority-2
+     WCAG's luminance-only math prefers dark ink for task/note/orange
      too (this theme sits chips on a light row background, which the
      metric doesn't model), but light reads better in practice here. */
-  --task-foreground:       var(--ink-light);
+  --green-foreground:      var(--ink-light);
   --note-foreground:       var(--ink-light);
-  --priority-1-foreground: var(--ink-light);
-  --priority-2-foreground: var(--ink-light);
-  --priority-3-foreground: var(--ink-dark);
+  --red-foreground:        var(--ink-light);
+  --orange-foreground:     var(--ink-light);
+  --yellow-foreground:     var(--ink-dark);
 
   /* Ink for any bg-{color}/30 tinted chip — see the shared comment on
      --color-chip-tint-foreground in the @theme block. Verified 9.3–15.4:1. */
@@ -1143,19 +1141,19 @@
   --input:  color-mix(in oklab, #6c7086, transparent 70%);
 
   /* Domain colors — vivid Catppuccin Mocha hues. */
-  --task:         #a6e3a1;   /* green */
+  --green:        #a6e3a1;   /* green */
   --note:         #94e2d5;   /* teal */
-  --priority-1:   #f38ba8;   /* red */
-  --priority-2:   #fab387;   /* peach */
-  --priority-3:   #f9e2af;   /* yellow */
+  --red:          #f38ba8;   /* red */
+  --orange:       #fab387;   /* peach */
+  --yellow:       #f9e2af;   /* yellow */
 
   /* On-accent text — all domain colors here are light pastels, so dark
      ink wins on every swatch (same pattern as .tokyo-night/.dracula). */
-  --task-foreground:       var(--ink-dark);
+  --green-foreground:      var(--ink-dark);
   --note-foreground:       var(--ink-dark);
-  --priority-1-foreground: var(--ink-dark);
-  --priority-2-foreground: var(--ink-dark);
-  --priority-3-foreground: var(--ink-dark);
+  --red-foreground:        var(--ink-dark);
+  --orange-foreground:     var(--ink-dark);
+  --yellow-foreground:     var(--ink-dark);
 
   /* Ink for any bg-{color}/30 tinted chip — see the shared comment on
      --color-chip-tint-foreground in the @theme block. Verified 4.9–8.6:1. */

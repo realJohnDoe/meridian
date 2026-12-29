@@ -19,7 +19,7 @@ const badgeVariants = cva(
         link: 'px-1.5 py-0.5 text-[0.8125rem] rounded-lg border-[var(--chip-border)] bg-primary-tint text-chip-tint-foreground',
         // Interactive toggle chip — replaces .fchip and .pchip
         // Active state driven by aria-pressed; domain colors via className override
-        // (see PRIORITY_CLASS/TYPE_CHIP_ACTIVE_CLS). The ::before takes the 36px
+        // (see PRIORITY_CLASS). The ::before takes the 36px
         // chip to a 44px touch target.
         chip: [
           'relative h-control min-w-11 justify-center px-2.5 text-sm font-normal rounded-lg border-input bg-transparent text-foreground cursor-pointer active:opacity-70',
