@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import DayPane from './DayPane'
 import WeekPane from './WeekPane'
 import { HourGutter } from './timelineScaffold'
@@ -99,6 +99,22 @@ describe('timeline scaffold — shared across both panes', () => {
     })
     expect(registered).toHaveLength(1)
     expect(registered[0]!.scrollTop).toBe(sharedTop)
+  })
+
+  // The sync moves off-centre panes; if they reported that back, the centre
+  // pane would be rewound mid-fling.
+  it('reports scrolls from the centre pane only, not from an inert one', () => {
+    let scroller: HTMLDivElement | undefined
+    const onVerticalScroll = vi.fn()
+    const { container } = renderDay({
+      registerScroller: (_k, el) => { if (el) scroller = el },
+      onVerticalScroll,
+    })
+    fireEvent.scroll(scroller!)
+    expect(onVerticalScroll).toHaveBeenCalledTimes(1)
+    container.setAttribute('inert', '')
+    fireEvent.scroll(scroller!)
+    expect(onVerticalScroll).toHaveBeenCalledTimes(1)
   })
 
   // A non-centre carousel pane renders `live={false}` — see DayPane/WeekPane's
