@@ -13,7 +13,7 @@ import { isSeries } from '@/types'
  * `items` here is the store's whole cross-vault item list (see
  * `deriveViews`), not a single entry's own `items` tuple — several call sites
  * share one such array across several expansion windows in the same commit
- * (Month's three panes, Day/Week's five each), which is what makes caching
+ * (Month's three filled panes, Day/Week's five each), which is what makes caching
  * this classification, rather than only the expansion result, worth doing.
  * See `model/expansionCache.ts`'s `itemIndexFor` for that cache.
  */

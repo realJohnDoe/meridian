@@ -19,7 +19,7 @@ function occ(id: string, time: string | null, done?: boolean): StoreOcc {
 
 function renderMonth(items: StoreOcc[], gridH = 800) {
   seedStore(items, new Map(items.flatMap(o => [...makeRoots(`${o.id}.md`)])))
-  return render(<MonthGrid monthKey="2026-06" ws={1} rowH={16} barTop={20} gridH={gridH} onDayClick={() => {}} />)
+  return render(<MonthGrid monthKey="2026-06" ws={1} rowH={16} barTop={20} gridH={gridH} near onDayClick={() => {}} />)
 }
 
 const day = () => screen.findByRole('button', { name: /June 10/ })

@@ -14,7 +14,7 @@ import type { OverduePoolCache } from './overduePool'
  * cache added here never needs a second wiring site.
  */
 
-// MonthGrid keeps three panes (prev/current/next month) alive at once, and
+// MonthGrid fills three panes (prev/current/next month) at once, and
 // DayPane/WeekPane's carousels do the same for days/weeks (5 panes each), so
 // several distinct (from, to) windows are live simultaneously — keying by
 // window lets every caller share one cache without evicting each other's

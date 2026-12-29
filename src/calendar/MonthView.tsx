@@ -22,7 +22,7 @@ const CENTER_PANE = Math.floor(PANE_COUNT / 2)
 // jumps. See MonthGrid for the per-pane rendering — it's kept separate so
 // React can key panes by month string, which is load-bearing: Embla is
 // reInit-ed on each commit and the keyed panes preserve the two instances
-// that survive the shift (only one new month is expanded per swipe).
+// that survive the shift (only the centre and its two neighbours are expanded).
 interface Props {
   month: Date
   onNavigateMonth: (d: Date) => void
@@ -144,6 +144,7 @@ export default function MonthView({ month, onNavigateMonth, onDayClick }: Props)
                   rowH={rowH}
                   barTop={barTop}
                   gridH={gridH}
+                  near={Math.abs(i - CENTER_PANE) <= 1}
                   onDayClick={onDayClick}
                 />
               </div>
