@@ -205,74 +205,46 @@
    different theme's class is active on <html>) share one written value per
    token, rather than two independently-maintained copies that can drift. */
 :root, .meridian {
-  /* Surfaces — 4-step elevation ramp */
-  --backdrop:   oklch(0.13 0.04 252);   /* html bg behind the 430px column */
-  --background: oklch(0.18 0.05 252);   /* app column, topbar, agenda stream */
-  --card:       oklch(0.24 0.05 252);   /* cards, panels, filter overlay */
-  --popover:    oklch(0.24 0.05 252);   /* dialogs, dropdowns, wikilink popup */
-  --muted:      oklch(0.28 0.06 252);   /* dim surfaces */
+  --backdrop:   #0A0D13;
+  --background: #0F131B;
+  --card:       #1B212D;
+  --popover:    #1B212D;
+  --muted:      #2C3446;
 
-  /* Text — 3-tier emphasis */
-  --foreground:           oklch(0.96 0.02 270);   /* primary text */
-  --card-foreground:      oklch(0.96 0.02 270);
-  --popover-foreground:   oklch(0.96 0.02 270);
-  --accent-foreground:    oklch(0.96 0.02 270);
-  --secondary-foreground: oklch(0.86 0.07 272);   /* indigo-tinted — wikilinks, time, entry body */
-  /* Was oklch(0.54 0.04 250) — only 3.3-3.7:1 against --card/--background, under
-     AA's 4.5:1 for the body text this renders (settings row descriptions,
-     placeholders). Lightened to clear 4.5:1 against the tightest surface
-     (--secondary/--muted/--accent); same hue/chroma. 0.68, not 0.65, for APCA Lc 45 as an entry line's
-     second line (e2e/contrast-sweep.spec.ts). */
-  --muted-foreground:     oklch(0.68 0.04 250);   /* dim labels, placeholders, weekdays, icons, unselected nav */
+  --foreground:           #EDEFF7;
+  --card-foreground:      #EDEFF7;
+  --popover-foreground:   #EDEFF7;
+  --accent-foreground:    #EDEFF7;
+  --secondary-foreground: #EDEFF7;
+  --muted-foreground:     #A5ADBE;
 
-  /* Brand */
-  --primary:            oklch(0.68 0.22 278);   /* indigo — balanced for text on dark surfaces and filled button bg */
-  /* ink-light, not ink-dark: WCAG's luminance-only math prefers dark ink here
-     (measured against the compiled bg-primary/text-primary-foreground utility
-     classes in a real Chromium — dark clears 5.79:1 vs light's 3.25:1, and
-     only dark clears AA's 4.5:1 body-text floor outright), but light reads
-     better in practice on the indigo — kept per design call, same kind of
-     override .rose-pine-dawn/.solarized-light/.solarized-dark/
-     .catppuccin-latte make for their own light-surface chips (see those
-     blocks' comments). --event/-foreground default to this pair. */
-  --primary-foreground: var(--ink-light);
+  --primary:            #4744A8;
+  --primary-foreground: #FFFFFF;
 
-  /* On-accent ink pair — see --*-foreground assignments below */
   --ink-dark:  var(--background);
   --ink-light: oklch(1 0 0);
 
-  /* Borders */
-  --border: color-mix(in oklab, oklch(0.69 0.03 250), transparent 92%);   /* slate at ~8% */
-  --input:  color-mix(in oklab, oklch(0.69 0.03 250), transparent 85%);   /* slate at ~15% */
+  --border: #273145;
+  --input:  #5B667C;
 
-  /* Domain colors (no shadcn home). --event defaults to --primary, in the
-     shared block below. */
-  --green:        oklch(0.84 0.17 145);   /* green */
-  --note:         oklch(0.75 0.17 215);   /* sky blue */
-  --red:          oklch(0.72 0.19 22);    /* red */
-  --orange:       oklch(0.76 0.17 48);    /* orange */
-  --yellow:       oklch(0.88 0.18 82);    /* yellow */
-
-  /* On-accent text — every domain color here is a light pastel where dark
-     ink wins outright (WCAG agrees). */
+  --green:        oklch(0.72 0.09 150);
+  --note:         oklch(0.79 0.14 215);
+  --red:          oklch(0.75 0.17 22);
+  --orange:       oklch(0.70 0.09 55);
+  --yellow:       oklch(0.78 0.12 92);
   --green-foreground:      var(--ink-dark);
   --note-foreground:       var(--ink-dark);
   --red-foreground:        var(--ink-dark);
   --orange-foreground:     var(--ink-dark);
   --yellow-foreground:     var(--ink-dark);
+  --chip-tint-foreground:  var(--ink-light);
 
-  /* Ink for any bg-{color}/30 tinted chip — see the shared comment on
-     --color-chip-tint-foreground above. Verified 6.9–12.0:1 across every
-     domain color here. */
-  --chip-tint-foreground: var(--ink-light);
-
-  /* Sidebar */
-  --sidebar:                    oklch(0.24 0.05 252);
-  --sidebar-foreground:         oklch(0.86 0.07 272);
-  --sidebar-primary:            oklch(0.71 0.20 278);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-border: color-mix(in oklab, oklch(0.69 0.03 250), transparent 85%);
-  --sidebar-ring:               oklch(0.71 0.20 278);
+  --sidebar:                    #1B212D;
+  --sidebar-foreground:         #EDEFF7;
+  --sidebar-primary:            #4744A8;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-border:             #273145;
+  --sidebar-ring:               var(--ring);
 }
 
 /* :root-only. Two kinds of token live here rather than in the grouped
@@ -361,7 +333,7 @@
    rather than to <html> — a var(--red)/var(--primary) reference
    declared only on :root would resolve against whichever theme is active
    on <html>, not the theme the swatch is previewing. */
-:root, .meridian, .meridian-light, .meridian-next, .meridian-light-next, .tokyo-night,
+:root, .meridian, .meridian-light, .tokyo-night,
 .rose-pine-dawn, .solarized-light, .solarized-dark, .dracula, .catppuccin-latte, .catppuccin-mocha {
   --destructive: var(--red);
   --warning:     var(--yellow);
@@ -424,15 +396,22 @@
   --brand-3: oklch(from var(--yellow) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
 }
 
-/* Measured with APCA (src/themeContrast.test.ts): --primary as text was Lc
-   42 here (38 on a selected row) against a target of 60. Lightness 0.84 at
-   the most chroma sRGB allows there. */
+/* Tokens the shared block above would otherwise override, so they come after it. */
 .meridian {
-  --primary-text: oklch(0.84 0.080 278);
+  --chip-selected:         #2B2F5A;
+  --chip-selected-outline: #5E62AE;
+  /* --primary is too dark to read as a thin mark here, so --ring, which the
+     focus rings, the now line and selection outlines take, is the link colour. */
+  --primary-text:     #B9BBF6;
+  --ring:             var(--primary-text);
   --destructive-text: oklch(0.79 0.125 22);
   --brand-1: oklch(0.68 0.20 300);
   --brand-2: oklch(0.78 0.14 350);
   --brand-3: oklch(0.86 0.16 85);
+  --event:              oklch(0.80 0.10 278);
+  --event-foreground:   var(--ink-dark);
+  /* Delete buttons carry white text, so their red stays deeper than a block's. */
+  --destructive: oklch(0.72 0.19 22);
 }
 
 /* Light-theme card/float shadows — plain Tailwind shadow-sm reads fine on a
@@ -441,7 +420,7 @@
    visibly different, lower-opacity formula. All five use the exact same
    one, so it lives here once instead of restated in each of the five
    blocks below. The mark bound is shared for the same reason. */
-.meridian-light, .meridian-light-next, .rose-pine-dawn, .solarized-light, .catppuccin-latte {
+.meridian-light, .rose-pine-dawn, .solarized-light, .catppuccin-latte {
   --avatar: color-mix(in oklab, var(--card), var(--primary) 15%);
   --shadow-float:       0 2px 12px rgba(0,0,0,.18);
   --shadow-card:        0 1px 2px rgba(0,0,0,.06), 0 1px 4px rgba(0,0,0,.04);
@@ -479,141 +458,6 @@
    raised --secondary/--muted surface at 4.43:1) and ink-light on --note at
    4.66:1, so treat those two as the floor when retuning. */
 .meridian-light {
-  --note-text:    oklch(0.515 0.092 215);
-  --warning-text: oklch(0.525 0.109 82);
-  /* The icon's colours, darkened to keep 3:1 on the light search bar */
-  --brand-1: oklch(0.52 0.22 298);
-  --brand-2: oklch(0.58 0.20 355);
-  --brand-3: oklch(0.62 0.14 65);
-  /* Surfaces — 4-step ramp, darkest at the backdrop so it recedes */
-  --backdrop:   oklch(0.90  0.015 252);
-  --background: oklch(0.945 0.010 252);
-  --card:       oklch(0.98  0.006 252);
-  --popover:    oklch(0.98  0.006 252);
-  --muted:      oklch(0.995 0.003 252);
-
-  /* Text — 3-tier emphasis, dark ink. Ordering by lightness is the inverse
-     of .meridian's: here the *lightest* tier is the least emphatic. */
-  --foreground:           oklch(0.36  0.045 270);
-  --card-foreground:      oklch(0.36  0.045 270);
-  --popover-foreground:   oklch(0.36  0.045 270);
-  --accent-foreground:    oklch(0.36  0.045 270);
-  --secondary-foreground: oklch(0.46  0.055 272);   /* indigo-tinted — wikilinks, time, entry body */
-  --muted-foreground:     oklch(0.51  0.038 250);   /* dim labels, placeholders, weekdays, icons, unselected nav — was 0.525 (4.43:1 on --secondary/--muted, under AA); darkened to clear 4.5:1, see #1026 */
-
-  /* Brand — same 278 indigo, darkened to carry light ink as a filled button */
-  --primary:            oklch(0.52 0.20 278);
-  --primary-foreground: var(--ink-light);
-
-  /* On-accent ink pair. ink-dark is a deep indigo-black rather than this
-     theme's --foreground: --foreground clears only ~3.2:1 on yellow
-     yellow, under AA, while this clears ~10:1 — the same substitution
-     .rose-pine-dawn and .catppuccin-latte make for the same reason. */
-  --ink-light: oklch(0.99 0.004 252);
-  --ink-dark:  oklch(0.17 0.030 270);
-
-  /* Borders */
-  --border: color-mix(in oklab, oklch(0.51 0.038 250), transparent 78%);
-  --input:  color-mix(in oklab, oklch(0.51 0.038 250), transparent 68%);
-
-  /* Domain colors — .meridian's hues, darkened for a light ground. */
-  --green:        oklch(0.53 0.15 145);   /* green */
-  --note:         oklch(0.53 0.13 215);   /* sky blue */
-  --red:          oklch(0.53 0.20 22);    /* red */
-  --orange:       oklch(0.70 0.17 55);    /* orange */
-  --yellow:       oklch(0.80 0.16 82);    /* yellow */
-
-  /* On-accent text — light ink on every swatch except orange and
-     yellow, which are kept light enough to stay legible as
-     orange/yellow and so take dark ink instead. Unlike the borrowed light
-     themes, this is not a judgment call against the metric: each choice
-     wins on merit for its own swatch. */
-  --green-foreground:      var(--ink-light);
-  --note-foreground:       var(--ink-light);
-  --red-foreground:        var(--ink-light);
-  --orange-foreground:     var(--ink-dark);
-  --yellow-foreground:     var(--ink-dark);
-
-  /* Ink for any bg-{color}/30 tinted chip — see the shared comment on
-     --color-chip-tint-foreground in the @theme block. Verified 9.9–15.6:1
-     across every domain color here. */
-  --chip-tint-foreground: var(--ink-dark);
-
-  /* Sidebar */
-  --sidebar:                    oklch(0.98  0.006 252);
-  --sidebar-foreground:         oklch(0.46  0.055 272);
-  --sidebar-primary:            oklch(0.52  0.20  278);
-  --sidebar-primary-foreground: oklch(0.99  0.004 252);
-  --sidebar-border: color-mix(in oklab, oklch(0.525 0.038 250), transparent 75%);
-  --sidebar-ring:               oklch(0.52 0.20 278);
-
-  /* Chip border — visible on light surfaces */
-  --chip-border: color-mix(in oklab, oklch(0.525 0.038 250), transparent 68%);
-}
-
-/* ── MERIDIAN NEXT THEMES ───────────────────────────────────────── */
-/* The restyle's colours (DESIGN.md, #1754), selectable beside the current
-   pair while it goes on. They sit after the shared block so that their
-   --ring and --event win over its aliases. */
-.meridian-next {
-  /* --primary is too dark to read as a thin mark here, so --ring, which the
-     focus rings, the now line and selection outlines take, is the link colour. */
-  --primary-text:     #B9BBF6;
-  --ring:             var(--primary-text);
-  --destructive-text: oklch(0.79 0.125 22);
-  --brand-1: oklch(0.68 0.20 300);
-  --brand-2: oklch(0.78 0.14 350);
-  --brand-3: oklch(0.86 0.16 85);
-
-  --backdrop:   #0A0D13;
-  --background: #0F131B;
-  --card:       #1B212D;
-  --popover:    #1B212D;
-  --muted:      #2C3446;
-
-  --foreground:           #EDEFF7;
-  --card-foreground:      #EDEFF7;
-  --popover-foreground:   #EDEFF7;
-  --accent-foreground:    #EDEFF7;
-  --secondary-foreground: #EDEFF7;
-  --muted-foreground:     #A5ADBE;
-
-  --primary:            #4744A8;
-  --primary-foreground: #FFFFFF;
-  --event:              oklch(0.80 0.10 278);
-  --event-foreground:   var(--ink-dark);
-
-  --ink-dark:  var(--background);
-  --ink-light: oklch(1 0 0);
-
-  --border: #273145;
-  --input:  #5B667C;
-
-  --green:        oklch(0.72 0.09 150);
-  --note:         oklch(0.79 0.14 215);
-  --red:          oklch(0.75 0.17 22);
-  /* Delete buttons carry white text, so their red stays deeper than a block's. */
-  --destructive: oklch(0.72 0.19 22);
-  --orange:       oklch(0.70 0.09 55);
-  --yellow:       oklch(0.78 0.12 92);
-  --green-foreground:      var(--ink-dark);
-  --note-foreground:       var(--ink-dark);
-  --red-foreground:        var(--ink-dark);
-  --orange-foreground:     var(--ink-dark);
-  --yellow-foreground:     var(--ink-dark);
-  --chip-tint-foreground:  var(--ink-light);
-  --chip-selected:         #2B2F5A;
-  --chip-selected-outline: #5E62AE;
-
-  --sidebar:                    #1B212D;
-  --sidebar-foreground:         #EDEFF7;
-  --sidebar-primary:            #4744A8;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-border:             #273145;
-  --sidebar-ring:               var(--ring);
-}
-
-.meridian-light-next {
   --primary-text: #443FA8;
   --note-text:    oklch(0.515 0.092 215);
   --warning-text: oklch(0.525 0.109 82);

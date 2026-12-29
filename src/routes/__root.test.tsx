@@ -240,12 +240,12 @@ describe('__root — going away', () => {
 })
 
 describe('__root — theme-color sync', () => {
-  const BACKGROUND_DARK = 'oklch(0.18 0.05 252)'  // -> #011227
-  const BACKGROUND_LIGHT = 'oklch(0.945 0.010 252)' // -> #e8edf4
+  const BACKGROUND_DARK = '#0F131B'
+  const BACKGROUND_LIGHT = '#F1F1F4'
   const PALETTE: Record<string, [number, number, number]> = {
     '#ff00ff':           [255, 0, 255],   // toHex's parse probe
-    [BACKGROUND_DARK]:   [1, 18, 39],
-    [BACKGROUND_LIGHT]:  [232, 237, 244],
+    [BACKGROUND_DARK]:   [15, 19, 27],
+    [BACKGROUND_LIGHT]:  [241, 241, 244],
   }
 
   /**
@@ -269,9 +269,9 @@ describe('__root — theme-color sync', () => {
   /** The static fallback tags index.html ships, in their shipped order. */
   function withStaticTags() {
     const specs = [
-      { content: '#011227', media: '(prefers-color-scheme: dark)' },
-      { content: '#e8edf4', media: '(prefers-color-scheme: light)' },
-      { content: '#011227', media: null },
+      { content: '#0F131B', media: '(prefers-color-scheme: dark)' },
+      { content: '#F1F1F4', media: '(prefers-color-scheme: light)' },
+      { content: '#0F131B', media: null },
     ]
     return specs.map(({ content, media }) => {
       const meta = document.createElement('meta')
@@ -301,7 +301,7 @@ describe('__root — theme-color sync', () => {
 
     act(() => { vi.advanceTimersByTime(32) })
 
-    expect(syncedTag()?.getAttribute('content')).toBe('#011227')
+    expect(syncedTag()?.getAttribute('content')).toBe('#0f131b')
   })
 
   // The invariant the whole approach rests on. The UA returns the FIRST
@@ -340,7 +340,7 @@ describe('__root — theme-color sync', () => {
 
     expect(document.querySelectorAll('meta[name="theme-color"][data-theme-synced]')).toHaveLength(1)
     expect(syncedTag()).toBe(first)
-    expect(syncedTag()?.getAttribute('content')).toBe('#e8edf4')
+    expect(syncedTag()?.getAttribute('content')).toBe('#f1f1f4')
   })
 
   // The static tags are the fallback layer; a colour we cannot resolve must
@@ -383,7 +383,7 @@ describe('__root — theme-color sync', () => {
 
     act(() => { vi.advanceTimersByTime(32) })
 
-    expect(syncedTag()?.getAttribute('content')).toBe('#011227')
+    expect(syncedTag()?.getAttribute('content')).toBe('#0f131b')
   })
 
   it('cancels the pending frame on unmount instead of writing after teardown', () => {
@@ -405,7 +405,7 @@ describe('__root — theme-color sync', () => {
 
     act(() => { vi.advanceTimersByTime(32) })
 
-    expect(syncedTag()?.getAttribute('content')).toBe('#011227')
+    expect(syncedTag()?.getAttribute('content')).toBe('#0f131b')
   })
 })
 
@@ -693,6 +693,25 @@ describe('THEME_CLASS', () => {
   it.each(Object.entries(THEME_CLASS))('%s is in the index.html pre-paint script map', (id, cls) => {
     const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8')
     expect(html).toContain(`"${id}":"${cls}"`)
+  })
+
+  // The two themes of the restyle (#1754) were selectable as `-next` ids
+  // before they became the Meridian pair; a stored one must still open in the
+  // right theme, or no class is set and a light-theme user gets dark.
+  it.each([
+    ['meridian-next', 'meridian'],
+    ['meridian-light-next', 'meridian-light'],
+  ])('index.html migrates a stored %s to %s before paint', (stored, expected) => {
+    const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8')
+    const script = /<script>([\s\S]*?)<\/script>/.exec(html)?.[1] ?? ''
+    localStorage.setItem('meridian_theme', stored)
+    document.documentElement.className = ''
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call -- runs the shipped inline script as the browser would
+    new Function(script)()
+    expect(document.documentElement.classList.contains(expected)).toBe(true)
+    expect(localStorage.getItem('meridian_theme')).toBe(expected)
+    localStorage.clear()
+    document.documentElement.className = ''
   })
 
   it('resolves prefers-color-scheme to the branded pair, not a borrowed palette', () => {

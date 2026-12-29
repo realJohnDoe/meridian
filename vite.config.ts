@@ -185,7 +185,7 @@ export default defineConfig({
         // start_url and display are).
         theme_color: undefined,
         // Splash-screen background only — not the status bar.
-        background_color: '#011227',
+        background_color: '#0F131B',
         display: 'standalone',
         start_url: '/',
         icons: [
