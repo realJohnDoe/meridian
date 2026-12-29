@@ -246,7 +246,7 @@ export function AllDayStrip({ days, cardsRight, clockValue, onOpen, allDayExpand
     // column (labelByDay), which also expands the strip.
     <div className={cn('flex min-h-15 bg-background', allDayExpanded && hiddenCount > 0 && 'pb-1')}>
       {/* The chevron stays within the slot: below it, HourGutter covers this column. */}
-      <div style={{ width: GUTTER }} className="self-start h-15 shrink-0 flex flex-col justify-end pb-1">
+      <div style={{ width: GUTTER }} className="self-start h-15 shrink-0 flex flex-col justify-end pb-1.5">
         {hiddenCount > 0 && (
           <IconButton
             variant="plain"
@@ -262,7 +262,7 @@ export function AllDayStrip({ days, cardsRight, clockValue, onOpen, allDayExpand
       {/* The grid's columns share their edges with the header above and the
           hourly grid below. */}
       <div className="flex-1 min-w-0 flex flex-col" style={{ marginRight: cardsRight }}>
-        <div className="relative flex-1 py-1">
+        <div className="relative flex-1 pt-0.5 pb-1">
         <ColumnCards count={days.length} className={cn('bg-day-sheet', allDayExpanded && 'rounded-b-sm')} />
         <div className="relative grid gap-x-1 gap-y-0.5" style={gridStyle}>
           {visibleBars.map(renderBar)}
