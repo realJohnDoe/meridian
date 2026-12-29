@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { formatDistanceToNow } from 'date-fns'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { Trash2, AlertCircle, Download, RefreshCw, ArchiveRestore, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/primitives/button'
 import { IconButton } from '@/components/primitives/icon-button'
@@ -132,7 +132,8 @@ function sanitizeFilename(name: string): string {
 export function VaultSettings({ vault }: Props) {
   const [syncing,      setSyncing]      = useState(false)
   const [name,         setName]         = useState(vault.name)
-  const [archivedOpen, setArchivedOpen] = useState(false)
+  const archivedOpen = useSearch({ strict: false }).showArchived ?? false
+  const navigate = useNavigate({ from: '/settings/vault/$vaultId' })
   const roots                  = useStore(s => s.roots)
   const lastRefreshed          = useStore(s => s.syncByVault.get(vault.id)?.lastSyncedAt ?? null)
   const needsAttention         = useStore(s => s.syncByVault.get(vault.id)?.needsAttention ?? null)
@@ -386,7 +387,9 @@ export function VaultSettings({ vault }: Props) {
         >
           {archived.length > 0 && (
             archived.length > ARCHIVE_COLLAPSE_THRESHOLD ? (
-              <Collapsible open={archivedOpen} onOpenChange={setArchivedOpen}>
+              <Collapsible open={archivedOpen} onOpenChange={open => {
+                void navigate({ search: { showArchived: open || undefined }, replace: true, resetScroll: false })
+              }}>
                 <CollapsibleTrigger asChild>
                   <button
                     type="button"
