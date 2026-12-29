@@ -56,6 +56,13 @@ describe('mergeFileContent — the disjoint case', () => {
       .toEqual(parsed(mergeFileContent(PATH, base, b, a)!))
   })
 
+  it('keeps the later archivedAt when both sides archived the entry', () => {
+    const archived = (day: string) => `---\ntitle: Essensplan\narchived: true\narchivedAt: "${day}"\n---\n`
+    const [a, b] = [archived('2026-02-01'), archived('2026-02-03')]
+    expect(parsed(mergeFileContent(PATH, base, a, b)!).fm.archivedAt).toBe('2026-02-03')
+    expect(parsed(mergeFileContent(PATH, base, b, a)!).fm.archivedAt).toBe('2026-02-03')
+  })
+
   it('merges two different frontmatter keys', () => {
     const local  = '---\ntitle: Essensplan\npriority: high\n---\n'
     const remote = '---\ntitle: Essensplan\nduration: 30m\n---\n'

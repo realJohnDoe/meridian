@@ -1,4 +1,4 @@
-import { ArrowLeft, Heart, Trash2 } from 'lucide-react'
+import { ArrowLeft, Heart, Trash2, Undo2 } from 'lucide-react'
 import SyncButton from './-syncButton'
 import { IconButton } from '@/components/primitives/icon-button'
 import { TopbarShell } from './-topbarShell'
@@ -9,12 +9,14 @@ interface Props {
   onToggleFavorite: (() => void) | null
   onDelete?: () => void
   onBack: () => void
+  /** Present only while the editor has something to take back. */
+  onUndo?: () => void
   /** Hides the delete button — for a `view-only` vault or an empty new entry, where there's nothing to delete. */
   hideDelete?: boolean
 }
 
 /** Shared topbar for both the new-entry and edit-entry routes. */
-export function EntryTopbar({ isFavorited, onToggleFavorite, onDelete, onBack, hideDelete }: Props) {
+export function EntryTopbar({ isFavorited, onToggleFavorite, onDelete, onBack, onUndo, hideDelete }: Props) {
   return (
     <header
       className="sticky top-0 z-10 h-topbar pt-[env(safe-area-inset-top)] flex items-center border-b border-border shrink-0 bg-background shadow-md"
@@ -35,6 +37,12 @@ export function EntryTopbar({ isFavorited, onToggleFavorite, onDelete, onBack, h
         }
         right={
           <div className="flex items-center gap-2 shrink-0">
+            {/* First in the group, so showing it moves nothing else. */}
+            {onUndo && (
+              <IconButton variant="ghost" className="text-muted-foreground" onClick={onUndo} title="Undo" label="Undo">
+                <Undo2 size={18} />
+              </IconButton>
+            )}
             <SyncButton />
             <IconButton
               variant="ghost"

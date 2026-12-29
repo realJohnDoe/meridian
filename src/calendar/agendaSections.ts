@@ -30,7 +30,7 @@ export type AgendaRow =
   | {
       kind: 'occ'; key: string; dateKey: string; occ: Occurrence; showDate: boolean; isToday: boolean
       /** Set on the day's last row, which closes its sheet; `only` when it is also the first. */
-      end: 'last' | 'only' | null
+      end: boolean
     }
   // Opens every rendered day: today's coloured head, or the weekday and number
   // at the left of any other day's sheet. A row of its own so that a re-sort of
@@ -133,7 +133,7 @@ function dayRows(items: Occurrence[], raw: Occurrence[], dateKey: string, date: 
   }
   return [head, ...items.map((o, i): AgendaRow => ({
     kind: 'occ', key: occRowKey(dateKey, o), dateKey, occ: o, showDate: false, isToday,
-    end: i < items.length - 1 ? null : i ? 'last' : 'only',
+    end: i === items.length - 1,
   }))]
 }
 

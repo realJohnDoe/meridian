@@ -11,6 +11,7 @@ import { entryKey } from '@/fileIO'
 import type { EntryKey } from '@/fileIO'
 import type { Entry, Entries, StoreOcc } from '@/types'
 import type { VaultRef } from '@/vaultRef'
+import { fmtISO, parseToStoreItems } from '@/model'
 
 const { vaults, layers, cacheRecords, commitNextMock } = vi.hoisted(() => ({
   vaults: [] as VaultRef[],
@@ -177,6 +178,54 @@ describe('sweepRetention', () => {
   it('is a no-op for an unregistered vault', async () => {
     await sweepRetention('nonexistent')
     expect(commitNextMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('sweepRetention — auto-delete', () => {
+  const day = (daysAgo: number) => fmtISO(new Date(Date.now() - daysAgo * DAY_MS))
+  const vault = (days: { retentionDays?: number; deleteAfterDays?: number }): VaultRef => ({ id: VAULT, name: 'Work', kind: 'local', ...days })
+  /** Archived through the real parser, so a malformed `archivedAt` is what a file would give. */
+  function archivedEntry(slug: string, frontmatter: string): Entry {
+    const { root, items } = parseToStoreItems(`${slug}.md`, `---\ntitle: ${slug}\ndone: true\narchived: true\n${frontmatter}\n---\n`, VAULT)
+    const [first, ...rest] = items
+    return { key: K(slug), root, items: [first, ...rest] }
+  }
+
+  it('deletes a stale archived entry with auto-archive off, and its line in other lists', async () => {
+    const list = finishedEntry('list')
+    list.root.items = ['[[old]]', '[[other]]']
+    seedVault(vault({ deleteAfterDays: 30 }), [archivedEntry('old', `archivedAt: ${day(31)}`), list], [])
+
+    await sweepRetention(VAULT)
+
+    const [next, keys] = commitNextMock.mock.calls[0] as [{ entries: Entries }, EntryKey[]]
+    expect(keys).toEqual([K('old'), K('list')])
+    expect(next.entries.has(K('old'))).toBe(false)
+    expect(next.entries.get(K('list'))?.root.items).toEqual(['[[other]]'])
+  })
+
+  it.each([
+    ['set to Keep', `archivedAt: ${day(99)}\nretention: keep`, 30],
+    ['without archivedAt', '', 30],
+    ['with a malformed archivedAt', 'archivedAt: 2020-02-30', 30],
+    ['not yet due', `archivedAt: ${day(29)}`, 30],
+    ['in a vault with the setting off', `archivedAt: ${day(99)}`, undefined],
+  ])('does not delete an entry %s', async (_, frontmatter, deleteAfterDays) => {
+    seedVault(vault({ retentionDays: 7, deleteAfterDays }), [archivedEntry('old', frontmatter)],
+      [{ path: 'old.md', lastModified: Date.now() - 99 * DAY_MS }])
+
+    await sweepRetention(VAULT)
+    expect(commitNextMock).not.toHaveBeenCalled()
+  })
+
+  it('stamps an entry it archives with today, and does not delete it in the same run', async () => {
+    seedVault(vault({ retentionDays: 7, deleteAfterDays: 1 }), [finishedEntry('done')],
+      [{ path: 'done.md', lastModified: Date.now() - 99 * DAY_MS }])
+
+    await sweepRetention(VAULT)
+
+    const [next] = commitNextMock.mock.calls[0] as [{ entries: Entries }]
+    expect(next.entries.get(K('done'))?.root).toMatchObject({ archived: true, archivedAt: day(0) })
   })
 })
 

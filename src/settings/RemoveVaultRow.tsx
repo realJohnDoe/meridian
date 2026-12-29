@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import { Button } from '@/components/primitives/button'
 import { Notice } from '@/components/primitives/notice'
-import { AlertDialog, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle } from '@/components/ui/alert-dialog'
-import { ConfirmDialogContent, AlertDialogAction, AlertDialogCancel, AlertDialogHeader } from '@/components/primitives/alert-dialog'
+import { AlertDialog, AlertDialogDescription, AlertDialogTitle } from '@/components/ui/alert-dialog'
+import { ConfirmDialogContent, AlertDialogCancel, AlertDialogChoice, AlertDialogChoices, AlertDialogHeader } from '@/components/primitives/alert-dialog'
 import { removeVault, cacheDirtyCount } from '@/storage'
 import type { VaultRef } from '@/vaultRef'
 import { SettingsRow } from './SettingsSection'
@@ -44,10 +44,10 @@ export function RemoveVaultRow({ vault }: { vault: VaultRef }) {
       />
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <ConfirmDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Remove {vaultNoun(vault)}</AlertDialogTitle>
+          <AlertDialogHeader className="text-left">
+            <AlertDialogTitle>Remove &ldquo;{vault.name}&rdquo;</AlertDialogTitle>
             <AlertDialogDescription>
-              Remove &ldquo;{vault.name}&rdquo;? This deletes it from this device.
+              Removes this {vaultNoun(vault)} from this device.
               {vault.kind === 'github' && ' The GitHub repository itself is not affected.'}
               {vault.kind === 'ical' && ' The calendar itself is not affected — only this subscription to it.'}
               {vault.kind === 'example' && ' You can add it back anytime from here.'}
@@ -58,17 +58,14 @@ export function RemoveVaultRow({ vault }: { vault: VaultRef }) {
               {dirtyCount} unsynced {dirtyCount === 1 ? 'change has' : 'changes have'} not been backed up and will be lost.
             </Notice>
           )}
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              className="gap-1.5"
+          <AlertDialogChoices>
+            <AlertDialogChoice
+              destructive
+              label={`Remove ${vaultNoun(vault)}`}
               onClick={() => { setConfirmOpen(false); void removeVault(vault.id) }}
-            >
-              <Trash2 size={13} />
-              Remove
-            </AlertDialogAction>
-          </AlertDialogFooter>
+            />
+          </AlertDialogChoices>
+          <AlertDialogCancel variant="ghost">Cancel</AlertDialogCancel>
         </ConfirmDialogContent>
       </AlertDialog>
     </>

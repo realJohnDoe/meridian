@@ -16,26 +16,22 @@ import type { AgendaRow } from './agendaSections'
 //              space between them. An estimate that is off makes nearly every
 //              mounted row re-measure, and each re-measure rebuilds the
 //              virtualizer's measurements to the end of the run (#1264).
-// DAY_HEAD_H:  a day's head row: the gap above its sheet (8) + the sheet's top
-//              padding (12). The date itself hangs below, beside the entries.
-// TODAY_HEAD_H: gap (12) + today's coloured head (118) + space below it (8).
-// ONLY_ROW_H:  the least a day's single row takes (57), so that the date beside
-//              it fits. With DAY_HEAD_H's 12 and DAY_END_H's 8: a 77px sheet.
+// DAY_HEAD_H:  gap (8) + another day's outlined head (56) + space below it (8).
+// TODAY_HEAD_H: gap (12) + today's coloured head (76) + space below it (8).
 // DAY_END_H / TODAY_END_H: AgendaRow's bottom margin on a day's last row.
 //              Today's holds 2px of the gap below its sheet.
-// EMPTY_H / TODAY_EMPTY_H: a day-empty row — min-h-14.25 (57) or min-h-12.5
-//              (50), and the same bottom margins.
+// EMPTY_H / TODAY_EMPTY_H: a day-empty row, min-h-12.5 (50), and the same
+//              bottom margins.
 // Update these if the corresponding row component's padding changes.
 const HEADER_H = 52
-const MONTH_H = 68
+const MONTH_H = 62
 const WEEK_H = 48
 const ROW_H = 54
-const DAY_HEAD_H = 20
-const TODAY_HEAD_H = 138
-const ONLY_ROW_H = 57
+const DAY_HEAD_H = 72
+const TODAY_HEAD_H = 96
 const DAY_END_H = 8
 const TODAY_END_H = 12
-const EMPTY_H = ONLY_ROW_H + DAY_END_H
+const EMPTY_H = 50 + DAY_END_H
 const TODAY_EMPTY_H = 50 + TODAY_END_H
 // MEANWHILE_LINE_H: one text-sm line (20) per `meanwhile` group, each truncated
 // to a single line.
@@ -87,6 +83,5 @@ export function estimateRow(r: AgendaRow, extraMeta: ExtraMetaProbe): number {
   if (r.kind === 'overdue-group') return ROW_H + groupsH
   const row = hasMetaRow(r, extraMeta) ? ROW_H + groupsH : Math.max(ROW_H, TITLE_ONLY_H + groupsH)
   if (!r.end) return row
-  if (r.isToday) return row + TODAY_END_H
-  return Math.max(row, r.end === 'only' ? ONLY_ROW_H : 0) + DAY_END_H
+  return row + (r.isToday ? TODAY_END_H : DAY_END_H)
 }

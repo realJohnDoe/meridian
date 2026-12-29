@@ -70,16 +70,18 @@ export function ItemsPicker({ roots, vaultId, linkedSlugs, doneItems, onAddTask,
   }
 
   return (
-    <div className="flex items-start gap-1">
+    <div className="flex items-start">
+      {/* The drag grip's width, likewise */}
+      <span className="w-6 shrink-0" aria-hidden="true" />
       <InlinePicker
         className="flex-1"
         trigger={open => (
           <button
             type="button"
-            className="flex w-full items-center gap-2 h-12 rounded-lg bg-state-subtle pl-2 pr-2.5 text-left text-primary-text shadow-none transition-colors hover-layer"
+            className="flex w-full items-center gap-2.5 h-13.5 rounded-sm px-2 text-left text-primary-text transition-colors hover:bg-accent"
             onClick={open}
           >
-            <Plus size={13} className="shrink-0" />
+            <span className="flex w-5.5 shrink-0 justify-center"><Plus size={18} /></span>
             <span className="text-base">Add item…</span>
           </button>
         )}
@@ -90,7 +92,7 @@ export function ItemsPicker({ roots, vaultId, linkedSlugs, doneItems, onAddTask,
       >
         {suggestions}
       </InlinePicker>
-      {/* Spacer matching the X button so the card aligns with cards above */}
+      {/* The X button's width */}
       <span className="w-5 shrink-0" aria-hidden="true" />
     </div>
   )

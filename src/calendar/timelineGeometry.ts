@@ -11,10 +11,10 @@
 // number, cell padding, or the flex gap can change without silently breaking
 // bar↔row alignment (see `barTop`, hoisted and measured once in MonthView
 // since it's month-independent). BADGE_CLASS is WeekPane's week-number badge.
-export const CELL_CLASS = 'flex flex-col items-stretch p-[3px_2px_2px] sm:px-1 rounded-sm bg-day-sheet transition-colors overflow-hidden min-h-0 w-full'
+export const CELL_CLASS = 'flex flex-col items-stretch pt-[3px] pb-0.5 rounded-sm bg-day-sheet transition-colors overflow-hidden min-h-0 w-full'
 // The month cell's date number, top left, coloured by the caller. Its `h-5` is
 // BADGE_H below, like BADGE_CLASS's.
-export const MONTH_NUMBER_CLASS = 'self-start h-5 px-0.5 mb-px shrink-0 font-heading text-lg leading-5 font-semibold'
+export const MONTH_NUMBER_CLASS = 'self-start h-5 px-1 sm:px-1.5 mb-px shrink-0 font-heading text-lg leading-5 font-semibold'
 export const BADGE_CLASS = 'text-xs font-medium text-muted-foreground w-5 h-5 flex items-center justify-center rounded-full shrink-0 mb-px'
 export const OCC_LIST_CLASS = 'flex flex-col gap-0.5 flex-1 overflow-hidden'
 // BADGE_CLASS's and MONTH_NUMBER_CLASS's `h-5` as a number, for the callers that need that height
@@ -36,9 +36,6 @@ export const ALLDAY_ROW_H = 24
 // the sheets (dividers, Overdue) takes the second.
 export const AGENDA_SHEET_PAD = 'px-2 lg:px-6'
 export const AGENDA_BARE_PAD = 'px-1.5 lg:px-6'
-// Room for the date at the left of a day other than today: sheet pad + a 50px
-// column + 26px. 22vw keeps room for the entries at large text sizes.
-export const AGENDA_DATE_INSET = 'pl-[min(5.25rem,22vw)] lg:pl-25'
 
 // ── DAY/WEEK TIMELINE ────────────────────────────
 // Plain numbers, not Tailwind classes/vars, because they feed JS pixel math

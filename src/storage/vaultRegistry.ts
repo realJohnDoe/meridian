@@ -575,6 +575,11 @@ export async function setVaultRetentionDays(id: string, days: number | null): Pr
   await updateVaultRefs(current => current.map(r => (r.id === id ? { ...r, retentionDays: days ?? undefined } : r)))
 }
 
+/** `setVaultRetentionDays` for the auto-delete threshold. */
+export async function setVaultDeleteAfterDays(id: string, days: number | null): Promise<void> {
+  await updateVaultRefs(current => current.map(r => (r.id === id ? { ...r, deleteAfterDays: days ?? undefined } : r)))
+}
+
 /** Resolves to the connected vault, or `undefined` if the picker was cancelled or the add failed. */
 export async function addLocalVault(): Promise<ConnectedVault | undefined> {
   try {

@@ -171,7 +171,7 @@ items:
 A plain **task** — it has a checkbox, so it shows one in the Agenda too.
 
 Because a task is a list, its subtasks live in the **In this list** section below — tick them
-off as you shop.
+off as you shop. Drag the grip beside an item to put the list in your own order.
 
 (Ticks here reset when you reload. See [[tasks-and-events]].)`,
     },
@@ -372,7 +372,8 @@ decides whether it's a note, event, or task (see [[everything-is-a-list]]).
 - \`items\` — list members: linked entries or checkbox subtasks
 - \`tags\` — free-text labels
 - \`archived\` — \`true\` hides the entry from the calendar and search
-- \`retention\` — \`keep\` stops auto-archive from archiving a finished entry
+- \`archivedAt\` — the day it was archived, filled in for you; auto-delete counts from it
+- \`retention\` — \`keep\` stops auto-archive and auto-delete for the entry
 
 **Scheduling (makes it an event)**
 - \`date\` — \`YYYY-MM-DD\`

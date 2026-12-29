@@ -3,7 +3,7 @@
  * `components/ui/alert-dialog`. The overlay's look and the z-index of both are
  * in index.css, since upstream's content renders its own overlay.
  */
-import type { ComponentProps } from 'react'
+import { useId, type ComponentProps, type ReactNode } from 'react'
 import { AlertDialog as AlertDialogPrimitive } from 'radix-ui'
 import { AlertDialogContent, AlertDialogHeader as ShadcnAlertDialogHeader } from '../ui/alert-dialog'
 import { Button } from './button'
@@ -35,8 +35,39 @@ function AlertDialogAction({ variant, className, ...props }: ComponentProps<type
   return <Button asChild variant={variant} className={cn(ACTION_SIZE, className)}><AlertDialogPrimitive.Action {...props} /></Button>
 }
 
-function AlertDialogCancel({ className, ...props }: ComponentProps<typeof AlertDialogPrimitive.Cancel>) {
-  return <Button asChild variant="outline" className={cn(ACTION_SIZE, className)}><AlertDialogPrimitive.Cancel {...props} /></Button>
+function AlertDialogCancel({ variant, className, ...props }: ComponentProps<typeof AlertDialogPrimitive.Cancel> & ButtonLook) {
+  return <Button asChild variant={variant ?? 'outline'} className={cn(ACTION_SIZE, className)}><AlertDialogPrimitive.Cancel {...props} /></Button>
 }
 
-export { ConfirmDialogContent, AlertDialogHeader, AlertDialogAction, AlertDialogCancel }
+/** A rounded group of `AlertDialogChoice` rows. */
+function AlertDialogChoices(props: { children: ReactNode }) {
+  return <div className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">{props.children}</div>
+}
+
+type ChoiceProps = Omit<ComponentProps<typeof AlertDialogPrimitive.Action>, 'children'> & {
+  label: string
+  /** What the choice affects, under its label. */
+  hint?: string
+  destructive?: boolean
+}
+
+/**
+ * One choice in a delete or remove dialog. The label alone is the accessible
+ * name; the hint is its description.
+ */
+function AlertDialogChoice({ label, hint, destructive, ...props }: ChoiceProps) {
+  const id = useId()
+  return (
+    <AlertDialogPrimitive.Action
+      {...props}
+      aria-labelledby={`${id}-label`}
+      aria-describedby={hint ? `${id}-hint` : undefined}
+      className="flex min-h-11 w-full flex-col justify-center gap-0.5 px-4 py-2.5 text-left hover-layer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+    >
+      <span id={`${id}-label`} className={cn('text-[0.9375rem] font-semibold', destructive && 'text-destructive-text')}>{label}</span>
+      {hint && <span id={`${id}-hint`} className="text-[0.8125rem] text-muted-foreground">{hint}</span>}
+    </AlertDialogPrimitive.Action>
+  )
+}
+
+export { ConfirmDialogContent, AlertDialogHeader, AlertDialogAction, AlertDialogCancel, AlertDialogChoices, AlertDialogChoice }

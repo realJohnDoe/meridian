@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, type MouseEvent, type ReactNode } from 'react'
+import { useStore } from '@/store'
 import { cn } from '@/lib/cn'
-import { occRadius } from '@/components/primitives/occurrence-variants'
 import {
   HOURS, HP, GUTTER, TOP_PAD, BOTTOM_PAD, DEFAULT_CREATE_DURATION,
   formatHourBoundary, formatHourLabel, snapCreateTime,
@@ -8,10 +8,13 @@ import {
 
 // The React scaffold DayPane and WeekPane share, in the same relationship
 // timelineGeometry.ts already has to both: the *scale* lives there, the
-// *chrome drawn at that scale* lives here. Three pieces, deliberately not one:
+// *chrome drawn at that scale* lives here. Separate pieces, deliberately not one:
 //
-//   TimelineScroller — the scroller, the full-height canvas, the hour labels.
+//   TimelineScroller — the scroller and the full-height canvas.
 //     Exactly one per pane, identical in both.
+//   HourGutter       — the hour labels. One per carousel, outside the panes.
+//   AllDaySlot       — the fixed space between a pane's header and timeline,
+//                      filled by AllDayStrip.
 //   HourCells        — one column's worth of click-to-create hour buttons.
 //     One per pane in the day view; one per day column in the week view.
 //   ColumnCards      — the day cards behind a pane's columns.
@@ -22,12 +25,6 @@ import {
 // day view is one timeline column, a week view is several. Passing an `isWeek`
 // flag to a single component would be the wrong seam — the week view needs the
 // column contents repeated inside its own flex row, not a variant of them.
-//
-// What is NOT here, on purpose: the two all-day strips. They are genuinely
-// different components (WeekPane packs multiday bars into lanes across several
-// columns; DayPane keeps a fixed two-row Google-Calendar-style strip that
-// doubles as the view's header) and share only the AllDayOverflowToggle they
-// already both import.
 
 interface TimelineScrollerProps {
   /** The carousel's key for this pane (a date or week-start string) — what the scroll-sync layer registers it under. */
@@ -35,7 +32,6 @@ interface TimelineScrollerProps {
   registerScroller: (key: string, el: HTMLDivElement | null) => void
   onVerticalScroll: (key: string, scrollTop: number) => void
   getInitialScrollTop: () => number
-  hour12: boolean
   /** px between the day cards and the pane's right edge. */
   cardsRight: number
   /** One day card per column. */
@@ -45,14 +41,13 @@ interface TimelineScrollerProps {
 }
 
 /**
- * A pane's vertical timeline scroller: the scroll container, the
- * HOURS-tall canvas every timed thing positions against, and the 0:00…24:00
- * hour-boundary labels in the gutter. The pane fills the rest via `children`,
+ * A pane's vertical timeline scroller: the scroll container and the
+ * HOURS-tall canvas every timed thing positions against. The pane fills the rest via `children`,
  * which land inside the canvas (a positioning context), so they can position
  * absolutely against it exactly as they did when the pane owned this markup.
  */
 export function TimelineScroller({
-  paneKey, registerScroller, onVerticalScroll, getInitialScrollTop, hour12, cardsRight, columns, children,
+  paneKey, registerScroller, onVerticalScroll, getInitialScrollTop, cardsRight, columns, children,
 }: TimelineScrollerProps) {
   const scRef = useRef<HTMLDivElement | null>(null)
   const setScrollerRef = useCallback((el: HTMLDivElement | null) => {
@@ -101,7 +96,75 @@ export function TimelineScroller({
           <ColumnCards count={columns} className="rounded-b-sm bg-day-sheet" />
         </div>
 
-        {/* Every other hour boundary (0:00 … 24:00) */}
+        {children}
+      </div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Two rows of all-day entries, reserved whether used or not, so every pane's
+ * timeline starts at the same height. The strip in `children` fills it
+ * (`min-h-15`); expanded, it grows out of the slot and over the timeline. Keep
+ * its controls inside the slot: HourGutter paints over the column below it.
+ */
+export function AllDaySlot({ columns, cardsRight, children }: { columns: number; cardsRight: number; children: ReactNode }) {
+  return (
+    <div className="relative shrink-0 h-15 z-20">
+      <div className="absolute inset-y-0" style={{ left: GUTTER, right: cardsRight }}>
+        <ColumnCards count={columns} className="bg-day-sheet" />
+      </div>
+      <div className="absolute inset-x-0 top-0">{children}</div>
+    </div>
+  )
+}
+
+// The gutter's key among the synced scrollers; pane keys are dates.
+const GUTTER_KEY = 'gutter'
+
+interface HourGutterProps {
+  /** The centre pane's key — the gutter lines up with its scroller. */
+  paneKey: string
+  getScroller: (key: string) => HTMLDivElement | undefined
+  registerScroller: (key: string, el: HTMLDivElement | null) => void
+  getInitialScrollTop: () => number
+}
+
+/**
+ * The 0:00…24:00 hour-boundary labels, held still while the panes swipe
+ * underneath. It lies over the carousel's left GUTTER px, spans the centre
+ * pane's scroller, and is registered as one more synced scroller so it follows
+ * the vertical position. Opaque so that sliding cards pass under it, and below
+ * the now-line's z-index so that the line's dot still overhangs it.
+ */
+export function HourGutter({ paneKey, getScroller, registerScroller, getInitialScrollTop }: HourGutterProps) {
+  const hour12 = useStore(s => s.localePrefs.hour12)
+  const ref = useRef<HTMLDivElement | null>(null)
+  const setRef = useCallback((el: HTMLDivElement | null) => {
+    ref.current = el
+    registerScroller(GUTTER_KEY, el)
+  }, [registerScroller])
+
+  useLayoutEffect(() => {
+    const el = ref.current
+    const scroller = getScroller(paneKey)
+    if (!el || !scroller) return
+    // An all-day strip appearing or expanding resizes the scroller.
+    const align = () => {
+      el.style.top = `${scroller.getBoundingClientRect().top - el.parentElement!.getBoundingClientRect().top}px`
+      el.scrollTop = getInitialScrollTop()
+    }
+    align()
+    const ro = new ResizeObserver(align)
+    ro.observe(scroller)
+    return () => ro.disconnect()
+  }, [paneKey, getScroller, getInitialScrollTop])
+
+  return (
+    <div ref={setRef} className="absolute bottom-0 left-0 z-1 overflow-hidden pb-5 bg-background pointer-events-none" style={{ width: GUTTER }}>
+      <div className="relative" style={{ height: HOURS * HP + TOP_PAD + BOTTOM_PAD }}>
+        {/* Every other boundary */}
         {Array.from({ length: HOURS / 2 + 1 }, (_, i) => i * 2).map(h => (
           <span
             key={h}
@@ -112,9 +175,6 @@ export function TimelineScroller({
             {formatHourLabel(h, hour12)}
           </span>
         ))}
-
-        {children}
-      </div>
       </div>
     </div>
   )
@@ -133,13 +193,7 @@ export function ColumnCards({ count, className }: { count: number; className: st
   )
 }
 
-// Merged once at module load rather than per cell: the arguments are
-// constant, and `cn` parses them — which a week
-// pane was paying 7 columns × HOURS times, per mounted pane.
-const HOUR_CELL_CLASS = cn(
-  occRadius,
-  'absolute inset-x-0 active:bg-accent cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-)
+const HOUR_CELL_CLASS = 'absolute inset-x-0 active:bg-accent cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 interface HourCellsProps {
   /** The day a click in these cells creates into. */

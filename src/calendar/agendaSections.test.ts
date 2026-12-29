@@ -653,9 +653,9 @@ describe('computeAgendaSections — flat rows', () => {
     const head = rows.findIndex(r => r.kind === 'day-head' && r.isToday)
 
     expect(rows[head]).toMatchObject({ key: 'd|2026-06-15', date: new Date(2026, 5, 15) })
-    expect(rows.slice(head + 1, head + 4).map(r => r.kind === 'occ' && r.end)).toEqual([null, null, 'last'])
+    expect(rows.slice(head + 1, head + 4).map(r => r.kind === 'occ' && r.end)).toEqual([false, false, true])
     // 2026-06-20 holds a single event.
-    expect(rows.filter(r => r.kind === 'occ' && r.dateKey === '2026-06-20')).toMatchObject([{ end: 'only' }])
+    expect(rows.filter(r => r.kind === 'occ' && r.dateKey === '2026-06-20')).toMatchObject([{ end: true }])
   })
 
   it('emits one overdue-group row per group, carrying its count and oldest date', () => {
@@ -893,7 +893,7 @@ describe('estimateRow', () => {
   it('estimates month/week dividers and empty-day rows at their own heights', () => {
     const { rows } = compute(null, [], noGroups)
 
-    expect(estimateRow(rows.find(r => r.kind === 'month')!, noExtra)).toBe(68)
+    expect(estimateRow(rows.find(r => r.kind === 'month')!, noExtra)).toBe(62)
     expect(estimateRow(rows.find(r => r.kind === 'week')!, noExtra)).toBe(48)
     expect(estimateRow(rows.find(r => r.kind === 'day-empty')!, noExtra)).toBe(62)
   })
@@ -908,11 +908,10 @@ describe('estimateRow', () => {
       .filter(r => r.dateKey === dateKey && (r.kind === 'day-head' || r.kind === 'occ'))
       .map(r => estimateRow(r, noExtra))
 
-    expect(heights('2026-06-15')).toEqual([138, 54, 66])
-    expect(heights('2026-06-16')).toEqual([20, 54, 62])
-    // The head's 12px of padding and 65 make the 77px the date needs.
-    expect(heights('2026-06-17')).toEqual([20, 65])
-    expect(heights('2026-06-18')).toEqual([20, 65])
+    expect(heights('2026-06-15')).toEqual([96, 54, 66])
+    expect(heights('2026-06-16')).toEqual([72, 54, 62])
+    expect(heights('2026-06-17')).toEqual([72, 62])
+    expect(heights('2026-06-18')).toEqual([72, 62])
   })
 
   it('adds a line per meanwhile group', () => {
@@ -932,7 +931,7 @@ describe('estimateRow', () => {
     const meanwhile = [{ participants: ['sam'] }]
     const { rows } = compute(null, [occ('a-plain', '2026-06-16', { meanwhile }), occ('b-plain', '2026-06-16', { meanwhile })], noGroups)
     // Whichever of the two sorts first — a last row's margin is a separate term.
-    const later = rows.find(r => r.kind === 'occ' && r.end === null)!
+    const later = rows.find(r => r.kind === 'occ' && !r.end)!
 
     // Nothing on the row itself says "second line" — no date, time or duration.
     expect(estimateRow(later, () => false)).toBe(54)

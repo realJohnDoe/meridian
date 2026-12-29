@@ -17,7 +17,7 @@ export function isDimmed(o: Occurrence, now: Date = new Date()): boolean {
   return state === 'done' || state === 'event-past'
 }
 
-export function priorityRank(priority: string | undefined): number {
+function priorityRank(priority: string | undefined): number {
   return priority ? (_prioOrder[priority] ?? 3) : 3
 }
 
@@ -25,10 +25,7 @@ export function priorityRank(priority: string | undefined): number {
 // single-day events, then everything timed (events and tasks alike, so
 // a day reads top-to-bottom as clock time), then untimed tasks/notes (which
 // carry no type distinction of their own, so priority/title decide between them).
-// Exported so other contexts that sort a mix of occurrences and non-occurrence
-// rows (ItemsList) can assign the same key to the occurrences among them —
-// see SortKey below.
-export function typeKey(o: Occurrence): number {
+function typeKey(o: Occurrence): number {
   const isEvent    = occKind(o) === 'event'
   const isMultiday = (parseDurationDays(o.metadata.duration) ?? 0) >= 2
   const hasTimed   = !!fmtT(o.time)
@@ -39,17 +36,7 @@ export function typeKey(o: Occurrence): number {
   return 3                              // untimed tasks / notes
 }
 
-/**
- * The decorated sort key `sortOccs` compares on, factored out so a caller
- * that has to interleave occurrences with rows that aren't occurrences at all
- * (ItemsList: plain checklist-text tasks, broken wikilinks) can build the same
- * shape for those rows — via `occSortKey` for the occurrence ones and by hand
- * for the rest — and sort the combined array with one `compareSortKeys`,
- * rather than maintaining a second, drifting copy of the ordering rule.
- * `bucket` is the primary grouping (active vs dimmed in `sortOccs`; ItemsList
- * adds a third for links that don't resolve to a file at all).
- */
-export interface SortKey {
+interface SortKey {
   bucket:   number
   typeKey:  number
   prioKey:  number
@@ -57,7 +44,7 @@ export interface SortKey {
   title:    string
 }
 
-export function compareSortKeys(a: SortKey, b: SortKey): number {
+function compareSortKeys(a: SortKey, b: SortKey): number {
   const bd = a.bucket - b.bucket; if (bd) return bd
   const td = a.typeKey - b.typeKey; if (td) return td
   // Timed items (typeKey 2): clock time outranks priority.
@@ -67,7 +54,7 @@ export function compareSortKeys(a: SortKey, b: SortKey): number {
   return a.title.localeCompare(b.title)
 }
 
-export function occSortKey(o: Occurrence, now: Date): SortKey {
+function occSortKey(o: Occurrence, now: Date): SortKey {
   return {
     bucket:   isDimmed(o, now) ? 1 : 0,
     typeKey:  typeKey(o),

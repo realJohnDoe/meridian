@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import { SurfaceButton } from '@/components/primitives/surface-button'
 import { cn } from '@/lib/cn'
 import type { OccHue } from '@/occView'
-import { dvBlockVariants, occRadius } from '@/components/primitives/occurrence-variants'
+import { dvBlockVariants } from '@/components/primitives/occurrence-variants'
 import { ContinuationChevron } from './ContinuationChevron'
 import type { EntryKey } from '@/fileIO'
 import { useFlashClass } from './viewState'
@@ -14,8 +14,10 @@ interface OccurrencePillProps {
    *  (see `dimmed`) instead of losing its colour to a flat neutral fill. */
   hue: OccHue
   /** True for a done task or a past event. Swaps the solid fill for the hue's
-   *  tint and strikes the title through, without changing `hue`. */
+   *  tint, without changing `hue`. */
   dimmed?: boolean
+  /** Strikes the title through. */
+  done?: boolean
   title: string
   /** Follows the title in a lighter weight, truncated with it. */
   note?: string
@@ -43,7 +45,7 @@ interface OccurrencePillProps {
  * Shared visual for every colored "pill" occurrence display in the day/week/
  * month grid views — day/week all-day items, week's multiday bars, and
  * month's day-cell chips/bars. Owns the tone coloring (dvBlockVariants),
- * the shared corner radius (occRadius), and the continuation-chevron +
+ * the square corners, and the continuation-chevron +
  * title layout that used to be copy-pasted across all three views. Doesn't
  * own padding/text-size/spacing — those differ per view (see `className`).
  *
@@ -59,7 +61,7 @@ interface OccurrencePillProps {
  * width so `truncate` still applies once the title itself is the long side.
  */
 export function OccurrencePill({
-  entryKey, hue, dimmed, title, note, occId, onClick, continuesLeft, continuesRight,
+  entryKey, hue, dimmed, done, title, note, occId, onClick, continuesLeft, continuesRight,
   chevronHiddenOnMobile, style, className,
 }: OccurrencePillProps) {
   const chevronCls = chevronHiddenOnMobile ? 'hidden sm:block' : undefined
@@ -73,13 +75,14 @@ export function OccurrencePill({
   )
 
   const cls = cn(
-    dvBlockVariants({ hue, dimmed }),
-    occRadius,
+    dvBlockVariants({ hue, dimmed, done }),
+    // Square, to fill the day column; Button's base classes round it otherwise.
+    'rounded-none',
     // gap-1 (4px between chevron and title) is also load-bearing as an
     // override: the interactive form below is a shadcn Button, whose base
     // classes carry gap-2 — without this the two forms would space their
     // chevrons differently.
-    'flex items-center gap-1 font-medium overflow-hidden',
+    'flex items-center gap-1 font-semibold overflow-hidden',
     useFlashClass(entryKey),
     className,
   )

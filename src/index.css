@@ -230,9 +230,9 @@
   --input:  #5B667C;
 
   --task:         oklch(0.84 0.17 145);
-  --note:         oklch(0.75 0.17 215);
-  --priority-1:   oklch(0.72 0.19 22);
-  --priority-2:   oklch(0.76 0.17 48);
+  --note:         oklch(0.79 0.14 215);
+  --priority-1:   oklch(0.75 0.17 22);
+  --priority-2:   oklch(0.79 0.15 52);
   --priority-3:   oklch(0.88 0.18 82);
   --task-foreground:       var(--ink-dark);
   --note-foreground:       var(--ink-dark);
@@ -287,7 +287,7 @@
   --event-border: color-mix(in oklab, var(--event), transparent 68%);
 
   /* Layout & fonts (not themed) */
-  --control-h: 2.5rem;
+  --control-h: 2.25rem;
   --font: 'Libre Franklin', 'Franklin Gothic Medium', system-ui, sans-serif;
   /* 54px content height + top safe-area inset, so anything sized off --th
      (main topbar, sidebar header, Sonner offset, search overlay max-height)
@@ -348,20 +348,20 @@
   --day-sheet:        color-mix(in oklab, var(--card), var(--background));
   /* Weekday colours (DESIGN.md), one set for dark themes and one for light
      (below): heads, then date numbers as -text. */
-  --weekday-mon: oklch(.45 .095 248);
-  --weekday-mon-text: oklch(.82 .085 248);
-  --weekday-tue: oklch(.45 .075 195);
-  --weekday-tue-text: oklch(.82 .075 195);
-  --weekday-wed: oklch(.43 .13 285);
-  --weekday-wed-text: oklch(.82 .085 285);
+  --weekday-mon: oklch(.43 .13 285);
+  --weekday-mon-text: oklch(.82 .085 285);
+  --weekday-tue: oklch(.45 .095 248);
+  --weekday-tue-text: oklch(.82 .085 248);
+  --weekday-wed: oklch(.45 .075 195);
+  --weekday-wed-text: oklch(.82 .075 195);
   --weekday-thu: oklch(.46 .075 122);
   --weekday-thu-text: oklch(.82 .075 122);
   --weekday-fri: oklch(.49 .095 72);
   --weekday-fri-text: oklch(.82 .085 72);
-  --weekday-sat: oklch(.44 .12 345);
-  --weekday-sat-text: oklch(.82 .085 345);
-  --weekday-sun: oklch(.44 .125 27);
-  --weekday-sun-text: oklch(.82 .085 27);
+  --weekday-sat: oklch(.44 .125 27);
+  --weekday-sat-text: oklch(.82 .085 27);
+  --weekday-sun: oklch(.44 .12 345);
+  --weekday-sun-text: oklch(.82 .085 345);
   --weekday-foreground: #fff;
   /* Participant circles: the 30% tint step, 15% on light themes (below). */
   --avatar:      color-mix(in oklab, var(--card), var(--primary) 30%);
@@ -410,8 +410,10 @@
   --brand-1: oklch(0.68 0.20 300);
   --brand-2: oklch(0.78 0.14 350);
   --brand-3: oklch(0.86 0.16 85);
-  --event:              oklch(0.74 0.15 278);
+  --event:              oklch(0.80 0.10 278);
   --event-foreground:   var(--ink-dark);
+  /* Delete buttons carry white text, so their red stays deeper than a block's. */
+  --destructive: oklch(0.72 0.19 22);
 }
 
 /* Light-theme card/float shadows — plain Tailwind shadow-sm reads fine on a
@@ -426,20 +428,20 @@
   --shadow-card:        0 1px 2px rgba(0,0,0,.06), 0 1px 4px rgba(0,0,0,.04);
   --shadow-inset:       inset 0 1px 2px rgba(0,0,0,.10);
   --mark-l-max:         0.6;
-  --weekday-mon: oklch(.43 .095 248);
-  --weekday-mon-text: oklch(.47 .119 248);
-  --weekday-tue: oklch(.43 .075 195);
-  --weekday-tue-text: oklch(.47 .094 195);
-  --weekday-wed: oklch(.41 .13 285);
-  --weekday-wed-text: oklch(.45 .163 285);
+  --weekday-mon: oklch(.41 .13 285);
+  --weekday-mon-text: oklch(.45 .163 285);
+  --weekday-tue: oklch(.43 .095 248);
+  --weekday-tue-text: oklch(.47 .119 248);
+  --weekday-wed: oklch(.43 .075 195);
+  --weekday-wed-text: oklch(.47 .094 195);
   --weekday-thu: oklch(.44 .075 122);
   --weekday-thu-text: oklch(.48 .094 122);
   --weekday-fri: oklch(.47 .095 72);
   --weekday-fri-text: oklch(.51 .119 72);
-  --weekday-sat: oklch(.42 .12 345);
-  --weekday-sat-text: oklch(.46 .15 345);
-  --weekday-sun: oklch(.42 .125 27);
-  --weekday-sun-text: oklch(.46 .156 27);
+  --weekday-sat: oklch(.42 .125 27);
+  --weekday-sat-text: oklch(.46 .156 27);
+  --weekday-sun: oklch(.42 .12 345);
+  --weekday-sun-text: oklch(.46 .15 345);
 }
 
 /* ── MERIDIAN LIGHT THEME ───────────────────────────────────────── */
@@ -1053,7 +1055,7 @@
 /* .brand-ring kept: the "+" button as the icon's ring, two backgrounds clipped to different boxes */
 .brand-ring{border:2.5px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(125deg,var(--brand-1) 25%,var(--brand-2) 50%,var(--brand-3) 80%) border-box}
 
-/* ── DAY VIEW — animated all-day overflow (grid-template-rows transition) ── */
+/* ── DAY/WEEK VIEW — animated all-day overflow (grid-template-rows transition) ── */
 .dv-adoverflow{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}
 .dv-adoverflow.open{grid-template-rows:1fr}
 .dv-adoverflow>div{overflow:hidden}

@@ -22,7 +22,7 @@ describe('archivedEntriesFor', () => {
       ['other-vault-archived', { title: 'Elsewhere', vaultId: OTHER_VAULT, archived: true }],
     ])
 
-    expect(archivedEntriesFor(r, TEST_VAULT)).toEqual([{ key: entryKey(TEST_VAULT, 'archived-one'), title: 'Archived One' }])
+    expect(archivedEntriesFor(r, TEST_VAULT)).toEqual([{ key: entryKey(TEST_VAULT, 'archived-one'), title: 'Archived One', fate: null }])
   })
 
   // A hand-written `archived: false` is not archived — same rule fileEntries
@@ -34,7 +34,7 @@ describe('archivedEntriesFor', () => {
 
   it('falls back to the fileSlug when the title is empty', () => {
     const r = roots([['untitled-note', { title: '', archived: true }]])
-    expect(archivedEntriesFor(r, TEST_VAULT)).toEqual([{ key: entryKey(TEST_VAULT, 'untitled-note'), title: 'untitled-note' }])
+    expect(archivedEntriesFor(r, TEST_VAULT)).toEqual([{ key: entryKey(TEST_VAULT, 'untitled-note'), title: 'untitled-note', fate: null }])
   })
 
   it('sorts by title', () => {
@@ -43,6 +43,18 @@ describe('archivedEntriesFor', () => {
       ['alpha', { title: 'Alpha', archived: true }],
     ])
     expect(archivedEntriesFor(r, TEST_VAULT).map(e => e.title)).toEqual(['Alpha', 'Zeta'])
+  })
+
+  it('puts the soonest deletion first, then kept and undated ones by title', () => {
+    const r = roots([
+      ['zeta',  { title: 'Zeta', archived: true, archivedAt: '2026-01-01', retention: 'keep' }],
+      ['alpha', { title: 'Alpha', archived: true }],
+      ['late',  { title: 'Late', archived: true, archivedAt: '2026-03-01' }],
+      ['soon',  { title: 'Soon', archived: true, archivedAt: '2026-02-01' }],
+    ])
+    expect(archivedEntriesFor(r, TEST_VAULT, 30).map(e => [e.title, e.fate])).toEqual([
+      ['Soon', new Date(2026, 2, 3)], ['Late', new Date(2026, 2, 31)], ['Alpha', null], ['Zeta', 'kept'],
+    ])
   })
 
   it('returns an empty list for a vault with nothing archived', () => {

@@ -9,7 +9,7 @@ const WEEKDAY_CLASSES = [
   { head: 'bg-weekday-sat text-weekday-foreground', number: 'text-weekday-sat-text' },
 ]
 
-/** The classes of `date`'s weekday colour: today's head, and the date number. */
+/** The classes of `date`'s weekday colour: today's head, and another day's date number and outline. */
 export function weekdayClasses(date: Date) {
   return WEEKDAY_CLASSES[date.getDay()]!
 }

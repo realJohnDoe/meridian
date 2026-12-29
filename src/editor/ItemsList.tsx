@@ -1,16 +1,15 @@
 import { useState, useDeferredValue, useRef, useLayoutEffect, useCallback, type ReactNode } from 'react'
 import { ChevronDown } from 'lucide-react'
+import { arrayMove } from '@dnd-kit/sortable'
 import type { Occurrence, Roots } from '@/types'
-import type { EntryKey } from '@/fileIO'
 import { parseItemEntry, itemKeys, serializeTaskEntry, type ItemEntry } from './items'
 import { fileOccurrenceMap } from '@/fileOccurrence'
 import { useStore } from '@/store'
 import { resolveWikilink } from '@/wikilinks'
 import { FlipList } from '@/components'
-import { ItemRow, ROW_GAP, type RowAction } from './ItemRow'
-import { isDimmed, priorityRank, occSortKey, compareSortKeys } from '@/calendar'
-import type { SortKey } from '@/calendar'
-import { occKind } from '@/occView'
+import { ItemRow, type RowAction } from './ItemRow'
+import { isDimmed } from '@/calendar'
+import { SortableRows, SortableRow } from './SortableRows'
 import { Collapsible, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { CollapsibleBody } from '@/components/primitives/collapsible-body'
 import { ItemsPicker } from './ItemsPicker'
@@ -21,12 +20,12 @@ interface Props {
   items:           string[]
   onChange:        (items: string[]) => void
   roots:           Roots
-  currentKey:      EntryKey | null
   /** Which vault this entry's links resolve in — never crosses a vault boundary. */
   vaultId:         string | null
   onPromote:       (title: string, done: boolean) => string | null
   onOpenWikilink?: (ref: string) => void
   onToggleDone?:   (occ: Occurrence) => void
+  recordUndo:      (action: () => void) => void
 }
 
 // `key` is the row's identity (see itemKeys), and what every mutation below
@@ -34,39 +33,8 @@ interface Props {
 type ParsedEntry = ItemEntry & { key: string }
 type Row = { entry: ParsedEntry; occ: Occurrence | undefined }
 
-// Reuses sortOccs' own rule (type, then priority, then time, then title —
-// see SortKey in @/calendar) for the rows that resolve to a real occurrence,
-// so this list reads by the same logic as every calendar view instead of a
-// second, drifting copy of it. The two row shapes sortOccs never has to
-// handle get an equivalent key by hand: a plain checklist-text task has no
-// priority field of its own to carry — unlike a linked occurrence, which can
-// genuinely have no priority *set* — so it's ranked one past
-// priorityRank(undefined), sorting past every linked item of its type
-// (typeKey 3), no-priority ones included, rather than tying with them and
-// falling back to alphabetical order between the two row shapes (bucket
-// matches its own done state); a broken link resolves to nothing at all, so
-// it gets a bucket of its own past both active and done items.
-//
-// occSort.ts's shared typeKey groups notes with tasks (both fall to 3) —
-// harmless for every calendar view, which pre-filters to a single kind
-// before sorting (see UndatedListView), so the two never actually appear
-// side by side there. This list is the one place a note-link and a task can
-// land in the same sort: without a key of its own, a note would interleave
-// with tasks by priority/title (priorityRank(undefined) ties it with every
-// no-priority task) instead of reading as its own group. So a linked note
-// gets typeKey -1, ahead of every event (0-2) and task (3).
-export function rowSortKey({ entry, occ }: Row, now: Date): SortKey {
-  if (entry.kind === 'link') {
-    if (!occ) return { bucket: 2, typeKey: 0, prioKey: 0, jsTimeMs: 0, title: entry.ref }
-    const key = occSortKey(occ, now)
-    return occKind(occ) === 'note' ? { ...key, typeKey: -1 } : key
-  }
-  return { bucket: entry.done ? 1 : 0, typeKey: 3, prioKey: priorityRank(undefined) + 1, jsTimeMs: 0, title: entry.text }
-}
-
-export default function ItemsList({ items, onChange, roots, currentKey, vaultId, onPromote, onOpenWikilink, onToggleDone }: Props) {
+export default function ItemsList({ items, onChange, roots, vaultId, onPromote, onOpenWikilink, onToggleDone, recordUndo }: Props) {
   const occBySlug = useFileOccurrenceMap()
-  const backlinks = useStore(s => s.backlinks)
 
   const parsed = items.map(parseItemEntry)
   const keys = itemKeys(parsed)
@@ -77,17 +45,12 @@ export default function ItemsList({ items, onChange, roots, currentKey, vaultId,
   // addLink), so it compares directly against FilePickerEntry.fileSlug.
   const linkedSlugs = new Set(entries.filter(e => e.kind === 'link').map(e => e.ref))
 
-  const sortedRows: Row[] = (() => {
-    const rows: Row[] = entries.map(entry => {
-      if (entry.kind !== 'link') return { entry, occ: undefined }
-      const target = vaultId ? resolveWikilink(entry.ref, roots, vaultId) : undefined
-      return { entry, occ: target ? occBySlug.get(target) : undefined }
-    })
-    const now = new Date()
-    const decorated = rows.map(row => ({ row, key: rowSortKey(row, now) }))
-    decorated.sort((a, b) => compareSortKeys(a.key, b.key))
-    return decorated.map(d => d.row)
-  })()
+  // In file order, which is what dragging edits.
+  const rows: Row[] = entries.map(entry => {
+    if (entry.kind !== 'link') return { entry, occ: undefined }
+    const target = vaultId ? resolveWikilink(entry.ref, roots, vaultId) : undefined
+    return { entry, occ: target ? occBySlug.get(target) : undefined }
+  })
 
   const addTask = (text: string) => {
     const t = text.trim()
@@ -99,7 +62,8 @@ export default function ItemsList({ items, onChange, roots, currentKey, vaultId,
   // file the link lives in.
   const addLink = (fileSlug: string) => {
     const stored = `[[${fileSlug}]]`
-    if (!items.includes(stored)) {
+    if (items.includes(stored)) return
+    recordUndo(() => {
       onChange([...items, stored])
       // Linking a file whose representative occurrence is done/past runs the
       // same reopen procedure as picking it from the "Done items" group below
@@ -107,7 +71,7 @@ export default function ItemsList({ items, onChange, roots, currentKey, vaultId,
       const target = vaultId ? resolveWikilink(fileSlug, roots, vaultId) : undefined
       const occ = target ? occBySlug.get(target) : undefined
       if (occ && isDimmed(occ)) reopenOcc(occ)
-    }
+    })
   }
 
   const isDoneRow = ({ entry, occ }: Row) => {
@@ -115,8 +79,8 @@ export default function ItemsList({ items, onChange, roots, currentKey, vaultId,
     return entry.done
   }
 
-  const activeRows = sortedRows.filter(r => !isDoneRow(r))
-  const doneRows   = sortedRows.filter(r => isDoneRow(r))
+  const activeRows = rows.filter(r => !isDoneRow(r))
+  const doneRows   = rows.filter(r => isDoneRow(r))
 
   // A row ticked done drops straight out of `activeRows` (and an un-ticked one
   // out of `doneRows`), so it has to be held back here to have anything left to
@@ -136,7 +100,7 @@ export default function ItemsList({ items, onChange, roots, currentKey, vaultId,
   }
 
   const runAction = (key: string, action: RowAction) => {
-    const row = sortedRows.find(r => r.entry.key === key)
+    const row = rows.find(r => r.entry.key === key)
     const current = itemsRef.current
     const parsedNow = current.map(parseItemEntry)
     const idx = itemKeys(parsedNow).indexOf(key)
@@ -188,21 +152,29 @@ export default function ItemsList({ items, onChange, roots, currentKey, vaultId,
   useLayoutEffect(() => { itemsRef.current = items; runActionRef.current = runAction })
   const onAction = useCallback((key: string, action: RowAction) => runActionRef.current(key, action), [])
 
+  // Moves the line in the file to where the line it was dropped on is.
+  const moveRow = (key: string, overKey: string) => {
+    const current = itemsRef.current
+    const keysNow = itemKeys(current.map(parseItemEntry))
+    const from = keysNow.indexOf(key)
+    const to = keysNow.indexOf(overKey)
+    if (from < 0 || to < 0) return
+    commit(arrayMove(current, from, to))
+  }
+  const [dragging, setDragging] = useState(false)
+
   const redoItem = ({ entry, occ }: Row) => {
     if (entry.kind === 'task') runAction(entry.key, { type: 'toggle' })
-    else if (occ) reopenOcc(occ)
+    else if (occ) recordUndo(() => reopenOcc(occ))
   }
 
-  const listedOn = (occ: Occurrence) =>
-    (backlinks.get(occ.entryKey) ?? [])
-      .filter(key => key !== currentKey)
-      .map(key => roots.get(key)?.title ?? key)
-
-  function renderSection({ rows, endLeave, anyLeaving }: typeof activeList) {
+  function renderSection({ rows, endLeave, anyLeaving }: typeof activeList, sortable = false) {
     return (
-      <FlipList items={rows} itemAttr="data-item-key" suspended={anyLeaving}>
-        <div className="flex flex-col" style={{ gap: ROW_GAP }}>
-          {rows.map(({ item: { entry, occ }, key, leaving }) => (
+      // Suspended across a drag and its drop too: dnd-kit has already moved the rows.
+      <FlipList items={rows} itemAttr="data-item-key" suspended={anyLeaving || dragging}>
+        <div className="flex flex-col">
+          {rows.map(({ item: { entry, occ }, key, leaving }) => {
+            const row = (
             <ItemRow
               key={key}
               rowKey={key}
@@ -210,26 +182,34 @@ export default function ItemsList({ items, onChange, roots, currentKey, vaultId,
               text={entry.kind === 'task' ? entry.text : entry.ref}
               done={entry.kind === 'task' && entry.done}
               occ={occ}
-              listedOn={JSON.stringify(occ ? listedOn(occ) : [])}
               leaving={leaving}
               onAction={onAction}
               onLeft={endLeave}
             />
-          ))}
+            )
+            return sortable ? <SortableRow key={key} id={key}>{row}</SortableRow> : row
+          })}
         </div>
       </FlipList>
     )
   }
 
   return (
-    <div className="mt-6 pt-5 border-t border-border">
+    <div className="mt-6">
       <div className="text-sm font-semibold text-muted-foreground mb-2.5">In this list</div>
-      <div className="flex flex-col gap-1.5">
+      {/* One sheet of plain lines, as the agenda and the undated lists draw them. */}
+      <div className="flex flex-col rounded-[1.25rem] bg-day-sheet px-1 py-2 [--row-bg:var(--day-sheet)]">
         {/* A leaving row squeezes shut in flow (CollapseRow), which is what
             shrinks the section — no height is measured or pinned. The FlipList
             only glides rows that *move*, and stands down while a collapse is
             running so the two never animate the same rows at once. */}
-        {renderSection(activeList)}
+        <SortableRows
+          ids={activeRows.map(r => r.entry.key)}
+          onMove={moveRow}
+          onActive={setDragging}
+        >
+          {renderSection(activeList, true)}
+        </SortableRows>
 
         <ItemsPicker
           roots={roots}
@@ -262,7 +242,7 @@ function DoneSection({ count, children }: { count: number; children: ReactNode }
   const rowsOpen = useDeferredValue(open)
   return (
     <Collapsible open={rowsOpen} onOpenChange={() => setOpen(o => !o)}>
-      <CollapsibleTrigger data-open={open} className="flex items-center gap-1 mt-1 min-h-11 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors [&[data-open=true]>svg]:rotate-180">
+      <CollapsibleTrigger data-open={open} className="flex items-center gap-1 mt-1 px-2 min-h-11 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors [&[data-open=true]>svg]:rotate-180">
         <ChevronDown size={12} className="transition-transform duration-200" />
         Done · {count}
       </CollapsibleTrigger>

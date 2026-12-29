@@ -5,7 +5,7 @@ import { cn } from '@/lib/cn'
 import type { Occurrence } from '@/types'
 import { shownAs } from '@/occView'
 import { useOccPainter } from '@/hooks'
-import { dvBlockVariants, occRadius } from '@/components/primitives/occurrence-variants'
+import { dvBlockVariants } from '@/components/primitives/occurrence-variants'
 import { isDimmed } from './occSort'
 import { HP, TOP_PAD, blockGeometry } from './timelineGeometry'
 
@@ -51,9 +51,9 @@ interface TimedBlockProps {
   compact?: boolean
 }
 // painter.hue(o)/isDimmed(o) intentionally keep occState's default (true wall
-// clock), not a pane-frozen clockValue a caller might have on hand — see
-// DayPane's AllDayItem for the fuller rationale (painting doesn't need the
-// same non-live-clock fallback sortOccs relies on).
+// clock), not a pane-frozen clockValue a caller might have on hand, which is
+// `today` midnight for other days and would misclassify a cross-midnight
+// duration. sortOccs runs inside a memo and accepts that imprecision.
 export function TimedBlock({ o, dh, colIndex, totalCols, reserve, hour12, onOpen, compact }: TimedBlockProps) {
   const h   = (o.metadata.jsTime?.getHours() ?? 0) + (o.metadata.jsTime?.getMinutes() ?? 0) / 60
   const top = h * HP + TOP_PAD + 1
@@ -102,14 +102,15 @@ export function TimedBlock({ o, dh, colIndex, totalCols, reserve, hour12, onOpen
   return (
     <SurfaceButton
       className={cn(
-        dvBlockVariants({ hue, dimmed }),
+        dvBlockVariants({ hue, dimmed, done: o.metadata.done }),
         // gap-1 both matches the title/meta spacing OccurrenceCard uses and
         // overrides the gap-2 Button's base classes apply — in this flex-col
         // that gap lands between the title and the badge row, and its 8px is
         // what pushed a 1h block's content (8+16+8+14+8 = 54px) past the 52px
         // it has to render in. At gap-1 that comes to 50px and fits.
         '@container absolute flex flex-col items-start px-2 text-xs font-medium overflow-hidden transition-colors',
-        occRadius,
+        // Square, to fill the day column; Button's base classes round it otherwise.
+        'rounded-none',
         // Sub-hour blocks bottom out at a 28px floor, which py-2 would overflow
         // on the title's 16px line box alone (8+16+8), clipping its descenders.
         relaxed ? 'py-2 gap-1' : 'py-1 gap-0',

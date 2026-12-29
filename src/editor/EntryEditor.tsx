@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { EditorView } from '@codemirror/view'
-import { Calendar, Clock, Timer, Flag, Repeat, CheckSquare, CalendarDays, FileText, Archive, ArchiveRestore } from 'lucide-react'
+import { Calendar, Clock, Timer, Flag, Repeat, CheckSquare, CalendarDays, FileText } from 'lucide-react'
 import type { Occurrence, StoreItem, Roots, EditScope } from '@/types'
 import type { SeriesContext } from '@/model'
 import { PRIORITY_LABELS } from '@/occView'
@@ -22,6 +22,7 @@ import { Card } from '@/components/primitives/card'
 import { ListedOnRow } from '@/pickers'
 import FileSourceDialog from './FileSourceDialog'
 import ItemsList from './ItemsList'
+import ArchivedBanner from './ArchivedBanner'
 import RetentionBanner from './RetentionBanner'
 import PeopleRows from './PeopleRows'
 import EntryBody from './EntryBody'
@@ -117,7 +118,10 @@ export interface EntryEditorHooks {
   handleOpenRepeatDlg: (onDismiss?: () => void) => void
   handlePromoteTask: (title: string, done: boolean) => string | null
   scheduleAutoSave: (body: string) => void
+  /** Puts `next` in the form and saves it. */
   saveMeta: (next: EntryState) => void
+  /** Runs `action` as one undo step, for writes that bypass `saveMeta`. */
+  recordUndo: (action: () => void) => void
   handleScopeChange: (scope: EditScope) => void
   handleTypeChange: (t: ItemType) => void
   handleDoneToggle: () => void
@@ -150,7 +154,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
     entry, series, vaultId, onVaultChange, pendingMove, onMoveConfirm, onMoveCancel,
     pendingLinks, handleCreateList, dialogHandlers,
     setEntry, handleSave, handleOpenDlg, handleOpenRepeatDlg, handlePromoteTask,
-    scheduleAutoSave, saveMeta, handleScopeChange, handleTypeChange, handleDoneToggle,
+    scheduleAutoSave, saveMeta, recordUndo, handleScopeChange, handleTypeChange, handleDoneToggle,
     handleUnarchive, handleOpenWikilink, handleToggleDoneBacklink, titleMissing, focusTitleTick,
     createdKey, saved,
   } = hooks
@@ -163,7 +167,6 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
   // saved" has to say *which* vault it is talking about. Retires the hardcoded
   // "Tutorial vault" string — the Tutorial vault is simply the read-only vault
   // most people meet first.
-  const vaultName          = useStore(s => s.vaults.find(v => v.id === vaultId)?.name)
   const readOnlyVault      = useStore(s =>
     s.vaults.find(v => v.id === vaultId && (s.syncByVault.get(v.id)?.readOnly ?? false)))
   const onDevice           = useStore(s => s.vaults.some(v => v.id === vaultId && v.kind === 'device'))
@@ -232,33 +235,14 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
   // even for a generated occurrence with no override of its own, and while
   // `effectiveKey` is still undefined for a brand-new, never-saved entry
   // (which can't be archived yet either).
-  const archived = !!(effectiveKey && roots.get(effectiveKey)?.archived)
+  const root = effectiveKey && roots.get(effectiveKey)
 
   return (
     <section className="flex-1 min-h-0 flex flex-col">
       <div className="flex-1 overflow-y-auto [-webkit-overflow-scrolling:touch]"><div className="px-3.5 pt-4.5 pb-30 lg:max-w-3xl lg:mx-auto">
 
-        {archived && (
-          <Notice
-            tone="warning"
-            icon={Archive}
-            className="mb-3"
-            action={
-              <Button variant="ghost" size="sm" className="gap-1.5" onClick={handleUnarchive}>
-                <ArchiveRestore className="size-3.5 stroke-[1.7]" />
-                Unarchive
-              </Button>
-            }
-          >
-            Archived — hidden from the calendar and search.
-            {vaultId && vaultName && (
-              <> Find it under Settings →{' '}
-                <Link to="/settings/vault/$vaultId" params={{ vaultId }} className="underline">
-                  {vaultName}
-                </Link>
-              </>
-            )}
-          </Notice>
+        {effectiveKey && root?.archived && (
+          <ArchivedBanner entryKey={effectiveKey} root={root} onUnarchive={handleUnarchive} />
         )}
 
         {effectiveKey && <RetentionBanner key={effectiveKey} entryKey={effectiveKey} />}
@@ -303,7 +287,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
             <textarea
               ref={titleRef}
               className={cn(
-                'w-full font-heading text-[1.75rem] font-semibold text-foreground bg-transparent border-none outline-none leading-tight resize-none',
+                'w-full font-heading text-2xl font-semibold text-foreground bg-transparent border-none outline-none leading-tight resize-none',
                 titleMissing ? 'placeholder:text-destructive-text' : 'placeholder:text-muted-foreground',
               )}
               placeholder="Title"
@@ -446,9 +430,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
               allParticipants={allParticipants}
               canAddGroup={!!scheduled}
               onChange={patch => {
-                const next = { ...entry, ...patch }
-                setEntry(() => next)
-                saveMeta(next)
+                saveMeta({ ...entry, ...patch })
               }}
               onTitleChange={groups => {
                 setEntry(prev => ({ ...prev, meanwhile: groups }))
@@ -470,13 +452,9 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
 
         <ItemsList
           items={listItems}
-          onChange={its => {
-            const next = { ...entry, items: its }
-            setEntry(() => next)
-            saveMeta(next)
-          }}
+          onChange={its => saveMeta({ ...entry, items: its })}
+          recordUndo={recordUndo}
           roots={roots}
-          currentKey={effectiveKey ?? null}
           vaultId={vaultId}
           onPromote={handlePromoteTask}
           onOpenWikilink={openWikilink}

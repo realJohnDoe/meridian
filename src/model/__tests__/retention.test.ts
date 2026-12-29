@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest'
 import { entryKey } from '@/fileIO'
 import type { StoreItem, StoreOcc, StoreSeries } from '@/types'
-import { isEntryFinished } from '@/model/retention'
+import { archivedFate, isEntryFinished } from '@/model/retention'
 
 const KEY = entryKey('vault', 'entry')
 const TODAY = new Date(2026, 5, 15) // 2026-06-15
@@ -124,5 +124,22 @@ describe('isEntryFinished — whole entry', () => {
       standalone({ id: 'b', metadata: { participants: [], done: false } }),
     ]
     expect(isEntryFinished(items, TODAY)).toBe(false)
+  })
+})
+
+describe('archivedFate', () => {
+  const root = { title: 'A', tags: [], items: [], vaultId: 'v', fileSlug: 'a', archived: true, archivedAt: '2026-01-27' }
+
+  it('is the day deleteAfterDays after archivedAt, or kept', () => {
+    expect(archivedFate(root, 30)).toEqual(new Date(2026, 1, 26))
+    expect(archivedFate({ ...root, retention: 'keep' }, 30)).toBe('kept')
+  })
+
+  it.each([
+    ['the setting off', root, undefined],
+    ['no archivedAt', { ...root, archivedAt: undefined }, 30],
+    ['a stray archivedAt on an entry that is not archived', { ...root, archived: undefined }, 30],
+  ])('is null with %s', (_, meta, days) => {
+    expect(archivedFate(meta, days)).toBeNull()
   })
 })

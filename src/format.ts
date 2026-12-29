@@ -14,6 +14,10 @@ const shortYearFmt = new Intl.DateTimeFormat(undefined, { month: 'short', day: '
 
 export const fmtShort = (d: Date): string => (d.getFullYear() !== thisYear() ? shortYearFmt : shortFmt).format(d)
 
+/** When an archived entry's deletion day (`archivedFate`) comes, as text: the sweep only runs on a sync. */
+export const fmtDeletion = (day: Date, today: Date): string =>
+  day <= today ? 'Deletes at the next sync' : `Deletes on ${fmtShort(day)}`
+
 const dayFmt = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
 const dayYearFmt = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
 

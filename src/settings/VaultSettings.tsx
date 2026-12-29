@@ -9,8 +9,8 @@ import { CollapsibleBody } from '@/components/primitives/collapsible-body'
 import { Input } from '@/components/primitives/input'
 import { useStore } from '@/store'
 import {
-  syncToBackend, renameVault, setVaultColor, setVaultRetentionDays, startGitHubSignIn,
-  GITHUB_APP_INSTALL_URL,
+  syncToBackend, renameVault, setVaultColor, setVaultRetentionDays, setVaultDeleteAfterDays,
+  startGitHubSignIn, GITHUB_APP_INSTALL_URL,
 } from '@/storage'
 import { exportVaultIcs } from './vaultIcs'
 import { archiveEntry } from '@/editor'
@@ -20,6 +20,8 @@ import type { VaultRef } from '@/vaultRef'
 import { VAULT_COLORS, isFolderVault, isWritableVault } from '@/vaultRef'
 import { VAULT_COLOR_SWATCH } from '@/components/primitives/occurrence-variants'
 import { cn } from '@/lib/cn'
+import { useToday } from '@/hooks'
+import { fmtDeletion } from '@/format'
 import { SettingsSection, SettingsRow } from './SettingsSection'
 import { VaultImportRow } from './VaultImportRow'
 import { VaultMoveInRow } from './VaultMoveInRow'
@@ -35,15 +37,21 @@ import type { ArchivedEntry } from './archivedEntries'
 /** Above this many archived entries, the list hides behind a disclosure — see `ArchivedRows`. */
 const ARCHIVE_COLLAPSE_THRESHOLD = 5
 
-/** One archived entry's row: a link to it, plus its own Unarchive and (undoable) Delete actions. */
+/** One archived entry's row: a link to it, what auto-delete will do with it, plus its own Unarchive and (undoable) Delete actions. */
 function ArchivedRows({ archived }: { archived: ArchivedEntry[] }) {
+  const today = useToday()
   return (
     <ul className="flex flex-col gap-1.5">
-      {archived.map(({ key, title }) => (
+      {archived.map(({ key, title, fate }) => (
         <li key={key} className="flex items-center justify-between gap-2">
-          <Link {...keyRoute(key)} className="min-w-0 flex-1 truncate text-sm text-foreground hover:underline">
-            {title}
-          </Link>
+          <div className="min-w-0 flex-1">
+            <Link {...keyRoute(key)} className="block truncate text-sm text-foreground hover:underline">
+              {title}
+            </Link>
+            {fate && (
+              <p className="text-xs text-muted-foreground">{fate === 'kept' ? 'Kept' : fmtDeletion(fate, today)}</p>
+            )}
+          </div>
           <Button
             variant="ghost"
             size="sm"
@@ -67,6 +75,43 @@ function ArchivedRows({ archived }: { archived: ArchivedEntry[] }) {
   )
 }
 
+/** A century: far enough for "never", near enough that the date it gives still exists. */
+const MAX_DAYS = 36_500
+
+/** A setting that is a number of days, or off when blank. `onChange` gets null for off. */
+function DaysRow({ label, description, days, onChange }: {
+  label: string
+  description: string
+  days: number | undefined
+  onChange: (days: number | null) => void
+}) {
+  const [text, setText] = useState(days?.toString() ?? '')
+
+  function handleBlur() {
+    const parsed = parseInt(text, 10)
+    const next = parsed > 0 ? Math.min(parsed, MAX_DAYS) : null
+    setText(next?.toString() ?? '')
+    if (next !== (days ?? null)) onChange(next)
+  }
+
+  return (
+    <SettingsRow label={label} description={description}>
+      <Input
+        type="number"
+        min={1}
+        max={MAX_DAYS}
+        inputMode="numeric"
+        placeholder="Off"
+        aria-label={label}
+        value={text}
+        onChange={e => { setText(e.target.value) }}
+        onBlur={handleBlur}
+        className="w-20"
+      />
+    </SettingsRow>
+  )
+}
+
 interface Props {
   vault: VaultRef
 }
@@ -87,7 +132,6 @@ function sanitizeFilename(name: string): string {
 export function VaultSettings({ vault }: Props) {
   const [syncing,      setSyncing]      = useState(false)
   const [name,         setName]         = useState(vault.name)
-  const [retentionDays, setRetentionDays] = useState(vault.retentionDays?.toString() ?? '')
   const [archivedOpen, setArchivedOpen] = useState(false)
   const roots                  = useStore(s => s.roots)
   const lastRefreshed          = useStore(s => s.syncByVault.get(vault.id)?.lastSyncedAt ?? null)
@@ -101,20 +145,12 @@ export function VaultSettings({ vault }: Props) {
   // The one escape hatch for an archived entry nothing links to — hidden from
   // the calendar and search alike, so this is the only place left to find and
   // undo one. See plans/archived-entries.md PR 3.
-  const archived = archivedEntriesFor(roots, vault.id)
+  const archived = archivedEntriesFor(roots, vault.id, vault.deleteAfterDays)
 
   function handleNameBlur() {
     const trimmed = name.trim()
     if (trimmed && trimmed !== vault.name) void renameVault(vault.id, trimmed)
     else setName(vault.name)
-  }
-
-  function handleRetentionDaysBlur() {
-    const trimmed = retentionDays.trim()
-    const parsed = trimmed ? parseInt(trimmed, 10) : NaN
-    const days = Number.isFinite(parsed) && parsed > 0 ? parsed : null
-    setRetentionDays(days?.toString() ?? '')
-    if (days !== (vault.retentionDays ?? null)) void setVaultRetentionDays(vault.id, days)
   }
 
   function handleSyncNow() {
@@ -311,22 +347,22 @@ export function VaultSettings({ vault }: Props) {
 
       <SettingsSection title="Data">
         {isFolderVault(vault) && (
-          <SettingsRow
+          <DaysRow
             label="Auto-archive"
             description="Archive entries automatically once every item is finished and the file hasn't changed for this many days. An entry can be set to Keep to skip this. Leave blank to turn it off."
-          >
-            <Input
-              type="number"
-              min={1}
-              inputMode="numeric"
-              placeholder="Off"
-              aria-label="Auto-archive"
-              value={retentionDays}
-              onChange={e => { setRetentionDays(e.target.value) }}
-              onBlur={handleRetentionDaysBlur}
-              className="w-20"
-            />
-          </SettingsRow>
+            days={vault.retentionDays}
+            onChange={days => void setVaultRetentionDays(vault.id, days)}
+          />
+        )}
+        {isFolderVault(vault) && (
+          <DaysRow
+            label="Delete archived entries after"
+            description={`Delete an entry this many days after it was archived. ${vault.kind === 'local'
+              ? 'In a local folder this is permanent.'
+              : 'The repository\'s history still has it.'} An entry can be set to Keep to skip this. Leave blank to turn it off.`}
+            days={vault.deleteAfterDays}
+            onChange={days => void setVaultDeleteAfterDays(vault.id, days)}
+          />
         )}
         {isWritableVault(vault) && <VaultImportRow vault={vault} />}
         {vault.kind === 'ical' && <VaultMoveInRow vault={vault} />}

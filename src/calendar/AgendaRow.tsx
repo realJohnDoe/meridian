@@ -4,7 +4,7 @@ import { OccurrenceCard } from '@/components'
 import { cn } from '@/lib/cn'
 import { useStore } from '@/store'
 import { useEntryAccess } from '@/hooks'
-import { AGENDA_DATE_INSET, AGENDA_SHEET_PAD } from './timelineGeometry'
+import { AGENDA_SHEET_PAD } from './timelineGeometry'
 import SwipeToDeleteRow from './SwipeToDeleteRow'
 import { useFlashClass } from './viewState'
 
@@ -28,15 +28,15 @@ interface Props {
    * notes), the plain background.
    */
   place: 'today' | 'day' | 'undated'
-  /** This row closes its day's sheet; `only` when it is also the day's first. */
-  end?: 'last' | 'only' | null
+  /** This row closes its day's sheet. */
+  end?: boolean
 }
 
 // --row-bg is what each line sits on: opaque, so the swipe panel stays hidden.
 const SHEET_CLS = cn(AGENDA_SHEET_PAD, '[--row-bg:var(--card)]')
 const PLACE_CLS = {
   today:   SHEET_CLS,
-  day:     cn(AGENDA_SHEET_PAD, AGENDA_DATE_INSET, '[--row-bg:var(--day-sheet)]'),
+  day:     cn(AGENDA_SHEET_PAD, '[--row-bg:var(--day-sheet)]'),
   undated: SHEET_CLS,
 }
 
@@ -61,12 +61,7 @@ function AgendaRow({ occ, now, onOpen, onToggleDone, onSwipeDelete, showDate, pl
 
   return (
     // The space below a day's last line belongs to this row, on the sheet.
-    // min-h-14.25 makes room for the date beside a day's only entry.
-    <div className={cn(
-      PLACE_CLS[place],
-      end && (place === 'today' ? 'mb-3' : 'mb-2'),
-      end === 'only' && place === 'day' && 'min-h-14.25',
-    )}>
+    <div className={cn(PLACE_CLS[place], end && (place === 'today' ? 'mb-3' : 'mb-2'))}>
       {/* The flash is on this box, outside SwipeToDeleteRow's clip. */}
       <div className={cn('relative rounded-sm', flashClass)} data-occ-key={occ.id}>
         <SwipeToDeleteRow occ={occ} onSwipeDelete={onSwipeDelete} disabled={isViewOnly}>

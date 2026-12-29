@@ -44,13 +44,13 @@ function agenda(): { rows: AgendaRow[]; goToRowIndex: number } {
     {
       kind: 'occ', key: 'past-event|1', dateKey: '2026-06-10',
       occ: occ('past-event', '2026-06-10', { time: '10:00' }),
-      showDate: false, isToday: false, end: null,
+      showDate: false, isToday: false, end: false,
     },
     { kind: 'header', key: 'h|__overdue__', dateKey: '2026-06-15', label: 'Overdue', collapsible: true, collapsed: false, count: 1 },
     {
       kind: 'occ', key: 'overdue-task|1', dateKey: '2026-06-15',
       occ: occ('overdue-task', '2026-06-10', { done: false }),
-      showDate: true, isToday: false, end: null,
+      showDate: true, isToday: false, end: false,
     },
   ]
   return { rows, goToRowIndex: 2 }

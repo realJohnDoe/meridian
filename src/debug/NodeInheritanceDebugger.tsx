@@ -525,7 +525,8 @@ export default function NodeInheritanceDebugger() {
                 // it — out of scope for the debugger, which edits a scratch snapshot.
                 handlePromoteTask: () => null,
                 scheduleAutoSave: () => {},
-                saveMeta: () => {},
+                saveMeta: next => setDebugEntry(next),
+                recordUndo: action => action(),
                 handleScopeChange: handleDebugScopeChange,
                 handleTypeChange: () => {},
                 handleDoneToggle: () => {},

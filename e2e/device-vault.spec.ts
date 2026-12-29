@@ -86,7 +86,7 @@ test('a folder takes over new entries while it is connected, and device entries 
 
   await page.goto('/settings/vault/vault')
   await button(page, 'Remove').click()
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Remove', exact: true }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Remove folder', exact: true }).click()
   await expect(page).toHaveURL(/\/settings$/)
   await create(page, 'Back here')
   await page.goto('/entry/_device/back-here')

@@ -11,7 +11,7 @@ import type { StoreItem, Occurrence, OccurrenceMetadata, Priority, Repeat, Roots
 import { isSeries, isStandaloneOcc } from '@/types'
 import { titleToSlug, entryKey as makeEntryKey, parseEntryKey } from '@/fileIO'
 import type { EntryKey } from '@/fileIO'
-import { dayBefore } from './dateUtils'
+import { fmtISO, dayBefore } from './dateUtils'
 import { generatedOccId, stableOccId, ruleStartDate, seriesHasDay } from './expansion'
 import { followDate, repeatUntil } from './repeat'
 import { deepEqual } from './fieldRegistry'
@@ -433,8 +433,9 @@ function seriesMeta(base: Partial<OccurrenceMetadata>, f: EditFields, touched?: 
  * writing `archived: false` would make an unarchived entry read differently
  * from one that was never archived (see `setArchived`).
  *
- * Carries `retention` forward for the same reason: a registered, non-editable
- * file-level field, so dropping it here would silently end "Keep".
+ * Carries `archivedAt` and `retention` forward for the same reason: registered,
+ * non-editable file-level fields, so dropping them here would silently cancel
+ * auto-delete or end "Keep".
  *
  * Strips `touched`'s file-level keys out of `prevRoot.extra` (all three when
  * `touched` is `undefined`) on the same rule `occMeta` applies — see
@@ -474,6 +475,7 @@ function editedEntry(
       ...parseEntryKey(key),
       fileConvention: prevRoot?.fileConvention,
       archived: prevRoot?.archived,
+      archivedAt: prevRoot?.archivedAt,
       retention: prevRoot?.retention,
     },
   }
@@ -1414,12 +1416,19 @@ export function deleteByEntryKey(
  * write `archived: false` into the user's frontmatter forever instead of
  * reading identically to a file that was never archived. See
  * `FileMetadata.archived`'s doc comment.
+ *
+ * `archivedAt` is written and dropped with it, as `now`'s day. Unreadable values
+ * of either held in `extra` go too: they would shadow these on emit.
  */
-export function setArchived(data: StoreData, entryKey: EntryKey, archived: boolean): StoreData {
+export function setArchived(data: StoreData, entryKey: EntryKey, archived: boolean, now = new Date()): StoreData {
   const entry = data.entries.get(entryKey)
   if (!entry) return data
-  const { archived: _drop, ...unarchived } = entry.root
-  const root = archived ? { ...entry.root, archived: true } : unarchived
+  const { archived: _archived, archivedAt: _archivedAt, ...rest } = entry.root
+  const root = {
+    ...rest,
+    extra: withoutKeys(rest.extra, ['archived', 'archivedAt']),
+    ...(archived && { archived, archivedAt: fmtISO(now) }),
+  }
   return { ...data, entries: withEntry(data.entries, { ...entry, root }) }
 }
 

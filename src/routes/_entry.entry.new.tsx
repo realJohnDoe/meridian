@@ -100,6 +100,7 @@ function NewEntryReady({ draftId, title, date, time, duration, itemType, vault, 
         // Nothing typed and no file yet: there is nothing to delete.
         hideDelete={!hooks.entry.title && !hooks.hasBody && !hooks.createdKey}
         onBack={hooks.handleClose}
+        onUndo={hooks.handleUndo}
       />
       <Suspense fallback={<EntrySkeleton />}>
         <EntryEditor hooks={hooks} items={items} roots={roots} />

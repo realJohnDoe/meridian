@@ -38,6 +38,12 @@ interface VaultRefBase {
    * store migration, the same shape as `color` above.
    */
   retentionDays?: number
+  /**
+   * Auto-delete threshold, in days: the sweep deletes an archived entry this
+   * long after its `archivedAt` (`model/retention.ts`'s `archivedFate`).
+   * `undefined` means off. Independent of `retentionDays`.
+   */
+  deleteAfterDays?: number
 }
 
 interface LocalVaultRef extends VaultRefBase {

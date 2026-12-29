@@ -1,10 +1,11 @@
 import { useMemo, type CSSProperties } from 'react'
 import { differenceInCalendarDays } from 'date-fns'
+import { Circle } from 'lucide-react'
 import { useStore } from '@/store'
-import { shownAs, type OccHue, type OccPainter } from '@/occView'
+import { occKind, occState, shownAs, type OccHue, type OccPainter } from '@/occView'
 import type { Occurrence } from '@/types'
 
-import { parseDurationDays, parseMonth, dayRange } from '@/model'
+import { fmtT, parseDurationDays, parseMonth, dayRange } from '@/model'
 import { sameDay } from '@/format'
 import { sortOccs, isDimmed } from './occSort'
 import { computeMultidayLanes, compactRowLanes, visibleLaneCount } from './computeMultidayLanes'
@@ -24,10 +25,6 @@ import { OccurrencePill } from './OccurrencePill'
 import { EMPTY_EXPANSION_WINDOW } from './deferredExpansionWindow'
 
 
-// Entry hues can fall below 3:1 on today's weekday fill, so entries there are
-// ringed in its text colour. Chips draw it inset, as their list clips anything
-// outside them; bars outside, so a bar doesn't thin along its other days.
-const TODAY_RING = 'ring-1 ring-weekday-foreground'
 // A done entry's tint is translucent, and its ink can't read on the weekday
 // fill: there it is mixed with the plain sheet instead. Set --pill-hue with it.
 const DONE_ON_TODAY = 'bg-pill-on-sheet hover:bg-pill-on-sheet'
@@ -63,19 +60,26 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
   const isToday = sameDay(date, today)
   const weekday = weekdayClasses(date)
 
-  const occCount = dayOccs.length + barCoverCount
+  // Untimed tasks don't get a chip: the open ones are counted under the day's
+  // chips, and the done ones are left to the day view.
+  const isUntimedTask = (o: Occurrence) => occKind(o) === 'task' && !fmtT(o.time)
+  const chips = dayOccs.filter(o => !isUntimedTask(o))
+  const openTasks = dayOccs.filter(o => isUntimedTask(o) && occState(o) !== 'done').length
+
+  const occCount = chips.length + barCoverCount
   const ariaLabel = [
     date.toLocaleDateString(undefined, { month: 'long', day: 'numeric', ...(date.getFullYear() !== today.getFullYear() && { year: 'numeric' }) }),
     isToday ? 'today' : '',
     occCount ? `${occCount} event${occCount !== 1 ? 's' : ''}` : '',
+    openTasks ? `${openTasks} open task${openTasks !== 1 ? 's' : ''}` : '',
   ].filter(Boolean).join(', ')
 
-  // Reserve the last visible slot for the "+N more" line once there's overflow,
-  // so the total number of rendered lines never exceeds what MonthView measured as fitting.
+  // The bottom line holds "+N" and the task count together. Reserve it whenever
+  // either shows, so the lines never exceed what MonthView measured as fitting.
   const capacity = Math.max(1, maxVisible - reservedLanes)
-  const overflowing = dayOccs.length > capacity || hiddenBarCount > 0
-  const shown = overflowing ? Math.max(0, capacity - 1) : dayOccs.length
-  const hiddenCount = (dayOccs.length - shown) + hiddenBarCount
+  const overflowing = chips.length > capacity - (openTasks ? 1 : 0) || hiddenBarCount > 0
+  const shown = overflowing ? Math.max(0, capacity - 1) : chips.length
+  const hiddenCount = (chips.length - shown) + hiddenBarCount
 
   // The day button is a sibling layer behind the content, not an ancestor of
   // the pills — nested buttons are invalid HTML. The content layer is
@@ -96,24 +100,34 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
         className={cn(OCC_LIST_CLASS, 'pointer-events-none relative')}
         style={reservedLanes ? { marginTop: reservedLanes * (rowH + ROW_GAP) } : undefined}
       >
-        {dayOccs.slice(0, shown).map(o => (
+        {chips.slice(0, shown).map(o => (
           <OccurrencePill
             key={`${o.entryKey}-${o.date}`}
             entryKey={o.entryKey}
             hue={painter.hue(o)}
             style={isToday ? pillHue(painter.hue(o)) : undefined}
             dimmed={isDimmed(o)}
+            done={o.metadata.done}
             title={shownAs(o).title}
             occId={o.id}
             onClick={onOpenEntry && (() => onOpenEntry(o))}
             className={cn(
               MONTH_PILL_CLASS, 'w-full', onOpenEntry && 'pointer-events-auto',
-              isToday && [TODAY_RING, 'ring-inset', isDimmed(o) && DONE_ON_TODAY],
+              isToday && isDimmed(o) && DONE_ON_TODAY,
             )}
           />
         ))}
-        {overflowing && (
-          <div className={cn('flex items-center h-3.5 sm:h-6 text-[0.8125rem] leading-none sm:text-2xs text-foreground px-0.5 sm:px-1', isToday && 'text-weekday-foreground')}>+{hiddenCount}</div>
+        {(overflowing || openTasks > 0) && (
+          <div className={cn('mt-auto flex shrink-0 items-center gap-1.5 h-3.5 sm:h-6 text-[0.8125rem] leading-none sm:text-2xs text-foreground px-1 sm:px-2', isToday && 'text-weekday-foreground')}>
+            {overflowing && <span>+{hiddenCount}</span>}
+            {openTasks > 0 && (
+              <span className="flex items-center gap-0.5">
+                <Circle className="size-2.5 shrink-0" strokeWidth={2.5} aria-hidden />
+                {openTasks}
+                <span className="max-sm:hidden">{openTasks === 1 ? 'task' : 'tasks'}</span>
+              </span>
+            )}
+          </div>
         )}
       </div>
     </div>
@@ -161,12 +175,7 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClic
   // pane's first commit. While it is, the occurrence expansion below
   // requests a cheap, reliably-empty window instead of this pane's real one,
   // filling in on a follow-up low-priority render instead of landing in the
-  // same commit that mounts this pane. See useReadyAfterMount. DayPane/
-  // WeekPane no longer use this trick — they skip expansion for a non-centre
-  // pane outright instead of merely deferring it a tick (see their own
-  // `live` prop) — but a month pane is 42 day cells, not 168 hour-cell
-  // buttons, so it doesn't carry the DOM cost that motivated the switch, and
-  // is left alone here.
+  // same commit that mounts this pane. See useReadyAfterMount.
   const ready = useReadyAfterMount()
 
   // useExpandWithMultiday caches by (fromMs, toMs, items structure, roots) so
@@ -299,13 +308,12 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClic
                       entryKey={b.occ.entryKey}
                       hue={painter.hue(dayEndOcc)}
                       dimmed={dimmed}
+                      done={b.occ.metadata.done}
                       title={shownAs(b.occ).title}
                       continuesLeft={b.continuesLeft}
                       continuesRight={b.continuesRight}
                       chevronHiddenOnMobile
-                      // The margin mirrors the day cell's horizontal padding so a
-                      // single-column bar aligns exactly with a single-day occurrence row.
-                      className={cn(MONTH_PILL_CLASS, 'mx-0.5 sm:mx-1', coversToday && [TODAY_RING, dimmed && DONE_ON_TODAY])}
+                      className={cn(MONTH_PILL_CLASS, coversToday && dimmed && DONE_ON_TODAY)}
                     />
                   )
                 })}

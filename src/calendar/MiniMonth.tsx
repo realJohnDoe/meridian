@@ -43,14 +43,12 @@ const FIXED_WEEKS = 6
 // itself at once. Profiling the "still a short freeze after the day/week
 // hour-grid fix" report traced it here: react-day-picker's own per-cell
 // formatting/modifier/measurement machinery, not this app's code, was the
-// remaining cost — see MonthGrid's own comment on why a 42-cell month pane
-// never needed DayPane/WeekPane's live/skeleton split either.
+// remaining cost.
 //
 // The replacement mirrors MonthGrid's own CalCell/`cells` pattern instead
 // (see monthGridCells.ts, extracted from MonthGrid so the two don't
 // duplicate the same date math): a plain grid of buttons, no external
-// calendar library, cheap enough that — like MonthGrid — it never needed
-// PR1's live/skeleton split either.
+// calendar library, cheap enough to render every pane in full.
 //
 // Accessibility tradeoff, called out deliberately rather than left silent:
 // react-day-picker's roving-tabindex let arrow keys walk day-to-day across
@@ -83,8 +81,7 @@ function MiniMonthDay({ date, other, isToday, highlight, dots, onSelectDay }: Da
   // conveys "something's here" without a number), mirroring the same
   // uncached-toLocaleDateString-per-cell pattern CalCell uses: 42 cells here
   // (FIXED_WEEKS) is the same order of magnitude as CalCell's month pane,
-  // already established as cheap (see MonthGrid's own comment on why it
-  // never needed a live/skeleton split).
+  // already established as cheap.
   const ariaLabel = [
     date.toLocaleDateString(undefined, { month: 'long', day: 'numeric' }),
     isToday ? 'today' : '',

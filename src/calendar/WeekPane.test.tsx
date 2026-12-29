@@ -36,7 +36,7 @@ function chevronOf(title: string): SVGElement | null {
 }
 
 // Chevrons on week bars are deliberately NOT hidden below `sm:` the way
-// MonthGrid's are — see renderBar in WeekPane. The one-column case is the
+// MonthGrid's are — see renderBar in AllDayStrip. The one-column case is the
 // regression these guard: it used to fall back to MonthGrid's `hidden sm:block`
 // treatment, so a bar clipped to a single column showed no continuation cue on
 // mobile at all, even though the day view showed one for the same event.
@@ -84,13 +84,23 @@ describe('WeekPane with three days', () => {
   })
 })
 
-// A non-centre carousel pane renders `live={false}` (see WeekPane's own
-// `live` prop comment) — it must render no occurrence pills at all, even for
-// a week that has them, since it skips occurrence expansion entirely rather
-// than just hiding what it computed.
+// The strip's collapsed height is two rows (AllDaySlot), "+N" label included.
+describe('WeekPane all-day rows', () => {
+  it('folds the second bar lane when a day under it needs a "+N"', () => {
+    renderWeek([
+      multiday('first', '2026-06-08', '3 days'),
+      multiday('second', '2026-06-08', '3 days'),
+      multiday('third', '2026-06-08', '3 days'),
+    ])
+    expect(screen.getAllByText('+2')).toHaveLength(3)
+  })
+})
+
+// A non-centre carousel pane renders `live={false}` (see WeekPane's own `live`
+// prop comment) — it still shows its entries, preloaded for the swipe.
 describe('WeekPane live={false}', () => {
-  it('renders no occurrence pills for a week that has them', () => {
+  it('fills in the week’s entries after mounting', () => {
     renderWeek([multiday('wide', '2026-06-05', '5 days')], { live: false })
-    expect(screen.queryByText('Note')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Note' })).toBeInTheDocument()
   })
 })
