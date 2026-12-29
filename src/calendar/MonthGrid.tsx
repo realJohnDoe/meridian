@@ -118,7 +118,8 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
           />
         ))}
         {(overflowing || openTasks > 0) && (
-          <div className={cn('mt-auto flex shrink-0 items-center gap-1.5 h-3.5 sm:h-6 text-[0.8125rem] leading-none sm:text-2xs text-foreground px-1 sm:px-2', isToday && 'text-weekday-foreground')}>
+          // The offsets put the task circle's centre on the cell corner's (12px in from both edges).
+          <div className={cn('relative bottom-[3px] sm:-bottom-0.5 mt-auto flex shrink-0 items-center gap-1.5 h-3.5 sm:h-6 text-[0.8125rem] leading-none sm:text-2xs text-foreground pl-[7px] pr-1 sm:pr-2', isToday && 'text-weekday-foreground')}>
             {overflowing && <span>+{hiddenCount}</span>}
             {openTasks > 0 && (
               <span className="flex items-center gap-0.5">
