@@ -31,12 +31,13 @@ function SidebarSeparator(props: ComponentProps<typeof ShadcnSidebarSeparator>) 
 }
 
 // Upstream fills the active row like a hovered one and tells screen readers nothing.
+// Square: a row fills its column, like the calendar's event blocks.
 function SidebarMenuButton({ className, ...props }: ComponentProps<typeof ShadcnSidebarMenuButton>) {
   return (
     <ShadcnSidebarMenuButton
       aria-current={props.isActive ? 'page' : undefined}
       {...props}
-      className={cn('data-[active=true]:bg-state-selected', className)}
+      className={cn('rounded-none data-[active=true]:bg-state-selected', className)}
     />
   )
 }
