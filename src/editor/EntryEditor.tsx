@@ -122,6 +122,10 @@ export interface EntryEditorHooks {
   saveMeta: (next: EntryState) => void
   /** Runs `action` as one undo step, for writes that bypass `saveMeta`. */
   recordUndo: (action: () => void) => void
+  /** The title is being typed; `before` is what it was. Typing is an undo step too. */
+  typedTitle: (before: string) => void
+  /** The description changed in `view`. */
+  typedBody: (view: EditorView) => void
   handleScopeChange: (scope: EditScope) => void
   handleTypeChange: (t: ItemType) => void
   handleDoneToggle: () => void
@@ -154,7 +158,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
     entry, series, vaultId, onVaultChange, pendingMove, onMoveConfirm, onMoveCancel,
     pendingLinks, handleCreateList, dialogHandlers,
     setEntry, handleSave, handleOpenDlg, handleOpenRepeatDlg, handlePromoteTask,
-    scheduleAutoSave, saveMeta, recordUndo, handleScopeChange, handleTypeChange, handleDoneToggle,
+    scheduleAutoSave, saveMeta, recordUndo, typedTitle, typedBody, handleScopeChange, handleTypeChange, handleDoneToggle,
     handleUnarchive, handleOpenWikilink, handleToggleDoneBacklink, titleMissing, focusTitleTick,
     createdKey, saved,
   } = hooks
@@ -303,6 +307,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
                 }
               }}
               onChange={e => {
+                typedTitle(title)
                 setEntry(prev => ({ ...prev, title: e.target.value.replace(/\r?\n/g, ' ') }))
                 autoResize(e.target)
                 if (editScope !== 'add') scheduleAutoSave(viewRef.current?.state.doc.toString().trimEnd() ?? '')
@@ -448,7 +453,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
           </CardContent>
         </Card>
 
-        <EntryBody key={bodyKey} body={body} viewRef={viewRef} roots={roots} vaultId={vaultId} items={items} onOpenWikilink={openWikilink} onChange={editScope !== 'add' ? scheduleAutoSave : undefined} />
+        <EntryBody key={bodyKey} body={body} viewRef={viewRef} roots={roots} vaultId={vaultId} items={items} onOpenWikilink={openWikilink} onChange={editScope !== 'add' ? body => { if (viewRef.current) typedBody(viewRef.current); scheduleAutoSave(body) } : undefined} />
 
         <ItemsList
           items={listItems}
