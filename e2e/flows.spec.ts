@@ -1,5 +1,6 @@
 import { test as base, expect, type Page } from '@playwright/test'
 import { addLocalVault, readVaultFile, VAULT_ID } from './localVault'
+import { waitForStableLayout } from './settle'
 
 /**
  * The core entry flows against a writable vault in a real browser, covering
@@ -409,4 +410,25 @@ test('delete: without Undo the entry and its file stay gone', async ({ page }) =
   await expect(card(page, 'Bystander')).toBeVisible()
   await expect(card(page, 'Doomed note')).toHaveCount(0)
   expect(await readVaultFile(page, 'doomed-note.md')).toBeNull()
+})
+
+test('settings: Back from an archived entry finds the list open and scrolled where it was', async ({ page }) => {
+  const names = Array.from({ length: 40 }, (_, i) => `Old ${String(i + 1).padStart(2, '0')}`)
+  await addLocalVault(page, Object.fromEntries(
+    names.map(name => [`${name}.md`, `---\ntitle: ${name}\narchived: true\n---\n`]),
+  ))
+  await page.goto(`/settings/vault/${VAULT_ID}`)
+  await card(page, 'Show 40 archived entries').click()
+  await waitForStableLayout(page)
+  const link = page.getByRole('link', { name: 'Old 30' })
+  await link.scrollIntoViewIfNeeded()
+  const scrollY = await page.evaluate(() => window.scrollY)
+  expect(scrollY).toBeGreaterThan(0)
+
+  await link.click()
+  await expect(title(page)).toHaveValue('Old 30')
+  await card(page, 'Back').click()
+
+  await expect(link).toBeInViewport()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrollY)
 })

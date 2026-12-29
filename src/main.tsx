@@ -25,6 +25,9 @@ export const router = createRouter({
   // so this single fallback catches render-time throws app-wide instead of
   // white-screening the PWA — see AppErrorFallback.
   defaultErrorComponent: AppErrorFallback,
+  // Back returns to where you were on document-flow screens. Off for `_app`
+  // destinations, whose views restore their own list scrollers.
+  scrollRestoration: ({ location }) => /^\/(settings|entry)(\/|$)/.test(location.pathname),
 })
 
 declare module '@tanstack/react-router' {

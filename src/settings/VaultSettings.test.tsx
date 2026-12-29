@@ -35,7 +35,24 @@ vi.mock('@/storage', async (importOriginal) => ({
 // just that something renders.
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const [actual, { linkStub }] = await Promise.all([importOriginal<typeof ReactRouter>(), import('@/test-utils/router')])
-  return { ...actual, Link: linkStub }
+  const { useState, useSyncExternalStore } = await import('react')
+  // The disclosure's state is a search param: a one-value stand-in for the URL.
+  let search: { showArchived?: boolean } = {}
+  const listeners = new Set<() => void>()
+  const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l) } }
+  return {
+    ...actual,
+    Link: linkStub,
+    useSearch: () => {
+      // Each mounted screen starts from a clean URL.
+      useState(() => { search = {} })
+      return useSyncExternalStore(subscribe, () => search)
+    },
+    useNavigate: () => (to: { search: typeof search }) => {
+      search = to.search
+      listeners.forEach(l => { l() })
+    },
+  }
 })
 
 setupStore()
