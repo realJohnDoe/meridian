@@ -31,9 +31,10 @@ interface Props {
   onResultsChange?: (results: FileSearchResult[]) => void
 }
 
-// OccurrenceCard min-h-11 + py-2 padding + gap-1.5 (6) between rows ≈ 68px.
+// A plain OccurrenceCard (min-h-13.5 = 54px) + the 6px gap between sheets.
+// Rows with a snippet are taller; the virtualizer measures those.
 // Update if the card padding/gap changes.
-const ROW_H = 68
+const ROW_H = 60
 
 /**
  * Deduped, file-granular search results for the bottom-bar filter overlay.
@@ -115,13 +116,14 @@ export default function FileResultsList(props: Props) {
       renderRow={({ entry, occ, listedOn, snippet }) => {
         const highlighted = highlightedEntryKey === entry.entryKey
         return (
-          <div className={cn('rounded-lg', highlighted && 'ring-2 ring-ring')}>
+          <div className={cn('rounded-xl bg-card [--row-bg:var(--card)]', highlighted && 'ring-2 ring-ring')}>
             <OccurrenceCard
               occ={occ}
               option={{ id: `search-option-${entry.entryKey}`, selected: highlighted }}
               leadingIcon="kind"
               showTime="badge"
               showDate
+              plain
               listedOn={listedOn}
               onOpen={() => onOpen(occ)}
               onToggleDone={() => {}}
@@ -132,7 +134,7 @@ export default function FileResultsList(props: Props) {
               <SurfaceButton
                 tabIndex={-1}
                 aria-hidden
-                className="line-clamp-2 block w-full px-3 pt-0.5 text-xs text-muted-foreground"
+                className="line-clamp-2 block w-full pl-10 pr-2 pb-2 text-left text-sm text-muted-foreground"
                 onClick={() => onOpen(occ)}
               >
                 {highlightParts(query, snippet).map((part, i) =>

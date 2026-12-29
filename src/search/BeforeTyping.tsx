@@ -44,16 +44,18 @@ export default function BeforeTyping({ onOpen }: { onOpen: (occ: Occurrence) => 
           <h2 id="search-recent" className={HEADING_CLS}>Recently opened</h2>
           <div className="flex flex-col gap-1.5">
             {recent.map(occ => (
-              <OccurrenceCard
-                key={occ.entryKey}
-                occ={occ}
-                leadingIcon="kind"
-                showTime="badge"
-                showDate
-                listedOn={(backlinks.get(occ.entryKey) ?? []).map(key => roots.get(key)?.title ?? key)}
-                onOpen={() => onOpen(occ)}
-                onToggleDone={() => {}}
-              />
+              <div key={occ.entryKey} className="rounded-xl bg-card [--row-bg:var(--card)]">
+                <OccurrenceCard
+                  occ={occ}
+                  leadingIcon="kind"
+                  showTime="badge"
+                  showDate
+                  plain
+                  listedOn={(backlinks.get(occ.entryKey) ?? []).map(key => roots.get(key)?.title ?? key)}
+                  onOpen={() => onOpen(occ)}
+                  onToggleDone={() => {}}
+                />
+              </div>
             ))}
           </div>
         </section>
@@ -71,7 +73,7 @@ export default function BeforeTyping({ onOpen }: { onOpen: (occ: Occurrence) => 
           </div>
         </section>
       )}
-      <p className="px-1 text-xs text-muted-foreground">Type to find an entry, or press Enter to add a new one.</p>
+      <p className="px-1 text-sm text-muted-foreground">Type to find an entry, or press Enter to add a new one.</p>
     </div>
   )
 }
