@@ -26,14 +26,14 @@ describe('dayDotsFor', () => {
     expect(dots.get('2026-06-15')).toEqual(['event'])
   })
 
-  it('orders hues event -> priority-1 -> priority-2 -> priority-3 -> task', () => {
+  it('orders hues event -> red -> green -> neutral', () => {
     const dots = dayDotsFor([
       occAt('2026-06-15', 9, { id: 'task', metadata: { participants: [], title: '', tags: [], items: [], vaultId: 'v', fileSlug: 'n', done: false, jsTime: new Date('2026-06-15T09:00:00') } }),
       occAt('2026-06-15', 10, { id: 'p3', metadata: { participants: [], title: '', tags: [], items: [], vaultId: 'v', fileSlug: 'n', done: false, priority: 'low', jsTime: new Date('2026-06-15T10:00:00') } }),
       occAt('2026-06-15', 11, { id: 'event' }),
       occAt('2026-06-15', 12, { id: 'p1', metadata: { participants: [], title: '', tags: [], items: [], vaultId: 'v', fileSlug: 'n', done: false, priority: 'high', jsTime: new Date('2026-06-15T12:00:00') } }),
     ], typeHue)
-    expect(dots.get('2026-06-15')).toEqual(['event', 'priority-1', 'priority-3', 'task'])
+    expect(dots.get('2026-06-15')).toEqual(['event', 'red', 'green', 'neutral'])
   })
 
   it('caps a day at four dots, dropping the lowest-priority hue first', () => {
@@ -44,7 +44,7 @@ describe('dayDotsFor', () => {
       occAt('2026-06-15', 11, { id: 'p3', metadata: { participants: [], title: '', tags: [], items: [], vaultId: 'v', fileSlug: 'n', done: false, priority: 'low', jsTime: new Date('2026-06-15T11:00:00') } }),
       occAt('2026-06-15', 12, { id: 'task', metadata: { participants: [], title: '', tags: [], items: [], vaultId: 'v', fileSlug: 'n', done: false, jsTime: new Date('2026-06-15T12:00:00') } }),
     ], typeHue)
-    expect(dots.get('2026-06-15')).toEqual(['event', 'priority-1', 'priority-2', 'priority-3'])
+    expect(dots.get('2026-06-15')).toEqual(['event', 'red', 'yellow', 'green'])
   })
 
   it('dots every day a multiday event covers, without deduping by id', () => {
@@ -76,7 +76,7 @@ describe('dayDotsFor, colored by vault', () => {
       occAt('2026-06-15', 9, { id: 'event' }),
       occAt('2026-06-15', 10, { id: 'task', metadata: { participants: [], title: '', tags: [], items: [], vaultId: 'v', fileSlug: 'n', done: false, priority: 'low', jsTime: new Date('2026-06-15T10:00:00') } }),
     ], painter.hue)
-    expect(dots.get('2026-06-15')).toEqual(['priority-1'])
+    expect(dots.get('2026-06-15')).toEqual(['red'])
   })
 
   it('paints a vault with no color set as neutral', () => {

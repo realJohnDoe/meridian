@@ -63,7 +63,7 @@ export default function FileResultsList(props: Props) {
     const entries = fileEntries(roots)
     const ranked = searchEntries(
       query,
-      entries.map(e => ({ ...e, body: roots.get(e.entryKey)?.body })),
+      entries.map(e => ({ ...e, body: roots.get(e.entryKey)?.body, bodyKey: roots.get(e.entryKey) })),
       (ref, from) => {
         const target = linkIndex.get(roots.get(from.entryKey)?.vaultId ?? '')?.get(ref.toLowerCase())
         return target && roots.get(target)?.title

@@ -55,21 +55,11 @@ function PropChip({ icon: Icon, label, value, pressed, onClick, className }: {
 }
 
 
-// Colors only the segment's icon, not its fill/text — unlike PRIORITY_CLASS's
-// bg-{color}-tint (occurrence-variants.ts), this reads well as-is: the
-// "on" segment is already shown by segmentedItemVariants' raised
-// bg-background pill, so the icon alone is enough of a color cue here.
 const ITEM_TYPES: ItemType[] = ['task', 'event', 'note']
-
-const TYPE_CHIP_ACTIVE_CLS: Record<string, string> = {
-  task:  'data-[state=on]:[&>svg]:text-task',
-  event: 'data-[state=on]:[&>svg]:text-event',
-  note:  'data-[state=on]:[&>svg]:text-note',
-}
 
 // The sliding pill in the type's own hue; event's is the accent.
 const TYPE_PILL_CLS: Record<ItemType, string> = {
-  task:  'border-mark-task bg-task-selected',
+  task:  'border-mark-green bg-green-selected',
   event: 'border-mark-event bg-state-selected',
   note:  'border-mark-note bg-note-selected',
 }
@@ -122,6 +112,10 @@ export interface EntryEditorHooks {
   saveMeta: (next: EntryState) => void
   /** Runs `action` as one undo step, for writes that bypass `saveMeta`. */
   recordUndo: (action: () => void) => void
+  /** The title is being typed; `before` is what it was. Typing is an undo step too. */
+  typedTitle: (before: string) => void
+  /** The description changed in `view`. */
+  typedBody: (view: EditorView) => void
   handleScopeChange: (scope: EditScope) => void
   handleTypeChange: (t: ItemType) => void
   handleDoneToggle: () => void
@@ -154,7 +148,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
     entry, series, vaultId, onVaultChange, pendingMove, onMoveConfirm, onMoveCancel,
     pendingLinks, handleCreateList, dialogHandlers,
     setEntry, handleSave, handleOpenDlg, handleOpenRepeatDlg, handlePromoteTask,
-    scheduleAutoSave, saveMeta, recordUndo, handleScopeChange, handleTypeChange, handleDoneToggle,
+    scheduleAutoSave, saveMeta, recordUndo, typedTitle, typedBody, handleScopeChange, handleTypeChange, handleDoneToggle,
     handleUnarchive, handleOpenWikilink, handleToggleDoneBacklink, titleMissing, focusTitleTick,
     createdKey, saved,
   } = hooks
@@ -303,6 +297,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
                 }
               }}
               onChange={e => {
+                typedTitle(title)
                 setEntry(prev => ({ ...prev, title: e.target.value.replace(/\r?\n/g, ' ') }))
                 autoResize(e.target)
                 if (editScope !== 'add') scheduleAutoSave(viewRef.current?.state.doc.toString().trimEnd() ?? '')
@@ -382,7 +377,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
                   key={t}
                   value={t}
                   // `relative` paints the label above the pill, which replaces the item's own "on" fill.
-                  className={cn(segmentedItemVariants(), 'relative justify-center capitalize data-[state=on]:bg-transparent data-[state=on]:border-transparent', TYPE_CHIP_ACTIVE_CLS[t])}
+                  className={cn(segmentedItemVariants(), 'relative justify-center capitalize data-[state=on]:bg-transparent data-[state=on]:border-transparent')}
                 >
                   {t === 'task' && <CheckSquare />}
                   {t === 'event' && <CalendarDays />}
@@ -448,7 +443,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
           </CardContent>
         </Card>
 
-        <EntryBody key={bodyKey} body={body} viewRef={viewRef} roots={roots} vaultId={vaultId} items={items} onOpenWikilink={openWikilink} onChange={editScope !== 'add' ? scheduleAutoSave : undefined} />
+        <EntryBody key={bodyKey} body={body} viewRef={viewRef} roots={roots} vaultId={vaultId} items={items} onOpenWikilink={openWikilink} onChange={editScope !== 'add' ? body => { if (viewRef.current) typedBody(viewRef.current); scheduleAutoSave(body) } : undefined} />
 
         <ItemsList
           items={listItems}

@@ -81,7 +81,7 @@ typography:
     fontSize: "14px"
     fontWeight: 400
 rounded:
-  month-cell: "12px"
+  month-cell: "10px"
   chip: "16px"
   sheet: "20px"
   panel: "20px"
@@ -124,6 +124,7 @@ Colour marks *when* (the weekday) and *what kind* (entry marks). Everything else
 The base values are the `monday-indigo` to `sunday-plum` tokens, in `oklch(L C H)`. The hues run once round the colour wheel from Monday to Sunday, so the week reads as a rainbow. The same values serve all themes, the borrowed ones included.
 
 - **Head** (today's head, today's month cell, today's head in the day and week views, today's circle in the small month): the token as listed in light themes, L + .02 in dark themes, with white text.
+- **Today's month cell** shows its entries on a band of the plain day sheet, with a pill gap above and below; the fill stays above and under the band.
 - **Number** (date numbers): L + .04 and C × 1.25 in light themes; L .82 and C at most .085 in dark themes.
 
 Measured against each theme's `--background`, `--card` and `--muted`, numbers reach at least 4.8:1 in the light themes and 5.8:1 in the dark ones; white on a head reaches at least 6.3:1.
@@ -142,7 +143,8 @@ These are the Meridian Light and Dark themes (`-dark` tokens for dark).
 - **Lines** (`line`) and **control outlines** (`control-outline`).
 - **Buttons** (`button`) carry white text; **links and accent text** use `link`.
 - **Selected chips** are filled with `chip-selected` and outlined with `chip-selected-outline`.
-- **Events** use `event`. In dark, note, high and medium priority are a little lighter than in the current theme, so the blocks read as one set under dark text. Delete buttons keep the deeper red.
+- **Entry kinds:** a task takes its priority's colour, as on a traffic light: high red, medium yellow, low green, none grey. Events are indigo and notes blue.
+- **Events** use `event`. In dark, entry blocks rank high priority, then events, then everything else: medium, low and unprioritised tasks are muted, so none outshines an event. Note and high priority are a little lighter there than in the current theme. Delete buttons keep the deeper red.
 
 ## Typography
 
@@ -168,7 +170,8 @@ Sheets have no borders and no shadows, and there are no lines between entries. T
 - **Panels:** 20px.
 - **Chips and segmented controls:** 16px, so small ones are pills.
 - **Search bar and its add button:** fully round.
-- **Month cells:** 12px.
+- **Sidebar rows:** square, their highlight running to the edges of the sidebar or its calendar card.
+- **Month cells:** 10px, with the date number and task count 5px in from the sides.
 
 ## Do's and Don'ts
 

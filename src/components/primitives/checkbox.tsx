@@ -18,8 +18,8 @@ function Checkbox(props: React.ComponentProps<typeof ShadcnCheckbox>) {
         // `indeterminate` ("some, not all") gets the same fill as `checked` so
         // it reads as "on" at a glance — only the glyph inside (dash vs. check)
         // tells the two apart, matching the Finder/Gmail/Explorer convention.
-        'data-[state=checked]:border-task-ticked data-[state=checked]:bg-task-ticked data-[state=checked]:text-inherit',
-        'data-[state=indeterminate]:border-task-ticked data-[state=indeterminate]:bg-task-ticked',
+        'data-[state=checked]:border-green-ticked data-[state=checked]:bg-green-ticked data-[state=checked]:text-inherit',
+        'data-[state=indeterminate]:border-green-ticked data-[state=indeterminate]:bg-green-ticked',
         '[&>span]:flex [&>span]:size-full [&>span]:items-center [&>span]:justify-center',
         // ink-light, not chip-tint-foreground: chip-tint-foreground flips to
         // dark ink in light themes (measurably better contrast — 7-10:1 there
