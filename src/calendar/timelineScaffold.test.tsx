@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react'
 import DayPane from './DayPane'
 import WeekPane from './WeekPane'
 import { HourGutter } from './timelineScaffold'
-import { GUTTER, HOURS, HP, TOP_PAD, DEFAULT_SCROLL_HOUR } from './timelineGeometry'
+import { GUTTER, RIGHT_PAD, HOURS, HP, TOP_PAD, DEFAULT_SCROLL_HOUR } from './timelineGeometry'
 import { weekStartFor } from './weekRange'
 import { fmtISO } from '@/model'
 import { setupStore, seedStore, makeRoots } from '@/test-utils'
@@ -121,7 +121,7 @@ describe('timeline scaffold — shared across both panes', () => {
 })
 
 describe('timeline scaffold — the now-line span each pane needs', () => {
-  it('runs the day view’s line from the label gutter to the pane edge', () => {
+  it('runs the day view’s line across the day card', () => {
     // Hung off the pane's whole canvas, so it has to clear the hour-label
     // gutter itself. This inset used to be a hardcoded `left:64px` in
     // index.css shadowing GUTTER; it now comes from the constant.
@@ -129,7 +129,7 @@ describe('timeline scaffold — the now-line span each pane needs', () => {
     const line = container.querySelector<HTMLElement>('.now-line')
     expect(line).not.toBeNull()
     expect(line!.style.left).toBe(`${GUTTER}px`)
-    expect(line!.style.right).toBe('0px')
+    expect(line!.style.right).toBe(`${RIGHT_PAD}px`)
   })
 
   it('scopes the week view’s line to today’s own day column', () => {
