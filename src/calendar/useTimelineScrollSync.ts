@@ -21,7 +21,6 @@ interface TimelineScrollSync {
 export function useTimelineScrollSync(): TimelineScrollSync {
   const scrollersRef = useRef(new Map<string, HTMLDivElement>())
   const sharedTopRef = useRef(DEFAULT_SCROLL_HOUR * HP + TOP_PAD)
-  const vSyncingRef = useRef(false)
 
   const registerScroller = useCallback((key: string, el: HTMLDivElement | null) => {
     if (el) scrollersRef.current.set(key, el)
@@ -29,11 +28,8 @@ export function useTimelineScrollSync(): TimelineScrollSync {
   }, [])
 
   const handleVerticalScroll = useCallback((key: string, scrollTop: number) => {
-    if (vSyncingRef.current) return
     sharedTopRef.current = scrollTop
-    vSyncingRef.current = true
     mirrorScrollTop(scrollersRef.current, key, scrollTop)
-    requestAnimationFrame(() => { vSyncingRef.current = false })
   }, [])
 
   const getInitialScrollTop = useCallback(() => sharedTopRef.current, [])

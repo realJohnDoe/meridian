@@ -89,7 +89,10 @@ export function TimelineScroller({
       <div
         className="flex-1 overflow-y-auto [-webkit-overflow-scrolling:touch] relative pb-5"
         ref={setScrollerRef}
-        onScroll={e => onVerticalScroll(paneKey, e.currentTarget.scrollTop)}
+        // Off-centre panes (inert) only ever scroll because the sync moved them.
+        // Reporting that back would rewind the centre pane a frame and cut off
+        // its swipe momentum.
+        onScroll={e => { if (!e.currentTarget.closest('[inert]')) onVerticalScroll(paneKey, e.currentTarget.scrollTop) }}
       >
       <div className="relative" style={{ height: HOURS * HP + TOP_PAD + BOTTOM_PAD }}>
         <div className="absolute inset-y-0" style={{ left: GUTTER, right: cardsRight }}>
