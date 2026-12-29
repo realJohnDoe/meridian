@@ -144,7 +144,7 @@ These are the Meridian Light and Dark themes (`-dark` tokens for dark).
 - **Lines** (`line`) and **control outlines** (`control-outline`).
 - **Buttons** (`button`) carry white text; **links and accent text** use `link`.
 - **Selected chips** are filled with `chip-selected` and outlined with `chip-selected-outline`.
-- **Events** use `event`. In dark, note, high and medium priority are a little lighter than in the current theme, so the blocks read as one set under dark text. Delete buttons keep the deeper red.
+- **Events** use `event`. In dark, entry blocks rank high priority, then events, then everything else: medium, low and unprioritised tasks are muted, so none outshines an event. Note and high priority are a little lighter there than in the current theme. Delete buttons keep the deeper red.
 
 ## Typography
 
