@@ -49,7 +49,7 @@ function ArchivedRows({ archived }: { archived: ArchivedEntry[] }) {
               {title}
             </Link>
             {fate && (
-              <p className="text-xs text-muted-foreground">{fate === 'kept' ? 'Kept' : fmtDeletion(fate, today)}</p>
+              <p className="text-sm text-muted-foreground">{fate === 'kept' ? 'Kept' : fmtDeletion(fate, today)}</p>
             )}
           </div>
           <Button
@@ -289,7 +289,7 @@ export function VaultSettings({ vault }: Props) {
             {needsAttention.kind === 'reauth' && (
               <button
                 type="button"
-                className="flex items-center gap-1.5 text-left text-xs text-note-text hover:underline"
+                className="flex items-center gap-1.5 text-left text-sm text-note-text hover:underline"
                 onClick={() => void startGitHubSignIn({ reconnectVaultId: vault.id })}
               >
                 <AlertCircle className="size-3.5 shrink-0" />
@@ -301,14 +301,14 @@ export function VaultSettings({ vault }: Props) {
                 href={GITHUB_APP_INSTALL_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-1.5 text-xs text-note-text hover:underline"
+                className="flex items-center gap-1.5 text-sm text-note-text hover:underline"
               >
                 <AlertCircle className="size-3.5 shrink-0" />
                 Meridian no longer has access to {vault.github.owner}/{vault.github.repo}
               </a>
             )}
             {needsAttention.kind === 'config' && (
-              <p className="flex items-center gap-1.5 text-xs text-note-text">
+              <p className="flex items-center gap-1.5 text-sm text-note-text">
                 <AlertCircle className="size-3.5 shrink-0" />
                 {vault.kind === 'github'
                   ? `${vault.github.owner}/${vault.github.repo} (${vault.github.branch})`
@@ -316,7 +316,7 @@ export function VaultSettings({ vault }: Props) {
               </p>
             )}
             {needsAttention.kind === 'fs-permission' && (
-              <p className="flex items-center gap-1.5 text-xs text-note-text">
+              <p className="flex items-center gap-1.5 text-sm text-note-text">
                 <AlertCircle className="size-3.5 shrink-0" />
                 {needsAttention.message}
               </p>
@@ -390,7 +390,7 @@ export function VaultSettings({ vault }: Props) {
                 <CollapsibleTrigger asChild>
                   <button
                     type="button"
-                    className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                    className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
                   >
                     <ChevronRight size={13} className={cn('transition-transform', archivedOpen && 'rotate-90')} />
                     {archivedOpen ? 'Hide archived entries' : `Show ${archived.length} archived entries`}

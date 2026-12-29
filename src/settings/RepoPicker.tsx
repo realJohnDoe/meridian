@@ -25,8 +25,8 @@ function ExternalRow({ href, label, description }: { href: string; label: string
       className="flex items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
     >
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-sm font-medium text-foreground">{label}</span>
-        {description ? <span className="truncate text-xs text-muted-foreground">{description}</span> : null}
+        <span className="truncate text-[1.03125rem] font-medium text-foreground">{label}</span>
+        {description ? <span className="truncate text-sm text-muted-foreground">{description}</span> : null}
       </div>
       <ExternalLink className="size-4 shrink-0 stroke-[1.7] text-muted-foreground" />
     </a>
@@ -93,14 +93,14 @@ export default function RepoPicker({ repos, onPick, onSignInAgain }: RepoPickerP
                 )}
               >
                 <span className={cn(
-                  'min-w-0 flex-1 truncate text-sm font-medium',
+                  'min-w-0 flex-1 truncate text-[1.03125rem] font-medium',
                   taken ? 'text-muted-foreground' : 'text-foreground',
                 )}>
                   {slug}
                 </span>
                 {taken
                   ? (
-                    <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+                    <span className="flex shrink-0 items-center gap-1 text-sm text-muted-foreground">
                       <Check className="size-3.5 stroke-[1.7]" />
                       Added
                     </span>
@@ -130,8 +130,8 @@ export default function RepoPicker({ repos, onPick, onSignInAgain }: RepoPickerP
             className="flex items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
           >
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="truncate text-sm font-medium text-foreground">Sign in with a different account</span>
-              <span className="truncate text-xs text-muted-foreground">Connect a repository from another GitHub account.</span>
+              <span className="truncate text-[1.03125rem] font-medium text-foreground">Sign in with a different account</span>
+              <span className="truncate text-sm text-muted-foreground">Connect a repository from another GitHub account.</span>
             </div>
             <ChevronRight className="size-4 shrink-0 stroke-[1.7] text-muted-foreground" />
           </button>

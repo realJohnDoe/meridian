@@ -80,6 +80,21 @@ typography:
     fontFamily: "Libre Franklin, sans-serif"
     fontSize: "14px"
     fontWeight: 400
+  settings-heading:
+    fontFamily: "Besley, serif"
+    fontSize: "18px"
+    fontWeight: 600
+  row-title:
+    fontFamily: "Libre Franklin, sans-serif"
+    fontSize: "16.5px"
+    fontWeight: 500
+  supporting:
+    fontFamily: "Libre Franklin, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+  label:
+    fontFamily: "Libre Franklin, sans-serif"
+    fontSize: "13px"
 rounded:
   month-cell: "10px"
   chip: "16px"
@@ -153,7 +168,13 @@ These are the Meridian Light and Dark themes (`-dark` tokens for dark).
 **Display font:** Besley 600, for date numbers, month names, headings (settings, dialogs, empty states), the entry title in the editor and "Overdue".
 **Body font:** Libre Franklin 400 to 700, for everything else.
 
-Sizes are in the `typography` tokens. Nothing is below 13px in the agenda, month and editor on a phone, except the titles in month cells: 10px, clipped without an ellipsis, so that a narrow cell still names its entries.
+Sizes are in the `typography` tokens. Section headings in Settings are `settings-heading` (Besley 18px). Libre Franklin text in Settings takes one of three roles, none below 13px:
+
+- **Row title** (`row-title`, `text-[1.03125rem]`, 500): the name of a settings row or choice.
+- **Supporting** (`supporting`, `text-sm`): descriptions, values, errors and links.
+- **Label** (`label`, `text-[0.8125rem]`): pills and version numbers.
+
+Nothing is below 13px in the agenda, month and editor on a phone, except the titles in month cells: 10px, clipped without an ellipsis, so that a narrow cell still names its entries.
 
 ## Layout
 

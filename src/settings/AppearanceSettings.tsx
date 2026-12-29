@@ -25,7 +25,7 @@ export default function AppearanceSettings() {
     <section className="flex flex-col gap-2.5">
       <div className="flex flex-col gap-0.5 px-1">
         <h2 className={SETTINGS_HEADING}>Theme</h2>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Each card previews itself — the dots are event, high and low priority, task and note.
         </p>
       </div>
