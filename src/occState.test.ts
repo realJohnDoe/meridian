@@ -175,9 +175,9 @@ describe('occState', () => {
 describe('typeHue', () => {
   it.each([
     ['high-priority task',   { done: false, priority: 'high'   as const }, 'red'],
-    ['medium-priority task', { done: false, priority: 'medium' as const }, 'orange'],
-    ['low-priority task',    { done: false, priority: 'low'    as const }, 'yellow'],
-    ['task with no priority', { done: false }, 'green'],
+    ['medium-priority task', { done: false, priority: 'medium' as const }, 'yellow'],
+    ['low-priority task',    { done: false, priority: 'low'    as const }, 'green'],
+    ['task with no priority', { done: false }, 'neutral'],
     // The dots' reason for existing: occState() collapses this to 'done'.
     ['completed task keeps its priority', { done: true, priority: 'high' as const }, 'red'],
   ])('%s', (_name, meta, expected) => {
@@ -242,7 +242,7 @@ describe('makeOccPainter', () => {
     })
 
     it('names the priority in the chip, and shows none without one', () => {
-      expect(painter.chip(task('medium'))).toEqual({ kind: 'priority', label: 'Medium', hue: 'orange' })
+      expect(painter.chip(task('medium'))).toEqual({ kind: 'priority', label: 'Medium', hue: 'yellow' })
       expect(painter.chip(task())).toBeNull()
       expect(painter.chip(makeOcc({ date: '2026-06-16' }))).toBeNull()
     })

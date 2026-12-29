@@ -104,8 +104,9 @@ export type OccColorBy = 'type' | 'vault'
 
 /**
  * The six palette swatches an *active* occurrence can be painted with, plus
- * `'neutral'` for one that has no color to show — a vault with no color set,
- * under `colorBy: 'vault'`. Deliberately named after the palette tokens
+ * `'neutral'` for one that has no color to show — a task without priority
+ * under `colorBy: 'type'`, or a vault with no color set under `colorBy:
+ * 'vault'`. `'orange'` is only ever a vault's. Deliberately named after the palette tokens
  * (`bg-event`, `bg-red`, …) rather than after the domain, because both
  * color sources land here: `VaultColor`'s six values are aliases of these very
  * tokens (see `VAULT_HUE`), so coloring by vault introduces no new palette.
@@ -148,8 +149,8 @@ export const VAULT_HUE: Record<VaultColor, OccHue> = {
 /** Priority → the palette swatch the type-based coloring gives it. */
 const PRIORITY_HUE: Record<Priority, OccHue> = {
   high:   'red',
-  medium: 'orange',
-  low:    'yellow',
+  medium: 'yellow',
+  low:    'green',
 }
 
 /** Display labels for `Priority`, for the chip and the editor's priority row. */
@@ -172,7 +173,7 @@ export function typeHue(o: Occurrence): OccHue {
   if (kind === 'note')  return 'note'
   if (kind === 'event') return 'event'
   const p = o.metadata.priority
-  return p ? PRIORITY_HUE[p] : 'green'
+  return p ? PRIORITY_HUE[p] : 'neutral'
 }
 
 /**

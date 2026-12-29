@@ -143,8 +143,8 @@ export const HUE_CHIP: Record<OccHue, string> = {
  */
 export const PRIORITY_CLASS: Record<Priority, string> = {
   high:   'aria-[pressed=true]:bg-red-tint aria-[pressed=true]:text-chip-tint-foreground aria-[pressed=true]:border-red',
-  medium: 'aria-[pressed=true]:bg-orange-tint aria-[pressed=true]:text-chip-tint-foreground aria-[pressed=true]:border-orange',
-  low:    'aria-[pressed=true]:bg-yellow-tint aria-[pressed=true]:text-chip-tint-foreground aria-[pressed=true]:border-yellow',
+  medium: 'aria-[pressed=true]:bg-yellow-tint aria-[pressed=true]:text-chip-tint-foreground aria-[pressed=true]:border-yellow',
+  low:    'aria-[pressed=true]:bg-green-tint aria-[pressed=true]:text-chip-tint-foreground aria-[pressed=true]:border-green',
 }
 
 /** Solid swatch fill for each `VaultColor`, for the color picker in Settings. */
