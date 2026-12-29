@@ -24,7 +24,7 @@ export { estimateRow, type ExtraMetaProbe } from './agendaRowHeights'
 // The agenda is a singleton view (only one instance mounted at a time), so a
 // single cache slot each for the grouped/sorted sections and the overdue pool
 // — unlike useExpandWithMultiday's per-window map, which has to serve several
-// concurrent callers (month's three panes, day's carousel) — is enough here.
+// concurrent callers (month's three filled panes, day's carousel) — is enough here.
 // Both slots now live in expansionCaches.ts, alongside every other
 // module-level cache in calendar/, so vault-change reset is one call
 // (resetAll) instead of one hand-wired reset per cache — see that file's own

@@ -10,7 +10,7 @@ import { parseDurationDays } from './duration'
 // computeExpansionCache is called once per (fromMs, toMs) window — one
 // ExpansionCache per window, in useExpandWithMultiday's own cacheByWindow map
 // — so without this, a commit that expands the same `items` over several
-// windows (MonthGrid's three panes, DayPane/WeekPane's five each) rebuilds
+// windows (MonthGrid's three filled panes, DayPane/WeekPane's five each) rebuilds
 // the series/standalone/override classification once per window instead of
 // once per items identity. A single slot is enough: every such caller shares
 // one `items` array per commit, so they all hit the same slot; a genuinely

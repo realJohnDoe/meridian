@@ -3,7 +3,7 @@ import type { StoreItem, Roots, Occurrence } from '@/types'
 import { computeExpansionCache } from '@/model'
 import { cacheByWindow, MAX_CACHED_WINDOWS } from './expansionCaches'
 
-// MonthGrid keeps three panes (prev/current/next month) alive at once, and
+// MonthGrid fills three panes (prev/current/next month) at once, and
 // DayPane/WeekPane's carousels do the same for days/weeks (5 panes each, see
 // PANE_COUNT), so several distinct (from, to) windows are live simultaneously
 // alongside the agenda's own chunk cache — a single shared slot would thrash

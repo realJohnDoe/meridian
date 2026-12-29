@@ -1,4 +1,4 @@
-import { useMemo, type CSSProperties } from 'react'
+import { useCallback, useDeferredValue, useMemo, type CSSProperties } from 'react'
 import { differenceInCalendarDays } from 'date-fns'
 import { Circle } from 'lucide-react'
 import { useStore } from '@/store'
@@ -140,17 +140,21 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, reservedLanes,
 // scrolls. Owns its own store subscriptions (rather than MonthView owning
 // them and passing occurrences down) so that an unrelated store touch only
 // re-renders the panes that actually read the changed data, instead of
-// invalidating all three panes on every done-toggle.
+// invalidating every pane on every done-toggle.
 interface Props {
   monthKey: string
   ws: number // locale week-start (0=Sun..6=Sat), passed as a primitive so panes stay stable across MonthView re-renders
   rowH: number
   barTop: number
   gridH: number
+  /** Whether this is the centre pane or one next to it. Only
+   *  those expand and fill in; the outer panes stay empty grids until a swipe
+   *  brings them next to the centre. */
+  near: boolean
   onDayClick: (date: Date) => void
 }
 
-export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClick }: Props) {
+export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, near, onDayClick }: Props) {
   const month = useMemo(() => parseMonth(monthKey), [monthKey])
   const today = useToday()
   const painter = useOccPainter()
@@ -165,7 +169,7 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClic
 
   // Sort clock for occsByDay below. Only this pane can have an occurrence cross
   // the now-boundary: in a past month everything is already past, in a future
-  // month everything is still future, so the other two carousel panes freeze at
+  // month everything is still future, so the other panes freeze at
   // whatever they mounted with (same `enabled` trick as DayPane).
   const showsToday = today.getFullYear() === y && today.getMonth() === m
   const now = useNow(60_000, showsToday)
@@ -177,6 +181,9 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClic
   // filling in on a follow-up low-priority render instead of landing in the
   // same commit that mounts this pane. See useReadyAfterMount.
   const ready = useReadyAfterMount()
+  // A pane that becomes `near` (paging moved the centre) must expand in a
+  // low-priority render, not inside the tap that paged: useDeferredValue.
+  const fill = useDeferredValue(near && ready)
 
   // useExpandWithMultiday caches by (fromMs, toMs, items structure, roots) so
   // non-structural edits (done-toggle, priority change) skip re-expansion here
@@ -184,7 +191,7 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClic
   // occurrence (start day) and one virtual occurrence per subsequent covered
   // day (see expandWithMultiday) — we partition those below rather than
   // switching data sources, since the shared cache already has everything we need.
-  const { from: monthFrom, to: monthTo } = ready ? dayRange(new Date(y, m, 1), new Date(y, m + 1, 0)) : EMPTY_EXPANSION_WINDOW
+  const { from: monthFrom, to: monthTo } = fill ? dayRange(new Date(y, m, 1), new Date(y, m + 1, 0)) : EMPTY_EXPANSION_WINDOW
   const allOccs = useExpandWithMultiday(items, roots, monthFrom, monthTo)
 
   // Cell grid depends only on month shape and locale week-start — independent
@@ -192,6 +199,8 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClic
   // month (4-6), unlike MiniMonth's fixed-height quick-nav grid, which pads
   // up to 6 (see monthGridCells's own doc comment).
   const cells = useMemo(() => monthGridCells(y, m, ws), [y, m, ws])
+  // Stable across renders, so a cell whose own data didn't change skips its render.
+  const onOpenEntry = useCallback((o: Occurrence) => void openEntry(o), [openEntry])
 
   // Partition into single-day occurrences (bucketed per day, as occurrence rows) and
   // multiday occurrences (one root entry per event, deduped from the root +
@@ -286,7 +295,7 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, onDayClic
                     hiddenBarCount={hiddenBarCount}
                     barCoverCount={dayBars.length}
                     onDayClick={onDayClick}
-                    onOpenEntry={pillsOpenEntry ? o => void openEntry(o) : undefined}
+                    onOpenEntry={pillsOpenEntry ? onOpenEntry : undefined}
                     painter={painter}
                   />
                 )
