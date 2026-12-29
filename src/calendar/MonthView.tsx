@@ -10,8 +10,8 @@ import { PANE_COUNT } from './snapCarousel'
 import { calendarView, setMonthPreview } from './viewState'
 
 // Fallback for the occurrence-list start offset until it's measured: cell top
-// padding 3px + the date number's own height + its mb-px 1px.
-const BAR_TOP_FALLBACK = 3 + BADGE_H + 1
+// padding 3px + the date number's own height + its mb-1 4px.
+const BAR_TOP_FALLBACK = 3 + BADGE_H + 4
 const CENTER_PANE = Math.floor(PANE_COUNT / 2)
 
 // ── MonthView ─────────────────────────────────────────────────
