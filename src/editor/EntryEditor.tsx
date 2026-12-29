@@ -55,21 +55,11 @@ function PropChip({ icon: Icon, label, value, pressed, onClick, className }: {
 }
 
 
-// Colors only the segment's icon, not its fill/text — unlike PRIORITY_CLASS's
-// bg-{color}-tint (occurrence-variants.ts), this reads well as-is: the
-// "on" segment is already shown by segmentedItemVariants' raised
-// bg-background pill, so the icon alone is enough of a color cue here.
 const ITEM_TYPES: ItemType[] = ['task', 'event', 'note']
-
-const TYPE_CHIP_ACTIVE_CLS: Record<string, string> = {
-  task:  'data-[state=on]:[&>svg]:text-task',
-  event: 'data-[state=on]:[&>svg]:text-event',
-  note:  'data-[state=on]:[&>svg]:text-note',
-}
 
 // The sliding pill in the type's own hue; event's is the accent.
 const TYPE_PILL_CLS: Record<ItemType, string> = {
-  task:  'border-mark-task bg-task-selected',
+  task:  'border-mark-green bg-green-selected',
   event: 'border-mark-event bg-state-selected',
   note:  'border-mark-note bg-note-selected',
 }
@@ -382,7 +372,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
                   key={t}
                   value={t}
                   // `relative` paints the label above the pill, which replaces the item's own "on" fill.
-                  className={cn(segmentedItemVariants(), 'relative justify-center capitalize data-[state=on]:bg-transparent data-[state=on]:border-transparent', TYPE_CHIP_ACTIVE_CLS[t])}
+                  className={cn(segmentedItemVariants(), 'relative justify-center capitalize data-[state=on]:bg-transparent data-[state=on]:border-transparent')}
                 >
                   {t === 'task' && <CheckSquare />}
                   {t === 'event' && <CalendarDays />}

@@ -15,10 +15,10 @@ import type { VaultColor } from '@/vaultRef'
  */
 export const HUE_SOLID: Record<OccHue, string> = {
   event:        'bg-event',
-  'priority-1': 'bg-priority-1',
-  'priority-2': 'bg-priority-2',
-  'priority-3': 'bg-priority-3',
-  task:         'bg-task',
+  'red': 'bg-red',
+  'orange': 'bg-orange',
+  'yellow': 'bg-yellow',
+  green:        'bg-green',
   note:         'bg-note',
   neutral:      'bg-muted-foreground',
 }
@@ -40,10 +40,10 @@ export const HUE_SOLID: Record<OccHue, string> = {
  */
 const TINT_CLASSES = {
   event:        'bg-event text-event-foreground hover:bg-event hover-layer hover:text-event-foreground',
-  task:         'bg-task text-task-foreground hover:bg-task hover-layer hover:text-task-foreground',
-  'priority-1': 'bg-priority-1 text-priority-1-foreground hover:bg-priority-1 hover-layer hover:text-priority-1-foreground',
-  'priority-2': 'bg-priority-2 text-priority-2-foreground hover:bg-priority-2 hover-layer hover:text-priority-2-foreground',
-  'priority-3': 'bg-priority-3 text-priority-3-foreground hover:bg-priority-3 hover-layer hover:text-priority-3-foreground',
+  green:        'bg-green text-green-foreground hover:bg-green hover-layer hover:text-green-foreground',
+  'red': 'bg-red text-red-foreground hover:bg-red hover-layer hover:text-red-foreground',
+  'orange': 'bg-orange text-orange-foreground hover:bg-orange hover-layer hover:text-orange-foreground',
+  'yellow': 'bg-yellow text-yellow-foreground hover:bg-yellow hover-layer hover:text-yellow-foreground',
   note:         'bg-note text-note-foreground hover:bg-note hover-layer hover:text-note-foreground',
   neutral:      'bg-muted-foreground text-background hover:bg-muted-foreground hover-layer hover:text-background',
 } satisfies Record<OccHue, string>
@@ -55,10 +55,10 @@ const TINT_CLASSES = {
  */
 export const HUE_MARK: Record<OccHue, string> = {
   event:        'text-mark-event',
-  'priority-1': 'text-mark-priority-1',
-  'priority-2': 'text-mark-priority-2',
-  'priority-3': 'text-mark-priority-3',
-  task:         'text-mark-task',
+  'red': 'text-mark-red',
+  'orange': 'text-mark-orange',
+  'yellow': 'text-mark-yellow',
+  green:        'text-mark-green',
   note:         'text-mark-note',
   neutral:      'text-muted-foreground',
 }
@@ -66,10 +66,10 @@ export const HUE_MARK: Record<OccHue, string> = {
 /** Fill of a done/past block: its hue's tint, hover included (see `dvBlockVariants`). */
 const DIMMED_FILL = {
   event:        'bg-event-tint hover:bg-event-tint',
-  task:         'bg-task-tint hover:bg-task-tint',
-  'priority-1': 'bg-priority-1-tint hover:bg-priority-1-tint',
-  'priority-2': 'bg-priority-2-tint hover:bg-priority-2-tint',
-  'priority-3': 'bg-priority-3-tint hover:bg-priority-3-tint',
+  green:        'bg-green-tint hover:bg-green-tint',
+  'red': 'bg-red-tint hover:bg-red-tint',
+  'orange': 'bg-orange-tint hover:bg-orange-tint',
+  'yellow': 'bg-yellow-tint hover:bg-yellow-tint',
   note:         'bg-note-tint hover:bg-note-tint',
   neutral:      'bg-muted-foreground-tint hover:bg-muted-foreground-tint',
 } satisfies Record<OccHue, string>
@@ -127,10 +127,10 @@ export const dvBlockVariants = cva('', {
  */
 export const HUE_CHIP: Record<OccHue, string> = {
   event:        'bg-event-tint text-chip-tint-foreground',
-  'priority-1': 'bg-priority-1-tint text-chip-tint-foreground',
-  'priority-2': 'bg-priority-2-tint text-chip-tint-foreground',
-  'priority-3': 'bg-priority-3-tint text-chip-tint-foreground',
-  task:         'bg-task-tint text-chip-tint-foreground',
+  'red': 'bg-red-tint text-chip-tint-foreground',
+  'orange': 'bg-orange-tint text-chip-tint-foreground',
+  'yellow': 'bg-yellow-tint text-chip-tint-foreground',
+  green:        'bg-green-tint text-chip-tint-foreground',
   note:         'bg-note-tint text-chip-tint-foreground',
   neutral:      'bg-muted-foreground-tint text-chip-tint-foreground',
 }
@@ -142,9 +142,9 @@ export const HUE_CHIP: Record<OccHue, string> = {
  * pressable, and the border is what shows the pressed state's edge).
  */
 export const PRIORITY_CLASS: Record<Priority, string> = {
-  high:   'aria-[pressed=true]:bg-priority-1-tint aria-[pressed=true]:text-chip-tint-foreground aria-[pressed=true]:border-priority-1',
-  medium: 'aria-[pressed=true]:bg-priority-2-tint aria-[pressed=true]:text-chip-tint-foreground aria-[pressed=true]:border-priority-2',
-  low:    'aria-[pressed=true]:bg-priority-3-tint aria-[pressed=true]:text-chip-tint-foreground aria-[pressed=true]:border-priority-3',
+  high:   'aria-[pressed=true]:bg-red-tint aria-[pressed=true]:text-chip-tint-foreground aria-[pressed=true]:border-red',
+  medium: 'aria-[pressed=true]:bg-yellow-tint aria-[pressed=true]:text-chip-tint-foreground aria-[pressed=true]:border-yellow',
+  low:    'aria-[pressed=true]:bg-green-tint aria-[pressed=true]:text-chip-tint-foreground aria-[pressed=true]:border-green',
 }
 
 /** Solid swatch fill for each `VaultColor`, for the color picker in Settings. */
