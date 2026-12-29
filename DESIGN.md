@@ -172,6 +172,7 @@ Sheets have no borders and no shadows, and there are no lines between entries. T
 - **Panels:** 20px.
 - **Chips and segmented controls:** 16px, so small ones are pills.
 - **Search bar and its add button:** fully round.
+- **Sidebar rows:** square, their highlight running to the edges of the sidebar or its calendar card.
 - **Month cells:** 10px, with the date number and task count 5px in from the sides.
 
 ## Do's and Don'ts
