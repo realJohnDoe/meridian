@@ -92,7 +92,7 @@ export default function AddVaultWizard() {
 
     return (
       <div className="flex flex-col gap-5">
-        <p className="px-1 text-xs text-muted-foreground">
+        <p className="px-1 text-sm text-muted-foreground">
           Pick where your entries live. You can add more later.
           Your entries are plain files. They stay yours, with or without Meridian.
         </p>
@@ -113,8 +113,8 @@ export default function AddVaultWizard() {
             >
               <Icon className="mt-0.5 size-4.5 shrink-0 stroke-[1.7]" />
               <div>
-                <div className="text-sm font-medium leading-snug">{title}</div>
-                <div className="mt-1 text-xs leading-snug text-muted-foreground">{desc}</div>
+                <div className="text-[1.03125rem] font-medium leading-snug">{title}</div>
+                <div className="mt-1 text-sm leading-snug text-muted-foreground">{desc}</div>
               </div>
             </button>
           ))}

@@ -40,12 +40,12 @@ export default function VaultList() {
             badge={
               <>
                 {vault.id === defaultVaultId && (
-                  <span className="shrink-0 rounded-full bg-secondary px-1.5 py-0.5 text-xs font-medium text-secondary-foreground">
+                  <span className="shrink-0 rounded-full bg-secondary px-1.5 py-0.5 text-[0.8125rem] font-medium text-secondary-foreground">
                     Default
                   </span>
                 )}
                 {attention && (
-                  <span className="shrink-0 rounded-full bg-current-tint px-1.5 py-0.5 text-xs font-medium text-note-text">
+                  <span className="shrink-0 rounded-full bg-current-tint px-1.5 py-0.5 text-[0.8125rem] font-medium text-note-text">
                     {attentionLabel(attention.kind)}
                   </span>
                 )}

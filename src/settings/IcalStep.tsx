@@ -73,21 +73,21 @@ export default function IcalStep({ onBack, onDone }: { onBack: () => void; onDon
               aria-describedby={feedError ? errorId : undefined}
             />
           </label>
-          {feedError && <p id={errorId} role="alert" className="text-xs text-destructive-text">{feedError}</p>}
+          {feedError && <p id={errorId} role="alert" className="text-sm text-destructive-text">{feedError}</p>}
         </div>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           In Google Calendar this is <em>Settings → Integrate calendar → Secret address in iCal
           format</em>; in Outlook, <em>Publish a calendar → ICS</em>. Treat it like a password —
           anyone with the link can read the calendar.
         </p>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Meridian fetches the calendar through its own server, because calendar providers
           don&rsquo;t allow browsers to read these addresses directly. The address and its events
           pass through that server; nothing is stored there.
         </p>
 
         {preview && (
-          <div className="rounded-lg border border-border p-3 text-xs">
+          <div className="rounded-lg border border-border p-3 text-sm">
             <p className="font-medium">{preview.name ?? 'Calendar'}</p>
             <p className="text-muted-foreground">
               {preview.eventCount} {preview.eventCount === 1 ? 'event' : 'events'} found

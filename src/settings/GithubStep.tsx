@@ -109,16 +109,16 @@ export default function GithubStep({ onBack, onDone }: { onBack: () => void; onD
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-0.5 px-1">
           <h2 className={SETTINGS_HEADING}>Connect a GitHub repository</h2>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Signed in as <span className="font-medium text-foreground">{session.login}</span>
           </p>
         </div>
 
         {githubPhase.kind === 'repos-error' && (
-          <p className="px-1 text-xs text-destructive-text">{githubPhase.message}</p>
+          <p className="px-1 text-sm text-destructive-text">{githubPhase.message}</p>
         )}
         {githubPhase.kind === 'picking' && githubPhase.repos.length === 0 && (
-          <p className="px-1 text-xs text-muted-foreground">
+          <p className="px-1 text-sm text-muted-foreground">
             Meridian isn&rsquo;t installed on any repository yet.
           </p>
         )}
@@ -150,12 +150,12 @@ export default function GithubStep({ onBack, onDone }: { onBack: () => void; onD
             {signingIn ? 'Redirecting to GitHub…' : 'Sign in with GitHub'}
           </Button>
         )}
-      <p className="text-xs text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         You&rsquo;ll need a GitHub repository with Meridian&rsquo;s app installed on it — you can
         create one and install the app after signing in.{' '}
         {installAppLink}
       </p>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         Invited to someone else&rsquo;s repository? You don&rsquo;t need any of that: accept
         GitHub&rsquo;s invitation, then sign in.
       </p>

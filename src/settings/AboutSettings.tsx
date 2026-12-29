@@ -28,8 +28,8 @@ function AboutLinkRow({ icon, label, value, href }: {
       className="flex items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
     >
       {icon}
-      <span className="flex-1 truncate text-sm font-medium text-foreground">{label}</span>
-      {value && <span className="shrink-0 text-xs text-muted-foreground">{value}</span>}
+      <span className="flex-1 truncate text-[1.03125rem] font-medium text-foreground">{label}</span>
+      {value && <span className="shrink-0 text-sm text-muted-foreground">{value}</span>}
       <ExternalLink className="size-4 shrink-0 stroke-[1.7] text-muted-foreground" />
     </a>
   )
@@ -60,7 +60,7 @@ function PerfLogRow() {
 export default function AboutSettings() {
   return (
     <SettingsSection title="About">
-      <SettingsRow label="Meridian" control={<span className="text-xs text-muted-foreground">{__APP_VERSION__}</span>} />
+      <SettingsRow label="Meridian" control={<span className="text-[0.8125rem] text-muted-foreground">{__APP_VERSION__}</span>} />
       <AboutLinkRow
         icon={<Code2 className="size-4.5 shrink-0 stroke-[1.7] text-muted-foreground" />}
         label="Source code"

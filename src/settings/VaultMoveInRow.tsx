@@ -115,7 +115,7 @@ export function VaultMoveInRow({ vault }: { vault: VaultRef }) {
               />
               <span>
                 Remove this subscription afterwards
-                <span className="block text-xs text-muted-foreground">
+                <span className="block text-sm text-muted-foreground">
                   Keeping it shows every event twice — once live, once as your copy. The calendar itself isn’t affected either way.
                 </span>
               </span>

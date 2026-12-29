@@ -16,7 +16,7 @@ import { cn } from '@/lib/cn'
  * first-party primitive used by one feature dir belongs in that feature dir.
  */
 
-export const SETTINGS_HEADING = 'font-heading text-base font-semibold text-foreground'
+export const SETTINGS_HEADING = 'font-heading text-lg font-semibold text-foreground'
 
 export function SettingsSection({ title, description, children, className }: {
   title?:       string
@@ -29,7 +29,7 @@ export function SettingsSection({ title, description, children, className }: {
       {(title ?? description) && (
         <div className="flex flex-col gap-0.5 px-1">
           {title && <h2 className={SETTINGS_HEADING}>{title}</h2>}
-          {description && <p className="text-xs text-muted-foreground">{description}</p>}
+          {description && <p className="text-sm text-muted-foreground">{description}</p>}
         </div>
       )}
       <div className="flex flex-col divide-y divide-border overflow-hidden rounded-xl border border-input bg-card">
@@ -54,10 +54,10 @@ export function SettingsRow({ label, description, control, children, className }
   return (
     <div className={cn('flex flex-col gap-2 px-4 py-3.5', className)}>
       <div className="flex min-h-8 items-center justify-between gap-4">
-        <span className="text-sm font-medium text-foreground">{label}</span>
+        <span className="text-[1.03125rem] font-medium text-foreground">{label}</span>
         {control ? <div className="shrink-0">{control}</div> : null}
       </div>
-      {description ? <p className="-mt-1 text-xs leading-relaxed text-muted-foreground">{description}</p> : null}
+      {description ? <p className="-mt-1 text-sm leading-relaxed text-muted-foreground">{description}</p> : null}
       {children}
     </div>
   )
@@ -89,12 +89,12 @@ export function SettingsLinkRow({ icon, label, description, value, badge, ...lin
       {icon}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex items-center gap-2">
-          <span className="truncate text-sm font-medium text-foreground">{label}</span>
+          <span className="truncate text-[1.03125rem] font-medium text-foreground">{label}</span>
           {badge}
         </div>
-        {description ? <span className="truncate text-xs text-muted-foreground">{description}</span> : null}
+        {description ? <span className="truncate text-sm text-muted-foreground">{description}</span> : null}
       </div>
-      {value ? <span className="shrink-0 text-xs text-muted-foreground">{value}</span> : null}
+      {value ? <span className="shrink-0 text-sm text-muted-foreground">{value}</span> : null}
       <ChevronRight className="size-4 shrink-0 stroke-[1.7] text-muted-foreground" />
     </Link>
   )

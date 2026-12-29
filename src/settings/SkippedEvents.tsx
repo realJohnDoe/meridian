@@ -8,7 +8,7 @@ import type { SkippedEvent } from '@/storage'
 export function SkippedEvents({ events }: { events: readonly SkippedEvent[] }) {
   if (events.length === 0) return null
   return (
-    <details className="text-xs">
+    <details className="text-sm">
       <summary className="cursor-pointer text-muted-foreground">
         {events.length} {events.length === 1 ? 'event' : 'events'} left out: repeat rule Meridian can’t express
       </summary>
