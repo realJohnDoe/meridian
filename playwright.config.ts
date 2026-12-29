@@ -44,6 +44,8 @@ export default defineConfig({
   },
   use: {
     baseURL: BASE_URL,
+    // Kept for every failed attempt, including the first of a flake that passes on retry.
+    trace: 'retain-on-failure',
     viewport: { width: 1440, height: 900 },
     launchOptions: {
       executablePath:
