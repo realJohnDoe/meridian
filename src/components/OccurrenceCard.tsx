@@ -286,7 +286,7 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
                   // Its own hover cue, distinct from the card's background
                   // change, so it reads as "tick off" rather than "open".
                   className={cn(
-                    'pointer-events-auto border-current bg-current-tint hover:bg-current-tint-hover',
+                    'pointer-events-auto border-current bg-current-tick hover:bg-current-tick-hover',
                     'data-[state=checked]:border-current-ticked data-[state=checked]:bg-current-ticked',
                     // A 44px target that no neighbouring line's overlaps: it
                     // hangs mostly above the tick, which sits high in the line.

@@ -121,8 +121,10 @@
   /* currentColor resolves where the utility is used, so these follow the text */
   --color-current-hover:           color-mix(in oklab, currentColor 10%, transparent);
   --color-current-tint:            color-mix(in oklab, currentColor 15%, transparent);
-  /* A card checkbox in its hue: hovered, then ticked (border and fill) */
-  --color-current-tint-hover:      color-mix(in oklab, currentColor 30%, transparent);
+  /* A card checkbox in its hue: unticked, hovered, then ticked (border and fill).
+     --tick-fill is per theme: a dark sheet needs twice the fill a light one does. */
+  --color-current-tick:            color-mix(in oklab, currentColor var(--tick-fill), transparent);
+  --color-current-tick-hover:      color-mix(in oklab, currentColor calc(var(--tick-fill) + 15%), transparent);
   --color-current-ticked:          color-mix(in oklab, currentColor 60%, transparent);
   --color-current-underline:       color-mix(in oklab, currentColor 60%, transparent);
   /* The restyled shadcn controls (components/primitives/) */
@@ -343,6 +345,7 @@
   --event-foreground: var(--primary-foreground);
   --chip-selected:         color-mix(in oklab, var(--primary) 30%, transparent);
   --chip-selected-outline: var(--ring);
+  --tick-fill:        30%;
   --day-sheet:        color-mix(in oklab, var(--card), var(--background));
   /* Weekday colours (DESIGN.md), one set for dark themes and one for light
      (below): heads, then date numbers as -text. */
@@ -421,6 +424,7 @@
    one, so it lives here once instead of restated in each of the five
    blocks below. The mark bound is shared for the same reason. */
 .meridian-light, .rose-pine-dawn, .solarized-light, .catppuccin-latte {
+  --tick-fill: 15%;
   --avatar: color-mix(in oklab, var(--card), var(--primary) 15%);
   --shadow-float:       0 2px 12px rgba(0,0,0,.18);
   --shadow-card:        0 1px 2px rgba(0,0,0,.06), 0 1px 4px rgba(0,0,0,.04);
