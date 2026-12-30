@@ -18,27 +18,27 @@
  62  ok 60      6.82:1  meridian: primary-text on secondary
  62  ok 60      9.08:1  meridian: destructive-text on background
  60  ok 60      7.87:1  meridian: destructive-text on card
- 68  ok 60     10.04:1  meridian: note-text on background
- 66  ok 60      8.71:1  meridian: note-text on card
- 63  ok 60      9.29:1  meridian: warning-text on background
- 62  ok 60      8.06:1  meridian: warning-text on card
+ 67  ok 60     10.02:1  meridian: note-text on background
+ 65  ok 60      8.69:1  meridian: note-text on card
+ 70  ok 60     10.51:1  meridian: warning-text on background
+ 68  ok 60      9.11:1  meridian: warning-text on card
  92  ok 60      7.89:1  meridian: primary-foreground on primary
  58  below 60   2.80:1  meridian: destructive-foreground on destructive
- 64  ok 60      9.29:1  meridian: warning-foreground on warning
- 67  ok 60      9.80:1  meridian: event-foreground on event
- 56  below 60   7.78:1  meridian: green-foreground on green
- 69  ok 60     10.04:1  meridian: note-foreground on note
- 55  below 60   7.46:1  meridian: red-foreground on red
+ 71  ok 60     10.51:1  meridian: warning-foreground on warning
+ 67  ok 60      9.79:1  meridian: event-foreground on event
+ 69  ok 60     10.24:1  meridian: green-foreground on green
+ 68  ok 60     10.02:1  meridian: note-foreground on note
+ 56  below 60   7.64:1  meridian: red-foreground on red
  50  below 60   6.79:1  meridian: orange-foreground on orange
- 64  ok 60      9.29:1  meridian: yellow-foreground on yellow
- 93  ok 60      8.14:1  meridian: chip-tint-foreground on card + event-tint
- 95  ok 60      9.01:1  meridian: chip-tint-foreground on card + green-tint
- 93  ok 60      8.26:1  meridian: chip-tint-foreground on card + note-tint
- 96  ok 60      9.30:1  meridian: chip-tint-foreground on card + red-tint
+ 71  ok 60     10.51:1  meridian: yellow-foreground on yellow
+ 93  ok 60      8.15:1  meridian: chip-tint-foreground on card + event-tint
+ 92  ok 60      8.02:1  meridian: chip-tint-foreground on card + green-tint
+ 92  ok 60      8.06:1  meridian: chip-tint-foreground on card + note-tint
+ 96  ok 60      9.24:1  meridian: chip-tint-foreground on card + red-tint
  96  ok 60      9.59:1  meridian: chip-tint-foreground on card + orange-tint
- 94  ok 60      8.43:1  meridian: chip-tint-foreground on card + yellow-tint
+ 92  ok 60      7.98:1  meridian: chip-tint-foreground on card + yellow-tint
 103  ok 60     13.41:1  meridian: chip-tint-foreground on card + primary-tint
- 94  ok 60      8.43:1  meridian: chip-tint-foreground on card + warning-tint
+ 92  ok 60      7.98:1  meridian: chip-tint-foreground on card + warning-tint
 103  ok 60     13.42:1  meridian: chip-tint-foreground on avatar
  69  ok 60     10.48:1  meridian: weekday-mon-text on background
  68  ok 60      9.09:1  meridian: weekday-mon-text on card
@@ -93,29 +93,29 @@
  80  ok 60      7.41:1  meridian-light: primary-text on card + state-subtle
  73  ok 60      6.60:1  meridian-light: primary-text on background + state-subtle
  75  ok 60      6.84:1  meridian-light: primary-text on secondary
- 69  ok 60      5.21:1  meridian-light: destructive-text on background
- 77  ok 60      5.87:1  meridian-light: destructive-text on card
- 68  ok 60      4.81:1  meridian-light: note-text on background
- 77  ok 60      5.43:1  meridian-light: note-text on card
- 69  ok 60      4.84:1  meridian-light: warning-text on background
- 77  ok 60      5.46:1  meridian-light: warning-text on card
+ 70  ok 60      5.30:1  meridian-light: destructive-text on background
+ 79  ok 60      5.97:1  meridian-light: destructive-text on card
+ 71  ok 60      5.29:1  meridian-light: note-text on background
+ 80  ok 60      5.97:1  meridian-light: note-text on card
+ 69  ok 60      4.89:1  meridian-light: warning-text on background
+ 77  ok 60      5.51:1  meridian-light: warning-text on card
  96  ok 60      9.47:1  meridian-light: primary-foreground on primary
- 83  ok 60      5.87:1  meridian-light: destructive-foreground on destructive
- 65  ok 60      9.53:1  meridian-light: warning-foreground on warning
- 84  ok 60      5.92:1  meridian-light: event-foreground on event
- 77  ok 60      4.82:1  meridian-light: green-foreground on green
- 76  ok 60      4.66:1  meridian-light: note-foreground on note
- 81  ok 60      5.70:1  meridian-light: red-foreground on red
+ 84  ok 60      5.97:1  meridian-light: destructive-foreground on destructive
+ 59  below 60   8.46:1  meridian-light: warning-foreground on warning
+ 86  ok 60      6.27:1  meridian-light: event-foreground on event
+ 79  ok 60      5.16:1  meridian-light: green-foreground on green
+ 83  ok 60      5.80:1  meridian-light: note-foreground on note
+ 82  ok 60      5.81:1  meridian-light: red-foreground on red
  50  below 60   6.80:1  meridian-light: orange-foreground on orange
- 65  ok 60      9.53:1  meridian-light: yellow-foreground on yellow
- 77  ok 60     12.21:1  meridian-light: chip-tint-foreground on card + event-tint
- 79  ok 60     12.63:1  meridian-light: chip-tint-foreground on card + green-tint
- 77  ok 60     12.20:1  meridian-light: chip-tint-foreground on card + note-tint
- 74  ok 60     11.37:1  meridian-light: chip-tint-foreground on card + red-tint
+ 59  below 60   8.46:1  meridian-light: yellow-foreground on yellow
+ 77  ok 60     12.24:1  meridian-light: chip-tint-foreground on card + event-tint
+ 79  ok 60     12.68:1  meridian-light: chip-tint-foreground on card + green-tint
+ 77  ok 60     12.31:1  meridian-light: chip-tint-foreground on card + note-tint
+ 76  ok 60     11.89:1  meridian-light: chip-tint-foreground on card + red-tint
  86  ok 60     14.15:1  meridian-light: chip-tint-foreground on card + orange-tint
- 92  ok 60     15.64:1  meridian-light: chip-tint-foreground on card + yellow-tint
+ 90  ok 60     15.24:1  meridian-light: chip-tint-foreground on card + yellow-tint
  73  ok 60     11.21:1  meridian-light: chip-tint-foreground on card + primary-tint
- 92  ok 60     15.64:1  meridian-light: chip-tint-foreground on card + warning-tint
+ 90  ok 60     15.24:1  meridian-light: chip-tint-foreground on card + warning-tint
  88  ok 60     14.66:1  meridian-light: chip-tint-foreground on avatar
  79  ok 60      7.04:1  meridian-light: weekday-mon-text on background
  87  ok 60      7.94:1  meridian-light: weekday-mon-text on card
