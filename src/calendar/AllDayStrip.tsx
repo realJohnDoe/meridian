@@ -1,4 +1,4 @@
-import { useMemo, type Dispatch, type SetStateAction } from 'react'
+import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react'
 import { differenceInCalendarDays } from 'date-fns'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { useStore } from '@/store'
@@ -98,6 +98,20 @@ export function AllDayStrip({ days, cardsRight, clockValue, onOpen, allDayExpand
       continuesRight: l.endD > rowEnd,
     }))
   }, [multidayRoots, days])
+
+  // The overflow rows mount on the first open, so a collapsed strip doesn't
+  // pay for pills nobody sees, and stay mounted through the close so it can
+  // animate. `open` trails the mount by two frames: .dv-adoverflow animates
+  // grid-template-rows from 0fr, so it has to paint closed first.
+  const [overflowMounted, setOverflowMounted] = useState(allDayExpanded)
+  if (allDayExpanded && !overflowMounted) setOverflowMounted(true)
+  const [settled, setSettled] = useState(allDayExpanded)
+  useEffect(() => {
+    if (!allDayExpanded) return
+    let f2 = 0
+    const f1 = requestAnimationFrame(() => { f2 = requestAnimationFrame(() => setSettled(true)) })
+    return () => { cancelAnimationFrame(f1); cancelAnimationFrame(f2); setSettled(false) }
+  }, [allDayExpanded])
 
   const hasAllDayContent = bars.length > 0 || untimedByDay.size > 0
 
@@ -298,8 +312,8 @@ export function AllDayStrip({ days, cardsRight, clockValue, onOpen, allDayExpand
           })}
         </div>
 
-        {hiddenCount > 0 && (
-          <div className={cn('dv-adoverflow relative', allDayExpanded && 'open')}>
+        {hiddenCount > 0 && overflowMounted && (
+          <div className={cn('dv-adoverflow relative', allDayExpanded && settled && 'open')}>
             <div className="grid gap-x-1 gap-y-0.5 mt-0.5" style={gridStyle}>
               {overflowBars.map(renderBar)}
               {days.map((d, col) => {
