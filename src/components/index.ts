@@ -7,7 +7,7 @@
 export { FlipList } from './FlipList'
 export { default as OccurrenceCard } from './OccurrenceCard'
 export { default as TagChip, AddChip } from './TagChip'
-export { default as AppErrorFallback } from './AppErrorFallback'
+export { default as AppErrorFallback, reloadForNewBuild } from './AppErrorFallback'
 export { default as VaultChip } from './VaultChip'
 // Exported for `@/settings`, which renders it in the vault list; `components/`
 // internals are otherwise private to this subtree.
