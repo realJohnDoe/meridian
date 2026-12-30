@@ -252,22 +252,19 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
           : 'shrink-0 relative',
       )}
     >
-      {/* Gradient fade blending content into the sheet. Short fade (20px)
-          that reaches full sheet opacity right at the sheet's top edge; the
-          -mb-px overlap hides the backdrop-blur seam. Only makes sense
-          docked at the bottom — nothing scrolls up behind a top-docked bar. */}
+      {/* Softens the edge where the list above is clipped. Only docked at the
+          bottom: nothing scrolls up behind a top-docked bar. */}
       {!dockTop && (
-        <div className="absolute inset-x-0 bottom-full -mb-px h-5 bg-gradient-to-b from-transparent to-background pointer-events-none" />
+        <div className="absolute inset-x-0 bottom-full h-5 bg-gradient-to-b from-transparent to-background pointer-events-none" />
       )}
 
       <div className={cn(
-        'relative z-search-bar px-3.5 pb-[var(--search-bottom-inset)] flex flex-col gap-2',
+        'relative z-search-bar bg-background px-3.5 pb-[var(--search-bottom-inset)] flex flex-col gap-2',
         // Docked: clear the OS chrome from the true top edge, same as the
         // mobile overlay's own row, and symmetric with the bottom padding
         // below. Undocked: plain fixed spacing under whatever sits above
         // it (the app topbar handles its own inset).
         dockTop ? 'pt-[var(--search-top-inset)]' : 'pt-3.5',
-        searchOpen ? 'bg-background' : 'bg-background-frosted backdrop-blur-sm',
       )}>
         {/* The bar's padding and icon act as the field; its buttons keep their own actions. */}
         {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a bigger pointer target for the field; keyboards tab to it */}

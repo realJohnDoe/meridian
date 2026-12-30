@@ -1041,11 +1041,8 @@
 #app{display:flex;min-height:100svh;margin:0 auto;background:var(--background);position:relative}
 
 /* ── SEARCH BAR — brand identity widget ─────────────────────────────────────────────────────── */
-/* .search-bar-wrap kept: the mobile overlay restyles it from an ancestor */
-.search-bar-wrap{flex:none;display:flex;align-items:center;gap:8px;background:var(--search-bar-bg);border:1px solid color-mix(in oklab,var(--muted-foreground),transparent 82%);border-radius:9999px;padding:0 6px 0 14px;height:52px;box-shadow:var(--shadow-float);pointer-events:all;cursor:text;transition:border-color .2s}
+.search-bar-wrap{flex:none;display:flex;align-items:center;gap:8px;background:var(--search-bar-bg);border:1px solid color-mix(in oklab,var(--muted-foreground),transparent 82%);border-radius:9999px;padding:0 6px 0 14px;height:52px;pointer-events:all;cursor:text;transition:border-color .2s}
 .search-bar-wrap:focus-within{border-color:color-mix(in oklab,var(--ring),transparent 40%)}
-/* Inside the mobile overlay the input sits against a solid bg — drop the shadow that bleeds into results */
-.mobile-search-overlay .search-bar-wrap{box-shadow:none}
 
 /* ── DAY/WEEK VIEW — animated all-day overflow (grid-template-rows transition) ── */
 .dv-adoverflow{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}
