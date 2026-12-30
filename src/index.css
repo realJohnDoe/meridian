@@ -400,6 +400,9 @@
      focus rings, the now line and selection outlines take, is the link colour. */
   --primary-text:     #B9BBF6;
   --ring:             var(--primary-text);
+  /* Nor to stand out as the search bar's "+", on the bar's own dark fill. */
+  --add-button:            var(--primary-text);
+  --add-button-foreground: var(--ink-dark);
   --destructive-text: oklch(0.79 0.125 22);
   --event:              oklch(0.80 0.10 278);
   --event-foreground:   var(--ink-dark);
