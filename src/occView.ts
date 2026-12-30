@@ -131,11 +131,6 @@ export type OccHue =
  */
 type OccTone = OccHue | 'past' | 'done'
 
-/** Hue order for anything that has to show several at once (mini-calendar dots). */
-export const HUE_ORDER: OccHue[] = [
-  'event', 'red', 'orange', 'yellow', 'green', 'note', 'neutral',
-]
-
 /** `VaultColor` → the palette swatch it is a name for. The one alias table. */
 export const VAULT_HUE: Record<VaultColor, OccHue> = {
   indigo: 'event',
@@ -163,7 +158,7 @@ export const PRIORITY_LABELS: Record<Priority, string> = {
 /**
  * Type-based hue: kind, then priority. Derived from occurrence data rather
  * than from `occState()` because it must survive completion — a done task's
- * mini-calendar dot still shows the priority it had (see `dayDots.ts`). For
+ * pill keeps the priority color it had. For
  * every state `occState` does *not* collapse, this agrees with it exactly,
  * which is why `OccPainter.tone` can layer the two neutral treatments on top
  * of this one function instead of carrying a second state→hue table.
@@ -201,9 +196,7 @@ interface OccChip {
 export interface OccPainter {
   /** Fill for the card mark, pill and timed block. */
   tone: (o: Occurrence, now?: Date) => OccTone
-  /** Color ignoring completion — mini-calendar dots, which outlive `done`.
-   *  Declared as a property, not a method, so callers can hand it straight to
-   *  `dayDotsFor` without tripping `@typescript-eslint/unbound-method`. */
+  /** Color ignoring completion, for surfaces that show `done` by dimming. */
   hue: (o: Occurrence) => OccHue
   /** Vault chip or priority chip, per `colorBy`. */
   chip: (o: Occurrence) => OccChip | null

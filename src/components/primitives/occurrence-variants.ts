@@ -13,7 +13,7 @@ import type { VaultColor } from '@/vaultRef'
  * (index.css treats muted-foreground-on-background at 4.58:1 as the floor to
  * hold when retuning) — the fill a vault with no color set gets.
  */
-export const HUE_SOLID: Record<OccHue, string> = {
+const HUE_SOLID: Record<OccHue, string> = {
   event:        'bg-event',
   'red': 'bg-red',
   'orange': 'bg-orange',

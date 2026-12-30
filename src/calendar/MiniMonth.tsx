@@ -1,21 +1,14 @@
 import { startTransition, useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { endOfMonth, startOfMonth } from 'date-fns'
-import type { StoreItem, Roots, Occurrence } from '@/types'
-import { useStore } from '@/store'
+import { startOfMonth } from 'date-fns'
 import { fmtISO, fmtMonth, parseMonth } from '@/model'
 import { sameDay } from '@/format'
-import { useResetOnChange, useToday, useOccPainter } from '@/hooks'
+import { useResetOnChange, useToday } from '@/hooks'
 import { weekdayClasses } from './weekdayClasses'
 import { cn } from '@/lib/cn'
 import { SurfaceButton } from '@/components/primitives/surface-button'
 import { IconButton } from '@/components/primitives/icon-button'
 import { SlideTransition } from '@/components/primitives/slide-transition'
-import { useExpandWithMultiday } from './useExpandWithMultiday'
-import { useCalendarFilter } from './useCalendarFilter'
-import { dayDotsFor } from './dayDots'
-import type { OccHue } from '@/occView'
-import { HUE_SOLID } from '@/components/primitives/occurrence-variants'
 import { CALENDAR_FORMATTERS, useCalendarWeekStartsOn, weekdayShortNames } from './calendarLocale'
 import { monthGridCells, type MonthCell } from './monthGridCells'
 import { useCarousel } from './useCarousel'
@@ -63,25 +56,19 @@ interface DayProps {
   other: boolean
   isToday: boolean
   highlight: boolean
-  /** Space-joined hues — a primitive, so the memo compares by value and a day whose dots didn't change skips re-rendering. */
-  dots: string
   onSelectDay: (iso: string) => void
 }
 
 const DAY_BUTTON_CLASS = cn(
-  'group/day relative flex aspect-square w-full min-w-(--cell-size) flex-col items-center justify-center gap-1 rounded-full font-heading text-sm font-semibold leading-none',
+  'group/day relative flex aspect-square w-full min-w-(--cell-size) flex-col items-center justify-center rounded-full font-heading text-base font-semibold leading-none',
 )
 
 // No memo() here, mirroring CalCell's own comment in MonthGrid.tsx: every
 // prop is read directly in the body, and the React Compiler's own per-prop
 // memoization already skips this render when nothing relevant changed.
-function MiniMonthDay({ date, other, isToday, highlight, dots, onSelectDay }: DayProps) {
+function MiniMonthDay({ date, other, isToday, highlight, onSelectDay }: DayProps) {
   const iso = fmtISO(date)
-  // Terser than CalCell's own aria-label (no event count — a dot row already
-  // conveys "something's here" without a number), mirroring the same
-  // uncached-toLocaleDateString-per-cell pattern CalCell uses: 42 cells here
-  // (FIXED_WEEKS) is the same order of magnitude as CalCell's month pane,
-  // already established as cheap.
+  // Like CalCell's aria-label without the counts, which this grid doesn't show.
   const ariaLabel = [
     date.toLocaleDateString(undefined, { month: 'long', day: 'numeric' }),
     isToday ? 'today' : '',
@@ -105,13 +92,6 @@ function MiniMonthDay({ date, other, isToday, highlight, dots, onSelectDay }: Da
       )}
     >
       {date.getDate()}
-      {dots && (
-        <div className="flex gap-0.5" aria-hidden>
-          {(dots.split(' ') as OccHue[]).map(hue => (
-            <span key={hue} data-dot={hue} className={cn('size-1.5 rounded-full', HUE_SOLID[hue], isToday && 'ring-1 ring-weekday-foreground')} />
-          ))}
-        </div>
-      )}
     </SurfaceButton>
   )
 }
@@ -121,28 +101,17 @@ interface PaneProps {
   highlightDates: Date[]
   onSelectDay: (iso: string) => void
   onMonthChange: (d: Date) => void
-  items: StoreItem[]
-  roots: Roots
-  filterOccs: (occs: Occurrence[]) => Occurrence[]
   ws: 0 | 1 | 6
   monthNav: 'strip' | 'buttons'
   today: Date
 }
 
 /** One month's day grid — kept as its own component so React can key panes by
- * month string (see MonthView/DayView's identical pattern) and so each pane's
- * occurrence-dot computation only reruns for its own month. */
-function MiniMonthPane({ monthKey, highlightDates, onSelectDay, onMonthChange, items, roots, filterOccs, ws, monthNav, today }: PaneProps) {
+ * month string (see MonthView/DayView's identical pattern). */
+function MiniMonthPane({ monthKey, highlightDates, onSelectDay, onMonthChange, ws, monthNav, today }: PaneProps) {
   const month = useMemo(() => parseMonth(monthKey), [monthKey])
-  const painter = useOccPainter()
   const y = month.getFullYear()
   const m = month.getMonth()
-
-  const allOccs = useExpandWithMultiday(items, roots, startOfMonth(month), endOfMonth(month))
-  const dotsByDay = useMemo(
-    () => dayDotsFor(filterOccs(allOccs), painter.hue),
-    [allOccs, filterOccs, painter],
-  )
 
   const cells = useMemo<MonthCell[]>(() => monthGridCells(y, m, ws, FIXED_WEEKS), [y, m, ws])
   const weekdayNames = weekdayShortNames(ws)
@@ -193,7 +162,6 @@ function MiniMonthPane({ monthKey, highlightDates, onSelectDay, onMonthChange, i
             other={other}
             isToday={sameDay(date, today)}
             highlight={highlightKeys.has(fmtISO(date))}
-            dots={dotsByDay.get(fmtISO(date))?.join(' ') ?? ''}
             onSelectDay={onSelectDay}
           />
         ))}
@@ -252,7 +220,7 @@ interface Props {
 }
 
 /**
- * The topbar's quick-nav panel for day, week and agenda views: a dotted mini
+ * The topbar's quick-nav panel for day, week and agenda views: a mini
  * month grid above a month-chip row (MonthStrip, the same one month view's
  * own quick-nav panel uses), opened by the same disclosure button month
  * view's MonthStrip uses (see `_app.tsx`). Tapping a day jumps the calendar
@@ -315,9 +283,6 @@ export default function MiniMonth(props: Props) {
     if (open && browsePreview === null) setMonthState(anchorMonth)
   })
 
-  const items = useStore(s => s.items)
-  const roots = useStore(s => s.roots)
-  const { filterOccs } = useCalendarFilter()
   const ws = useCalendarWeekStartsOn()
   const today = useToday()
 
@@ -354,9 +319,6 @@ export default function MiniMonth(props: Props) {
           highlightDates={highlightDates}
           onSelectDay={onSelectDay}
           onMonthChange={setMonth}
-          items={items}
-          roots={roots}
-          filterOccs={filterOccs}
           ws={ws}
           monthNav={monthNav}
           today={today}
@@ -380,9 +342,6 @@ export default function MiniMonth(props: Props) {
                 highlightDates={highlightDates}
                 onSelectDay={onSelectDay}
                 onMonthChange={setMonth}
-                items={items}
-                roots={roots}
-                filterOccs={filterOccs}
                 ws={ws}
                 monthNav={monthNav}
                 today={today}
