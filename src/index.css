@@ -36,6 +36,10 @@
   --color-primary:              var(--primary);
   --color-primary-foreground:   var(--primary-foreground);
   --color-primary-text:         var(--primary-text);
+  /* The "+" that adds an entry: the button fill, unless a theme says otherwise. */
+  --color-add:                  var(--add-button, var(--primary));
+  --color-add-foreground:       var(--add-button-foreground, var(--primary-foreground));
+  --color-add-hover:            color-mix(in oklab, var(--add-button, var(--primary)) 90%, transparent);
   --color-destructive-text:     var(--destructive-text);
   --color-note-text:            var(--note-text);
   --color-warning-text:         var(--warning-text);
@@ -400,7 +404,7 @@
      focus rings, the now line and selection outlines take, is the link colour. */
   --primary-text:     #B9BBF6;
   --ring:             var(--primary-text);
-  /* Nor to stand out as the search bar's "+", on the bar's own dark fill. */
+  /* Nor to stand out as the "+" that adds an entry. */
   --add-button:            var(--primary-text);
   --add-button-foreground: var(--ink-dark);
   --destructive-text: oklch(0.79 0.125 22);
