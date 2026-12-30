@@ -200,7 +200,7 @@ interface TouchedFields {
 /** How each field is named to the user. Not derived from the key: `tracked`
  *  and `items` are terms of art here (see GLOSSARY.md) and neither reads as
  *  itself in a sentence. */
-const FIELD_LABELS: Record<keyof EditFields, string> = {
+export const FIELD_LABELS: Record<keyof EditFields, string> = {
   title:        'the title',
   body:         'the description',
   tags:         'the tags',

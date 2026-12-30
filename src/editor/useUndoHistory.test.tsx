@@ -7,7 +7,10 @@ import { renderHook, act } from '@testing-library/react'
 import type * as ReactRouter from '@tanstack/react-router'
 import { useStore } from '@/store'
 import { setupStore, seedStore, installFakePersistence, makeOcc, makeRoots, testKey, TEST_VAULT } from '@/test-utils'
+import { toast } from 'sonner'
 import { useEntryEditor } from './useEntryEditor'
+
+vi.mock('sonner', () => ({ toast: Object.assign(vi.fn(), { dismiss: vi.fn(), warning: vi.fn() }) }))
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const [actual, { navigateStub }] = await Promise.all([importOriginal<typeof ReactRouter>(), import('@/test-utils/router')])
@@ -46,6 +49,31 @@ function mountBody(hooks: ReturnType<typeof open>['result']['current']) {
 }
 
 describe('editor Undo', () => {
+  describe('toast', () => {
+    const undoSays = (result: ReturnType<typeof open>['result'], text: string) => {
+      act(() => { result.current.handleUndo!() })
+      expect(toast).toHaveBeenLastCalledWith(text, { id: 'editor-undo' })
+    }
+
+    it('names a removed item as restored', () => {
+      const { result } = open()
+      act(() => { result.current.saveMeta({ ...result.current.entry, items: ['[ ] eggs'] }) })
+      undoSays(result, 'Restored milk')
+    })
+
+    it('names a ticked item', () => {
+      const { result } = open()
+      act(() => { result.current.saveMeta({ ...result.current.entry, items: ['[x] milk', '[ ] eggs'] }) })
+      undoSays(result, 'Unticked milk')
+    })
+
+    it('names a field change', () => {
+      const { result } = open()
+      act(() => { result.current.saveMeta({ ...result.current.entry, priority: 'high' }) })
+      undoSays(result, 'Priority restored')
+    })
+  })
+
   it('takes back list and field changes one at a time, newest first', () => {
     const { result } = open()
     expect(result.current.handleUndo).toBeUndefined()

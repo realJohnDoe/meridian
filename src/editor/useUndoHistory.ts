@@ -1,11 +1,16 @@
 import { useRef, useState } from 'react'
 import type { EditorView } from '@codemirror/view'
 import { undo as undoBody, undoDepth } from '@codemirror/commands'
+import { toast } from 'sonner'
 import { sameValue } from '@/model'
 import { getEntries, getSnapshot } from '@/storeBridge'
 import { commitNext } from '@/storeCommit'
 import type { Entry } from '@/types'
 import type { EntryKey } from '@/fileIO'
+import { describeUndo } from './undoMessage'
+
+const UNDO_TOAST = 'editor-undo'
+const say = (msgs: string[]) => { if (msgs.length > 0) toast(msgs.join(', '), { id: UNDO_TOAST }) }
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype
@@ -104,19 +109,22 @@ export function useUndoHistory(
     flush()
     const entries = new Map(getSnapshot().entries)
     const keys: EntryKey[] = []
+    const msgs: string[] = []
+    const roots = new Map([...entries].map(([k, e]) => [k, e.root]))
     lastTitleTypedRef.current = 0
     let done = false
     // A step overtaken elsewhere has nothing left to take back: go on to the one before.
     while (!done) {
       const step = stepsRef.current.pop()
       if (!step) break
-      if (step.kind === 'title') { done = restoreTitle(step.before); continue }
+      if (step.kind === 'title') { done = restoreTitle(step.before); if (done) say(['Title restored']); continue }
       if (step.kind === 'body') {
         // Ctrl+Z may have used up some of CodeMirror's groups, and a remount empties them all.
         const { view } = step
         const owed = 1 + stepsRef.current.filter(s => s.kind === 'body' && s.view === view).length
         if (!view.dom.isConnected || undoDepth(view.state) < owed) continue
         undoBody(view)
+        say(['Description restored'])
         done = true
         continue
       }
@@ -127,12 +135,14 @@ export function useUndoHistory(
         if (sameValue(restored, current)) continue
         entries.set(after.key, restored)
         keys.push(after.key)
+        msgs.push(...describeUndo(current, restored, roots))
       }
       done = keys.length > 0
     }
     setCanUndo(stepsRef.current.length > 0)
     if (keys.length === 0) return
     commitNext({ entries }, keys)
+    say(msgs)
     onRestored(keys)
   }
 
