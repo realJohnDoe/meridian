@@ -191,6 +191,7 @@ Sheets have no borders and no shadows, and there are no lines between entries. T
 - **Panels:** 20px.
 - **Chips and segmented controls:** 16px, so small ones are pills.
 - **Search bar and its add button:** fully round.
+- **Search rows:** no outline. The new entry is a 20px sheet holding its title, date and lists, its + filled with `button` while Enter creates; a highlighted result is filled with `chip-selected`. No ↵ marks: beside the participant circles they read as shortcut keys.
 - **Sidebar rows:** square, their highlight running to the edges of the sidebar or its calendar card.
 - **Month cells:** 10px, with the date number and task count 5px in from the sides.
 
