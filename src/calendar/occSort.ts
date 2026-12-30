@@ -17,10 +17,6 @@ export function isDimmed(o: Occurrence, now: Date = new Date()): boolean {
   return state === 'done' || state === 'event-past'
 }
 
-export function isOpenTask(o: Occurrence): boolean {
-  return occKind(o) === 'task' && occState(o) !== 'done'
-}
-
 function priorityRank(priority: string | undefined): number {
   return priority ? (_prioOrder[priority] ?? 3) : 3
 }

@@ -1,8 +1,6 @@
 import { startTransition, useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { endOfMonth, startOfMonth } from 'date-fns'
-import type { StoreItem, Roots, Occurrence } from '@/types'
-import { useStore } from '@/store'
+import { startOfMonth } from 'date-fns'
 import { fmtISO, fmtMonth, parseMonth } from '@/model'
 import { sameDay } from '@/format'
 import { useResetOnChange, useToday } from '@/hooks'
@@ -11,10 +9,6 @@ import { cn } from '@/lib/cn'
 import { SurfaceButton } from '@/components/primitives/surface-button'
 import { IconButton } from '@/components/primitives/icon-button'
 import { SlideTransition } from '@/components/primitives/slide-transition'
-import { useExpandWithMultiday } from './useExpandWithMultiday'
-import { useCalendarFilter } from './useCalendarFilter'
-import { isOpenTask } from './occSort'
-import { TaskCount } from './TaskCount'
 import { CALENDAR_FORMATTERS, useCalendarWeekStartsOn, weekdayShortNames } from './calendarLocale'
 import { monthGridCells, type MonthCell } from './monthGridCells'
 import { useCarousel } from './useCarousel'
@@ -62,24 +56,22 @@ interface DayProps {
   other: boolean
   isToday: boolean
   highlight: boolean
-  openTasks: number
   onSelectDay: (iso: string) => void
 }
 
 const DAY_BUTTON_CLASS = cn(
-  'group/day relative flex aspect-square w-full min-w-(--cell-size) flex-col items-center justify-center gap-1.5 rounded-full font-heading text-base font-semibold leading-none [&_svg]:size-2.5',
+  'group/day relative flex aspect-square w-full min-w-(--cell-size) flex-col items-center justify-center rounded-full font-heading text-base font-semibold leading-none',
 )
 
 // No memo() here, mirroring CalCell's own comment in MonthGrid.tsx: every
 // prop is read directly in the body, and the React Compiler's own per-prop
 // memoization already skips this render when nothing relevant changed.
-function MiniMonthDay({ date, other, isToday, highlight, openTasks, onSelectDay }: DayProps) {
+function MiniMonthDay({ date, other, isToday, highlight, onSelectDay }: DayProps) {
   const iso = fmtISO(date)
-  // Like CalCell's aria-label without the event count, which this grid doesn't show.
+  // Like CalCell's aria-label without the counts, which this grid doesn't show.
   const ariaLabel = [
     date.toLocaleDateString(undefined, { month: 'long', day: 'numeric' }),
     isToday ? 'today' : '',
-    openTasks ? `${openTasks} open task${openTasks !== 1 ? 's' : ''}` : '',
   ].filter(Boolean).join(', ')
 
   return (
@@ -100,10 +92,6 @@ function MiniMonthDay({ date, other, isToday, highlight, openTasks, onSelectDay 
       )}
     >
       {date.getDate()}
-      {/* Kept when empty, so the numbers of a week stay on one line. */}
-      <span className="flex h-3.5 items-center font-sans text-2xs font-normal opacity-70" aria-hidden>
-        {openTasks > 0 && <TaskCount count={openTasks} />}
-      </span>
     </SurfaceButton>
   )
 }
@@ -113,33 +101,17 @@ interface PaneProps {
   highlightDates: Date[]
   onSelectDay: (iso: string) => void
   onMonthChange: (d: Date) => void
-  items: StoreItem[]
-  roots: Roots
-  filterOccs: (occs: Occurrence[]) => Occurrence[]
   ws: 0 | 1 | 6
   monthNav: 'strip' | 'buttons'
   today: Date
 }
 
 /** One month's day grid — kept as its own component so React can key panes by
- * month string (see MonthView/DayView's identical pattern) and so each pane's
- * task count only reruns for its own month. */
-function MiniMonthPane({ monthKey, highlightDates, onSelectDay, onMonthChange, items, roots, filterOccs, ws, monthNav, today }: PaneProps) {
+ * month string (see MonthView/DayView's identical pattern). */
+function MiniMonthPane({ monthKey, highlightDates, onSelectDay, onMonthChange, ws, monthNav, today }: PaneProps) {
   const month = useMemo(() => parseMonth(monthKey), [monthKey])
   const y = month.getFullYear()
   const m = month.getMonth()
-
-  const allOccs = useExpandWithMultiday(items, roots, startOfMonth(month), endOfMonth(month))
-  // A multiday task has one occurrence per covered day, so it counts on each.
-  const openTasksByDay = useMemo(() => {
-    const byDay = new Map<string, number>()
-    for (const o of filterOccs(allOccs)) {
-      if (!o.metadata.jsTime || !isOpenTask(o)) continue
-      const iso = fmtISO(o.metadata.jsTime)
-      byDay.set(iso, (byDay.get(iso) ?? 0) + 1)
-    }
-    return byDay
-  }, [allOccs, filterOccs])
 
   const cells = useMemo<MonthCell[]>(() => monthGridCells(y, m, ws, FIXED_WEEKS), [y, m, ws])
   const weekdayNames = weekdayShortNames(ws)
@@ -190,7 +162,6 @@ function MiniMonthPane({ monthKey, highlightDates, onSelectDay, onMonthChange, i
             other={other}
             isToday={sameDay(date, today)}
             highlight={highlightKeys.has(fmtISO(date))}
-            openTasks={openTasksByDay.get(fmtISO(date)) ?? 0}
             onSelectDay={onSelectDay}
           />
         ))}
@@ -312,9 +283,6 @@ export default function MiniMonth(props: Props) {
     if (open && browsePreview === null) setMonthState(anchorMonth)
   })
 
-  const items = useStore(s => s.items)
-  const roots = useStore(s => s.roots)
-  const { filterOccs } = useCalendarFilter()
   const ws = useCalendarWeekStartsOn()
   const today = useToday()
 
@@ -351,9 +319,6 @@ export default function MiniMonth(props: Props) {
           highlightDates={highlightDates}
           onSelectDay={onSelectDay}
           onMonthChange={setMonth}
-          items={items}
-          roots={roots}
-          filterOccs={filterOccs}
           ws={ws}
           monthNav={monthNav}
           today={today}
@@ -377,9 +342,6 @@ export default function MiniMonth(props: Props) {
                 highlightDates={highlightDates}
                 onSelectDay={onSelectDay}
                 onMonthChange={setMonth}
-                items={items}
-                roots={roots}
-                filterOccs={filterOccs}
                 ws={ws}
                 monthNav={monthNav}
                 today={today}

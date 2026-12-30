@@ -536,7 +536,7 @@ is month view's own panel; day/week/agenda instead show `MiniMonth`.
 
 ### MiniMonth
 Day/week/agenda's quick-nav panel — `MonthStrip`'s counterpart for those three
-views: a mini month grid with each day's open task count (its own plain button grid, sharing
+views: a mini month grid (its own plain button grid, sharing
 `monthGridCells`' date math with `MonthGrid` rather than a `react-day-picker`
 `Calendar` — too heavy for a widget swiped continuously with several panes
 mounted at once, see the file's own header comment) rather than a
@@ -620,5 +620,5 @@ asserts none of these have come back.
 | `requestVaultSettings` / `onVaultSettingsRequested` | removed — a vault's settings screen has a URL, so callers link to it |
 | `DotCategory` / `dotCategory` | `OccHue` (`occView.ts`), derived by `typeHue` or `OccPainter.hue` — the dots follow the `colorBy` preference now |
 | `DOT_COLOR` | `HUE_SOLID` (`components/primitives/occurrence-variants.ts`) — one solid-fill table for bars, swatches and dots |
-| `dayDotsFor` | the open task count in `calendar/MiniMonth.tsx` |
+| `dayDotsFor` | nothing: `MiniMonth` marks no days |
 | `VAULT_COLOR_CHIP` | `HUE_CHIP` (keyed by `OccHue`, so priority chips and vault chips share one tint table) |

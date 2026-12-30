@@ -1,12 +1,13 @@
 import { useCallback, useDeferredValue, useMemo } from 'react'
 import { differenceInCalendarDays } from 'date-fns'
+import { Circle } from 'lucide-react'
 import { useStore } from '@/store'
-import { occKind, shownAs, type OccPainter } from '@/occView'
+import { occKind, occState, shownAs, type OccPainter } from '@/occView'
 import type { Occurrence } from '@/types'
 
 import { fmtT, parseDurationDays, parseMonth, dayRange } from '@/model'
 import { sameDay } from '@/format'
-import { sortOccs, isDimmed, isOpenTask } from './occSort'
+import { sortOccs, isDimmed } from './occSort'
 import { computeMultidayLanes, compactRowLanes, visibleLaneCount } from './computeMultidayLanes'
 import { maxVisibleFor, ROW_GAP } from './snapCarousel'
 import { CELL_CLASS, MONTH_NUMBER_CLASS, OCC_LIST_CLASS, MONTH_PILL_CLASS } from './timelineGeometry'
@@ -21,7 +22,6 @@ import { useCalendarFilter } from './useCalendarFilter'
 import { SurfaceButton } from '@/components/primitives/surface-button'
 import { cn } from '@/lib/cn'
 import { OccurrencePill } from './OccurrencePill'
-import { TaskCount } from './TaskCount'
 import { EMPTY_EXPANSION_WINDOW } from './deferredExpansionWindow'
 
 
@@ -60,7 +60,7 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, barTop, reserv
   // chips, and the done ones are left to the day view.
   const isUntimedTask = (o: Occurrence) => occKind(o) === 'task' && !fmtT(o.time)
   const chips = dayOccs.filter(o => !isUntimedTask(o))
-  const openTasks = dayOccs.filter(o => isUntimedTask(o) && isOpenTask(o)).length
+  const openTasks = dayOccs.filter(o => isUntimedTask(o) && occState(o) !== 'done').length
 
   const occCount = chips.length + barCoverCount
   const ariaLabel = [
@@ -124,9 +124,11 @@ function CalCell({ date, other, dayOccs, today, maxVisible, rowH, barTop, reserv
           <div className={cn('mt-auto flex shrink-0 items-center gap-1.5 h-3.5 sm:h-6 sm:items-end sm:pb-0.5 text-[0.8125rem] leading-none sm:text-2xs text-foreground pl-1.25 pr-1', isToday && 'text-weekday-foreground')}>
             {overflowing && <span>+{hiddenCount}</span>}
             {openTasks > 0 && (
-              <TaskCount count={openTasks}>
+              <span className="flex items-center gap-0.5">
+                <Circle className="size-2.5 shrink-0" strokeWidth={2.5} aria-hidden />
+                {openTasks}
                 <span className="max-sm:hidden">{openTasks === 1 ? 'task' : 'tasks'}</span>
-              </TaskCount>
+              </span>
             )}
           </div>
         )}

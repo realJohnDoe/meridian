@@ -172,15 +172,13 @@ Sizes are in the `typography` tokens. Section headings in Settings are `settings
 - **Supporting** (`supporting`, `text-sm`): descriptions, values, errors and links.
 - **Label** (`label`, `text-[0.8125rem]`): pills and version numbers.
 
-Nothing is below 13px in the agenda, month and editor on a phone, except the titles in month cells (10px, clipped without an ellipsis, so that a narrow cell still names its entries) and the task count in the small month (10px, so that it sits back from the date).
+Nothing is below 13px in the agenda, month and editor on a phone, except the titles in month cells: 10px, clipped without an ellipsis, so that a narrow cell still names its entries.
 
 ## Layout
 
 Today's sheet sits 10px from the screen edge. Other days' sheets are 8px apart.
 
 Month cells show events and timed tasks as chips. Untimed tasks don't get one: the open ones are a count at the bottom of the cell.
-
-The small month (day, week and agenda) shows only each day's open tasks, timed ones included, as the same count.
 
 ## Elevation & Depth
 

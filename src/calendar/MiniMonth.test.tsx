@@ -2,9 +2,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, within, fireEvent } from '@testing-library/react'
 import MiniMonth from './MiniMonth'
-import { setupStore, seedStore, makeRoots, testKey } from '@/test-utils'
+import { setupStore, seedStore, makeRoots } from '@/test-utils'
 import { fmtISO } from '@/model'
-import type { StoreOcc } from '@/types'
 
 setupStore()
 
@@ -26,26 +25,14 @@ afterEach(() => {
 
 const ANCHOR = new Date(2026, 7, 15) // August 15 2026
 
-function occ(id: string, date: string, metadata: Partial<StoreOcc['metadata']> = {}, overrides: Partial<StoreOcc> = {}): StoreOcc {
-  return {
-    id,
-    date,
-    time: '09:00',
-    source: 'explicit',
-    entryKey: testKey('note.md'),
-    metadata: { participants: [], ...metadata },
-    ...overrides,
-  }
-}
-
 function dayButton(container: HTMLElement, date: Date): HTMLButtonElement {
   const el = container.querySelector<HTMLButtonElement>(`button[data-day="${fmtISO(date)}"]`)
   if (!el) throw new Error(`no day button rendered for ${date.toDateString()}`)
   return el
 }
 
-function renderMini(items: StoreOcc[], overrides: Partial<React.ComponentProps<typeof MiniMonth>> = {}) {
-  seedStore(items, makeRoots('note.md'))
+function renderMini(overrides: Partial<React.ComponentProps<typeof MiniMonth>> = {}) {
+  seedStore([], makeRoots('note.md'))
   const onSelectDay = vi.fn()
   const onBrowseMonth = vi.fn()
   const utils = render(
@@ -55,25 +42,11 @@ function renderMini(items: StoreOcc[], overrides: Partial<React.ComponentProps<t
 }
 
 describe('MiniMonth', () => {
-  it('counts the open tasks of a day, leaving out events and done tasks', () => {
-    const { container } = renderMini([
-      occ('a', '2026-08-15', { done: false }),
-      occ('b', '2026-08-15', { done: false, priority: 'high' }, { time: '' }),
-      occ('c', '2026-08-15', { done: true }),
-      occ('d', '2026-08-15'),
-      occ('e', '2026-08-16'),
-    ])
-    const day = dayButton(container, new Date(2026, 7, 15))
-    expect(day).toHaveTextContent(/^152$/)
-    expect(day).toHaveAccessibleName(/, 2 open tasks$/)
-    expect(dayButton(container, new Date(2026, 7, 16))).toHaveTextContent(/^16$/)
-  })
-
   it('highlights the day(s) in highlightDates with a primary tint ringed in primary', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date(2026, 7, 10)) // not the highlighted day, so it can't also read as today
     try {
-      const { container } = renderMini([], { highlightDates: [new Date(2026, 7, 15)] })
+      const { container } = renderMini({ highlightDates: [new Date(2026, 7, 15)] })
       expect(dayButton(container, new Date(2026, 7, 15))).toHaveClass('bg-state-selected', 'ring-2', 'ring-ring')
       // The tint, not today's solid fill — the two must stay distinguishable.
       expect(dayButton(container, new Date(2026, 7, 15))).not.toHaveClass('bg-weekday-sat')
@@ -87,7 +60,7 @@ describe('MiniMonth', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date(2026, 7, 15))
     try {
-      const { container } = renderMini([], { highlightDates: [new Date(2026, 7, 15)] })
+      const { container } = renderMini({ highlightDates: [new Date(2026, 7, 15)] })
       expect(dayButton(container, new Date(2026, 7, 15))).toHaveClass('bg-weekday-sat')
       expect(dayButton(container, new Date(2026, 7, 15))).not.toHaveClass('bg-state-selected')
       expect(dayButton(container, new Date(2026, 7, 15))).not.toHaveClass('ring-ring')
@@ -97,7 +70,7 @@ describe('MiniMonth', () => {
   })
 
   it("calls onSelectDay with the clicked day's ISO date", () => {
-    const { container, onSelectDay } = renderMini([])
+    const { container, onSelectDay } = renderMini()
     fireEvent.click(dayButton(container, new Date(2026, 7, 20)))
     expect(onSelectDay).toHaveBeenCalledExactlyOnceWith('2026-08-20')
   })
@@ -110,7 +83,7 @@ describe('MiniMonth', () => {
   // over a second even outside CI; the default 5s timeout is too tight under
   // CI contention, so these two get explicit headroom rather than a flaky retry.
   it("pages the grid's own month via the month-chip row, reporting it via onBrowseMonth rather than onSelectDay", () => {
-    const { onSelectDay, onBrowseMonth } = renderMini([])
+    const { onSelectDay, onBrowseMonth } = renderMini()
     expect(screen.getByRole('button', { name: 'August 2026' })).toHaveAttribute('aria-current', 'date')
     fireEvent.click(screen.getByRole('button', { name: 'September 2026' }))
     expect(screen.getByRole('button', { name: 'September 2026' })).toHaveAttribute('aria-current', 'date')
@@ -144,7 +117,7 @@ describe('MiniMonth', () => {
   // doc comment), so it renders a single pane rather than the 3-pane
   // swipe carousel, wrapped in SlideTransition for the button-driven slide.
   it("pages via the grid's own prev/next chevrons under monthNav='buttons', with no month-chip row rendered", () => {
-    const { container, onSelectDay, onBrowseMonth } = renderMini([], { monthNav: 'buttons' })
+    const { container, onSelectDay, onBrowseMonth } = renderMini({ monthNav: 'buttons' })
     expect(screen.queryByRole('group', { name: 'Jump to month' })).not.toBeInTheDocument()
     const calendar = container.querySelector<HTMLElement>('[data-slot="calendar"]')
     if (!calendar) throw new Error('calendar pane not rendered')
