@@ -172,7 +172,7 @@ Sizes are in the `typography` tokens. Section headings in Settings are `settings
 - **Supporting** (`supporting`, `text-sm`): descriptions, values, errors and links.
 - **Label** (`label`, `text-[0.8125rem]`): pills and version numbers.
 
-Nothing is below 13px in the agenda, month and editor on a phone, except the titles in month cells: 10px, clipped without an ellipsis, so that a narrow cell still names its entries.
+Nothing is below 13px in the agenda, month and editor on a phone, except the titles in month cells (10px, clipped without an ellipsis, so that a narrow cell still names its entries) and the task count in the small month (10px, so that it sits back from the date).
 
 ## Layout
 
