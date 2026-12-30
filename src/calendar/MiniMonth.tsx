@@ -67,7 +67,7 @@ interface DayProps {
 }
 
 const DAY_BUTTON_CLASS = cn(
-  'group/day relative flex aspect-square w-full min-w-(--cell-size) flex-col items-center justify-center gap-0.5 rounded-full font-heading text-sm font-semibold leading-none [&_svg]:size-2.5',
+  'group/day relative flex aspect-square w-full min-w-(--cell-size) flex-col items-center justify-center gap-1.5 rounded-full font-heading text-base font-semibold leading-none [&_svg]:size-2.5',
 )
 
 // No memo() here, mirroring CalCell's own comment in MonthGrid.tsx: every
@@ -101,7 +101,7 @@ function MiniMonthDay({ date, other, isToday, highlight, openTasks, onSelectDay 
     >
       {date.getDate()}
       {/* Kept when empty, so the numbers of a week stay on one line. */}
-      <span className="flex h-3.5 items-center font-sans text-[0.8125rem] font-normal" aria-hidden>
+      <span className="flex h-3.5 items-center font-sans text-2xs font-normal opacity-70" aria-hidden>
         {openTasks > 0 && <TaskCount count={openTasks} />}
       </span>
     </SurfaceButton>
