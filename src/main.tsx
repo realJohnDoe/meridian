@@ -3,7 +3,7 @@ import { Profiler } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import { routeTree } from './routeTree.gen'
-import { AppErrorFallback } from '@/components'
+import { AppErrorFallback, reloadForNewBuild } from '@/components'
 import { startPerfJournal, recordRender } from '@/lib/perfJournal'
 
 startPerfJournal()
@@ -14,9 +14,9 @@ document.addEventListener('touchstart', () => {}, { passive: true })
 
 // After a PWA update the old chunk hashes are gone from the cache. Reload so
 // the new SW serves the updated bundles instead of crashing on a stale import;
-// routes' lazyChunk() keeps its Suspense fallback up meanwhile, rather than
-// flashing the error boundary.
-window.addEventListener('vite:preloadError', () => { window.location.reload() })
+// routes' lazyChunk() keeps its Suspense fallback up meanwhile, and
+// AppErrorFallback shows a skeleton rather than the error boundary.
+window.addEventListener('vite:preloadError', reloadForNewBuild)
 
 export const router = createRouter({
   routeTree,

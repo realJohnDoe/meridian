@@ -1,0 +1,40 @@
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import type { ErrorComponentProps } from '@tanstack/react-router'
+
+const reload = vi.fn()
+const realLocation = window.location
+
+beforeEach(() => {
+  vi.resetModules()
+  reload.mockClear()
+  Object.defineProperty(window, 'location', { configurable: true, value: { reload } })
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+})
+
+afterEach(() => {
+  Object.defineProperty(window, 'location', { configurable: true, value: realLocation })
+  vi.restoreAllMocks()
+})
+
+const props = (message: string): ErrorComponentProps => ({ error: new Error(message), reset: vi.fn() })
+
+describe('AppErrorFallback', () => {
+  it('shows the error and the way out', async () => {
+    const { default: AppErrorFallback } = await import('./AppErrorFallback')
+    render(<AppErrorFallback {...props('bad occurrence')} />)
+    expect(screen.getByText('Something went wrong')).toBeInTheDocument()
+    expect(screen.getByText('bad occurrence')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reload app' })).toBeInTheDocument()
+  })
+
+  it('shows a skeleton, not the error, once a stale chunk has triggered a reload', async () => {
+    const { default: AppErrorFallback, reloadForNewBuild } = await import('./AppErrorFallback')
+    reloadForNewBuild()
+    expect(reload).toHaveBeenCalledTimes(1)
+    const { container } = render(<AppErrorFallback {...props('Failed to fetch dynamically imported module')} />)
+    expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument()
+    expect(container.querySelector('[data-slot="skeleton"]')).not.toBeNull()
+  })
+})
