@@ -69,7 +69,7 @@ export default function CreateOptions(props: CreateOptionsProps) {
   }
 
   return (
-    <div role="group" aria-label="New entry options" className="flex flex-wrap items-center gap-x-1.5 gap-y-3 px-3 py-3 text-xs text-muted-foreground">
+    <div role="group" aria-label="New entry options" className="flex flex-wrap items-center gap-x-1.5 gap-y-3 px-3 py-3 text-sm text-muted-foreground">
       Adds to
       {/* A note has no date. */}
       {seed.itemType === 'note'

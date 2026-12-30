@@ -125,7 +125,7 @@ describe('FileResultsList', () => {
 
     type('plan')
 
-    const titles = [...container.querySelectorAll('.text-sm.font-medium')].map(el => el.textContent)
+    const titles = [...container.querySelectorAll('[data-testid=entry-card] .font-medium')].map(el => el.textContent)
     expect(titles).toEqual(['Planning', 'Beta', 'Alpha'])
   })
 
