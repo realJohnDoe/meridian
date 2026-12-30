@@ -369,7 +369,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
             >
               <span
                 aria-hidden
-                className={cn('absolute inset-y-0 left-0 w-1/3 rounded-lg border-[1.5px] transition-[transform,background-color,border-color] duration-200 ease-out motion-reduce:transition-none', TYPE_PILL_CLS[itemType])}
+                className={cn('absolute -inset-y-px -left-px w-[calc((100%+2px)/3)] rounded-lg border-[1.5px] transition-[transform,background-color,border-color] duration-200 ease-out motion-reduce:transition-none', TYPE_PILL_CLS[itemType])}
                 style={{ transform: `translateX(${ITEM_TYPES.indexOf(itemType) * 100}%)` }}
               />
               {ITEM_TYPES.map(t => (
