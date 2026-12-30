@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import WeekPane from './WeekPane'
 import { setupStore, seedStore, makeRoots, testKey } from '@/test-utils'
 import type { StoreOcc } from '@/types'
@@ -93,6 +93,20 @@ describe('WeekPane all-day rows', () => {
       multiday('third', '2026-06-08', '3 days'),
     ])
     expect(screen.getAllByText('+2')).toHaveLength(3)
+  })
+
+  it('mounts the overflow entries only once the strip is opened, and keeps them through the close', () => {
+    renderWeek([
+      multiday('first', '2026-06-08', '3 days'),
+      multiday('second', '2026-06-08', '3 days'),
+      multiday('third', '2026-06-08', '3 days'),
+    ])
+    const bars = () => screen.queryAllByRole('button', { name: 'Note' })
+    expect(bars()).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: 'Show more events' }))
+    expect(bars()).toHaveLength(3)
+    fireEvent.click(screen.getByRole('button', { name: 'Show fewer events' }))
+    expect(bars()).toHaveLength(3)
   })
 })
 

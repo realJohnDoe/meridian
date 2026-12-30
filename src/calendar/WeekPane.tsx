@@ -31,6 +31,9 @@ interface LiveWeekDayColumnsProps {
   live: boolean
 }
 
+// Last measured day-column width, shared by every pane (see dayWidth below).
+let lastDayWidth = 0
+
 // The hour timeline's day columns, occurrence expansion included. See
 // WeekPane's `filled` for why this (and AllDayStrip above) are separate mounts
 // from TimelineScroller rather than a hook call inside WeekPane itself:
@@ -61,10 +64,15 @@ function LiveWeekDayColumns({ days, clockValue, today, now, onCreate, onOpen, on
 
   // How many colliding events fit side by side depends on the real column width.
   const rowRef = useRef<HTMLDivElement>(null)
-  const [dayWidth, setDayWidth] = useState(0)
+  // A new pane starts from the last measured width: unmeasured, capColumns
+  // caps nothing and every colliding event mounts for one throwaway render.
+  const [dayWidth, setDayWidth] = useState(lastDayWidth)
   useLayoutEffect(() => {
     const row = rowRef.current!
-    const measure = () => setDayWidth((row.firstElementChild as HTMLElement).offsetWidth)
+    const measure = () => {
+      lastDayWidth = (row.firstElementChild as HTMLElement).offsetWidth || lastDayWidth
+      setDayWidth(lastDayWidth)
+    }
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(row)
