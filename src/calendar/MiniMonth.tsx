@@ -5,7 +5,7 @@ import type { StoreItem, Roots, Occurrence } from '@/types'
 import { useStore } from '@/store'
 import { fmtISO, fmtMonth, parseMonth } from '@/model'
 import { sameDay } from '@/format'
-import { useResetOnChange, useToday, useOccPainter } from '@/hooks'
+import { useResetOnChange, useToday } from '@/hooks'
 import { weekdayClasses } from './weekdayClasses'
 import { cn } from '@/lib/cn'
 import { SurfaceButton } from '@/components/primitives/surface-button'
@@ -13,9 +13,8 @@ import { IconButton } from '@/components/primitives/icon-button'
 import { SlideTransition } from '@/components/primitives/slide-transition'
 import { useExpandWithMultiday } from './useExpandWithMultiday'
 import { useCalendarFilter } from './useCalendarFilter'
-import { dayDotsFor } from './dayDots'
-import type { OccHue } from '@/occView'
-import { HUE_SOLID } from '@/components/primitives/occurrence-variants'
+import { isOpenTask } from './occSort'
+import { TaskCount } from './TaskCount'
 import { CALENDAR_FORMATTERS, useCalendarWeekStartsOn, weekdayShortNames } from './calendarLocale'
 import { monthGridCells, type MonthCell } from './monthGridCells'
 import { useCarousel } from './useCarousel'
@@ -63,28 +62,24 @@ interface DayProps {
   other: boolean
   isToday: boolean
   highlight: boolean
-  /** Space-joined hues — a primitive, so the memo compares by value and a day whose dots didn't change skips re-rendering. */
-  dots: string
+  openTasks: number
   onSelectDay: (iso: string) => void
 }
 
 const DAY_BUTTON_CLASS = cn(
-  'group/day relative flex aspect-square w-full min-w-(--cell-size) flex-col items-center justify-center gap-1 rounded-full font-heading text-sm font-semibold leading-none',
+  'group/day relative flex aspect-square w-full min-w-(--cell-size) flex-col items-center justify-center gap-0.5 rounded-full font-heading text-sm font-semibold leading-none [&_svg]:size-2.5',
 )
 
 // No memo() here, mirroring CalCell's own comment in MonthGrid.tsx: every
 // prop is read directly in the body, and the React Compiler's own per-prop
 // memoization already skips this render when nothing relevant changed.
-function MiniMonthDay({ date, other, isToday, highlight, dots, onSelectDay }: DayProps) {
+function MiniMonthDay({ date, other, isToday, highlight, openTasks, onSelectDay }: DayProps) {
   const iso = fmtISO(date)
-  // Terser than CalCell's own aria-label (no event count — a dot row already
-  // conveys "something's here" without a number), mirroring the same
-  // uncached-toLocaleDateString-per-cell pattern CalCell uses: 42 cells here
-  // (FIXED_WEEKS) is the same order of magnitude as CalCell's month pane,
-  // already established as cheap.
+  // Like CalCell's aria-label without the event count, which this grid doesn't show.
   const ariaLabel = [
     date.toLocaleDateString(undefined, { month: 'long', day: 'numeric' }),
     isToday ? 'today' : '',
+    openTasks ? `${openTasks} open task${openTasks !== 1 ? 's' : ''}` : '',
   ].filter(Boolean).join(', ')
 
   return (
@@ -105,13 +100,10 @@ function MiniMonthDay({ date, other, isToday, highlight, dots, onSelectDay }: Da
       )}
     >
       {date.getDate()}
-      {dots && (
-        <div className="flex gap-0.5" aria-hidden>
-          {(dots.split(' ') as OccHue[]).map(hue => (
-            <span key={hue} data-dot={hue} className={cn('size-1.5 rounded-full', HUE_SOLID[hue], isToday && 'ring-1 ring-weekday-foreground')} />
-          ))}
-        </div>
-      )}
+      {/* Kept when empty, so the numbers of a week stay on one line. */}
+      <span className="flex h-3.5 items-center font-sans text-[0.8125rem] font-normal" aria-hidden>
+        {openTasks > 0 && <TaskCount count={openTasks} />}
+      </span>
     </SurfaceButton>
   )
 }
@@ -131,18 +123,23 @@ interface PaneProps {
 
 /** One month's day grid — kept as its own component so React can key panes by
  * month string (see MonthView/DayView's identical pattern) and so each pane's
- * occurrence-dot computation only reruns for its own month. */
+ * task count only reruns for its own month. */
 function MiniMonthPane({ monthKey, highlightDates, onSelectDay, onMonthChange, items, roots, filterOccs, ws, monthNav, today }: PaneProps) {
   const month = useMemo(() => parseMonth(monthKey), [monthKey])
-  const painter = useOccPainter()
   const y = month.getFullYear()
   const m = month.getMonth()
 
   const allOccs = useExpandWithMultiday(items, roots, startOfMonth(month), endOfMonth(month))
-  const dotsByDay = useMemo(
-    () => dayDotsFor(filterOccs(allOccs), painter.hue),
-    [allOccs, filterOccs, painter],
-  )
+  // A multiday task has one occurrence per covered day, so it counts on each.
+  const openTasksByDay = useMemo(() => {
+    const byDay = new Map<string, number>()
+    for (const o of filterOccs(allOccs)) {
+      if (!o.metadata.jsTime || !isOpenTask(o)) continue
+      const iso = fmtISO(o.metadata.jsTime)
+      byDay.set(iso, (byDay.get(iso) ?? 0) + 1)
+    }
+    return byDay
+  }, [allOccs, filterOccs])
 
   const cells = useMemo<MonthCell[]>(() => monthGridCells(y, m, ws, FIXED_WEEKS), [y, m, ws])
   const weekdayNames = weekdayShortNames(ws)
@@ -193,7 +190,7 @@ function MiniMonthPane({ monthKey, highlightDates, onSelectDay, onMonthChange, i
             other={other}
             isToday={sameDay(date, today)}
             highlight={highlightKeys.has(fmtISO(date))}
-            dots={dotsByDay.get(fmtISO(date))?.join(' ') ?? ''}
+            openTasks={openTasksByDay.get(fmtISO(date)) ?? 0}
             onSelectDay={onSelectDay}
           />
         ))}
@@ -252,7 +249,7 @@ interface Props {
 }
 
 /**
- * The topbar's quick-nav panel for day, week and agenda views: a dotted mini
+ * The topbar's quick-nav panel for day, week and agenda views: a mini
  * month grid above a month-chip row (MonthStrip, the same one month view's
  * own quick-nav panel uses), opened by the same disclosure button month
  * view's MonthStrip uses (see `_app.tsx`). Tapping a day jumps the calendar

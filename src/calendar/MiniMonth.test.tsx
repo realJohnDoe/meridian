@@ -55,23 +55,18 @@ function renderMini(items: StoreOcc[], overrides: Partial<React.ComponentProps<t
 }
 
 describe('MiniMonth', () => {
-  it("renders a dot, colored by the occurrence's category, on the day it falls on", () => {
-    const { container } = renderMini([occ('a', '2026-08-15')])
-    const dot = dayButton(container, new Date(2026, 7, 15)).querySelector('[data-dot="event"]')
-    expect(dot).not.toBeNull()
-    expect(dot).toHaveClass('bg-event')
-  })
-
-  it('renders a task dot colored by its priority', () => {
-    const { container } = renderMini([occ('a', '2026-08-15', { done: false, priority: 'high' })])
-    const dot = dayButton(container, new Date(2026, 7, 15)).querySelector('[data-dot="red"]')
-    expect(dot).not.toBeNull()
-    expect(dot).toHaveClass('bg-red')
-  })
-
-  it('renders no dot on a day with no occurrences', () => {
-    const { container } = renderMini([occ('a', '2026-08-15')])
-    expect(dayButton(container, new Date(2026, 7, 16)).querySelector('[data-dot]')).toBeNull()
+  it('counts the open tasks of a day, leaving out events and done tasks', () => {
+    const { container } = renderMini([
+      occ('a', '2026-08-15', { done: false }),
+      occ('b', '2026-08-15', { done: false, priority: 'high' }, { time: '' }),
+      occ('c', '2026-08-15', { done: true }),
+      occ('d', '2026-08-15'),
+      occ('e', '2026-08-16'),
+    ])
+    const day = dayButton(container, new Date(2026, 7, 15))
+    expect(day).toHaveTextContent(/^152$/)
+    expect(day).toHaveAccessibleName(/, 2 open tasks$/)
+    expect(dayButton(container, new Date(2026, 7, 16))).toHaveTextContent(/^16$/)
   })
 
   it('highlights the day(s) in highlightDates with a primary tint ringed in primary', () => {

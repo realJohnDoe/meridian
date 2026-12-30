@@ -180,6 +180,8 @@ Today's sheet sits 10px from the screen edge. Other days' sheets are 8px apart.
 
 Month cells show events and timed tasks as chips. Untimed tasks don't get one: the open ones are a count at the bottom of the cell.
 
+The small month (day, week and agenda) shows only each day's open tasks, timed ones included, as the same count.
+
 ## Elevation & Depth
 
 Sheets have no borders and no shadows, and there are no lines between entries. The only outline is the head of a day other than today.

@@ -285,7 +285,7 @@ The six palette swatches an active occurrence can be painted with, plus
 `neutral` for one with no color to show. Named after the palette tokens rather
 than the domain because both color sources land here — `VaultColor`'s values
 are aliases of these same tokens (`VAULT_HUE`).
-→ `occView.ts` · `OccHue`, `typeHue`, `VAULT_HUE`, `HUE_ORDER`
+→ `occView.ts` · `OccHue`, `typeHue`, `VAULT_HUE`
 
 ### OccTone
 How an occurrence is *painted*: an `OccHue`, or the `past`/`done` treatment,
@@ -301,18 +301,12 @@ automatically.
 
 ### OccPainter
 `colorBy` plus the vault list, bound into the three things a view needs per
-occurrence: its tone, its hue (dots, which outlive `done`), and its one chip —
+occurrence: its tone, its hue (which outlives `done`), and its one chip —
 the vault's name when coloring by type (none for the default vault), the priority
 when coloring by vault.
 Built once per view because every call site is a loop, where a hook cannot go.
 → `occView.ts` · `OccPainter`, `makeOccPainter`, `OccChip`
 → `hooks/useOccPainter.ts` · `useOccPainter`
-
-### day dots
-The mini-calendar's per-day color dots, one per distinct `OccHue`. Painted from
-the painter's *hue*, not its tone: `occState()` collapses every completed task
-to `'done'`, which would lose the priority a completed task's dot still needs.
-→ `calendar/dayDots.ts` · `dayDotsFor`
 
 ---
 
@@ -542,7 +536,7 @@ is month view's own panel; day/week/agenda instead show `MiniMonth`.
 
 ### MiniMonth
 Day/week/agenda's quick-nav panel — `MonthStrip`'s counterpart for those three
-views: a dotted mini month grid (its own plain button grid, sharing
+views: a mini month grid with each day's open task count (its own plain button grid, sharing
 `monthGridCells`' date math with `MonthGrid` rather than a `react-day-picker`
 `Calendar` — too heavy for a widget swiped continuously with several panes
 mounted at once, see the file's own header comment) rather than a
@@ -626,4 +620,5 @@ asserts none of these have come back.
 | `requestVaultSettings` / `onVaultSettingsRequested` | removed — a vault's settings screen has a URL, so callers link to it |
 | `DotCategory` / `dotCategory` | `OccHue` (`occView.ts`), derived by `typeHue` or `OccPainter.hue` — the dots follow the `colorBy` preference now |
 | `DOT_COLOR` | `HUE_SOLID` (`components/primitives/occurrence-variants.ts`) — one solid-fill table for bars, swatches and dots |
+| `dayDotsFor` | the open task count in `calendar/MiniMonth.tsx` |
 | `VAULT_COLOR_CHIP` | `HUE_CHIP` (keyed by `OccHue`, so priority chips and vault chips share one tint table) |
