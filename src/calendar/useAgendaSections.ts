@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useStore } from '@/store'
-import { onIdle } from '@/lib/idle'
 import { weekStartsOn } from '@/model'
 import { agendaChunkRun } from './agendaChunks'
 import { useAgendaChunks } from './useAgendaChunks'
@@ -10,7 +9,7 @@ import {
   computeAgendaSections,
   type AgendaRow,
 } from './agendaSections'
-import { computeOverduePool, type OverdueGroup } from './overduePool'
+import { computeOverduePool, warmOverduePool, type OverdueGroup } from './overduePool'
 import { SECTIONS_CACHE_KEY, sectionsCacheSlot, overduePoolSlot } from './expansionCaches'
 
 /** The overdue groups while the cold-start pool is still pending — a stable
@@ -119,8 +118,13 @@ export function useAgendaSections(
   const [poolPending, setPoolPending] = useState(cachedPool === null)
   useEffect(() => {
     if (!poolPending) return
-    return onIdle(() => { setPoolPending(false) })
-  }, [poolPending])
+    // Restarts on an edit mid-sweep (new entries/roots); the cleanup cancels
+    // the old sweep so it can't write into a slot resetAll() has cleared.
+    return warmOverduePool(overduePoolSlot.get(SECTIONS_CACHE_KEY) ?? null, entries, roots, today, cache => {
+      overduePoolSlot.set(SECTIONS_CACHE_KEY, cache)
+      setPoolPending(false)
+    })
+  }, [poolPending, entries, roots, today])
 
   const pool = poolPending ? null : computeOverduePool(cachedPool, entries, roots, today, filterOccs, filterKey)
   if (pool && pool !== cachedPool) {
