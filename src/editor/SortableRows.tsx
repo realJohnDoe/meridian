@@ -98,7 +98,7 @@ export function DragGrip({ rowKey }: { rowKey: string }) {
           {...listeners}
           label="Reorder"
           hit="pad"
-          className="w-6 touch-none cursor-grab text-muted-foreground hover:text-foreground"
+          className="w-6 touch-none max-sm:before:absolute max-sm:before:inset-x-0 max-sm:before:top-1/2 max-sm:before:h-11 max-sm:before:-translate-y-1/2 max-sm:before:content-['']  cursor-grab text-muted-foreground hover:text-foreground"
         >
           <GripVertical size={14} />
         </IconButton>
