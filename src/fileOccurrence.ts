@@ -3,7 +3,7 @@ import { expandRange, firstOccurrenceFrom, joinFileMeta, stableOccId, buildItemI
 import { buildResolveIndex, unwrapRef } from './wikilinks'
 import { isSeries, isStandaloneOcc, isTracked } from './types'
 import { occKind, isArchived } from './occView'
-import { onIdle } from '@/lib/idle'
+import { runInIdleBatches } from '@/lib/idle'
 import type { Occurrence, StoreItem, Roots, Entries } from './types'
 import type { EntryKey } from './fileIO'
 
@@ -295,7 +295,22 @@ let cancelWarm = (): void => {}
  */
 export function warmFileOccurrenceMap(entries: Entries, roots: Roots): void {
   cancelWarm()
-  cancelWarm = onIdle(() => { fileOccurrenceMap(entries, roots) })
+  const prev = fomMemo.get(FOM_KEY)
+  if (prev && prev.entries === entries && prev.roots === roots) return
+
+  // Built into a local map and published only in `onDone`: the memo is total
+  // over its entries or absent, so a consumer that asks mid-sweep computes
+  // synchronously (fileOccurrenceMap) instead of reading a partial map.
+  const now = startOfToday()
+  const map = new Map<EntryKey, Occurrence>()
+  cancelWarm = runInIdleBatches([...entries], ([key, entry]) => {
+    const cached = prev?.entries.get(key) === entry ? prev.map.get(key) : undefined
+    const occ = cached ?? resolveOneKey(key, entry.items, roots, now)
+    if (occ) map.set(key, occ)
+  }, () => {
+    const cur = fomMemo.get(FOM_KEY)
+    if (!(cur && cur.entries === entries && cur.roots === roots)) fomMemo.set(FOM_KEY, { entries, roots, map })
+  })
 }
 
 /**

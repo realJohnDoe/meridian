@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import type { StoreItem, StoreOcc, StoreSeries, Roots, Occurrence, Entries, Entry } from '@/types'
-import { computeOverduePool } from './overduePool'
+import { computeOverduePool, warmOverduePool, type OverduePoolCache } from './overduePool'
 import type { FilterOccs } from './useCalendarFilter'
 import { testKey, makeRootMeta, TEST_VAULT } from '@/test-utils'
 
@@ -209,5 +209,29 @@ describe('computeOverduePool', () => {
     const rep: Occurrence = groups[0]!.occ
     expect(rep.metadata.title).toBe('Pay the invoice')
     expect(rep.metadata.vaultId).toBe(TEST_VAULT)
+  })
+})
+
+describe('warmOverduePool', () => {
+  function warm(prev: OverduePoolCache | null, entries: Entries): OverduePoolCache {
+    vi.useFakeTimers()
+    const done: OverduePoolCache[] = []
+    warmOverduePool(prev, entries, ROOTS, TODAY, c => { done.push(c) })
+    vi.runAllTimers()
+    vi.useRealTimers()
+    if (!done[0]) throw new Error('sweep did not finish')
+    return done[0]
+  }
+  const grouped = (c: OverduePoolCache | null, e: Entries) =>
+    computeOverduePool(c, e, ROOTS, TODAY, noFilter, 'none').groups
+
+  it('matches a full recompute, including after an edit between sweeps', () => {
+    const a = toEntries([series('s1', '2026-06-01'), occ('t', '2026-06-10')])
+    expect(grouped(warm(null, a), a)).toEqual(grouped(null, a))
+
+    // An edit changes one Entry's reference; the restarted sweep reuses the rest.
+    const b: Entries = new Map([...a].map(([key, entry]) =>
+      [key, { ...entry, items: [...entry.items, occ('u', '2026-06-12')] }] as [Entry['key'], Entry]))
+    expect(grouped(warm(warm(null, a), b), b)).toEqual(grouped(null, b))
   })
 })

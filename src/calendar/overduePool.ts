@@ -4,6 +4,7 @@ import { isSeries, isTracked } from '@/types'
 import { addDays } from '@/format'
 import { dayRange, expandWithMultiday, OVERDUE_LOOKBACK_DAYS } from '@/model'
 import { occKind } from '@/occView'
+import { runInIdleBatches } from '@/lib/idle'
 import { sortOccs } from './occSort'
 import type { FilterOccs } from './useCalendarFilter'
 
@@ -144,15 +145,56 @@ export function computeOverduePool(
     }
   }
 
-  // Through the end of *yesterday*: overdue is a whole-day notion (the agenda's
-  // buckets compare `dateKey < todayKey`), so nothing dated today is overdue no
-  // matter how early this morning it was due. dayRange rather than a bare
-  // midnight `to`, or every timed occurrence on that last day would be dropped.
-  const { from, to } = dayRange(addDays(today, -OVERDUE_LOOKBACK_DAYS), addDays(today, -1))
-  for (const occ of expandWithMultiday(changed, roots, from, to)) {
-    if (isOverdue(occ)) perEntry.get(occ.entryKey)?.push(occ)
-  }
+  for (const occ of expandOverdue(changed, roots, today)) perEntry.get(occ.entryKey)?.push(occ)
 
+  return groupOverdue(entries, roots, todayMs, filterKey, perEntry, today, filterOccs)
+}
+
+/**
+ * Expand `items` over the whole past lookback and keep the overdue occurrences.
+ *
+ * Through the end of *yesterday*: overdue is a whole-day notion (the agenda's
+ * buckets compare `dateKey < todayKey`), so nothing dated today is overdue no
+ * matter how early this morning it was due. dayRange rather than a bare
+ * midnight `to`, or every timed occurrence on that last day would be dropped.
+ */
+function expandOverdue(items: StoreItem[], roots: Roots, today: Date): Occurrence[] {
+  const { from, to } = dayRange(addDays(today, -OVERDUE_LOOKBACK_DAYS), addDays(today, -1))
+  return expandWithMultiday(items, roots, from, to).filter(isOverdue)
+}
+
+/** `filterKey` of a cache filled by {@link warmOverduePool}: matches no real filter, so the next computeOverduePool only groups and sorts. */
+const WARM_FILTER_KEY = '\0warm'
+
+/**
+ * Fill the pool's per-entry expansion during idle time, one entry per step, so
+ * the first computeOverduePool needs only to group and sort. Calls `onDone`
+ * with a cache for `entries`/`roots`; the caller stores it. Reuses `prev`'s
+ * per-entry lists the way computeOverduePool does. Returns a cancel function.
+ */
+export function warmOverduePool(
+  prev: OverduePoolCache | null,
+  entries: Entries,
+  roots: Roots,
+  today: Date,
+  onDone: (cache: OverduePoolCache) => void,
+): () => void {
+  const todayMs = today.getTime()
+  const reusable = prev && prev.todayMs === todayMs ? prev : null
+  const perEntry = new Map<EntryKey, Occurrence[]>()
+  return runInIdleBatches([...entries], ([key, entry]) => {
+    const cached = reusable?.entries.get(key) === entry ? reusable.perEntry.get(key) : undefined
+    if (cached) { perEntry.set(key, cached); return }
+    perEntry.set(key, expandOverdue(overdueCandidates(entry.items), roots, today))
+  }, () => {
+    onDone({ entries, roots, todayMs, filterKey: WARM_FILTER_KEY, perEntry, groups: [] })
+  })
+}
+
+function groupOverdue(
+  entries: Entries, roots: Roots, todayMs: number, filterKey: string,
+  perEntry: Map<EntryKey, Occurrence[]>, today: Date, filterOccs: FilterOccs,
+): OverduePoolCache {
   // A union of per-entry lists is not globally ascending, so each group's
   // oldest is an explicit min rather than "first seen".
   const byKey = new Map<string, OverdueGroup>()
