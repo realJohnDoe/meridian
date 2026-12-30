@@ -149,10 +149,11 @@ export default defineConfig({
         // 83.08/76.75/78.75/85.25 — 15-20 points of slack that would have let
         // a sizeable untested module through. Floored a few points under.
         // functions re-measured 2026-12-23 (#1555): 83.01, floor was 73.
-        statements: 78,
-        branches: 71,
+        // statements/branches/lines re-measured 2026-12-29 (#1813): 88.76/83.31/90.96.
+        statements: 84,
+        branches: 78,
         functions: 78,
-        lines: 80,
+        lines: 86,
         // Re-measured 2026-09-12 (#1039): measured 98.33/95.95/100/100.
         'src/model/collapse.ts': { statements: 93, branches: 91, functions: 95, lines: 95 },
         // Re-measured 2026-09-12 (#1039): measured 96.96/92.85/100/100.
@@ -200,8 +201,10 @@ export default defineConfig({
         'src/occurrenceActions.ts': { statements: 90, branches: 77, functions: 95, lines: 94 },
         // Both re-measured 2026-12-23 (#1539): statements, branches and functions
         // at 90.67/78.62/87.5 and 100/87.5/100.
-        'src/editor/useEntryEditor.ts': { statements: 86, branches: 74, functions: 83, lines: 88 },
-        'src/editor/useAutoSave.ts': { statements: 95, branches: 83, functions: 95, lines: 95 },
+        // Branches re-measured 2026-12-29 (#1813): 86.
+        'src/editor/useEntryEditor.ts': { statements: 86, branches: 82, functions: 83, lines: 88 },
+        // Branches re-measured 2026-12-29 (#1813): 100.
+        'src/editor/useAutoSave.ts': { statements: 95, branches: 95, functions: 95, lines: 95 },
         // Re-measured 2026-09-12 (#1039): measured 93.75/80/100/100.
         'src/editor/useVaultTarget.ts': { statements: 89, branches: 75, functions: 95, lines: 95 },
         // The three one-way localStorage migrations (favorites, participant
@@ -212,7 +215,8 @@ export default defineConfig({
         // 84.64/76.06/74.5/85.64 — 21.1 points of slack, the widest drift in
         // the file. Floored a few points under the fresh measurement.
         // Functions re-measured 2026-12-22 (#1541): 79.59.
-        'src/store.ts': { statements: 79, branches: 71, functions: 75, lines: 80 },
+        // Re-measured 2026-12-29 (#1813): 95.9/83.76/94.33/97.46.
+        'src/store.ts': { statements: 90, branches: 78, functions: 89, lines: 92 },
         // The persistence commit path: every write, delete and cross-vault
         // move leaves through one of these five functions. Measured
         // 100/100/100/100 on 2026-09-06; floored just under that. The previous
@@ -232,7 +236,8 @@ export default defineConfig({
         'src/storage/parseReport.ts': { statements: 92, branches: 78, functions: 85, lines: 94 },
         // Re-measured 2026-09-12 (#1039): measured 96.15/100/100/100.
         'src/storage/syncState.ts': { statements: 91, branches: 95, functions: 95, lines: 95 },
-        'src/storage/syncScheduler.ts': { statements: 80, branches: 60, functions: 88, lines: 85 },
+        // Branches re-measured 2026-12-29 (#1813): 71.05.
+        'src/storage/syncScheduler.ts': { statements: 80, branches: 66, functions: 88, lines: 85 },
         // entityWrites sits lower than its old home because the split made its
         // two `catch` arms (a Dexie write failing outright) visible as their
         // own file rather than diluted across sync.ts. Still floored: a save
@@ -299,7 +304,8 @@ export default defineConfig({
         // 2026-09-06, its first measurement: the `_entry*.tsx` exclusion glob
         // had kept it out of the report entirely.
         // Branches re-measured 2026-12-22 (#1541): 65.95.
-        'src/routes/_entry.entry.new.tsx': { statements: 92, branches: 61, functions: 85, lines: 90 },
+        // Branches/functions re-measured 2026-12-29 (#1813): 86.66/95.45.
+        'src/routes/_entry.entry.new.tsx': { statements: 92, branches: 82, functions: 91, lines: 90 },
         // Re-measured 2026-09-12 (#1039): all three measured 100/100/100/100
         // — floored at 97/97/97/97, not raised to 100 (see
         // responsive-modal.tsx above).
