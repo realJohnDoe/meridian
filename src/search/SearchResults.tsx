@@ -2,7 +2,6 @@ import { useDeferredValue, useEffect, useMemo, useState, type RefObject } from '
 import { Plus } from 'lucide-react'
 import BeforeTyping from './BeforeTyping'
 import CreateOptions, { type CreateOptionsProps } from './CreateOptions'
-import { EnterHint } from './EnterHint'
 import type { Occurrence } from '@/types'
 import FileResultsList, { type FileSearchResult } from './FileResultsList'
 import { namesEntry } from '@/fileOccurrence'
@@ -76,6 +75,7 @@ export default function SearchResults(props: Props) {
   useEffect(() => { onRowsChange?.(rows, defaultIndex) }, [rows, defaultIndex, onRowsChange])
 
   const highlighted = rows[highlightedIndex]
+  const createPicked = highlighted?.entryKey === null
 
   return (
     <div className="flex flex-col lg:max-w-3xl lg:mx-auto">
@@ -87,21 +87,28 @@ export default function SearchResults(props: Props) {
       <div className="contents" id="search-results" role="listbox" aria-label="Search results">
         {query && (
           <div className="order-1 px-3.5 pt-2">
+            {/* The top of the new entry's sheet; CreateOptions is the rest of it,
+                drawn apart because a listbox may only hold options. */}
             <button
               type="button"
               role="option"
-              aria-selected={highlighted?.entryKey === null}
+              aria-selected={createPicked}
               id="search-option-create"
               className={cn(
-                'flex w-full items-center gap-2.5 pl-3 pr-3.5 py-3.5 rounded-lg bg-state-subtle shadow-none cursor-pointer hover-layer active:opacity-70 transition-colors text-primary-text',
-                highlighted?.entryKey === null && 'ring-2 ring-ring',
+                'group flex w-full items-center gap-2.5 px-3 pt-3 pb-2 rounded-t-[20px] bg-card cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                !createOptions && 'rounded-b-[20px] pb-3',
               )}
               onClick={() => onCreate(query)}
               aria-label={createHint ? `Create "${title}". ${createHint}` : `Create "${title}"`}
             >
-              <Plus size={16} className="shrink-0" />
-              <span className="min-w-0 text-left text-sm">Create "<strong>{title}</strong>"</span>
-              {highlighted?.entryKey === null && <EnterHint />}
+              {/* Filled while Enter creates. */}
+              <span className={cn(
+                'grid size-8 shrink-0 place-items-center rounded-full group-active:opacity-70 transition-colors',
+                createPicked ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground',
+              )}>
+                <Plus size={18} />
+              </span>
+              <span className="min-w-0 truncate text-left text-[1.03125rem] font-medium text-foreground">Create "{title}"</span>
             </button>
           </div>
         )}

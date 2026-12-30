@@ -62,8 +62,6 @@ interface OccurrenceCardProps {
   showSpanDay?: boolean
   /** Makes the card's button an option of the listbox it sits in (search results). */
   option?: { id: string; selected: boolean }
-  /** Rendered at the card's right edge, e.g. search's hint that Enter opens this one. */
-  trailing?: ReactNode
   /**
    * A line on a sheet instead of a card, for the agenda, the undated lists and an entry's items:
    * no border, shadow or scrim, and done or past fade by text colour alone. The
@@ -252,11 +250,9 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
     >
       <SurfaceButton
         // The ring is inset because the swipe row clips anything outside, and
-        // z-10 lifts it over the dim scrim. A selected search option already
-        // has its wrapper's ring.
+        // z-10 lifts it over the dim scrim.
         className={cn(
           'absolute inset-0 z-0 rounded-lg focus-visible:z-10 focus-visible:ring-inset focus-visible:ring-ring',
-          props.option?.selected && 'focus-visible:ring-0',
           plain && 'rounded-sm',
         )}
         aria-label={label}
@@ -352,7 +348,6 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
           <ParticipantAvatars participants={participants} dimmed={dimmed} plain={plain} onOpen={onOpen} />
         </div>
       )}
-      {props.trailing}
 
       {/* Wrapped onto a line of its own, so it runs under the avatars. One
           truncated line per group lets the agenda estimate the height

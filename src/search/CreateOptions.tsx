@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
-import { CalendarDays, SquarePen, Undo2 } from 'lucide-react'
+import { CalendarDays, Undo2 } from 'lucide-react'
 import { AddChip } from '@/components'
+import { Button } from '@/components/primitives/button'
 import type { RouteSeed } from '@/entryRoute'
 import type { EntryKey } from '@/fileIO'
 import { addDays, fmtDay, sameDay } from '@/format'
@@ -53,7 +54,7 @@ function TypedDateChip({ query, seed, onChange, focusInput }: Omit<CreateOptions
   )
 }
 
-/** The line under the Create row: the date and lists the entry gets, each changeable before adding it. */
+/** The lower half of the new entry's sheet, under the Create row: the date and lists the entry gets, each changeable before adding it. */
 export default function CreateOptions(props: CreateOptionsProps) {
   const { seed, destination, onChange, focusInput, onMoreDetails, onKeepText } = props
   const roots = useStore(s => s.roots)
@@ -69,8 +70,7 @@ export default function CreateOptions(props: CreateOptionsProps) {
   }
 
   return (
-    <div role="group" aria-label="New entry options" className="flex flex-wrap items-center gap-x-1.5 gap-y-3 px-3 py-3 text-sm text-muted-foreground">
-      Adds to
+    <div role="group" aria-label="New entry options" className="flex flex-wrap items-center gap-x-1.5 gap-y-3 rounded-b-[20px] bg-card pl-[54px] pr-3 pt-1 pb-3.5 text-sm text-muted-foreground">
       {/* A note has no date. */}
       {seed.itemType === 'note'
         ? <span>{destination}</span>
@@ -97,7 +97,12 @@ export default function CreateOptions(props: CreateOptionsProps) {
         }}
         onPickerClose={focusInput}
       />
-      {onMoreDetails && <AddChip icon={SquarePen} label="More details" onClick={onMoreDetails} />}
+      {/* Opens the form rather than setting a value, so it is not a chip. */}
+      {onMoreDetails && (
+        <Button variant="link" className="relative ml-auto h-7 px-1 text-[0.8125rem] text-primary-text before:absolute before:-inset-y-[9px] before:inset-x-0 before:content-['']" onClick={onMoreDetails}>
+          More details
+        </Button>
+      )}
       <DatePickerDialog
         open={dateOpen}
         initialDate={seed.date === undefined ? fmtISO(today) : seed.date ?? ''}

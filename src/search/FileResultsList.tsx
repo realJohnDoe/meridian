@@ -7,7 +7,6 @@ import { VirtualRows } from '@/components/primitives/virtual-rows'
 import { SurfaceButton } from '@/components/primitives/surface-button'
 import { useStore } from '@/store'
 import { useFileOccurrenceMap } from '@/hooks'
-import { EnterHint } from './EnterHint'
 import { searchEntries, highlightParts } from './searchMatch'
 import { buildResolveIndex } from '@/wikilinks'
 import { cn } from '@/lib/cn'
@@ -116,7 +115,7 @@ export default function FileResultsList(props: Props) {
       renderRow={({ entry, occ, listedOn, snippet }) => {
         const highlighted = highlightedEntryKey === entry.entryKey
         return (
-          <div className={cn('rounded-xl bg-card [--row-bg:var(--card)]', highlighted && 'ring-2 ring-ring')}>
+          <div className={cn('rounded-xl', highlighted ? 'bg-chip-selected [--row-bg:var(--chip-selected)] [--avatar:var(--card)]' : 'bg-card [--row-bg:var(--card)]')}>
             <OccurrenceCard
               occ={occ}
               option={{ id: `search-option-${entry.entryKey}`, selected: highlighted }}
@@ -127,7 +126,6 @@ export default function FileResultsList(props: Props) {
               listedOn={listedOn}
               onOpen={() => onOpen(occ)}
               onToggleDone={() => {}}
-              trailing={highlighted && <EnterHint />}
             />
             {snippet && (
               // A mouse or touch target only: the card's button is the one tab stop and names the entry.

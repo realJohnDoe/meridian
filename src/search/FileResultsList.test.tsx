@@ -251,7 +251,7 @@ describe('FileResultsList', () => {
     expect(results[0]!.entry.entryKey).toBe(testKey('note.md'))
   })
 
-  it('rings the row matching highlightedEntryKey', () => {
+  it('fills the row matching highlightedEntryKey', () => {
     const occ = makeOcc({ entryKey: testKey('note.md') })
     seedStore([occ], makeRoots('note.md', { title: 'Standup' }))
     const { type } = renderList(testKey('note.md'))
@@ -260,6 +260,6 @@ describe('FileResultsList', () => {
 
     const option = screen.getByRole('option', { name: 'Standup', selected: true })
     expect(option).toHaveAttribute('id', `search-option-${testKey('note.md')}`)
-    expect(option.closest('.ring-2')).not.toBeNull()
+    expect(option.closest('.bg-chip-selected')).not.toBeNull()
   })
 })
