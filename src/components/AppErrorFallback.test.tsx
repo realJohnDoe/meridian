@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import type { ErrorComponentProps } from '@tanstack/react-router'
 
@@ -14,6 +14,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   Object.defineProperty(window, 'location', { configurable: true, value: realLocation })
   vi.restoreAllMocks()
 })
@@ -36,5 +37,17 @@ describe('AppErrorFallback', () => {
     const { container } = render(<AppErrorFallback {...props('Failed to fetch dynamically imported module')} />)
     expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument()
     expect(container.querySelector('[data-slot="skeleton"]')).not.toBeNull()
+  })
+
+  it('shows the error after a wait, if the reload has not landed', async () => {
+    vi.useFakeTimers()
+    const { default: AppErrorFallback, reloadForNewBuild } = await import('./AppErrorFallback')
+    reloadForNewBuild()
+    render(<AppErrorFallback {...props('Failed to fetch dynamically imported module')} />)
+    expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument()
+    act(() => { vi.advanceTimersByTime(10_000) })
+    expect(screen.getByText("Couldn't load the latest version")).toBeInTheDocument()
+    expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reload app' })).toBeInTheDocument()
   })
 })
