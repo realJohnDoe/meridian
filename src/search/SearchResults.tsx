@@ -104,7 +104,7 @@ export default function SearchResults(props: Props) {
               {/* Filled while Enter creates. */}
               <span className={cn(
                 'grid size-8 shrink-0 place-items-center rounded-full group-active:opacity-70 transition-colors',
-                createPicked ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground',
+                createPicked ? 'bg-add text-add-foreground' : 'bg-muted text-muted-foreground',
               )}>
                 <Plus size={18} />
               </span>
