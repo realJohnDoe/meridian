@@ -14,7 +14,7 @@
  *                                 No raw oklch(…) or #hex in component markup.
  * 4. Spacing/radius             → Tailwind scale snapped to nearest step; no arbitrary px.
  * 5. Kept signatures            → documented @layer components block at bottom of this file.
- *    Current kept set: .swipe-hint/.swipe-row, .now-line/.now-dot, .search-bar-wrap, .brand-ring (the icon's ring), .save-btn.
+ *    Current kept set: .swipe-hint/.swipe-row, .now-line/.now-dot, .search-bar-wrap, .save-btn.
  * 6. @theme + :root tokens below are the design system — extend here, not in components.
  * 7. Tailwind's `dark:` variant is a no-op here — next-themes applies one of twelve named
  *    theme classes to <html> (meridian, tokyo-night, catppuccin-latte, …), never the literal
@@ -390,13 +390,6 @@
      cards narrows them. */
   --mark-l-min: 0;
   --mark-l-max: 1;
-  /* The "+" button's ring (.brand-ring), the app's one gradient. Meridian's own
-     themes take the icon's violet → pink → yellow; the others say the same
-     from their own palette (accent, red softened with it, yellow), within the
-     same lightness bounds. */
-  --brand-1: oklch(from var(--primary) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
-  --brand-2: color-mix(in oklab, var(--brand-1) 30%, oklch(from var(--red) min(calc(l + 0.08), 0.85, var(--mark-l-max)) c h));
-  --brand-3: oklch(from var(--yellow) clamp(var(--mark-l-min), l, var(--mark-l-max)) c h);
 }
 
 /* Tokens the shared block above would otherwise override, so they come after it. */
@@ -408,9 +401,6 @@
   --primary-text:     #B9BBF6;
   --ring:             var(--primary-text);
   --destructive-text: oklch(0.79 0.125 22);
-  --brand-1: oklch(0.68 0.20 300);
-  --brand-2: oklch(0.78 0.14 350);
-  --brand-3: oklch(0.86 0.16 85);
   --event:              oklch(0.80 0.10 278);
   --event-foreground:   var(--ink-dark);
   /* Delete buttons carry white text, so their red stays deeper than a block's. */
@@ -465,11 +455,6 @@
   --primary-text: #443FA8;
   --note-text:    oklch(0.515 0.092 215);
   --warning-text: oklch(0.525 0.109 82);
-  --brand-1: oklch(0.52 0.22 298);
-  --brand-2: oklch(0.58 0.20 355);
-  --brand-3: oklch(0.62 0.14 65);
-  /* --muted is darker here than in .meridian-light, and --brand-3 misses 3:1
-     on the default tint of it, so the search bar is a white panel. */
   --search-bar-bg: var(--card);
 
   --backdrop:   #E4E4E9;
@@ -1054,8 +1039,6 @@
 .search-bar-wrap:focus-within{border-color:color-mix(in oklab,var(--ring),transparent 40%)}
 /* Inside the mobile overlay the input sits against a solid bg — drop the shadow that bleeds into results */
 .mobile-search-overlay .search-bar-wrap{box-shadow:none}
-/* .brand-ring kept: the "+" button as the icon's ring, two backgrounds clipped to different boxes */
-.brand-ring{border:2.5px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(125deg,var(--brand-1) 25%,var(--brand-2) 50%,var(--brand-3) 80%) border-box}
 
 /* ── DAY/WEEK VIEW — animated all-day overflow (grid-template-rows transition) ── */
 .dv-adoverflow{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}

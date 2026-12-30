@@ -172,7 +172,6 @@ const MARKS = [
   // Selected segment's border on its track: the accent, or the entry type's hue.
   ...['primary-text', 'mark-event', 'mark-green', 'mark-note'].map(mark => ({ mark, on: ['background'] })),
   // The "+" button's ring, against the button inside it and the bar around it.
-  ...[1, 2, 3].flatMap(n => ['card', 'search-bar-bg'].map(s => ({ mark: `brand-${n}`, on: [s] }))),
 ]
 const markRows = THEMES.flatMap(theme => MARKS.map(m => ({
   key: `${theme}: ${m.mark} on ${m.on.join(' + ')}`,

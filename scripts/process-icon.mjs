@@ -1,65 +1,22 @@
+// Renders public/'s icons from assets/icon.svg and assets/icon-16.svg.
+import { readFile } from 'node:fs/promises'
 import sharp from 'sharp'
 
-// Source is an iOS-style rounded-square icon sitting on a pure black field. We
-// knock out that field so the rounded corners become transparent, matching how
-// the icon renders elsewhere in the app.
-//
-// The body itself can dip into near-black tones near its edges (e.g. a glow
-// vignette), so a global luminance threshold would wrongly punch holes in the
-// design. Instead we flood-fill from the four image corners through
-// near-black pixels only — this reaches the corner cutouts (which touch the
-// corners) without touching similarly dark pixels deeper inside the body.
-const THRESHOLD = 4 // max channel at/below this counts as "field" during flood fill
+const icon = await readFile('assets/icon.svg', 'utf8')
+const small = await readFile('assets/icon-16.svg', 'utf8')
 
-const { data, info } = await sharp('assets/icon.png')
-  .ensureAlpha()
-  .raw()
-  .toBuffer({ resolveWithObject: true })
+// iOS and Android cut their own shape out of a full square.
+const square = icon.replace(' rx="112"', '')
+// Android may crop a maskable icon to a circle 80% of its width.
+const maskable = square.replace('translate(0 27)', 'translate(51.2 72.8) scale(0.8)')
 
-const pixels = new Uint8ClampedArray(data)
-const { width, height } = info
-const isField = (i) => Math.max(pixels[i], pixels[i + 1], pixels[i + 2]) <= THRESHOLD
-
-const visited = new Uint8Array(width * height)
-const stack = []
-for (const [x, y] of [
-  [0, 0],
-  [width - 1, 0],
-  [0, height - 1],
-  [width - 1, height - 1],
-]) {
-  const p = y * width + x
-  visited[p] = 1
-  stack.push(p)
-}
-
-while (stack.length) {
-  const p = stack.pop()
-  const i = p * 4
-  if (!isField(i)) continue
-  pixels[i + 3] = 0
-
-  const x = p % width
-  const y = (p - x) / width
-  const neighbors = []
-  if (x > 0) neighbors.push(p - 1)
-  if (x < width - 1) neighbors.push(p + 1)
-  if (y > 0) neighbors.push(p - width)
-  if (y < height - 1) neighbors.push(p + width)
-  for (const n of neighbors) {
-    if (!visited[n]) {
-      visited[n] = 1
-      stack.push(n)
-    }
-  }
-}
-
-const src = { raw: { width: info.width, height: info.height, channels: 4 } }
+const render = (svg, size, name) => sharp(Buffer.from(svg)).resize(size, size).png().toFile(`public/${name}.png`)
 
 await Promise.all([
-  sharp(pixels, src).resize(512, 512).png().toFile('public/icon-512.png'),
-  sharp(pixels, src).resize(192, 192).png().toFile('public/icon-192.png'),
-  sharp(pixels, src).resize(180, 180).png().toFile('public/icon-180.png'),
+  render(icon, 512, 'icon-512'),
+  render(icon, 192, 'icon-192'),
+  render(maskable, 512, 'icon-maskable-512'),
+  render(square, 180, 'icon-180'),
+  render(icon, 32, 'favicon-32'),
+  render(small, 16, 'favicon-16'),
 ])
-
-console.log('done')

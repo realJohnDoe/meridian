@@ -306,9 +306,8 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
             </IconButton>
           )}
           <Button
-            variant="ghost"
             size="icon"
-            className="brand-ring relative before:absolute before:-inset-[6.5px] before:content-[''] w-[36px] h-[36px] rounded-full shrink-0 transition-transform hover:scale-[1.08] active:scale-[.93] [&_svg]:size-4"
+            className="relative before:absolute before:-inset-[6.5px] before:content-[''] w-[36px] h-[36px] rounded-full shrink-0 transition-transform hover:scale-[1.08] active:scale-[.93] [&_svg]:size-4"
             aria-label="New entry"
             onClick={() => openForm(filterQuery, searchOpen)}
           ><Plus size={16} /></Button>
