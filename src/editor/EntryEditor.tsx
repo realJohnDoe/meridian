@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { EditorView } from '@codemirror/view'
-import { Calendar, Clock, Timer, Flag, Repeat, CheckSquare, CalendarDays, FileText } from 'lucide-react'
+import { Calendar, Clock, Timer, Flag, Repeat, CircleCheck, CalendarDays, FileText } from 'lucide-react'
 import type { Occurrence, StoreItem, Roots, EditScope } from '@/types'
 import type { SeriesContext } from '@/model'
 import { PRIORITY_LABELS } from '@/occView'
@@ -379,7 +379,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
                   // `relative` paints the label above the pill, which replaces the item's own "on" fill.
                   className={cn(segmentedItemVariants(), 'relative justify-center capitalize data-[state=on]:bg-transparent data-[state=on]:border-transparent')}
                 >
-                  {t === 'task' && <CheckSquare />}
+                  {t === 'task' && <CircleCheck />}
                   {t === 'event' && <CalendarDays />}
                   {t === 'note' && <FileText />}
                   {t}
