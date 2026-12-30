@@ -288,6 +288,8 @@ export default function OccurrenceCard(props: OccurrenceCardProps) {
                   className={cn(
                     'pointer-events-auto border-current bg-current-tint hover:bg-current-tint-hover',
                     'data-[state=checked]:border-current-ticked data-[state=checked]:bg-current-ticked',
+                    // Grey needs more fill than a hue to differ from a markdown line's empty ring.
+                    hue === 'neutral' && 'bg-current-tint-hover hover:bg-current-ticked',
                     // A 44px target that no neighbouring line's overlaps: it
                     // hangs mostly above the tick, which sits high in the line.
                     plain && 'size-5.5 border-[2.5px] before:-top-[8.5px] before:-bottom-[18.5px] before:-left-[10.5px] before:-right-[16.5px]',
