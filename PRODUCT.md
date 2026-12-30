@@ -45,7 +45,7 @@ Meridian does not try to out-note Obsidian.
 
 ## Brand Commitments
 
-- Name: Meridian. Icon: `assets/icon.png`.
+- Name: Meridian. Icon: `assets/icon.svg` (16 px favicon: `assets/icon-16.svg`); after editing, run `node scripts/process-icon.mjs`.
 - Free and open source (MIT).
 - Calm is a binding principle for the interface, not a marketing claim.
 - Existing copy is plain and candid: it states limitations and credits the tools it is compared with.
