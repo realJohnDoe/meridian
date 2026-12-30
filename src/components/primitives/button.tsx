@@ -8,9 +8,9 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { Button as ShadcnButton, buttonVariants as shadcnButtonVariants } from '../ui/button'
 import { cn } from '@/lib/cn'
 
-// On a phone the ::before, centred, makes the touch area 44px tall whatever the button's own height.
+// On a phone the ::before, centred (and `relative` unless the caller positions the button itself), makes the touch area 44px tall whatever the button's own height.
 const PHONE_TOUCH_AREA =
-  "max-sm:relative max-sm:before:absolute max-sm:before:inset-x-0 max-sm:before:top-1/2 max-sm:before:h-11 max-sm:before:-translate-y-1/2 max-sm:before:content-['']"
+  "max-sm:[&:not(.absolute,.fixed,.sticky)]:relative max-sm:before:absolute max-sm:before:inset-x-0 max-sm:before:top-1/2 max-sm:before:h-11 max-sm:before:-translate-y-1/2 max-sm:before:content-['']"
 
 const overrides = cva(`shrink transition-colors [&_svg]:size-4 ${PHONE_TOUCH_AREA}`, {
   variants: {

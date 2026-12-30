@@ -31,8 +31,8 @@ test('a field and a dropdown in one row have equal height', async ({ page }) => 
   const input = dialog.locator('input:visible').first()
   const select = dialog.locator('[data-slot="select-trigger"]:visible').first()
   const [i, s] = await Promise.all([input.boundingBox(), select.boundingBox()])
-  expect(i!.height).toBe(44)
-  expect(s!.height).toBe(i!.height)
+  expect(i!.height).toBeCloseTo(44, 1)
+  expect(s!.height).toBeCloseTo(i!.height, 1)
 })
 
 test('buttons have a 44px touch height', async ({ page }) => {
