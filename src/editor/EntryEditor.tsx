@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { EditorView } from '@codemirror/view'
-import { Calendar, Clock, Timer, Flag, Repeat, CheckSquare, CalendarDays, FileText } from 'lucide-react'
+import { Calendar, Clock, Timer, Flag, Repeat, CircleCheck, CalendarDays, FileText } from 'lucide-react'
 import type { Occurrence, StoreItem, Roots, EditScope } from '@/types'
 import type { SeriesContext } from '@/model'
 import { PRIORITY_LABELS } from '@/occView'
@@ -369,7 +369,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
             >
               <span
                 aria-hidden
-                className={cn('absolute inset-y-0 left-0 w-1/3 rounded-lg border-[1.5px] transition-[transform,background-color,border-color] duration-200 ease-out motion-reduce:transition-none', TYPE_PILL_CLS[itemType])}
+                className={cn('absolute -inset-y-px -left-px w-[calc((100%+2px)/3)] rounded-lg border-[1.5px] transition-[transform,background-color,border-color] duration-200 ease-out motion-reduce:transition-none', TYPE_PILL_CLS[itemType])}
                 style={{ transform: `translateX(${ITEM_TYPES.indexOf(itemType) * 100}%)` }}
               />
               {ITEM_TYPES.map(t => (
@@ -379,7 +379,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
                   // `relative` paints the label above the pill, which replaces the item's own "on" fill.
                   className={cn(segmentedItemVariants(), 'relative justify-center capitalize data-[state=on]:bg-transparent data-[state=on]:border-transparent')}
                 >
-                  {t === 'task' && <CheckSquare />}
+                  {t === 'task' && <CircleCheck />}
                   {t === 'event' && <CalendarDays />}
                   {t === 'note' && <FileText />}
                   {t}

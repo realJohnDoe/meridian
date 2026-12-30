@@ -194,6 +194,12 @@ Sheets have no borders and no shadows, and there are no lines between entries. T
 - **Sidebar rows:** square, their highlight running to the edges of the sidebar or its calendar card.
 - **Month cells:** 10px, with the date number and task count 5px in from the sides.
 
+## Entry Marks
+
+- **Dot:** a row that isn't a task is marked by a dot in its kind's colour: events in the agenda, notes in the Notes list. Tasks have their checkbox there.
+- **Glyph:** where kinds are mixed or named (search, the item list, the editor's type switch), an icon names the kind: task circle, event calendar, note file.
+- A task's glyph is checked when it's done. The type switch always shows the checked circle: it names the type, not the state, and an empty circle there reads as a radio button.
+
 ## Do's and Don'ts
 
 ### Do:
