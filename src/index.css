@@ -275,7 +275,7 @@
   --radius: 1rem;
 
   /* The sidebar's logo; the light themes swap it below. */
-  --app-icon: url('/icon-dark-192.png');
+  --app-icon: url('../assets/mark-dark.svg');
 
   /* Search bar surface — subtle primary tint over accent */
   --search-bar-bg: color-mix(in oklab, var(--primary), var(--accent) 92%);
@@ -437,7 +437,7 @@
    one, so it lives here once instead of restated in each of the five
    blocks below. The mark bound is shared for the same reason. */
 .meridian-light, .rose-pine-dawn, .solarized-light, .catppuccin-latte {
-  --app-icon: url('/icon-192.png');
+  --app-icon: url('../assets/mark.svg');
   --tick-fill: 15%;
   --avatar: color-mix(in oklab, var(--card), var(--primary) 15%);
   --shadow-float:       0 2px 12px rgba(0,0,0,.18);
