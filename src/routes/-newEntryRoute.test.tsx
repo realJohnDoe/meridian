@@ -10,7 +10,8 @@ import { saveDefaultLists } from '@/newEntry'
 import type { EntryKey } from '@/fileIO'
 import { setupStore, seedStore, installFakePersistence, makeOcc, makeRoots, makeRootMeta, testKey, TEST_VAULT } from '@/test-utils'
 
-const { navigateMock, searchMock, historyKeyMock } = vi.hoisted(() => ({
+const { navigateMock, searchMock, historyKeyMock, createOnOpenMock } = vi.hoisted(() => ({
+  createOnOpenMock: vi.fn<() => boolean>(),
   navigateMock: vi.fn(),
   searchMock: vi.fn<() => { title?: string }>(),
   historyKeyMock: vi.fn<() => string | undefined>(),
@@ -25,8 +26,8 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
     ...navigateStub({ navigate: navigateMock, back: vi.fn() }),
     // Runs the page's own selector, so the shape it reads (`location.state`)
     // is part of what this pins rather than an assumption.
-    useRouterState: ({ select }: { select: (s: { location: { state: { __TSR_key?: string } } }) => unknown }) =>
-      select({ location: { state: { __TSR_key: historyKeyMock() } } }),
+    useRouterState: ({ select }: { select: (s: { location: { state: { __TSR_key?: string; createOnOpen?: boolean } } }) => unknown }) =>
+      select({ location: { state: { __TSR_key: historyKeyMock(), createOnOpen: createOnOpenMock() } } }),
     createFileRoute: () => (opts: Record<string, unknown>) => ({ ...opts, useSearch: () => searchMock() }),
   }
 })
@@ -46,6 +47,7 @@ beforeEach(() => {
   vi.mocked(toast).mockClear()
   searchMock.mockReturnValue({ title: 'Buy milk' })
   historyKeyMock.mockReturnValue(DRAFT_ID)
+  createOnOpenMock.mockReturnValue(true)
   useStore.setState({ vaultLoading: false })
   sessionStorage.clear()
 })
@@ -58,6 +60,15 @@ describe('/entry/new', () => {
       expect([...useStore.getState().roots.keys()]).toEqual([testKey('buy-milk')])
     })
     expect(navigateMock).not.toHaveBeenCalled()
+  })
+
+  it('only prefills the draft when the title came from a bare URL', async () => {
+    createOnOpenMock.mockReturnValue(false)
+    render(<NewEntryPage />)
+
+    expect(await screen.findByDisplayValue('Buy milk')).toBeTruthy()
+    await act(async () => { await new Promise(r => setTimeout(r, 50)) })
+    expect([...useStore.getState().roots.keys()]).toEqual([])
   })
 
   it.each([

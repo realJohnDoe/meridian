@@ -24,9 +24,17 @@ export interface RouteSeed {
   lists?:    EntryKey[]
 }
 
+/**
+ * In-app links that name a title ask for the file to be created on open (a
+ * wikilink to a missing note, "Add <query>"). The request rides in history
+ * state, which another site can't set; a bare `/entry/new?title=…` URL only
+ * prefills the draft.
+ */
 export function newEntryRoute(title?: string, seed?: RouteSeed) {
   return {
     to: '/entry/new' as const,
+    // `@tanstack/history` isn't a direct dependency, so HistoryState can't be augmented.
+    ...(title ? { state: { createOnOpen: true } as Record<string, unknown> } : {}),
     search: {
       title: title ?? undefined,
       date: seed?.date,
