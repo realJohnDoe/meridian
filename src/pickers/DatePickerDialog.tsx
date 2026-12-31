@@ -103,7 +103,7 @@ export default function DatePickerDialog({ open, initialDate, onConfirm, onRemov
             <Button
               variant={isToday ? 'default' : 'outline'}
               size="sm"
-              className="flex-1 h-10 max-sm:h-11 text-[0.96875rem]"
+              className="flex-1 h-(--action-h) text-[0.96875rem]"
               disabled={outOfRange(today)}
               onClick={() => confirm(today)}
             >
@@ -112,7 +112,7 @@ export default function DatePickerDialog({ open, initialDate, onConfirm, onRemov
             <Button
               variant={isTomorrow ? 'default' : 'outline'}
               size="sm"
-              className="flex-1 h-10 max-sm:h-11 text-[0.96875rem]"
+              className="flex-1 h-(--action-h) text-[0.96875rem]"
               disabled={outOfRange(tomorrow)}
               onClick={() => confirm(tomorrow)}
             >

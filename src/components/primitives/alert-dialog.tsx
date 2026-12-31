@@ -25,7 +25,7 @@ function AlertDialogHeader(props: ComponentProps<typeof ShadcnAlertDialogHeader>
   return <ShadcnAlertDialogHeader {...props} className={cn('flex flex-col place-items-stretch gap-0 space-y-2 sm:text-left', props.className)} />
 }
 
-const ACTION_SIZE = 'h-10 max-sm:h-11'
+const ACTION_SIZE = 'h-(--action-h)'
 
 type ButtonLook = Pick<ComponentProps<typeof Button>, 'variant'>
 

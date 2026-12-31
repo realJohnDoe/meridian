@@ -135,8 +135,8 @@ function ResponsiveModalDescription({ children }: { children: React.ReactNode })
 // ── Actions footer ────────────────────────────────────────────────
 // Separator + Remove / Cancel / Set row — same layout in both modes.
 
-/** The dialogs' button size: 40px, and 44px on a phone. */
-const FOOTER_BUTTON = 'h-10 max-sm:h-11 text-[0.96875rem]'
+/** The dialogs' button size: `--action-h`. */
+const FOOTER_BUTTON = 'h-(--action-h) text-[0.96875rem]'
 
 interface ResponsiveModalActionsProps {
   /** Omit when there is no saved value: the Remove button is then not rendered. */
