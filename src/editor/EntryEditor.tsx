@@ -443,7 +443,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
           </CardContent>
         </Card>
 
-        <EntryBody key={bodyKey} body={body} viewRef={viewRef} roots={roots} vaultId={vaultId} items={items} onOpenWikilink={openWikilink} onChange={editScope !== 'add' ? body => { if (viewRef.current) typedBody(viewRef.current); scheduleAutoSave(body) } : undefined} />
+        <EntryBody key={bodyKey} tall={isNote} body={body} viewRef={viewRef} roots={roots} vaultId={vaultId} items={items} onOpenWikilink={openWikilink} onChange={editScope !== 'add' ? body => { if (viewRef.current) typedBody(viewRef.current); scheduleAutoSave(body) } : undefined} />
 
         <ItemsList
           items={listItems}
