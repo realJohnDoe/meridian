@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="173 175 909 909">
+  <!-- The app icon: a ring and five dots, sweeping from Monday's indigo to the noon sun. -->
+  <defs>
+    <linearGradient id="ring" gradientUnits="userSpaceOnUse" x1="310" y1="310" x2="945" y2="950">
+      <stop offset="0" stop-color="#5d52b4"/>
+      <stop offset="0.25" stop-color="#a23e7c"/>
+      <stop offset="0.5" stop-color="#b63b35"/>
+      <stop offset="0.75" stop-color="#c9892b"/>
+      <stop offset="1" stop-color="#F2B544"/>
+    </linearGradient>
+    <linearGradient id="dots" href="#ring" x1="0" y1="320" x2="0" y2="954"/>
+  </defs>
+  <ellipse cx="627.5" cy="629.5" rx="414" ry="427.5" fill="none" stroke="url(#ring)" stroke-width="54"/>
+  <g fill="url(#dots)">
+    <circle cx="627.5" cy="367.5" r="47.5"/>
+    <circle cx="627.5" cy="506.5" r="47.5"/>
+    <circle cx="627.5" cy="640" r="47.5"/>
+    <circle cx="627.5" cy="774" r="47.5"/>
+    <circle cx="627.5" cy="906.5" r="47.5"/>
+  </g>
+</svg>
