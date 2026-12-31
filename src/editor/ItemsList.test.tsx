@@ -328,6 +328,51 @@ describe('ItemsList row callbacks', () => {
   })
 })
 
+describe('ItemsList duplicate tasks', () => {
+  const add = async (text: string) => {
+    Element.prototype.scrollIntoView = () => {}
+    fireEvent.click(screen.getByText('Add item…'))
+    const input = screen.getByPlaceholderText('Add an item or link an entry…')
+    fireEvent.change(input, { target: { value: text } })
+    await waitFor(() => expect(document.querySelector('[cmdk-item][aria-selected="true"]')).not.toBeNull())
+    fireEvent.click(screen.getByText(`"${text}"`))
+  }
+  function Recorder({ initialItems, onItems }: { initialItems: string[]; onItems: (items: string[]) => void }) {
+    const [items, setItems] = useState(initialItems)
+    return <ItemsList items={items} onChange={next => { onItems(next); setItems(next) }} roots={makeRoots('current.md')} vaultId={TEST_VAULT} onPromote={() => null} recordUndo={a => a()} />
+  }
+
+  it('shows duplicates once without writing, and drops them on the next change', () => {
+    const onItems = vi.fn()
+    render(<Recorder initialItems={['[ ] a', '[ ] a', '[ ] b']} onItems={onItems} />)
+
+    expect(screen.getAllByText('a')).toHaveLength(1)
+    expect(onItems).not.toHaveBeenCalled()
+
+    fireEvent.click(within(screen.getByText('b').closest<HTMLElement>('[data-item-key]')!).getByRole('checkbox'))
+
+    expect(onItems).toHaveBeenLastCalledWith(['[ ] a', '[x] b'])
+  })
+
+  it('writes nothing when the added text is already open', async () => {
+    const onItems = vi.fn()
+    render(<Recorder initialItems={['[ ] eggs']} onItems={onItems} />)
+
+    await add('eggs')
+
+    expect(onItems).not.toHaveBeenCalled()
+  })
+
+  it('reopens the done line when its text is added again', async () => {
+    const onItems = vi.fn()
+    render(<Recorder initialItems={['[x] eggs']} onItems={onItems} />)
+
+    await add('eggs')
+
+    expect(onItems).toHaveBeenLastCalledWith(['[ ] eggs'])
+  })
+})
+
 describe('ItemsList link picker', () => {
   it('excludes files already linked in items from the "Link an entry" list', () => {
     const roots = makeRoots('current.md')
