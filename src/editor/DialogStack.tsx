@@ -5,8 +5,7 @@ import SeriesDeleteDialog from './dialogs/SeriesDeleteDialog'
 import PriorityDrawer from './dialogs/PriorityDrawer'
 import TimePickerDialog from './dialogs/TimePickerDialog'
 import DurationDialog from './dialogs/DurationDialog'
-import { fmtISO, repeatUntil } from '@/model'
-import { useToday } from '@/hooks'
+import { repeatUntil } from '@/model'
 import { itemTypeOf, type EntryState } from './state'
 import type { DialogHandlers } from './useEntryEditor'
 
@@ -23,12 +22,11 @@ export default function DialogStack({ entry, handlers }: Props) {
     onRepeatConfirm, onRepeatRemove, onSeriesClose, onDeleteClose,
     pendingLoss, onLossClose,
   } = handlers
-  const today = useToday()
   return (
     <>
       <DatePickerDialog
         open={activeDialog === 'dlgSched'}
-        initialDate={entry.scheduled?.date || fmtISO(today)}
+        initialDate={entry.scheduled?.date || ''}
         // A pattern can't start after its own end — the `until` a split wrote
         // onto the earlier leg is the usual one (see `startsAfterEnd`).
         max={repeatUntil(entry.repeat)}

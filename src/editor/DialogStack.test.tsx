@@ -2,6 +2,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { useEntryDialogs } from './useEntryDialogs'
+import type { DialogHandlers } from './useEntryEditor'
 import DialogStack from './DialogStack'
 import { ENTRY_DEFAULT } from './state'
 import { setupStore } from '@/test-utils'
@@ -66,5 +67,15 @@ describe('DialogStack Escape handling', () => {
 
     expect(isOpen('Date')).toBe(false)
     expect(isOpen('Repeat')).toBe(true)
+  })
+})
+
+describe('DialogStack date picker', () => {
+  it('selects no day for an unscheduled entry, so today does not look already set', () => {
+    const handlers = { activeDialog: 'dlgSched' } as DialogHandlers
+    render(<DialogStack entry={ENTRY_DEFAULT} handlers={handlers} />)
+
+    expect(isOpen('Date')).toBe(true)
+    expect(document.querySelector('[data-selected-single="true"]')).toBeNull()
   })
 })
