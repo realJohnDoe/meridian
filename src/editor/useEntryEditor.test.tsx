@@ -304,7 +304,7 @@ describe('useEntryEditor', () => {
     // entry has no store row until its first save makes one. If the edit set
     // were emptied before the view switched onto that row, the form would fall
     // back to the seed and blank the title the save had just written.
-    const { result } = renderHook(() => useEntryEditor(null, 'all', 'Buy milk'))
+    const { result } = renderHook(() => useEntryEditor(null, 'all', 'Buy milk', undefined, undefined, true))
 
     act(() => { result.current.scheduleAutoSave('some notes') })
     act(() => { vi.advanceTimersByTime(1500) })
@@ -607,7 +607,7 @@ describe('useEntryEditor', () => {
   })
 
   it('a new entry with a title commits on mount without navigating away', () => {
-    const { result } = renderHook(() => useEntryEditor(null, 'single', 'My New Task'))
+    const { result } = renderHook(() => useEntryEditor(null, 'single', 'My New Task', undefined, undefined, true))
     const key = testKey(titleToSlug('My New Task'))
 
     expect(persistence.writes).toEqual([key])
@@ -625,12 +625,17 @@ describe('useEntryEditor', () => {
     expect(result.current.entry.item).toBeNull()
   })
 
+  it('a new entry with a title does not commit on mount unless asked to', () => {
+    renderHook(() => useEntryEditor(null, 'all', 'Buy milk'))
+    expect(persistence.writes).toEqual([])
+  })
+
   it('a metadata save fired right after the creating save upserts instead of duplicating the item', () => {
     // Reproduces the reported bug: typing a title arms the debounced body
     // autosave, but confirming a dialog (date/time/duration/priority) before
     // that timer fires calls saveMeta synchronously — landing a second
     // create-scoped commit while the hook still thinks no item exists yet.
-    const { result } = renderHook(() => useEntryEditor(null, 'all', 'Board game night'))
+    const { result } = renderHook(() => useEntryEditor(null, 'all', 'Board game night', undefined, undefined, true))
     const key = testKey(titleToSlug('Board game night'))
 
     expect(useStore.getState().items.filter(i => i.entryKey === key)).toHaveLength(1)
@@ -669,8 +674,8 @@ describe('useEntryEditor', () => {
     // The other half of the draft-id rule: a *different* history entry means a
     // different entry, so it gets a free slug rather than upserting onto the
     // file some earlier draft is sitting on.
-    renderHook(() => useEntryEditor(null, 'all', 'Buy milk', undefined, 'history-entry-1'))
-    renderHook(() => useEntryEditor(null, 'all', 'Buy milk', undefined, 'history-entry-2'))
+    renderHook(() => useEntryEditor(null, 'all', 'Buy milk', undefined, 'history-entry-1', true))
+    renderHook(() => useEntryEditor(null, 'all', 'Buy milk', undefined, 'history-entry-2', true))
 
     expect([...useStore.getState().roots.keys()].sort())
       .toEqual([testKey('buy-milk'), testKey('buy-milk-2')])
@@ -690,7 +695,7 @@ describe('useEntryEditor', () => {
       // flush nothing when no autosave is pending, so a pick made last was
       // dropped without a trace.
       seedList()
-      const { result } = renderHook(() => useEntryEditor(null, 'all', 'Buy milk'))
+      const { result } = renderHook(() => useEntryEditor(null, 'all', 'Buy milk', undefined, undefined, true))
 
       act(() => { result.current.pendingLinks.handleAdd(listKey) })
 
@@ -699,7 +704,7 @@ describe('useEntryEditor', () => {
 
     it('survives Save', () => {
       seedList()
-      const { result } = renderHook(() => useEntryEditor(null, 'all', 'Buy milk'))
+      const { result } = renderHook(() => useEntryEditor(null, 'all', 'Buy milk', undefined, undefined, true))
 
       act(() => { result.current.pendingLinks.handleAdd(listKey) })
       act(() => { result.current.handleSave('') })
@@ -709,7 +714,7 @@ describe('useEntryEditor', () => {
 
     it('unwrites a link the pick already committed when it is removed again', () => {
       seedList()
-      const { result } = renderHook(() => useEntryEditor(null, 'all', 'Buy milk'))
+      const { result } = renderHook(() => useEntryEditor(null, 'all', 'Buy milk', undefined, undefined, true))
 
       act(() => { result.current.pendingLinks.handleAdd(listKey) })
       act(() => { result.current.pendingLinks.handleRemove(listKey) })
@@ -718,7 +723,7 @@ describe('useEntryEditor', () => {
     })
 
     it('creates the list the picker was asked for and puts this entry on it', () => {
-      const { result } = renderHook(() => useEntryEditor(null, 'all', 'Buy milk'))
+      const { result } = renderHook(() => useEntryEditor(null, 'all', 'Buy milk', undefined, undefined, true))
 
       act(() => { result.current.handleCreateList('Shopping') })
 
@@ -750,7 +755,7 @@ describe('useEntryEditor', () => {
     const occ = makeOcc({ id: 'occ-1', entryKey: testKey('buy-groceries'), date: '2026-04-08', metadata: { vaultId: TEST_VAULT, fileSlug: 'buy-groceries', title: 'Buy groceries', tags: ['errands'] } })
     seedStore([occ], makeRoots('buy-groceries', { title: 'Buy groceries', tags: ['errands'], body: 'Remember the bags.' }))
 
-    renderHook(() => useEntryEditor(null, 'all', 'Buy groceries!'))
+    renderHook(() => useEntryEditor(null, 'all', 'Buy groceries!', undefined, undefined, true))
 
     const roots = useStore.getState().roots
     expect(roots.get(testKey('buy-groceries'))?.title).toBe('Buy groceries')
@@ -767,7 +772,7 @@ describe('useEntryEditor', () => {
     const occ = makeOcc({ id: 'occ-1', entryKey: testKey('buy-groceries'), date: '2026-04-08', metadata: { vaultId: TEST_VAULT, fileSlug: 'buy-groceries', title: 'Buy groceries' } })
     seedStore([occ], makeRoots('buy-groceries', { title: 'Buy groceries', body: 'Remember the bags.' }))
 
-    const { result } = renderHook(() => useEntryEditor(null, 'all', 'Buy groceries!'))
+    const { result } = renderHook(() => useEntryEditor(null, 'all', 'Buy groceries!', undefined, undefined, true))
     act(() => { result.current.scheduleAutoSave('totally different note') })
     act(() => { vi.advanceTimersByTime(1500) })
 
@@ -782,7 +787,7 @@ describe('useEntryEditor', () => {
     // handleSave passes entry.item, which stays null for a brand-new entry even
     // after autosave created the file — so without the draft identity it asks for
     // another new entry and lands on a `-2` sibling of the file it just made.
-    const { result } = renderHook(() => useEntryEditor(null, 'all', 'Board game night'))
+    const { result } = renderHook(() => useEntryEditor(null, 'all', 'Board game night', undefined, undefined, true))
     expect(persistence.writes).toEqual([testKey('board-game-night')])
 
     act(() => { result.current.handleSave('body text') })
@@ -800,7 +805,7 @@ describe('useEntryEditor', () => {
     // root and matched no item. That left a root with zero occurrences: search
     // reserved a row for it and drew nothing, and the write path refused to
     // persist it, so the entry died with the tab.
-    const { result } = renderHook(() => useEntryEditor(null, 'all', 'handy', { date: '2026-08-18' }))
+    const { result } = renderHook(() => useEntryEditor(null, 'all', 'handy', { date: '2026-08-18' }, undefined, true))
     const key = testKey(titleToSlug('handy'))
     expect(persistence.writes).toEqual([key])
 
@@ -868,7 +873,7 @@ describe('useEntryEditor', () => {
   it('a brand-new entry with a title but no vault at all does not flag titleMissing, on mount or on handleSave', () => {
     useStore.setState({ defaultVaultId: null, vaults: [] })
 
-    const { result } = renderHook(() => useEntryEditor(null, 'all', 'Call the plumber'))
+    const { result } = renderHook(() => useEntryEditor(null, 'all', 'Call the plumber', undefined, undefined, true))
     expect(persistence.writes).toEqual([])
     expect(result.current.titleMissing).toBe(false)
 
@@ -882,7 +887,7 @@ describe('useEntryEditor', () => {
   it('a brand-new entry goes to the device vault, not the Tutorial, when no folder is the default, and can be moved out', () => {
     useStore.setState({ defaultVaultId: DEVICE_REF.id, vaults: [{ id: 'example', name: 'Tutorial', kind: 'example' }, DEVICE_REF, { id: 'v2', name: 'V2', kind: 'local' }] })
 
-    const { result } = renderHook(() => useEntryEditor(null, 'all', 'Call the plumber'))
+    const { result } = renderHook(() => useEntryEditor(null, 'all', 'Call the plumber', undefined, undefined, true))
 
     const key = makeEntryKey(DEVICE_REF.id, titleToSlug('Call the plumber'))
     expect(result.current.vaultId).toBe(DEVICE_REF.id)

@@ -69,12 +69,12 @@ function useHiddenEntryNotice(draftId: string) {
   }, [draftId])
 }
 
-function NewEntryReady({ draftId, title, date, time, duration, itemType, vault, lists }: NewEntrySearch & { draftId: string }) {
+function NewEntryReady({ draftId, createOnOpen, title, date, time, duration, itemType, vault, lists }: NewEntrySearch & { draftId: string; createOnOpen: boolean }) {
   const items          = useStore(s => s.items)
   const roots          = useStore(s => s.roots)
   const favorites      = useStore(s => s.favorites)
   const toggleFavorite = useStore(s => s.toggleFavorite)
-  const hooks = useEntryEditor(null, 'all', title, { date, time, duration, itemType, vault, lists }, draftId)
+  const hooks = useEntryEditor(null, 'all', title, { date, time, duration, itemType, vault, lists }, draftId, createOnOpen)
   useHiddenEntryNotice(draftId)
   const name = hooks.entry.title || 'New entry'
   usePageTitle(name)
@@ -125,7 +125,7 @@ function NewEntryReady({ draftId, title, date, time, duration, itemType, vault, 
  * the user (see createdItemRef in useEntryEditor). Coming back to it later is
  * the other case, and the one that used to leave a second file behind.
  */
-function NewEntryDraft({ draftId, search }: { draftId: string; search: NewEntrySearch }) {
+function NewEntryDraft({ draftId, createOnOpen, search }: { draftId: string; createOnOpen: boolean; search: NewEntrySearch }) {
   const [resumeKey] = useState(() => {
     const { entries } = useStore.getState()
     // The item's id is not stored in the file, so after a reload it no longer
@@ -148,7 +148,7 @@ function NewEntryDraft({ draftId, search }: { draftId: string; search: NewEntryS
   const key = useMemo(() => `new-${search.title ?? ''}`, [])  // eslint-disable-line react-hooks/exhaustive-deps
 
   if (resumeKey) return <EntrySkeleton />
-  return <NewEntryReady key={key} draftId={draftId} {...search} />
+  return <NewEntryReady key={key} draftId={draftId} createOnOpen={createOnOpen} {...search} />
 }
 
 function NewEntryPage() {
@@ -165,9 +165,12 @@ function NewEntryPage() {
   // that had landed on the first.
   const historyKey = useRouterState({ select: s => s.location.state.__TSR_key })
   const [draftId] = useState(() => historyKey ?? crypto.randomUUID())
+  // Set by in-app links only (see `newEntryRoute`); a URL typed or followed from
+  // another site can't carry it, so it only prefills the draft.
+  const createOnOpen = useRouterState({ select: s => (s.location.state as { createOnOpen?: boolean }).createOnOpen === true })
 
   // Vaults are still parsing: there is nothing to resume from yet, and a save
   // landing now could take a slug a file that hasn't been read owns.
   if (vaultLoading) return <EntrySkeleton />
-  return <NewEntryDraft draftId={draftId} search={search} />
+  return <NewEntryDraft draftId={draftId} createOnOpen={createOnOpen} search={search} />
 }

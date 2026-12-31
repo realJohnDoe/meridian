@@ -39,6 +39,8 @@ export function useEntryEditor(
    * `draftId` below. Omitted (and so freshly minted) by every other caller.
    */
   sessionDraftId?: string,
+  /** Create the file on open, rather than wait for an edit. In-app links only. */
+  createOnOpen = false,
 ) {
   const today = useToday()
 
@@ -411,15 +413,17 @@ export function useEntryEditor(
     handleAddLink(target)
   }
 
-  // A new item opened with an initial title (e.g. "Add <query>" from search, or a
-  // wikilink to a not-yet-existing note) already has everything needed to create the
-  // file — don't wait for the user to make an edit that would trigger autosave.
+  // A new item opened from inside the app with an initial title (e.g. "Add <query>"
+  // from search, or a wikilink to a not-yet-existing note) already has everything
+  // needed to create the file — don't wait for the user to make an edit that would
+  // trigger autosave. A bare URL doesn't count (`createOnOpen`): any site could
+  // write to the vault with it.
   // Mount-time values by construction: this fires once, before any edit could
   // have changed initialOcc or rebuilt commitEntry.
-  const initialCommitRef = useRef({ initialOcc, commitEntry })
+  const initialCommitRef = useRef({ initialOcc, commitEntry, createOnOpen })
   useEffect(() => {
-    const { initialOcc: occAtMount, commitEntry: commitAtMount } = initialCommitRef.current
-    if (!occAtMount && entryRef.current.title) commitAtMount(entryRef.current)
+    const { initialOcc: occAtMount, commitEntry: commitAtMount, createOnOpen: create } = initialCommitRef.current
+    if (create && !occAtMount && entryRef.current.title) commitAtMount(entryRef.current)
   }, [])
 
   // For an Undo pressed renders later.

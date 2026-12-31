@@ -22,6 +22,9 @@ ties when two occurrences of the same file land on the same date), and
 New entries are `/entry/new`, with `title`, `date`, `time`,
 `duration`, `itemType` and `vault` search params — `vault` overrides
 `defaultVaultId` for that entry, and is what the editor's vault chip sets.
+The URL only prefills the draft (any site can link to it): the file is created on
+open only when the in-app link passed `state: { createOnOpen: true }`
+(`newEntryRoute` with a title), so to drive creation, click a link or `navigate`.
 
 ## Preview tools (gotchas — read before using `preview_*`)
 

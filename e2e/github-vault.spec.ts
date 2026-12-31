@@ -142,3 +142,22 @@ test('file view: shows the stored text and links to the file once it has synced'
   await expect(page.getByRole('link', { name: 'Open on GitHub' }))
     .toHaveAttribute('href', 'https://github.com/octo/notes/blob/main/lists/odd%20order.md')
 })
+
+test('a link to /entry/new?title=… only prefills the draft; typing saves it', async ({ page, repo }) => {
+  repo.write('groceries.md', note('Groceries', 'Milk.'))
+  await connectGitHubVault(page)
+  await page.goto('/notes')
+  const before = repo.paths()
+
+  // What any other site can send: it must not write to the vault by itself.
+  await page.goto('/entry/new?title=x&date=2026-12-31&lists=["octo-notes::groceries"]')
+  await expect(title(page)).toHaveValue('x')
+  await page.waitForTimeout(1500)
+  await page.goBack()
+  await page.waitForTimeout(1500)
+  expect(repo.paths()).toEqual(before)
+
+  await page.goForward()
+  await title(page).fill('xy')
+  await expect.poll(() => repo.paths()).toContain('xy.md')
+})

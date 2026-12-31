@@ -15,6 +15,11 @@ describe('newEntryRoute', () => {
     })
   })
 
+  it('asks for the file to be created on open only when it carries a title', () => {
+    expect(newEntryRoute('Standup').state).toEqual({ createOnOpen: true })
+    expect(newEntryRoute()).not.toHaveProperty('state')
+  })
+
   it('carries a title through', () => {
     expect(newEntryRoute('Standup').search.title).toBe('Standup')
   })
@@ -22,6 +27,7 @@ describe('newEntryRoute', () => {
   it('carries a full seed through', () => {
     expect(newEntryRoute('Standup', { date: '2026-06-15', time: '09:00', duration: '30m', itemType: 'event' })).toEqual({
       to: '/entry/new',
+      state: { createOnOpen: true },
       search: { title: 'Standup', date: '2026-06-15', time: '09:00', duration: '30m', itemType: 'event' },
     })
   })
