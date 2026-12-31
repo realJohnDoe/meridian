@@ -50,7 +50,6 @@ export function NewEntryDefaultsSection({ vault }: { vault: VaultRef }) {
         description="New entries in this folder start out on these lists. Not applied when you turn a checklist item into an entry. Stored on this device only."
       >
         <ListedOnRow
-          standalone
           label=""
           className=""
           linkedKeys={defaultLists}

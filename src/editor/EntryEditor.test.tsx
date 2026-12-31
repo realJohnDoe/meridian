@@ -94,6 +94,25 @@ describe('EntryEditor — listed on', () => {
     return <EntryEditor hooks={hooks} items={[]} roots={useStore.getState().roots} />
   }
 
+  it('takes a list before the title, and writes it on the first save', () => {
+    seedStore([], makeRoots('groceries', { title: 'Groceries' }))
+    function UntitledHarness() {
+      const hooks = useEntryEditor(null, 'all')
+      return <EntryEditor hooks={hooks} items={[]} roots={useStore(s => s.roots)} />
+    }
+    render(<UntitledHarness />)
+
+    fireEvent.click(screen.getByRole('button', { name: /add to list/i }))
+    fireEvent.change(screen.getByPlaceholderText('Find or create a list…'), { target: { value: 'Groceries' } })
+    fireEvent.click(screen.getByText('Groceries').closest('[cmdk-item]')!)
+    expect(useStore.getState().roots.get(testKey('groceries'))?.items).toEqual([])
+
+    fireEvent.change(screen.getByPlaceholderText('Title'), { target: { value: 'Buy milk' } })
+    act(() => { vi.advanceTimersByTime(1500) })
+
+    expect(useStore.getState().roots.get(testKey('groceries'))?.items).toEqual(['[[buy-milk]]'])
+  })
+
   it('does not duplicate the chip for a list a brand-new entry was added to', () => {
     seedStore([], makeRoots('groceries', { title: 'Groceries' }))
     render(<NewEntryHarness />)

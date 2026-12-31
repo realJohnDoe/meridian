@@ -712,6 +712,17 @@ describe('useEntryEditor', () => {
       expect(useStore.getState().roots.get(listKey)?.items).toEqual(['[[buy-milk]]'])
     })
 
+    it('drops a pick made before the title when the folder changes', () => {
+      seedList()
+      const { result } = renderHook(() => useEntryEditor(null, 'all'))
+
+      act(() => { result.current.pendingLinks.handleAdd(listKey) })
+      expect(result.current.pendingLinks.pendingKeys).toEqual([listKey])
+      act(() => { result.current.onVaultChange?.('other') })
+
+      expect(result.current.pendingLinks.pendingKeys).toEqual([])
+    })
+
     it('unwrites a link the pick already committed when it is removed again', () => {
       seedList()
       const { result } = renderHook(() => useEntryEditor(null, 'all', 'Buy milk', undefined, undefined, true))
