@@ -49,8 +49,8 @@ Findings must be anchored to one or more of these.
 3. **Vault content is data, never code.** No markdown, frontmatter, wikilink,
    file name or feed field can execute script or navigate to a `javascript:`/
    `data:` URL, in the editor, the view-only renderer, or any card.
-4. **Access follows GitHub's.** Sharing and invites grant exactly what the user
-   intended; a view-only subscription can never write.
+4. **Only the user writes.** Sharing and invites grant exactly what the user
+   intended; a view-only subscription can never write; opening a URL never does.
 5. **The supply chain is pinned and audited.** What ships is what was reviewed.
 
 ## Process
@@ -73,13 +73,13 @@ not a description to cite.
 
 ## Budget
 
-- **Read closely, end to end:** `worker/src/` (all of it: `index.ts`,
-  `cors.ts`, `oauthToken.ts`, `icalFetch.ts`, `env.ts`, and `worker/wrangler.*`);
+- **Read closely, end to end:** `worker/` (all of it);
   `src/storage/githubOAuth.ts`, `src/routes/auth.callback.tsx`,
   `src/storage/cache/credentials.ts`, `src/storage/githubApi.ts`;
   `src/editor/urlSafety.ts` and every caller of it, `src/editor/EntryViewOnly.tsx`,
   `src/editor/cm/markdownFormatting.ts`; `src/storage/ical/icsToEntries.ts`;
-  `src/settings/VaultInviteRow.tsx` and the sharing flow it belongs to; the
+  `src/settings/VaultInviteRow.tsx` and the sharing flow it belongs to; every
+  route whose `validateSearch` or params reach a write; the
   `cspPlugin` in `vite.config.ts`.
 - **Grep the whole tree, and name the grep:** `dangerouslySetInnerHTML`,
   `innerHTML`, `href=`, `src=`, `window.open`, `postMessage`, `addEventListener('message'`,
@@ -143,9 +143,10 @@ response size and type, and what the proxy forwards back.
 Every path from vault or feed text to the DOM — markdown links, wikilinks,
 frontmatter URLs, `.ics` fields, file names — and the CSP as the backstop.
 
-### 5. Sharing & invites (`sharing`)
-Invite links, collaborator flows, subscriptions and view-only vaults: can
-anything grant or write more than the user chose?
+### 5. Sharing & unintended writes (`sharing`)
+Invite links, collaborator flows, view-only vaults, and links from another site
+into the app: can anything grant or write more than the user chose?
+`e2e/githubMock.ts` shows whether a write reaches the repo.
 
 ### 6. Supply chain (`supply-chain`)
 Dependencies with known advisories, install scripts, unpinned CI actions,
