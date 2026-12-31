@@ -126,7 +126,7 @@ export default function ItemsList({ items: storedItems, onChange, roots, vaultId
       } else if (action.type === 'edit') {
         replace(serializeTaskEntry(action.text, entry.done))
       } else if (action.type === 'promote') {
-        const fileSlug = onPromote(entry.text, entry.done)
+        const fileSlug = onPromote(action.text, entry.done)
         if (fileSlug) replace(`[[${fileSlug}]]`)
       }
     } else if (row.occ) {

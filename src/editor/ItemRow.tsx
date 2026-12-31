@@ -8,8 +8,8 @@ import MarkdownTaskRow from './MarkdownTaskRow'
 import { DragGrip } from './SortableRows'
 
 export type RowAction =
-  | { type: 'toggle' | 'remove' | 'promote' | 'open' }
-  | { type: 'edit'; text: string }
+  | { type: 'toggle' | 'remove' | 'open' }
+  | { type: 'edit' | 'promote'; text: string }
 
 interface Props {
   /** The row's identity (see itemKeys) — also what `onAction` addresses it by. */
@@ -58,7 +58,8 @@ export const ItemRow = memo(function ItemRow({ rowKey, kind, text, done, occ, le
               text={text}
               done={done}
               onToggle={() => onAction(rowKey, { type: 'toggle' })}
-              onPromote={() => onAction(rowKey, { type: 'promote' })}
+              // The button keeps the input focused, so an open edit hasn't committed yet.
+              onPromote={() => onAction(rowKey, { type: 'promote', text: editText?.trim() || text })}
               onClickText={() => setEditText(text)}
               editValue={editText ?? undefined}
               onEditChange={setEditText}
