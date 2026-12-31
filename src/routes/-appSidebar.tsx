@@ -94,12 +94,7 @@ export default function AppSidebar() {
       <Sidebar className="border-sidebar-border" style={{ '--sidebar-width': '260px' } as React.CSSProperties}>
         <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col">
           <SidebarHeader className="h-[var(--th)] flex-row items-center gap-2.5 px-4 border-b border-sidebar-border shrink-0 pt-[env(safe-area-inset-top)] pb-0">
-            <img
-              src={`${import.meta.env.BASE_URL}icon-192.png`}
-              width="26" height="26"
-              style={{ borderRadius: 5 }}
-              alt="Meridian"
-            />
+            <span role="img" aria-label="Meridian" className="size-6.5 bg-(image:--app-icon) bg-cover" />
             <span className="font-heading font-semibold text-lg text-sidebar-foreground">Meridian</span>
           </SidebarHeader>
 
