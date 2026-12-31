@@ -297,6 +297,20 @@ for (const way of ['Back', 'hiding the page'] as const) {
   })
 }
 
+test('the description is tall only on a note, also when the type changes', async ({ page }) => {
+  await addLocalVault(page)
+  await page.goto(`/entry/new?vault=${VAULT_ID}&itemType=note`)
+  const height = async () => (await body(page).boundingBox())!.height
+  const type = (name: string) => page.getByRole('radio', { name }).click()
+  await body(page).fill('Kept.')
+  expect(await height()).toBeGreaterThanOrEqual(160)
+  await type('Task')
+  await expect.poll(height).toBeLessThan(60)
+  await type('Note')
+  await expect.poll(height).toBeGreaterThanOrEqual(160)
+  await expect(body(page)).toHaveText('Kept.')
+})
+
 for (const itemType of ['task', 'event']) {
   test(`create: a new ${itemType} keeps what is set after its repeat`, async ({ page }) => {
     await addLocalVault(page)

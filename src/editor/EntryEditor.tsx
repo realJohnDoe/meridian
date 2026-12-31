@@ -47,7 +47,7 @@ function PropChip({ icon: Icon, label, value, pressed, onClick, className }: {
   className?: string
 }) {
   return (
-    <button type="button" className={cn(badgeVariants({ variant: 'chip' }), className)} aria-pressed={pressed} onClick={onClick}>
+    <button type="button" className={cn(badgeVariants({ variant: 'chip' }), !pressed && 'border-transparent px-1.5 text-muted-foreground', className)} aria-pressed={pressed} onClick={onClick}>
       <Icon size={17} />{label}
       {value && <span className="font-bold tabular-nums">{value}</span>}
     </button>
@@ -443,7 +443,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
           </CardContent>
         </Card>
 
-        <EntryBody key={bodyKey} body={body} viewRef={viewRef} roots={roots} vaultId={vaultId} items={items} onOpenWikilink={openWikilink} onChange={editScope !== 'add' ? body => { if (viewRef.current) typedBody(viewRef.current); scheduleAutoSave(body) } : undefined} />
+        <EntryBody key={bodyKey} tall={isNote} body={body} viewRef={viewRef} roots={roots} vaultId={vaultId} items={items} onOpenWikilink={openWikilink} onChange={editScope !== 'add' ? body => { if (viewRef.current) typedBody(viewRef.current); scheduleAutoSave(body) } : undefined} />
 
         <ItemsList
           items={listItems}

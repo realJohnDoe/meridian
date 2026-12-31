@@ -28,6 +28,8 @@ interface Props {
   onChange?:        (body: string) => void
   /** Renders CodeMirror non-editable — set by EntryViewOnly for a `view-only` vault. */
   readOnly?:        boolean
+  /** Keeps room for a long text while empty — for notes, whose body is their main content. */
+  tall?:            boolean
 }
 
 const editorTheme = EditorView.theme({
@@ -50,7 +52,6 @@ const editorTheme = EditorView.theme({
     caretColor: 'var(--ring)',
     whiteSpace: 'pre-wrap',
     wordBreak: 'break-words',
-    minHeight: '10rem',
   },
   '.cm-line': {
     padding: '0',
@@ -94,7 +95,7 @@ const readOnlyTheme = EditorView.theme({
   },
 })
 
-export default function EntryBody({ body, roots, vaultId, items, viewRef, onOpenWikilink, onChange, readOnly }: Props) {
+export default function EntryBody({ body, roots, vaultId, items, viewRef, onOpenWikilink, onChange, readOnly, tall }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [wlPopup, setWlPopup] = useState<WlPopupState | null>(null)
   const closePopup = () => setWlPopup(null)
@@ -212,6 +213,9 @@ export default function EntryBody({ body, roots, vaultId, items, viewRef, onOpen
         className={cn(
           'mt-4.5 text-secondary-foreground border border-input rounded-xl',
           !readOnly && 'focus-within:ring-2 focus-within:ring-ring',
+          // A class, not editorTheme: the type can change while the editor stays mounted.
+          // `!` because CodeMirror's own min-height is unlayered.
+          tall && '[&_.cm-content]:min-h-40!',
         )}
       />
       {wlPopup && view && (
