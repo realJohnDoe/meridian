@@ -141,7 +141,8 @@ const FOOTER_BUTTON = 'h-(--action-h) text-[0.96875rem]'
 interface ResponsiveModalActionsProps {
   /** Omit when there is no saved value: the Remove button is then not rendered. */
   onRemove?: () => void
-  onCancel: () => void
+  /** Omit where closing the shell is the only way out: Cancel is then not rendered. */
+  onCancel?: () => void
   /** Omit for pickers that confirm on selection: the Set button is then not rendered. */
   onSet?: () => void
   /** Replaces "Remove", in neutral colours, for a choice that deletes nothing. */
@@ -168,7 +169,7 @@ function ResponsiveModalActions({ onRemove, onCancel, onSet, removeLabel, setDis
           </Button>
         )}
         <div className="ml-auto flex gap-2">
-          <Button variant="outline" size="sm" className={FOOTER_BUTTON} onClick={onCancel}>Cancel</Button>
+          {onCancel && <Button variant="outline" size="sm" className={FOOTER_BUTTON} onClick={onCancel}>Cancel</Button>}
           {onSet && <Button size="sm" className={FOOTER_BUTTON} disabled={setDisabled} onClick={onSet}>Set</Button>}
         </div>
       </div>

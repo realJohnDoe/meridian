@@ -323,7 +323,8 @@ for (const itemType of ['task', 'event']) {
     const set = async (label: string, pick?: string) => {
       await chip(label).click()
       if (pick) await dialog.getByRole('button', { name: pick }).click()
-      await dialog.getByRole('button', { name: 'Set', exact: true }).click()
+      // Priority applies on the tap itself.
+      if (label !== 'Priority') await dialog.getByRole('button', { name: 'Set', exact: true }).click()
       await expect(dialog).toHaveCount(0)
       await expect(chip(label), `${label} chip`).toHaveAttribute('aria-pressed', 'true')
     }

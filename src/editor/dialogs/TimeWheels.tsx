@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useCallback, memo } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback, memo } from 'react'
 import { cn } from '@/lib/cn'
 import { useStore } from '@/store'
 
@@ -290,8 +290,13 @@ export default function TimeWheels({ value, onChange }: Props) {
   const hour12 = useStore(s => s.localePrefs.hour12)
   const parts = value.match(/^(\d{1,2}):(\d{2})/)
   const h = parts ? parseInt(parts[1]!, 10) : 9
-  const rawM = parts ? parseInt(parts[2]!, 10) : 0
-  const m = Math.round(rawM / MINUTE_STEP) * MINUTE_STEP % 60
+  const m = parts ? parseInt(parts[2]!, 10) : 0
+  // A minute off the grid gets its own row, fixed at mount: it stays while the
+  // dialog is open, and the column's length (which its position is counted in)
+  // never changes under it.
+  const [minutes] = useState(() =>
+    MINUTES.includes(m) ? MINUTES : [...MINUTES, m].sort((a, b) => a - b),
+  )
 
   // A minute carry has to combine with the hour as it stands *now*, not as it
   // stood when this render's callback was created. Scroll events outpace
@@ -330,7 +335,7 @@ export default function TimeWheels({ value, onChange }: Props) {
       <div className="flex items-center gap-1">
         <ScrollColumn items={HOURS12} value={h % 12} fmt={fmt12} onChange={onHour12} label="Hour" />
         <span className="text-muted-foreground text-lg leading-none">:</span>
-        <ScrollColumn items={MINUTES} value={m} fmt={pad2} onChange={onMinute} label="Minute" />
+        <ScrollColumn items={minutes} value={m} fmt={pad2} onChange={onMinute} label="Minute" />
         <ScrollColumn items={MERIDIEM} value={h >= 12 ? 1 : 0} fmt={fmtAmPm} onChange={onMeridiem} label="AM or PM" />
       </div>
     )
@@ -340,7 +345,7 @@ export default function TimeWheels({ value, onChange }: Props) {
     <div className="flex items-center gap-1">
       <ScrollColumn items={HOURS}   value={h} fmt={pad2} onChange={onHour}   label="Hour" />
       <span className="text-muted-foreground text-lg leading-none">:</span>
-      <ScrollColumn items={MINUTES} value={m} fmt={pad2} onChange={onMinute} label="Minute" />
+      <ScrollColumn items={minutes} value={m} fmt={pad2} onChange={onMinute} label="Minute" />
     </div>
   )
 }

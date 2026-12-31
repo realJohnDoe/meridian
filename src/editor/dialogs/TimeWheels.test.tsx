@@ -62,18 +62,25 @@ describe('TimeWheels — value parsing', () => {
     expect(selected(hour)).toBe('09')
   })
 
-  it('snaps a minute that is off the 5-minute grid to the nearest step', () => {
-    expect(selected(renderWheels('09:32').minute)).toBe('30')
+  it('gives a minute off the 5-minute grid its own row, in order', () => {
+    const { minute } = renderWheels('14:58')
+    expect(selected(minute)).toBe('58')
+    expect(within(minute).getAllByRole('option').slice(-2).map(o => o.textContent)).toEqual(['55', '58'])
   })
 
-  it('rounds up past the halfway point', () => {
-    expect(selected(renderWheels('09:33').minute)).toBe('35')
+  it('keeps that row and minute while the other wheels move', () => {
+    const { emitted, hour, minute } = renderLive('14:58')
+    fireEvent.click(within(hour).getByRole('option', { name: '02' }))
+    expect(emitted).toHaveBeenLastCalledWith('02:58')
+    fireEvent.click(within(minute).getByRole('option', { name: '30' }))
+    expect(within(minute).getByRole('option', { name: '58' })).toBeTruthy()
   })
 
-  // Math.round(58 / 5) * 5 === 60, which is not a row — the % 60 wraps it to 00.
-  // Without that wrap the minute column would have no selected row at all.
-  it('wraps a minute that rounds up to 60 back to 00', () => {
-    expect(selected(renderWheels('09:58').minute)).toBe('00')
+  it('carries the hour past the end with the extra row present', () => {
+    const { onChange, minute } = renderWheels('09:58')
+    setScrollTop(minute, (geometry(13).home + 13) * ITEM_H)
+    fireEvent.scroll(minute)
+    expect(onChange).toHaveBeenCalledWith('10:00')
   })
 
   it('falls back to 09:00 when the value is unparseable', () => {
