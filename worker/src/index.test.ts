@@ -53,6 +53,13 @@ describe('routing + CORS', () => {
     expect(res.status).toBe(403)
   })
 
+  it('sets X-Content-Type-Options: nosniff on every response, so a proxied file cannot run as a script', async () => {
+    for (const path of ['/health', '/ical?url=https%3A%2F%2Fcal.example%2Ff.ics', '/oauth/token']) {
+      const res = await worker.fetch(new Request(`https://worker.example${path}`, { method: path === '/oauth/token' ? 'POST' : 'GET' }), env)
+      expect(res.headers.get('X-Content-Type-Options'), path).toBe('nosniff')
+    }
+  })
+
   it('routes POST /oauth/token to the OAuth handler', async () => {
     const req = new Request('https://worker.example/oauth/token', {
       method: 'POST',
