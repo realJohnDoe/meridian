@@ -23,8 +23,8 @@ colors:
   chip-selected-dark: "#2B2F5A"
   chip-selected-outline: "#8F93D6"
   chip-selected-outline-dark: "#5E62AE"
-  event: "oklch(0.52 0.2 278)"
-  event-dark: "oklch(0.8 0.1 278)"
+  event: "oklch(0.5 0.13 285)"
+  event-dark: "oklch(0.8 0.085 285)"
   monday-indigo: "oklch(0.41 0.13 285)"
   tuesday-blue: "oklch(0.43 0.095 248)"
   wednesday-petrol: "oklch(0.43 0.075 195)"
@@ -159,7 +159,8 @@ These are the Meridian Light and Dark themes (`-dark` tokens for dark).
 - **Buttons** (`button`) carry white text; **links and accent text** use `link`.
 - **Selected chips** are filled with `chip-selected` and outlined with `chip-selected-outline`.
 - **Entry kinds:** a task takes its priority's colour, as on a traffic light: high red, medium yellow, low green, none grey. Events are indigo and notes blue.
-- **Events** use `event`. In dark, entry blocks rank high priority, then events, then everything else: medium, low and unprioritised tasks are muted, so none outshines an event. Note and high priority are a little lighter there than in the current theme. Delete buttons keep the deeper red.
+- **Entry hues** in the Meridian themes are a weekday's: high takes Saturday's, medium Friday's, events Monday's, notes Tuesday's. Low is at 135, between Thursday's moss and green. Chroma stays near the weekdays' (at most 0.16, for high in light), so entries and dates read as one palette. The borrowed themes keep their own.
+- **Events** use `event`. In dark, entry blocks rank high priority, then events, then everything else: medium, low and unprioritised tasks are muted, so none outshines an event. Delete buttons keep the deeper red.
 
 ## Typography
 

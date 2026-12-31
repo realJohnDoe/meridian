@@ -233,11 +233,12 @@
   --border: #273145;
   --input:  #5B667C;
 
-  --green:        oklch(0.72 0.09 150);
-  --note:         oklch(0.79 0.14 215);
-  --red:          oklch(0.75 0.17 22);
+  /* Entry colours take a weekday's hue at about its chroma (DESIGN.md). */
+  --green:        oklch(0.80 0.09 135);
+  --note:         oklch(0.80 0.085 248);
+  --red:          oklch(0.74 0.13 27);
   --orange:       oklch(0.70 0.09 55);
-  --yellow:       oklch(0.78 0.12 92);
+  --yellow:       oklch(0.82 0.10 72);
   --green-foreground:      var(--ink-dark);
   --note-foreground:       var(--ink-dark);
   --red-foreground:        var(--ink-dark);
@@ -420,7 +421,7 @@
   --add-button:            var(--primary-text);
   --add-button-foreground: var(--ink-dark);
   --destructive-text: oklch(0.79 0.125 22);
-  --event:              oklch(0.80 0.10 278);
+  --event:              oklch(0.80 0.085 285);
   --event-foreground:   var(--ink-dark);
   /* Delete buttons carry white text, so their red stays deeper than a block's. */
   --destructive: oklch(0.72 0.19 22);
@@ -472,8 +473,7 @@
    4.66:1, so treat those two as the floor when retuning. */
 .meridian-light {
   --primary-text: #443FA8;
-  --note-text:    oklch(0.515 0.092 215);
-  --warning-text: oklch(0.525 0.109 82);
+  --warning-text: oklch(0.525 0.109 72);
   --search-bar-bg: var(--card);
 
   --backdrop:   #E4E4E9;
@@ -491,7 +491,7 @@
 
   --primary:            #3B3997;
   --primary-foreground: #FFFFFF;
-  --event:              oklch(0.52 0.2 278);
+  --event:              oklch(0.50 0.13 285);
   --event-foreground:   #FFFFFF;
 
   --ink-light: oklch(0.99 0.004 252);
@@ -500,11 +500,11 @@
   --border: #DADCE3;
   --input:  #8D92A1;
 
-  --green:        oklch(0.53 0.15 145);
-  --note:         oklch(0.53 0.13 215);
-  --red:          oklch(0.53 0.20 22);
+  --green:        oklch(0.52 0.10 135);
+  --note:         oklch(0.50 0.10 248);
+  --red:          oklch(0.52 0.16 27);
   --orange:       oklch(0.70 0.17 55);
-  --yellow:       oklch(0.78 0.15 90);
+  --yellow:       oklch(0.75 0.115 72);
   --green-foreground:      var(--ink-light);
   --note-foreground:       var(--ink-light);
   --red-foreground:        var(--ink-light);
