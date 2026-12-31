@@ -47,7 +47,7 @@ function PropChip({ icon: Icon, label, value, pressed, onClick, className }: {
   className?: string
 }) {
   return (
-    <button type="button" className={cn(badgeVariants({ variant: 'chip' }), className)} aria-pressed={pressed} onClick={onClick}>
+    <button type="button" className={cn(badgeVariants({ variant: 'chip' }), !pressed && 'border-transparent px-1.5 text-muted-foreground', className)} aria-pressed={pressed} onClick={onClick}>
       <Icon size={17} />{label}
       {value && <span className="font-bold tabular-nums">{value}</span>}
     </button>
