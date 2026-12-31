@@ -13,13 +13,13 @@ vi.mock('@/hooks', async importOriginal => ({
 
 setupStore()
 
-function occ(id: string, time: string | null, done?: boolean): StoreOcc {
-  return { id, date: '2026-06-10', time, source: 'explicit', entryKey: testKey(`${id}.md`), metadata: { participants: [], done } }
+function occ(id: string, time: string | null, done?: boolean, date = '2026-06-10'): StoreOcc {
+  return { id, date, time, source: 'explicit', entryKey: testKey(`${id}.md`), metadata: { participants: [], done } }
 }
 
-function renderMonth(items: StoreOcc[], gridH = 800) {
+function renderMonth(items: StoreOcc[], gridH = 800, monthKey = '2026-06') {
   seedStore(items, new Map(items.flatMap(o => [...makeRoots(`${o.id}.md`)])))
-  return render(<MonthGrid monthKey="2026-06" ws={1} rowH={16} barTop={20} gridH={gridH} near onDayClick={() => {}} />)
+  return render(<MonthGrid monthKey={monthKey} ws={1} rowH={16} barTop={20} gridH={gridH} near onDayClick={() => {}} />)
 }
 
 const day = () => screen.findByRole('button', { name: /June 10/ })
@@ -56,5 +56,14 @@ describe('MonthGrid today', () => {
     expect(bands[0]!.style.top).toBe('18px')
     expect(bands[0]!.style.height).toBe('38px')
     vi.useRealTimers()
+  })
+})
+
+describe('MonthGrid neighbouring days', () => {
+  it('shows the entries of the days before and after the month', async () => {
+    renderMonth([occ('before', null, undefined, '2026-06-30'), occ('after', null, undefined, '2026-08-01')], 800, '2026-07')
+    for (const name of [/June 30/, /August 1,/]) {
+      await vi.waitFor(() => expect(screen.getByRole('button', { name }).getAttribute('aria-label')).toMatch(/1 event$/))
+    }
   })
 })

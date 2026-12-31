@@ -170,11 +170,17 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, near, onD
   const m = month.getMonth()
   const y = month.getFullYear()
 
-  // Sort clock for occsByDay below. Only this pane can have an occurrence cross
-  // the now-boundary: in a past month everything is already past, in a future
-  // month everything is still future, so the other panes freeze at
-  // whatever they mounted with (same `enabled` trick as DayPane).
-  const showsToday = today.getFullYear() === y && today.getMonth() === m
+  // Cell grid depends only on month shape and locale week-start — independent
+  // of occurrences. No `minWeeks`: MonthGrid's row count varies with the
+  // month (4-6), unlike MiniMonth's fixed-height quick-nav grid, which pads
+  // up to 6 (see monthGridCells's own doc comment).
+  const cells = useMemo(() => monthGridCells(y, m, ws), [y, m, ws])
+
+  // Sort clock for occsByDay below. Only a pane that draws today (possibly as a
+  // neighbouring month's day) can have an occurrence cross the now-boundary, so
+  // the other panes freeze at whatever they mounted with (same `enabled` trick
+  // as DayPane).
+  const showsToday = cells.some(c => sameDay(c.date, today))
   const now = useNow(60_000, showsToday)
 
   // Every pane here is a fresh mount (keyed by monthKey at MonthView's own
@@ -194,14 +200,10 @@ export default function MonthGrid({ monthKey, ws, rowH, barTop, gridH, near, onD
   // occurrence (start day) and one virtual occurrence per subsequent covered
   // day (see expandWithMultiday) — we partition those below rather than
   // switching data sources, since the shared cache already has everything we need.
-  const { from: monthFrom, to: monthTo } = fill ? dayRange(new Date(y, m, 1), new Date(y, m + 1, 0)) : EMPTY_EXPANSION_WINDOW
-  const allOccs = useExpandWithMultiday(items, roots, monthFrom, monthTo)
+  // The window covers every drawn day, neighbouring months' included.
+  const { from: gridFrom, to: gridTo } = fill ? dayRange(cells[0]!.date, cells.at(-1)!.date) : EMPTY_EXPANSION_WINDOW
+  const allOccs = useExpandWithMultiday(items, roots, gridFrom, gridTo)
 
-  // Cell grid depends only on month shape and locale week-start — independent
-  // of occurrences. No `minWeeks`: MonthGrid's row count varies with the
-  // month (4-6), unlike MiniMonth's fixed-height quick-nav grid, which pads
-  // up to 6 (see monthGridCells's own doc comment).
-  const cells = useMemo(() => monthGridCells(y, m, ws), [y, m, ws])
   // Stable across renders, so a cell whose own data didn't change skips its render.
   const onOpenEntry = useCallback((o: Occurrence) => void openEntry(o), [openEntry])
 
