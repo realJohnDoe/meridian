@@ -39,8 +39,10 @@ export function DeviceMoveDialog({ toVaultId, onTargetChange, onClose }: Props) 
         <AlertDialogHeader>
           <AlertDialogTitle>Move your {one ? 'entry' : `${count} entries`} to {name}?</AlertDialogTitle>
           <AlertDialogDescription>
-            {one ? 'It is' : 'They are'} only on this device now. In {name}, {one ? 'it becomes a file' : 'they become files'} you own.
-            {vault?.kind === 'github' && ` Everyone with access to ${vault.github.owner}/${vault.github.repo} will see ${one ? 'it' : 'them'}.`}
+            {one ? 'It is' : 'They are'} only on this device now. In {name}, {one ? 'it becomes a file' : 'they become files'}
+            {vault?.kind === 'github'
+              ? `. Everyone with access to ${vault.github.owner}/${vault.github.repo} will see ${one ? 'it' : 'them'}.`
+              : ' you own.'}
           </AlertDialogDescription>
         </AlertDialogHeader>
         {onTargetChange && (
