@@ -312,6 +312,23 @@ describe('ItemsList row callbacks', () => {
     expect(screen.queryByDisplayValue('d')).not.toBeInTheDocument()
   })
 
+  it.each([
+    ['links the entry made from it', 'linked', '[[linked]]'],
+    ['keeps it when no entry could be made', null, '[ ] Buy oat milk'],
+  ])('converts an unsaved edit and %s', (_, slug, line) => {
+    const onPromote = vi.fn(() => slug)
+    const onChange = vi.fn()
+    render(<ItemsList items={['[ ] Buy milk']} onChange={onChange} roots={makeRoots('current.md')} vaultId={TEST_VAULT} onPromote={onPromote} recordUndo={a => a()} />)
+
+    fireEvent.click(screen.getByText('Buy milk'))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Task text' }), { target: { value: 'Buy oat milk' } })
+    fireEvent.mouseDown(screen.getByRole('button', { name: 'Convert to item' }))
+    if (!slug) fireEvent.blur(screen.getByRole('textbox', { name: 'Task text' }))
+
+    expect(onPromote).toHaveBeenCalledWith('Buy oat milk', false)
+    expect(onChange).toHaveBeenLastCalledWith([line])
+  })
+
   it.each([['ticking', tick], ['removing', remove]])('re-renders no untouched row on %s one', (_, change) => {
     const roots = makeRoots('current.md')
     roots.set(testKey('linked.md'), makeRootMeta('linked.md', { title: 'Linked', tags: [], items: [] }))
