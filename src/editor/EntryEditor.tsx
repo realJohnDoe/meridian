@@ -220,7 +220,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
   const showSeriesRepeat = isSingleScope && isRecurring && !!series.seriesRepeat
   const showRepeat = !isNote && (hasDate || tracked) && (!isSingleScope || !isRecurring || showSeriesRepeat)
   const repeatChipValue = showSeriesRepeat ? series.seriesRepeat : repeat
-  const bodyKey = item ? `${item.entryKey || 'item'}-${item.date || ''}-${editScope}` : 'new'
+  const bodyKey = item ? `${item.entryKey || 'item'}-${item.date}-${editScope}` : 'new'
 
   const showScopeRow = isRecurring || hasSched
 
@@ -466,7 +466,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
       {/* The vault chip's own dialog. Outside DialogStack, which is the
           entry-fields stack: a move edits no field, it relocates the file. */}
       <MoveVaultDialog
-        move={pendingMove ?? null}
+        move={pendingMove}
         onConfirm={() => onMoveConfirm()}
         onClose={() => onMoveCancel()}
       />

@@ -71,7 +71,7 @@ export function entryFromOccurrence(
   const tracked  = isTracked(item)
   return {
     item,
-    title:        m.title    || '',
+    title:        m.title,
     body:         m.body     || '',
     scheduled,
     repeat,

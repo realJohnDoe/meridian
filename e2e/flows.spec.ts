@@ -187,6 +187,8 @@ for (const width of [390, 1440]) {
     await expect(page.getByPlaceholder('Find or create a list…')).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(search).toBeFocused()
+    // A phone's sheet reopened while it is still sliding out keeps its content mounted, so nothing autofocuses.
+    await expect(page.locator('[data-slot="drawer-content"]')).toHaveCount(0)
     await tabTo('add to list')
     await page.keyboard.press('Enter')
     await expect(page.getByPlaceholder('Find or create a list…')).toBeFocused()

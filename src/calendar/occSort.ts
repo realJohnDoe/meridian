@@ -60,7 +60,7 @@ function occSortKey(o: Occurrence, now: Date): SortKey {
     typeKey:  typeKey(o),
     prioKey:  priorityRank(o.metadata.priority),
     jsTimeMs: o.metadata.jsTime?.getTime() ?? 0,
-    title:    shownAs(o).title || '',
+    title:    shownAs(o).title,
   }
 }
 

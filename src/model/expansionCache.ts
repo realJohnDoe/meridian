@@ -75,7 +75,7 @@ export function hasSameStructure(a: StoreItem[], b: StoreItem[]): boolean {
 
     // Fields present on both RepeatPattern and OccurrenceEntry
     if (ai.id !== bi.id || ai.entryKey !== bi.entryKey) return false
-    if (ai.date !== bi.date || (ai.time ?? null) !== (bi.time ?? null)) return false
+    if (ai.date !== bi.date || ai.time != bi.time) return false
 
     if (isSeries(ai) && isSeries(bi)) {
       if (JSON.stringify(ai.repeat) !== JSON.stringify(bi.repeat)) return false

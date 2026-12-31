@@ -54,7 +54,7 @@ export default function DialogStack({ entry, handlers }: Props) {
 
       <DurationDialog
         open={activeDialog === 'dlgDur'}
-        value={entry.duration || ''}
+        value={entry.duration}
         scheduled={entry.scheduled}
         itemType={itemTypeOf(entry)}
         onConfirm={onDurConfirm}

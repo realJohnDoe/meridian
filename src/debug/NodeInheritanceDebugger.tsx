@@ -204,7 +204,7 @@ export default function NodeInheritanceDebugger() {
     if (!debugEntry || !selectedOcc) return
     const { title, tags, items: listItems, participants, meanwhile, tracked, done, priority, scheduled, duration, repeat, editScope } = debugEntry
     const fields: EditFields = {
-      title:        title || '',
+      title:        title,
       tags:         tags,
       items:        listItems,
       participants: participants,
@@ -212,10 +212,10 @@ export default function NodeInheritanceDebugger() {
       body,
       tracked:  tracked,
       done:     done,
-      priority: priority ?? null,
-      scheduled: scheduled ?? null,
-      duration: duration || '',
-      repeat:   repeat ?? null,
+      priority: priority,
+      scheduled: scheduled,
+      duration: duration,
+      repeat:   repeat,
     }
     const next = applyEdit({ entries: debugEntries }, selectedOcc, editScope, fields, { vaultId: DEBUG_VAULT_ID })
     const entry = next.entries.get(DEBUG_KEY)
@@ -234,7 +234,7 @@ export default function NodeInheritanceDebugger() {
           ...prev, editScope: scope, scheduled, repeat,
           title:    debugRoot?.title ?? prev.title,
           tags:     debugRoot?.tags  ? [...debugRoot.tags] : prev.tags,
-          priority: (pm?.priority ?? prev.priority ?? null),
+          priority: pm?.priority ?? prev.priority,
           body: debugRoot?.body  ?? prev.body,
           duration: pm?.duration ?? prev.duration,
           tracked:  prev.tracked,

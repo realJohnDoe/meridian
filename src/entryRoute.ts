@@ -28,12 +28,12 @@ export function newEntryRoute(title?: string, seed?: RouteSeed) {
   return {
     to: '/entry/new' as const,
     search: {
-      title: title ?? undefined,
+      title: title,
       date: seed?.date,
-      time: seed?.time ?? undefined,
-      duration: seed?.duration ?? undefined,
-      itemType: seed?.itemType ?? undefined,
-      vault: seed?.vault ?? undefined,
+      time: seed?.time,
+      duration: seed?.duration,
+      itemType: seed?.itemType,
+      vault: seed?.vault,
       lists: seed?.lists,
     },
   }

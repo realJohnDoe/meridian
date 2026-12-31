@@ -10,7 +10,7 @@ interface Stub { innerHeight: number; vv?: { height: number; offsetTop: number }
 function platform({ innerHeight, vv }: Stub) {
   vi.stubGlobal('window', {
     innerHeight,
-    visualViewport: vv ?? undefined,
+    visualViewport: vv,
     addEventListener: () => {},
     removeEventListener: () => {},
   })

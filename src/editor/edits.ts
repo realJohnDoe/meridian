@@ -47,10 +47,10 @@ export function editFieldsOf(entry: EntryState): EditFields {
     body:         entry.body,
     tracked:      entry.tracked,
     done:         entry.done,
-    priority:     entry.priority  ?? null,
-    scheduled:    entry.scheduled ?? null,
+    priority:     entry.priority,
+    scheduled:    entry.scheduled,
     duration:     entry.duration,
-    repeat:       entry.repeat    ?? null,
+    repeat:       entry.repeat,
   }
 }
 
