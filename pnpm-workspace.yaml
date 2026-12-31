@@ -7,10 +7,14 @@ packages:
 # ── Supply-chain protection ───────────────────────────────────────────────────
 #
 # minimumReleaseAge (minutes): pnpm refuses to install any package version
-# published less than N minutes ago. 1440 is the default pnpm sets (24 h).
-# 1440 min = 24 h — gives the ecosystem time to flag hijacked releases while
-# still allowing the esbuild security patch (GHSA-gv7w-rqvm-qjhr) to install.
-minimumReleaseAge: 1440
+# published less than N minutes ago. 10080 min = 7 days: a hijacked release
+# gets a week to be flagged before it reaches the lockfile, and the weekly
+# minor/patch updates merge without a person reading them.
+# To let an urgent security patch through early, add `minimumReleaseAgeExclude`
+# naming the package and version, and remove it again once the lockfile has
+# moved past that release. `audit.yml` reports advisories weekly, so a needed
+# early patch is visible.
+minimumReleaseAge: 10080
 
 # ── Security overrides ────────────────────────────────────────────────────────
 # glob 9–14.0.1 (GHSA-3g3m-2fjr-6pw4, AbortSignal bypass), via

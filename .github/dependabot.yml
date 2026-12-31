@@ -6,9 +6,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    # Matches pnpm-workspace.yaml `minimumReleaseAge: 1440` (24 h).
+    # Matches pnpm-workspace.yaml `minimumReleaseAge: 10080` (7 days).
     cooldown:
-      default-days: 1
+      default-days: 7
     ignore:
       # TypeScript is pinned below 7 while typescript-eslint refuses TS 7;
       # see "TypeScript pinned to 6.0.x" in CLAUDE.md.
@@ -24,7 +24,7 @@ updates:
     schedule:
       interval: weekly
     cooldown:
-      default-days: 1
+      default-days: 7
     groups:
       actions-minor-patch:
         update-types: [minor, patch]
