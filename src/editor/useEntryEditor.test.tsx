@@ -10,6 +10,7 @@ import type { EntryKey } from '@/fileIO'
 import { DEVICE_REF } from '@/vaultRef'
 import type { VaultRef } from '@/vaultRef'
 import { entriesOf } from '@/test-utils'
+import { serializeEntry } from '@/model'
 import { useStore } from '@/store'
 import { setupStore, seedStore, installFakePersistence, makeOcc, makeSeries, makeRoots, testKey, TEST_VAULT } from '@/test-utils'
 import { flushActiveAutoSave } from '@/autoSaveFlushPort'
@@ -269,6 +270,46 @@ describe('useEntryEditor', () => {
       expect(items.some(i => i.date === '2026-06-17')).toBe(false)
       // …and the one before the cut is untouched.
       expect(items.some(i => i.date === '2026-06-02')).toBe(true)
+    })
+
+    const lastToast = () => toast.getToasts().filter(t => 'title' in t).at(-1)!
+    const pressUndo = () => {
+      const { action } = lastToast() as unknown as { action: { onClick: () => void } }
+      act(() => { action.onClick() })
+    }
+    const file = () => persistence.contentByKey.get(testKey('note.md'))
+
+    it.each([
+      ['all', [], 'No longer repeats. Only May 26 stays.'],
+      ['all', ['2026-06-02', '2026-06-17'], 'No longer repeats. Only May 26 stays.'],
+      ['future', [], 'No longer repeats. Jun 10 and earlier dates stay.'],
+      ['future', ['2026-06-02', '2026-06-17'], 'No longer repeats. Jun 10 and earlier dates stay.'],
+    ] as const)('at "%s" scope with changes %j says what stays, and Undo restores the series', (scope, changed, message) => {
+      seriesWith(changed.map((date, i) => override(`o-${i}`, date)))
+      const occ = makeOcc({ id: 'occ-1', entryKey: testKey('note.md'), ownerId: 'series-1', date: '2026-06-10', time: null, source: 'generated', metadata: { vaultId: TEST_VAULT, fileSlug: 'note.md', title: 'Standup', done: false } })
+      const before = useStore.getState().entries.get(testKey('note.md'))!
+      const { result } = renderHook(() => useEntryEditor(occ))
+      act(() => { result.current.handleScopeChange(scope) })
+
+      act(() => { result.current.dialogHandlers.onRepeatRemove() })
+      const { pendingLoss } = result.current.dialogHandlers
+      if (changed.length) {
+        expect(`No longer repeats. ${pendingLoss?.stays}`).toBe(message)
+        act(() => { pendingLoss?.onConfirm() })
+      }
+      expect(lastToast()).toMatchObject({ title: message })
+      pressUndo()
+
+      expect(useStore.getState().entries.get(testKey('note.md'))).toEqual(before)
+      expect(file()).toBe(serializeEntry(before.items, before.root))
+      expect(result.current.entry.repeat).toMatchObject({ type: 'schedule', freq: 'daily' })
+
+      act(() => { result.current.saveMeta({ ...result.current.entry, title: 'Renamed' }) })
+      const items = useStore.getState().entries.get(testKey('note.md'))!.items
+      // At 'future' scope any save splits the series, so compare what it holds rather than its shape.
+      expect(items.filter(i => !isSeries(i)).map(i => i.date)).toEqual(changed)
+      expect(items.filter(isSeries).at(-1)?.repeat).toEqual({ type: 'schedule', freq: 'daily' })
+      expect(file()).toContain('repeat')
     })
 
     // Same question, asked by a rule change: only the changes on days the new

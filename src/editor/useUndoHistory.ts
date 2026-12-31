@@ -27,7 +27,7 @@ function revert(current: unknown, before: unknown, after: unknown): unknown {
 }
 
 /** The description is left alone: CodeMirror owns it, with an undo history of its own. */
-function revertEntry(current: Entry, before: Entry, after: Entry): Entry {
+export function revertEntry(current: Entry, before: Entry, after: Entry): Entry {
   const byId = (e: Entry) => Object.fromEntries(e.items.map(i => [i.id, i]))
   const root = revert(current.root, { ...before.root, body: after.root.body }, after.root) as Entry['root']
   const items = Object.values(revert(byId(current), byId(before), byId(after)) as object) as Entry['items']
