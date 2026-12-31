@@ -7,6 +7,7 @@ import { corsHeadersFor } from './cors'
 function withCors(response: Response, cors: HeadersInit): Response {
   const headers = new Headers(response.headers)
   for (const [key, value] of new Headers(cors)) headers.set(key, value)
+  headers.set('X-Content-Type-Options', 'nosniff')
   return new Response(response.body, { status: response.status, headers })
 }
 
