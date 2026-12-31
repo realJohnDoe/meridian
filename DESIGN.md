@@ -157,7 +157,7 @@ These are the Meridian Light and Dark themes (`-dark` tokens for dark).
 - **Text** (`text`) and **muted text** (`muted-text`).
 - **Lines** (`line`) and **control outlines** (`control-outline`).
 - **Buttons** (`button`) carry white text; **links and accent text** use `link`.
-- **Selected chips** are filled with `chip-selected` and outlined with `chip-selected-outline`.
+- **Selected chips** are filled with `chip-selected` and outlined with `chip-selected-outline`. In an entry, a chip without a value has no outline and `muted-text`.
 - **Entry kinds:** a task takes its priority's colour, as on a traffic light: high red, medium yellow, low green, none grey. Events are indigo and notes blue.
 - **Entry hues** in the Meridian themes are a weekday's: high takes Saturday's, medium Friday's, events Monday's, notes Tuesday's. Low is at 135, between Thursday's moss and green. Chroma stays near the weekdays' (at most 0.16, for high in light), so entries and dates read as one palette. The borrowed themes keep their own.
 - **Events** use `event`. In dark, entry blocks rank high priority, then events, then everything else: medium, low and unprioritised tasks are muted, so none outshines an event. Delete buttons keep the deeper red.

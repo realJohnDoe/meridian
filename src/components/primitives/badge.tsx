@@ -27,8 +27,8 @@ const badgeVariants = cva(
           'aria-[pressed=true]:bg-chip-selected aria-[pressed=true]:text-chip-tint-foreground aria-[pressed=true]:border-chip-selected-outline',
           'data-[state=on]:bg-chip-selected data-[state=on]:text-chip-tint-foreground data-[state=on]:border-chip-selected-outline',
         ],
-        // A value in the entry editor or a picker row: outlined, or filled once set.
-        pill: [pill, 'border-input text-foreground'],
+        // A value in the entry editor or a picker row: grey without an outline, or filled once set.
+        pill: [pill, 'border-transparent text-muted-foreground'],
         pillSet: [pill, 'border-chip-selected-outline bg-chip-selected text-chip-tint-foreground'],
       },
     },

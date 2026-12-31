@@ -78,14 +78,14 @@ interface AddChipProps {
   icon?: LucideIcon
   /** Accessible name, where `label` alone doesn't say what the chip is for. */
   name?: string
-  /** A value that is already set (e.g. the chosen date): tinted like a linked chip. Otherwise only outlined, like an unset property chip. */
+  /** A value that is already set (e.g. the chosen date): tinted like a linked chip. Otherwise quiet, like an unset property chip. */
   set?: boolean
   onClick: () => void
 }
 
 /**
  * "+ label" trigger button that opens an add-picker (participants, listed-on).
- * Outlined like an unset property chip, so a button that adds something is not mistaken for
+ * Quiet like an unset property chip, so a button that adds something is not mistaken for
  * a value that is set; only `set` chips take the fill.
  */
 export function AddChip({ label, icon, name, set, onClick }: AddChipProps) {
