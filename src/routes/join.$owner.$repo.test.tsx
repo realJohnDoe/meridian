@@ -38,7 +38,7 @@ describe('join screen', () => {
   it('names the repository and signs in only on request', async () => {
     render(<JoinPage />)
     expect(screen.getByRole('heading', { name: 'acme shared a calendar with you' })).toBeInTheDocument()
-    expect(screen.getByText(/GitHub repository, acme\/my\.notes\./)).toBeInTheDocument()
+    expect(screen.getByText(/stored, in acme\/my\.notes\./)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'open it on GitHub' })).toHaveAttribute('href', 'https://github.com/acme/my.notes/invitations')
     expect(startGitHubSignIn).not.toHaveBeenCalled()
 
