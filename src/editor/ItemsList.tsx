@@ -2,7 +2,7 @@ import { useState, useDeferredValue, useRef, useLayoutEffect, useCallback, type 
 import { ChevronDown } from 'lucide-react'
 import { arrayMove } from '@dnd-kit/sortable'
 import type { Occurrence, Roots } from '@/types'
-import { parseItemEntry, itemKeys, serializeTaskEntry, type ItemEntry } from './items'
+import { parseItemEntry, itemKeys, serializeTaskEntry, dedupeTasks, type ItemEntry } from './items'
 import { fileOccurrenceMap } from '@/fileOccurrence'
 import { useStore } from '@/store'
 import { resolveWikilink } from '@/wikilinks'
@@ -33,9 +33,12 @@ interface Props {
 type ParsedEntry = ItemEntry & { key: string }
 type Row = { entry: ParsedEntry; occ: Occurrence | undefined }
 
-export default function ItemsList({ items, onChange, roots, vaultId, onPromote, onOpenWikilink, onToggleDone, recordUndo }: Props) {
+export default function ItemsList({ items: storedItems, onChange, roots, vaultId, onPromote, onOpenWikilink, onToggleDone, recordUndo }: Props) {
   const occBySlug = useFileOccurrenceMap()
 
+  // Duplicates already in the file show once, and leave it with the next change
+  // to the list — opening an entry writes nothing.
+  const items = dedupeTasks(storedItems)
   const parsed = items.map(parseItemEntry)
   const keys = itemKeys(parsed)
   const entries: ParsedEntry[] = parsed.map((entry, idx) => ({ ...entry, key: keys[idx]! }))
@@ -55,7 +58,9 @@ export default function ItemsList({ items, onChange, roots, vaultId, onPromote, 
   const addTask = (text: string) => {
     const t = text.trim()
     if (!t) return
-    onChange([...items, serializeTaskEntry(t, false)])
+    const existing = entries.find(e => e.kind === 'task' && e.text === t)
+    if (!existing) commit([...itemsRef.current, serializeTaskEntry(t, false)])
+    else if (existing.kind === 'task' && existing.done) runAction(existing.key, { type: 'toggle' })
   }
 
   // A file stores the BARE slug, never the key — the vault is implied by which
@@ -95,8 +100,8 @@ export default function ItemsList({ items, onChange, roots, vaultId, onPromote, 
   // builds on it instead of undoing it.
   const itemsRef = useRef(items)
   const commit = (next: string[]) => {
-    itemsRef.current = next
-    onChange(next)
+    itemsRef.current = dedupeTasks(next)
+    onChange(itemsRef.current)
   }
 
   const runAction = (key: string, action: RowAction) => {

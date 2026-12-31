@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseItemEntry, itemKeys, serializeTaskEntry, TASK_ITEM_RE } from './items'
+import { parseItemEntry, itemKeys, serializeTaskEntry, dedupeTasks, TASK_ITEM_RE } from './items'
 
 describe('TASK_ITEM_RE', () => {
   it('matches unchecked task', () => {
@@ -123,5 +123,20 @@ describe('itemKeys', () => {
     expect(keysOf(['[ ] dup', '[x] dup', '[[note]]', '[[note]]'])).toEqual([
       'task:dup', 'task:dup#1', 'link:note', 'link:note#1',
     ])
+  })
+})
+
+describe('dedupeTasks', () => {
+  it('keeps the first of identical task lines', () => {
+    expect(dedupeTasks(['[ ] a', '[ ] b', '[ ] a', 'b'])).toEqual(['[ ] a', '[ ] b'])
+  })
+
+  it('keeps the open line over a done one', () => {
+    expect(dedupeTasks(['[x] a', '[ ] b', '[ ] a'])).toEqual(['[ ] b', '[ ] a'])
+  })
+
+  it('leaves links and differently-cased text alone', () => {
+    const items = ['[[a]]', '[[a]]', '[ ] a', '[ ] A']
+    expect(dedupeTasks(items)).toEqual(items)
   })
 })
