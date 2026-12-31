@@ -81,7 +81,6 @@ export default function CreateOptions(props: CreateOptionsProps) {
               : <TypedDateChip {...props} />}
           </>}
       <ListedOnRow
-        standalone
         label=""
         className="contents"
         linkedKeys={lists}

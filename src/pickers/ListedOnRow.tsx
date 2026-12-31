@@ -13,7 +13,7 @@ import { useStore } from '@/store'
 interface Props {
   /** Entries whose `items:` list already points at this one. */
   linkedKeys:      EntryKey[]
-  /** This entry, once it has an identity. Undefined for an untitled new draft. */
+  /** This entry, once it has an identity, to leave out of the candidates. Undefined for an untitled new draft. */
   entryKey:        EntryKey | undefined
   /** Which vault to offer candidates from — a wikilink never crosses a vault. */
   vaultId:         string | null
@@ -29,18 +29,13 @@ interface Props {
   onCreate?:       (title: string) => void
   /** Heading before the chips; `''` for none. Defaults to "Listed on". */
   label?:          string
-  /**
-   * The row picks lists without describing an entry (the vault's default
-   * lists), so it offers the picker with no `entryKey` to exclude.
-   */
-  standalone?:     boolean
   className?:      string
   /** The picker closed, having picked or not. Its input had the focus, which is now the caller's to place. */
   onPickerClose?:  () => void
 }
 
-export default function ListedOnRow({ linkedKeys, entryKey, vaultId, roots, onOpenWikilink, onAdd, onRemove, onCreate, label, standalone, className, onPickerClose }: Props) {
-  const canPick = !!entryKey || !!standalone
+export default function ListedOnRow({ linkedKeys, entryKey, vaultId, roots, onOpenWikilink, onAdd, onRemove, onCreate, label, className, onPickerClose }: Props) {
+  const canPick = !!vaultId
   const allFiles = fileEntries(roots, vaultId ?? undefined)
   const alreadyLinked = new Set(linkedKeys)
   const candidates = allFiles.filter(e => e.entryKey !== entryKey && !alreadyLinked.has(e.entryKey))
