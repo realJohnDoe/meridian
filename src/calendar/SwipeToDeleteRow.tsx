@@ -89,6 +89,13 @@ export default function SwipeToDeleteRow({ occ, onSwipeDelete, disabled, childre
       }
     }
 
+    function springBack() {
+      row.style.transition = 'transform .28s cubic-bezier(.4,0,.2,1)'
+      row.style.setProperty('--swipe-x', '0px')
+      hintL.classList.remove('active')
+      icon.style.setProperty('--icon-scale', '1')
+    }
+
     function onTouchEnd() {
       if (blocked || !tracking) {
         row.style.transition = ''
@@ -116,18 +123,20 @@ export default function SwipeToDeleteRow({ occ, onSwipeDelete, disabled, childre
         // Phase 2: remove from store after animation so React unmounts cleanly.
         deleteTimeout = setTimeout(() => applyDelete(), 230)
       } else {
-        row.style.transition = 'transform .28s cubic-bezier(.4,0,.2,1)'
-        row.style.setProperty('--swipe-x', '0px')
+        springBack()
       }
     }
 
     row.addEventListener('touchstart', onTouchStart, { passive: true })
     row.addEventListener('touchmove', onTouchMove, { passive: false })
     row.addEventListener('touchend', onTouchEnd, { passive: true })
+    // An interrupted gesture (a call, a system swipe) never deletes, however far it got.
+    row.addEventListener('touchcancel', springBack, { passive: true })
     return () => {
       row.removeEventListener('touchstart', onTouchStart)
       row.removeEventListener('touchmove', onTouchMove)
       row.removeEventListener('touchend', onTouchEnd)
+      row.removeEventListener('touchcancel', springBack)
       clearTimeout(deleteTimeout)
     }
   }, [disabled]) // listeners are stable; they delete through the effect event

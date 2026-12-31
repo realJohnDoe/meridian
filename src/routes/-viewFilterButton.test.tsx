@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
-import { useStore } from '@/store'
+import { useStore, NO_PARTICIPANT } from '@/store'
 import { setupStore, makeOcc } from '@/test-utils'
 import { entryKey } from '@/fileIO'
 import type { Occurrence } from '@/types'
@@ -170,5 +170,27 @@ describe('ViewFilterButton', () => {
 
     expect(screen.queryByRole('button', { name: 'Expand Family' })).not.toBeInTheDocument()
     expect(screen.queryByText('No participants')).not.toBeInTheDocument()
+  })
+
+  it('shows only one person in their own vault, and Clear brings everyone back', () => {
+    useStore.setState({
+      vaults: [VAULT_A, VAULT_B],
+      items: [occIn(VAULT_A.id, 'a', ['Anna']), occIn(VAULT_A.id, 'b', ['Bob']), occIn(VAULT_B.id, 'c', ['Carol'])],
+      hiddenVaultIds: [VAULT_A.id],
+      hiddenParticipants: { [VAULT_B.id]: ['Carol'] },
+    })
+    render(<ViewFilterButton />)
+    openPopover()
+    fireEvent.click(screen.getByRole('button', { name: 'Expand Family' }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show only Anna' }))
+
+    expect(useStore.getState().hiddenVaultIds).toEqual([])
+    expect(useStore.getState().hiddenParticipants).toEqual({
+      [VAULT_A.id]: ['Bob', NO_PARTICIPANT],
+      [VAULT_B.id]: ['Carol'],
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
+    expect(useStore.getState().hiddenParticipants).toEqual({})
   })
 })

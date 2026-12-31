@@ -261,7 +261,7 @@ const chunkFor = (cache: AgendaSectionCache, dateKey: string, ws: 0 | 1 | 6 = 1)
 
 /** One OverdueGroup, shaped the way overduePool.ts builds it. */
 function group(o: Occurrence, count = 1): OverdueGroup {
-  return { key: o.ownerId ?? o.id, occ: o, count, oldest: o.metadata.jsTime! }
+  return { key: o.ownerId ?? o.id, occ: o, occs: Array<Occurrence>(count).fill(o), oldest: o.metadata.jsTime! }
 }
 
 const overdueTask = () => occ('overdue-task', '2026-06-10', { done: false })
@@ -664,7 +664,7 @@ describe('computeAgendaSections — flat rows', () => {
     const groupRows = rows.filter(r => r.kind === 'overdue-group')
 
     expect(groupRows).toHaveLength(1)
-    expect(groupRows[0]).toMatchObject({ count: 12, oldest: new Date(2026, 5, 10, 0, 0) })
+    expect(groupRows[0]).toMatchObject({ occs: Array(12).fill(expect.anything()), oldest: new Date(2026, 5, 10, 0, 0) })
     expect(groupRows[0]!.occ.id).toBe('overdue-task')
     // Keyed on the group, not on the representative's instant: the row has to
     // survive that occurrence being completed and replaced by the next-oldest.
@@ -679,7 +679,7 @@ describe('computeAgendaSections — flat rows', () => {
     const groupRows = rows.filter(r => r.kind === 'overdue-group')
 
     expect(groupRows).toHaveLength(1)
-    expect(groupRows[0]).toMatchObject({ key: 'og|series-a', count: 156 })
+    expect(groupRows[0]).toMatchObject({ key: 'og|series-a', occs: { length: 156 } })
     expect(rows.find(r => r.kind === 'header')).toMatchObject({ count: 1 })
   })
 

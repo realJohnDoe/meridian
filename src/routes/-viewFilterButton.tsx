@@ -96,17 +96,30 @@ function vaultCheckState(
 }
 
 function PersonRow({
-  label, italic, checked, onToggle,
-}: { label: string; italic?: boolean; checked: boolean; onToggle: () => void }) {
+  label, italic, checked, onToggle, onOnly,
+}: { label: string; italic?: boolean; checked: boolean; onToggle: () => void; onOnly?: () => void }) {
   return (
     // py-3 (rather than the tighter px-1 py-1.5 rows elsewhere) keeps this row
     // at least 44px tall: the checkbox's own invisible touch zone already
     // reaches ~40px via `before:-inset-3`, and a shorter row would let
     // neighbouring rows' zones overlap and mis-tap the wrong person.
-    <label className="flex items-center gap-2 cursor-pointer px-1 py-3">
-      <Checkbox checked={checked} onCheckedChange={onToggle} className={NEUTRAL_CHECK} />
-      <span className={cn('text-sm truncate', italic && 'text-muted-foreground italic')}>{label}</span>
-    </label>
+    // The button is beside the label, not in it, where a tap would also tick the box.
+    <div className="flex items-center gap-1">
+      <label className="flex flex-1 min-w-0 items-center gap-2 cursor-pointer px-1 py-3">
+        <Checkbox checked={checked} onCheckedChange={onToggle} className={NEUTRAL_CHECK} />
+        <span className={cn('text-sm truncate', italic && 'text-muted-foreground italic')}>{label}</span>
+      </label>
+      {onOnly && (
+        <button
+          type="button"
+          aria-label={`Show only ${label}`}
+          className="shrink-0 min-h-11 min-w-11 text-[0.8125rem] text-muted-foreground hover:text-foreground transition-colors"
+          onClick={onOnly}
+        >
+          Only
+        </button>
+      )}
+    </div>
   )
 }
 
@@ -131,6 +144,7 @@ export default function ViewFilterButton() {
   const toggleParticipantHidden  = useStore(s => s.toggleParticipantHidden)
   const clearVaultParticipants   = useStore(s => s.clearVaultParticipants)
   const clearViewFilter          = useStore(s => s.clearViewFilter)
+  const showOnlyParticipant      = useStore(s => s.showOnlyParticipant)
 
   const groups = useVaultGroups(items, vaults)
   const [expanded, setExpanded] = useState<string | null>(null)
@@ -148,6 +162,10 @@ export default function ViewFilterButton() {
   // single-vault users already know.
   const flat = groups.length < 2
   const flatGroup = groups[0]
+
+  const showOnly = (group: VaultGroup, name: string) => showOnlyParticipant(
+    group.vault.id, [...group.participants.filter(p => p !== name), NO_PARTICIPANT],
+  )
 
   if (groups.length === 0) return null
   if (flat && flatGroup && flatGroup.participants.length === 0) return null
@@ -214,6 +232,7 @@ export default function ViewFilterButton() {
                   label={p}
                   checked={!(hiddenParticipants[flatGroup.vault.id] ?? []).includes(p)}
                   onToggle={() => toggleParticipantHidden(flatGroup.vault.id, p)}
+                  onOnly={() => showOnly(flatGroup, p)}
                 />
               ))}
             </>
@@ -306,6 +325,7 @@ export default function ViewFilterButton() {
                       label={p}
                       checked={!hidden.includes(p)}
                       onToggle={() => toggleParticipantHidden(group.vault.id, p)}
+                      onOnly={() => showOnly(group, p)}
                     />
                   ))}
                 </CollapsibleBody>

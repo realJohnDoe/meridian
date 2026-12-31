@@ -48,7 +48,7 @@ export type AgendaRow =
   | {
       kind: 'overdue-group'; key: string; dateKey: string; occ: Occurrence
       /** How many overdue occurrences this row stands for; always ≥ 1. */
-      count: number
+      occs: Occurrence[]
       /** `occ.metadata.jsTime` — the oldest overdue instant in the group. */
       oldest: Date
     }
@@ -96,7 +96,7 @@ export function occRowKeyFor(o: Occurrence): string | null {
  */
 function overdueGroupRows(groups: OverdueGroup[], dateKey: string): AgendaRow[] {
   return groups.map(g => ({
-    kind: 'overdue-group', key: `og|${g.key}`, dateKey, occ: g.occ, count: g.count, oldest: g.oldest,
+    kind: 'overdue-group', key: `og|${g.key}`, dateKey, occ: g.occ, occs: g.occs, oldest: g.oldest,
   }))
 }
 

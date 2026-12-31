@@ -154,30 +154,62 @@ export function toggleOccDone(o: Occurrence): void {
 }
 
 /**
- * `toggleOccDone` for a tick from Overdue, where the row leaves at once: says
- * what was done, with an Undo of its own. Written straight away, unlike a delete.
+ * `toggleOccDone` for ticks from Overdue, where the row leaves at once: says
+ * what was done, with one Undo for all of them. Written straight away, unlike a
+ * delete. `occs` are undone occurrences of one entry.
  */
-export function completeOverdueOcc(o: Occurrence): void {
-  const before = getEntries().get(o.entryKey)
-  toggleOccDone(o)
-  const after = getEntries().get(o.entryKey)
-  if (!before || !after) return
+export function completeOverdueOccs(occs: Occurrence[]): void {
+  const [first] = occs
+  if (!first) return
+  const { entryKey, metadata: { title } } = first
+  const steps: [Entry, Entry][] = []
+  let data = getSnapshot()
+  for (const o of occs) {
+    const before = data.entries.get(entryKey)
+    data = toggleDone(data, o)
+    const after = data.entries.get(entryKey)
+    if (before && after && before !== after) steps.push([before, after])
+  }
+  if (steps.length === 0) return
+  commitNext(data, [entryKey])
   let id: string | number | undefined
   const release = holdWhileFocused(duration => {
-    id = toast(`Done: ${o.metadata.title}`, {
+    id = toast(occs.length > 1 ? `Done: ${title} ×${occs.length}` : `Done: ${title}`, {
       id,
       duration,
       action: {
         label: 'Undo',
         onClick: () => {
           release()
-          commitNext(undoToggleDone(getSnapshot(), before, after), [o.entryKey])
+          // Newest first, so each tick is taken back from the state it left.
+          commitNext(steps.reduceRight((d, [before, after]) => undoToggleDone(d, before, after), getSnapshot()), [entryKey])
         },
       },
       onDismiss: () => release(),
       onAutoClose: () => release(),
     })
   })
+}
+
+/** Skips every one of one entry's missed `occs`, as swiping each away would, under one Undo. */
+export function skipOverdueOccs(occs: Occurrence[]): void {
+  const [first] = occs
+  if (!first) return
+  // A lone task is counted more than once when it spans days: skipping it is swiping it away.
+  if (!occIsRecur(first)) { beginSwipeDelete(first)(); return }
+  const snapshot = getSnapshot()
+  let next = snapshot
+  let endsSeries = false
+  for (const o of occs) {
+    endsSeries ||= deletionEndsAfterCompletionSeries(next.entries.get(o.entryKey)?.items ?? [], o)
+    next = excludeOccurrence(next, o)
+  }
+  setData(next.entries)
+  showDeleteToast(first.metadata.title,
+    () => { persistEntries(getSnapshot(), [first.entryKey]) },
+    () => { restoreEntries(snapshot, [first.entryKey]) },
+    { endsSeries, label: `Skipped ${first.metadata.title} ×${occs.length}` },
+  )
 }
 
 // Re-opens a done, undated occurrence: reuses an existing undated entry for

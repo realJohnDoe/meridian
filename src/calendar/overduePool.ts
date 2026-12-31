@@ -36,8 +36,8 @@ export interface OverdueGroup {
   key: string
   /** The group's oldest overdue occurrence — what its row renders, opens, toggles and swipe-deletes. */
   occ: Occurrence
-  /** How many overdue occurrences the group pools; always ≥ 1. */
-  count: number
+  /** Every overdue occurrence the group pools, `occ` among them; never empty. */
+  occs: Occurrence[]
   /** `occ.metadata.jsTime` — the oldest overdue instant, hoisted out so the row carries it without re-deriving. */
   oldest: Date
 }
@@ -204,9 +204,9 @@ function groupOverdue(
       if (!jsTime) continue
       const key = occ.ownerId ?? occ.id
       const group = byKey.get(key)
-      if (!group) byKey.set(key, { key, occ, count: 1, oldest: jsTime })
+      if (!group) byKey.set(key, { key, occ, occs: [occ], oldest: jsTime })
       else {
-        group.count++
+        group.occs.push(occ)
         if (jsTime < group.oldest) { group.occ = occ; group.oldest = jsTime }
       }
     }

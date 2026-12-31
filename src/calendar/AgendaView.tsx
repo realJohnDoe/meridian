@@ -4,7 +4,7 @@ import type { Occurrence, EditScope } from '@/types'
 
 import { parseDateString } from '@/model'
 import { useStore } from '@/store'
-import { toggleOccDone, completeOverdueOcc, beginSwipeDelete } from '@/occurrenceActions'
+import { toggleOccDone, completeOverdueOccs, skipOverdueOccs, beginSwipeDelete } from '@/occurrenceActions'
 import { VirtualRows } from '@/components/primitives/virtual-rows'
 import AgendaHeaderRow from './AgendaHeaderRow'
 import AgendaDividerRow from './AgendaDividerRow'
@@ -166,12 +166,20 @@ export default function AgendaView({ onOpen }: Props) {
   const virtualItems = virtualizer.getVirtualItems()
 
   const noteOverdueTick = useOverdueTickFocus(scRef, rows, virtualizer, virtualItems)
-  const handleOverdueDone = useCallback((occ: Occurrence) => {
+  // `occ` is the row's own; `occs` are what the action covers.
+  const leaveOverdue = useCallback((occ: Occurrence) => {
     const key = occRowKeyFor(occ)
     if (key) excludeFromAnchor(key)
     noteOverdueTick(occ)
-    completeOverdueOcc(occ)
   }, [excludeFromAnchor, noteOverdueTick])
+  const handleOverdueDone = useCallback((occ: Occurrence, occs = [occ]) => {
+    leaveOverdue(occ)
+    completeOverdueOccs(occs)
+  }, [leaveOverdue])
+  const handleOverdueSkip = useCallback((occ: Occurrence, occs: Occurrence[]) => {
+    leaveOverdue(occ)
+    skipOverdueOccs(occs)
+  }, [leaveOverdue])
 
   // The sheets glide with their rows, as whole boxes, so none tears.
   const sheets = daySheets(rows, virtualItems, virtualizer.measurementsCache)
@@ -381,10 +389,11 @@ export default function AgendaView({ onOpen }: Props) {
                 // whose styling can't change from the clock alone.
                 <AgendaOverdueGroupRow
                   occ={row.occ}
-                  count={row.count}
+                  occs={row.occs}
                   oldest={row.oldest}
                   onOpen={onOpen}
                   onToggleDone={handleOverdueDone}
+                  onSkipAll={handleOverdueSkip}
                   onSwipeDelete={handleSwipeDelete}
                 />
               ) : (
