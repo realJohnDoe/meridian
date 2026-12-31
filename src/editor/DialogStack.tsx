@@ -97,10 +97,11 @@ export default function DialogStack({ entry, handlers }: Props) {
               ? 'Its 1 changed occurrence'
               : `Its ${pendingLoss?.lost ?? 0} changed occurrences`}
             {pendingLoss?.kind === 'change' ? ' on days it no longer repeats' : ''} will be deleted.
+            {pendingLoss?.stays && ` ${pendingLoss.stays}`}
           </>
         }
         confirmLabel={pendingLoss?.kind === 'change' ? 'Change repeat' : 'Remove repeat'}
-        confirmHint="This cannot be undone."
+        confirmHint={pendingLoss?.kind === 'change' ? 'This cannot be undone.' : 'You can undo this right after.'}
         onConfirm={() => pendingLoss?.onConfirm()}
         onClose={onLossClose}
       />

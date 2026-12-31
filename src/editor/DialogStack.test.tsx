@@ -16,7 +16,7 @@ const ENTRY = { ...ENTRY_DEFAULT, scheduled: { date: '2026-06-15', time: '09:00'
 
 /** Mirrors the real wiring in EditorShell: the hook owns activeDialog, DialogStack renders it. */
 function Harness() {
-  const { dialogHandlers, handleOpenRepeatDlg } = useEntryDialogs(ENTRY, vi.fn())
+  const { dialogHandlers, handleOpenRepeatDlg } = useEntryDialogs(ENTRY, vi.fn(), vi.fn())
   return (
     <>
       <button type="button" onClick={() => handleOpenRepeatDlg()}>open repeat</button>

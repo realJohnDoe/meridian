@@ -8,7 +8,7 @@ import { makeOcc } from '@/test-utils'
 
 function setup(entry: EntryState = ENTRY_DEFAULT) {
   const updateEntry = vi.fn()
-  const { result } = renderHook(() => useEntryDialogs(entry, updateEntry))
+  const { result } = renderHook(() => useEntryDialogs(entry, updateEntry, updateEntry))
   return { result, updateEntry }
 }
 

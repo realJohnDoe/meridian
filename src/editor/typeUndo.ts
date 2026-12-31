@@ -22,9 +22,14 @@ export function offerTypeUndo(
     droppedDate && prev.repeat && 'repeat',
   ].filter(x => typeof x === 'string')
   if (dropped.length === 0) return undefined
+  return offerUndo(`Removed the ${new Intl.ListFormat('en').format(dropped)}`, undo)
+}
+
+/** A toast saying what a change dropped, with Undo. Returns its id. */
+export function offerUndo(message: string, undo: () => void): string | number | undefined {
   let id: string | number | undefined
   const release = holdWhileFocused(duration => {
-    id = toast(`Removed the ${new Intl.ListFormat('en').format(dropped)}`, {
+    id = toast(message, {
       id,
       duration,
       action: { label: 'Undo', onClick: () => { release(); undo() } },

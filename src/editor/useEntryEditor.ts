@@ -23,6 +23,7 @@ import { useAutoSave } from './useAutoSave'
 import { useVaultTarget } from './useVaultTarget'
 import { titleFromBody } from './titleFromBody'
 import { offerTypeUndo } from './typeUndo'
+import { offerRepeatUndo } from './repeatUndo'
 import { useUndoHistory } from './useUndoHistory'
 import { foldEdits, applyEdits, editedFields, contestedFields, dropScopedEdits, type Edits } from './edits'
 
@@ -340,7 +341,7 @@ export function useEntryEditor(
   const { scheduleAutoSave, flushAutoSave, cancelAutoSave, bodyRef } = useAutoSave(commitEntry, entryRef, entry.body, settleTitle)
   useEffect(() => { flushEditsRef.current = flushAutoSave })
 
-  /** Type-change toasts whose Undo is void after a scope change, an undo or a delete. */
+  /** Type-change and removed-repeat toasts whose Undo is void after a scope change, an undo or a delete. */
   const typeToastsRef = useRef<Array<string | number>>([])
   const dismissTypeToasts = () => { for (const id of typeToastsRef.current.splice(0)) toast.dismiss(id) }
 
@@ -462,7 +463,17 @@ export function useEntryEditor(
     setFocusTitleTick(t => t + 1)
   }
 
-  const dialogs = useEntryDialogs(entry, saveMeta)
+  const handleRemoveRepeat = (next: EntryState) => {
+    const key = (next.item ?? createdItemRef.current)?.entryKey
+    const before = key && getEntries().get(key)
+    saveMeta(next)
+    const after = key && getEntries().get(key)
+    if (!before || !after) return
+    const toastId = offerRepeatUndo(before, after, () => trackSave(key))
+    if (toastId !== undefined) typeToastsRef.current.push(toastId)
+  }
+
+  const dialogs = useEntryDialogs(entry, saveMeta, handleRemoveRepeat)
   const { setSeriesSheetConfig, setPendingDelete } = dialogs
 
   const handleDelete = () => {

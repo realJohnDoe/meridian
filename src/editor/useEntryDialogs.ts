@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react'
-import { overridesLostTo } from '@/model'
+import { applyEdit, overridesLostTo } from '@/model'
+import { keyVaultId } from '@/fileIO'
 import { getSnapshot } from '@/storeBridge'
 import { editFieldsOf } from './edits'
+import { staysAfterRemoval } from './repeatUndo'
 import type { SeriesSheetConfig } from './save'
 import type { Priority } from '@/types'
 import type { EntryState } from './state'
@@ -29,9 +31,21 @@ export interface DialogHandlers {
   onDeleteClose: () => void
 }
 
-export interface PendingLoss { title: string; lost: number; kind: 'remove' | 'change'; onConfirm: () => void }
+export interface PendingLoss {
+  title: string
+  lost: number
+  kind: 'remove' | 'change'
+  /** What removing the repeat leaves, see `staysAfterRemoval`. */
+  stays?: string
+  onConfirm: () => void
+}
 
-export function useEntryDialogs(entry: EntryState, updateEntry: (next: EntryState) => void) {
+export function useEntryDialogs(
+  entry: EntryState,
+  updateEntry: (next: EntryState) => void,
+  /** Saves a removed repeat, and offers to undo it. */
+  removeRepeat: (next: EntryState) => void,
+) {
   const [activeDialog, setActiveDialog] = useState<string | null>(null)
   const [pendingDelete, setPendingDelete] = useState<{ title: string; onConfirm: () => void; onArchive: () => void } | null>(null)
   const [pendingLoss, setPendingLoss] = useState<PendingLoss | null>(null)
@@ -57,20 +71,32 @@ export function useEntryDialogs(entry: EntryState, updateEntry: (next: EntryStat
     setActiveDialog(null)
   }
 
+  /** What `next`, which removes the repeat, leaves: run the save without keeping it. */
+  const staysIn = (next: EntryState): string | undefined => {
+    const key = entry.item?.entryKey
+    const before = key && getSnapshot().entries.get(key)
+    if (!before) return undefined
+    const after = applyEdit(getSnapshot(), entry.item, next.editScope, editFieldsOf(next), { vaultId: keyVaultId(key) }, new Set(['repeat']))
+    const saved = after.entries.get(key)
+    return saved && staysAfterRemoval(before, saved)
+  }
+
   /**
    * Save `next`, asking first when that deletes changed occurrences.
    *
    * A changed occurrence belongs to a day of its series, so a save that takes
    * the day away takes the change with it: removing the rule takes them all,
    * and changing the rule or the start it follows takes the ones on days the
-   * new series no longer has (see `overridesLostTo`). That is a deletion the
-   * user cannot undo, so it is asked about — but only when there is something
-   * to lose. A series nobody has customised (the common case) just saves.
+   * new series no longer has (see `overridesLostTo`). That is a deletion, so
+   * it is asked about — but only when there is something to lose. A series
+   * nobody has customised (the common case) just saves.
    */
   const saveAskingFirst = (next: EntryState, kind: PendingLoss['kind']) => {
+    const save = kind === 'remove' ? removeRepeat : updateEntry
     const lost = entry.item ? overridesLostTo(getSnapshot(), entry.item, next.editScope, editFieldsOf(next)).length : 0
-    if (lost === 0) { updateEntry(next); return }
-    setPendingLoss({ title: entry.title, lost, kind, onConfirm: () => { updateEntry(next) } })
+    if (lost === 0) { save(next); return }
+    const stays = kind === 'remove' ? staysIn(next) : undefined
+    setPendingLoss({ title: entry.title, lost, kind, stays, onConfirm: () => { save(next) } })
   }
 
   const handleDateConfirm = (dateStr: string) => {

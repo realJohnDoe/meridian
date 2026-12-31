@@ -48,6 +48,7 @@ export function RemoveVaultRow({ vault }: { vault: VaultRef }) {
             <AlertDialogTitle>Remove &ldquo;{vault.name}&rdquo;</AlertDialogTitle>
             <AlertDialogDescription>
               Removes this {vaultNoun(vault)} from this device.
+              {vault.kind === 'local' && ' Your files stay where they are.'}
               {vault.kind === 'github' && ' The GitHub repository itself is not affected.'}
               {vault.kind === 'ical' && ' The calendar itself is not affected — only this subscription to it.'}
               {vault.kind === 'example' && ' You can add it back anytime from here.'}
