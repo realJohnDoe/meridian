@@ -36,7 +36,8 @@ function TypedDateChip({ query, seed, onChange, focusInput }: Omit<CreateOptions
   const today = useToday()
   const hour12 = useStore(s => s.localePrefs.hour12)
   const typed = typedDate(query, today)
-  if (!typed) return null
+  // A day that can't be read leaves nothing to set.
+  if (!typed || typed.date === null) return null
   const { title, time } = typed
   const date = typed.date ?? seed.date ?? fmtISO(today)
   const day = parseDateString(date)!
@@ -61,6 +62,8 @@ export default function CreateOptions(props: CreateOptionsProps) {
   const today = useToday()
   const [dateOpen, setDateOpen] = useState(false)
   const vaultId = newEntryVault(seed.vault)
+  // Typed text with a day that can't be read: say there is no date, not where that files it.
+  const dateLabel = onKeepText && seed.date === null ? 'No date' : destination
   if (!vaultId) return null
   const lists = newEntryLists(vaultId, roots, seed)
 
@@ -75,7 +78,7 @@ export default function CreateOptions(props: CreateOptionsProps) {
       {seed.itemType === 'note'
         ? <span>{destination}</span>
         : <>
-            <AddChip icon={CalendarDays} label={destination} name={`Date: ${destination}`} set onClick={() => setDateOpen(true)} />
+            <AddChip icon={CalendarDays} label={dateLabel} name={`Date: ${dateLabel}`} set onClick={() => setDateOpen(true)} />
             {onKeepText
               ? <AddChip icon={Undo2} label="Keep as text" onClick={() => { onKeepText(); focusInput() }} />
               : <TypedDateChip {...props} />}

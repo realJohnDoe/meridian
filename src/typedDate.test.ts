@@ -24,6 +24,31 @@ describe('typedDate', () => {
   })
 
   it.each([
+    ['Dentist Jan 5 3pm', 'Dentist', '2027-01-05', '15:00'],
+    ['Dentist on 5 January', 'Dentist', '2027-01-05', undefined],
+    ['Dentist January 5, 2028', 'Dentist', '2028-01-05', undefined],
+    ['Dentist 5 Jan 2026', 'Dentist', '2026-01-05', undefined],
+    ['Party Dec 26', 'Party', '2026-12-26', undefined],
+    ['Party Feb 29', 'Party', '2028-02-29', undefined],
+    ['Call bank in 3 days', 'Call bank', '2026-12-29', undefined],
+    ['Call bank in 2 weeks at 9:00', 'Call bank', '2027-01-09', '09:00'],
+  ])('reads the date in "%s"', (text, title, date, time) => {
+    expect(typedDate(text, SATURDAY)).toEqual({ title, date, time, auto: true })
+  })
+
+  it.each([
+    'Meeting next Friday 3pm', 'Standup every Monday 9:00', 'Meeting next week 3pm',
+    'Away until Jan 5 3pm', 'Trip Jan 5-8 3pm', 'Trip Jan 5 - Jan 8 3pm', 'Trip 5-8 Jan 3pm',
+    'Call 1/15 3pm', 'Call 5/1 at 3pm', 'Call Feb 30 3pm', 'Call Jan 5th 3pm', 'Call in 2 months 3pm',
+  ])('gives "%s" no date, keeping it whole', text => {
+    expect(typedDate(text, SATURDAY)).toEqual({ title: text, date: null, auto: true })
+  })
+
+  it('only suggests a date in the middle of the text', () => {
+    expect(typedDate('Read 5 May issue', SATURDAY)?.auto).toBe(false)
+  })
+
+  it.each([
     ['Buy milk tomorrow 5pm', true],
     ['Call plumber Friday', true],
     ['Pay rent today', true],
@@ -37,6 +62,7 @@ describe('typedDate', () => {
 
   it.each([
     'Call plumber', 'Monday', 'tomorrow 3pm', '',
+    'Jan 5', 'We may go', 'Feb 30 party', 'Away until Jan 5', 'Trip Jan 5-8', 'Call 1/15',
     "Read today's paper", 'Listen to Blue Mondays', 'Mondayish mood',
     'Water plants every Monday', 'Dinner next Friday', 'Away until Tuesday',
     'Meeting 3pm-5pm', 'Meeting 3pm to 5pm', 'Meeting 3 - 5pm', 'Meeting 10:00 – 11:00',

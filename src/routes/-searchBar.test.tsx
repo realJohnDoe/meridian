@@ -629,6 +629,27 @@ describe('SearchBar — the options under the Create row', () => {
       expect(screen.getByRole('button', { name: /^Date: / })).toHaveTextContent(day.toLowerCase() === 'today, ' ? 'today' : day)
     })
 
+    it('gives no date where the day cannot be read, and picks one from the toast', async () => {
+      renderSearchBar()
+      await type('Meeting next Friday 3pm')
+      expect(screen.getByRole('button', { name: 'Date: No date' })).toBeInTheDocument()
+      expect(suggestion()).not.toBeInTheDocument()
+      pressEnter()
+      expect(entry('meeting-next-friday-3pm')).toMatchObject({ root: { title: 'Meeting next Friday 3pm' }, items: [{ date: '' }] })
+      fireEvent.click(await screen.findByRole('button', { name: 'Pick a day' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Tomorrow' }))
+      expect(entry('meeting-next-friday-3pm')?.items).toMatchObject([{ date: tomorrow }])
+    })
+
+    it('offers no date for it either once kept as text', async () => {
+      renderSearchBar()
+      await type('Meeting next Friday 3pm')
+      fireEvent.click(screen.getByRole('button', { name: 'Keep as text' }))
+      expect(suggestion()).not.toBeInTheDocument()
+      pressEnter()
+      expect(entry('meeting-next-friday-3pm')?.items).toMatchObject([{ date: FUTURE }])
+    })
+
     it('is left in a note', async () => {
       renderSearchBar({ itemType: 'note' })
       await type('Call plumber tomorrow 3pm')
