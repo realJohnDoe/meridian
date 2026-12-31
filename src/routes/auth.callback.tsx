@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import {
-  completeGitHubSignIn, pendingJoinRepo, pendingReconnectVaultId, startGitHubSignIn, fetchInstalledRepos, addGitHubVaultOAuth, reauthGitHubVault,
+  completeGitHubSignIn, pendingJoinRepo, pendingReconnectVaultId, startGitHubSignIn, fetchInstalledRepos, addGitHubVaultOAuth, reauthGitHubVault, setDefaultVault,
   OAuthCallbackError, GITHUB_APP_INSTALL_URL,
   type InstalledRepo, type OAuthTokens,
 } from '@/storage'
@@ -156,14 +156,20 @@ function AuthCallbackPage() {
       accessToken:  tokens.accessToken,
       refreshToken: tokens.refreshToken,
       expiresAt:    tokens.expiresAt,
-    })
+    }, !!joinRepo)
     // A failure has already been toasted; the join screen is where to retry.
     void navigate(joinRepo && !vault ? { to: '/join/$owner/$repo', params: joinRepo } : { to: '/' })
     if (!vault) return
     await waitForVaultsLoaded()
     await offerDeviceMove(vault.id)
     if (joinRepo) {
-      toast.success(connectedMessage(vault))
+      // New entries stay on this device unless the guest says otherwise.
+      toast.success(connectedMessage(vault), {
+        description: `New entries stay on this device. Share them with everyone who can see ${vault.name}?`,
+        duration: 20000,
+        action: { label: 'Share new entries', onClick: () => setDefaultVault(vault.id) },
+        cancel: { label: 'Keep on this device', onClick: () => {} },
+      })
       return // the prompt below is for the calendar's owner, not for a guest
     }
     // Sharing is taught once the user has something to share: right after

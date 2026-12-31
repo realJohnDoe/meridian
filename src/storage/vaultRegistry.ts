@@ -123,17 +123,21 @@ async function updateVaultRefs(mutate: (current: VaultRef[]) => VaultRef[], pref
  * `prefer` is passed on to `reconcileDefaultVault`.
  */
 async function publishVaults(persisted: VaultRef[], prefer?: string | null): Promise<boolean> {
-  const exampleRemoved = await exampleVaultRemovedLoad()
-  const hasRows = await cacheHasLiveFiles(DEVICE_REF.id)
+  const [exampleRemoved, hasRows, kept] = await Promise.all([
+    exampleVaultRemovedLoad(), cacheHasLiveFiles(DEVICE_REF.id), activeVaultIdLoad(),
+  ])
+  // A person who chose to keep new entries on this device (joining someone's
+  // calendar) keeps it as the default, so it stays registered while empty.
+  const keepDevice = kept === DEVICE_REF.id
   // The layer too: an entry written a moment ago may not have its row yet.
-  const device = !persisted.some(isFolderVault) || hasRows || getVaultLayer(DEVICE_REF.id).size > 0
+  const device = keepDevice || !persisted.some(isFolderVault) || hasRows || getVaultLayer(DEVICE_REF.id).size > 0
   const vaults = [...(exampleRemoved ? [] : [EXAMPLE_REF]), ...(device ? [DEVICE_REF] : []), ...persisted]
   // The one display order, by name: every list of vaults reads it from here.
   setStoreState({ vaults: [...vaults].sort((a, b) => a.name.localeCompare(b.name)) })
   // Favourites and the view filter span every registered vault at once, so the
   // registered set changing is exactly when they must be re-read.
   loadGlobalPrefs(vaults.map(r => r.id))
-  reconcileDefaultVault(vaults, prefer)
+  reconcileDefaultVault(vaults, prefer, keepDevice)
 
   if (!device) { dropVault(DEVICE_REF.id); return false }
   if (getBackend(DEVICE_REF.id)) return false
@@ -183,9 +187,11 @@ async function removeExampleVault(): Promise<void> {
  * go, so it must never dangle at a removed vault (saves would be refused by
  * `writeEntityToCache`) nor at a read-only one. `prefer` is
  * consulted first — the legacy `activeVaultId` on the restore path, the
- * freshly added vault on the add path.
+ * freshly added vault on the add path. `keepDevice` is the person's saved
+ * choice to keep new entries on this device, which no folder overrides.
  */
-function reconcileDefaultVault(refs: VaultRef[], prefer?: string | null): void {
+function reconcileDefaultVault(refs: VaultRef[], prefer?: string | null, keepDevice = false): void {
+  if (keepDevice) { setDefaultVaultId(DEVICE_REF.id); return }
   const folders = refs.filter(isFolderVault)
   const current = getDefaultVaultId()
   if (current && folders.some(r => r.id === current)) return
@@ -353,11 +359,16 @@ export interface ConnectedVault {
   tutorialHidden: boolean
 }
 
-async function registerAndMount(ref: VaultRef, backend: StorageBackend): Promise<ConnectedVault> {
+/**
+ * `joined`: the vault is someone else's, reached by an invite link. When it is
+ * the person's first folder, new entries stay on this device until they pick it.
+ */
+async function registerAndMount(ref: VaultRef, backend: StorageBackend, joined = false): Promise<ConnectedVault> {
   // Any real vault, not only a writable one: once a subscription is showing the
   // user their own calendar, the tutorial's sample entries are noise in that
   // same agenda.
   const wasFirstRealVault = (await vaultRefsLoad()).filter(isMountableKind).length === 0
+  if (joined && !(await vaultRefsLoad()).some(isFolderVault)) await activeVaultIdSave(DEVICE_REF.id)
   await updateVaultRefs(existing => [...existing, ref], ref.id)
   let tutorialHidden = false
   try {
@@ -628,7 +639,7 @@ export interface GitHubOAuthVaultConfig {
 }
 
 /** Resolves to the connected vault, or `undefined` when connecting failed (already notified). */
-export async function addGitHubVaultOAuth(cfg: GitHubOAuthVaultConfig): Promise<ConnectedVault | undefined> {
+export async function addGitHubVaultOAuth(cfg: GitHubOAuthVaultConfig, joined = false): Promise<ConnectedVault | undefined> {
   try {
     await cacheInit()
     const id = newVaultId(`${cfg.owner}/${cfg.repo}`, await takenVaultIds())
@@ -655,7 +666,7 @@ export async function addGitHubVaultOAuth(cfg: GitHubOAuthVaultConfig): Promise<
       kind:   'github',
       github: { owner: cfg.owner, repo: cfg.repo, branch: cfg.branch },
     }
-    return await registerAndMount(ref, backend)
+    return await registerAndMount(ref, backend, joined)
   } catch (e) {
     console.error('[vault] addGitHubVaultOAuth failed:', e)
     notifyError('Could not connect GitHub repository', e)

@@ -1105,6 +1105,35 @@ describe('the device vault', () => {
     expect(metaStore.get('vaults')).toEqual([expect.objectContaining({ id: 'my-vault' })])
   })
 
+  it('stays the default, and registered while empty, when a first folder is joined', async () => {
+    vi.mocked(ensureFreshAccessToken).mockResolvedValue({ status: 'ok', token: 'access-token' })
+    await restoreVaults()
+    const joined = await addGitHubVaultOAuth({
+      owner: 'octo', repo: 'notes', branch: 'main', accessToken: 'a', refreshToken: 'r', expiresAt: 1,
+    }, true)
+    expect(vaultIds()).toContain('_device')
+    expect(storeState.defaultVaultId).toBe('_device')
+
+    // Still so after a reload.
+    unmountAllBackends()
+    await restoreVaults()
+    expect(storeState.defaultVaultId).toBe('_device')
+
+    // Until the person picks the shared folder.
+    setDefaultVault(joined!.id)
+    await restoreVaults()
+    expect(storeState.defaultVaultId).toBe(joined!.id)
+  })
+
+  it('still makes a folder the person connected themselves the default', async () => {
+    vi.mocked(ensureFreshAccessToken).mockResolvedValue({ status: 'ok', token: 'access-token' })
+    await restoreVaults()
+    const added = await addGitHubVaultOAuth({
+      owner: 'me', repo: 'repo', branch: 'main', accessToken: 'a', refreshToken: 'r', expiresAt: 1,
+    })
+    expect(storeState.defaultVaultId).toBe(added!.id)
+  })
+
   it('comes back, as the default, when the last folder is removed', async () => {
     metaStore.set('vaults', [LOCAL_REF])
     await restoreVaults()

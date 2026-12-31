@@ -123,6 +123,24 @@ test('join: an invite link leads through sign-in to the shared calendar, with no
   await expect(page).toHaveURL('/')
 })
 
+test('join: new entries stay on this device, also after a reload', async ({ page, repo }) => {
+  await approveSignIn(page)
+  await page.goto('/join/octo/notes')
+  await page.getByRole('button', { name: 'Sign in with GitHub' }).click()
+  await expect(page).toHaveURL('/')
+  await expect(page.getByText('New entries stay on this device.')).toBeVisible()
+
+  for (const name of ['Therapist appointment', 'Second private entry']) {
+    await page.goto('/entry/new')
+    await title(page).fill(name)
+    await body(page).fill('Private.')
+    await page.goto('/') // the reload; the entry is on the agenda
+    await expect(card(page, name)).toBeVisible()
+  }
+  await page.waitForTimeout(1500) // a push would have happened by now
+  expect(repo.paths()).toEqual([])
+})
+
 test('join: a repo the account cannot reach is explained', async ({ page }) => {
   await approveSignIn(page)
   await page.goto('/join/octo/other.notes')

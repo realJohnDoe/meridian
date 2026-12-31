@@ -6,13 +6,14 @@ import { toast } from 'sonner'
 import { useStore } from '@/store'
 import { setupStore } from '@/test-utils'
 
-const { navigateMock, completeGitHubSignIn, fetchInstalledRepos, addGitHubVaultOAuth, reauthGitHubVault, pendingJoinRepo, pendingReconnectVaultId, startGitHubSignIn, searchMock, OAuthCallbackError } =
+const { navigateMock, completeGitHubSignIn, fetchInstalledRepos, addGitHubVaultOAuth, reauthGitHubVault, setDefaultVault, pendingJoinRepo, pendingReconnectVaultId, startGitHubSignIn, searchMock, OAuthCallbackError } =
   vi.hoisted(() => ({
     navigateMock: vi.fn(),
     completeGitHubSignIn: vi.fn(),
     fetchInstalledRepos: vi.fn(),
     addGitHubVaultOAuth: vi.fn(),
     reauthGitHubVault: vi.fn(),
+    setDefaultVault: vi.fn(),
     pendingJoinRepo: vi.fn<() => { owner: string; repo: string } | undefined>(),
     pendingReconnectVaultId: vi.fn<() => string | undefined>(),
     startGitHubSignIn: vi.fn(),
@@ -40,6 +41,7 @@ vi.mock('@/storage', () => ({
   fetchInstalledRepos,
   addGitHubVaultOAuth,
   reauthGitHubVault,
+  setDefaultVault,
   pendingJoinRepo,
   pendingReconnectVaultId,
   startGitHubSignIn,
@@ -144,7 +146,7 @@ describe('auth.callback — repository fan-out', () => {
     await waitFor(() => expect(addGitHubVaultOAuth).toHaveBeenCalledWith({
       owner: 'acme', repo: 'notes', branch: 'main',
       accessToken: 'at', refreshToken: 'rt', expiresAt: 1_800_000,
-    }))
+    }, false))
     await waitFor(() => expect(navigateMock).toHaveBeenCalledWith({ to: '/' }))
   })
 
@@ -167,7 +169,7 @@ describe('auth.callback — repository fan-out', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'acme/journal' }))
 
     await waitFor(() => expect(addGitHubVaultOAuth).toHaveBeenCalledWith(
-      expect.objectContaining({ repo: 'journal', accessToken: 'at' }),
+      expect.objectContaining({ repo: 'journal', accessToken: 'at' }), false,
     ))
     await waitFor(() => expect(navigateMock).toHaveBeenCalledWith({ to: '/' }))
   })
@@ -488,8 +490,22 @@ describe('auth.callback — join', () => {
     render(<AuthCallbackPage />)
 
     await waitFor(() => expect(navigateMock).toHaveBeenCalledWith({ to: '/' }))
-    expect(addGitHubVaultOAuth).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ owner: 'acme', repo: 'notes' }))
-    expect(toast.success).toHaveBeenCalledExactlyOnceWith('acme/notes connected.')
+    expect(addGitHubVaultOAuth).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ owner: 'acme', repo: 'notes' }), true)
+    expect(toast.success).toHaveBeenCalledExactlyOnceWith('acme/notes connected.', expect.objectContaining({
+      description: expect.stringContaining('New entries stay on this device') as unknown,
+    }))
+  })
+
+  it('shares new entries with the repo only when the guest says so', async () => {
+    addGitHubVaultOAuth.mockResolvedValue({ id: 'v1', name: 'acme/notes', tutorialHidden: false })
+    render(<AuthCallbackPage />)
+    await waitFor(() => expect(toast.success).toHaveBeenCalled())
+    expect(setDefaultVault).not.toHaveBeenCalled()
+    const { action, cancel } = vi.mocked(toast.success).mock.calls[0]![1]!
+    if (cancel && typeof cancel === 'object' && 'onClick' in cancel) cancel.onClick({} as React.MouseEvent<HTMLButtonElement>)
+    expect(setDefaultVault).not.toHaveBeenCalled()
+    if (action && typeof action === 'object' && 'onClick' in action) action.onClick({} as React.MouseEvent<HTMLButtonElement>)
+    expect(setDefaultVault).toHaveBeenCalledWith('v1')
   })
 
   it('explains an unreachable repo and connects nothing', async () => {
