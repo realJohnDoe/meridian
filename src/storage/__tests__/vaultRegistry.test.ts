@@ -276,6 +276,7 @@ import { ensureFreshAccessToken, revokeGitHubToken } from '@/storage/githubOAuth
 import { vaultRefsLoad, vaultRefsSave } from '@/storage/cache/registry'
 import { diskPickDirectory } from '@/storage/fs'
 import { replayStashedWrites } from '@/storage/writeStash'
+import { applyRemoteBatch } from '@/storage/cache/files'
 
 const LOCAL_REF: VaultRef = { id: 'local-1', name: 'My Vault', kind: 'local' }
 const GITHUB_REF: VaultRef = { id: 'gh-1', name: 'me/repo', kind: 'github', github: { owner: 'me', repo: 'repo', branch: 'main' } }
@@ -994,6 +995,20 @@ describe('adding the first real vault', () => {
     expect(getMountedVaultIds()).toEqual(['my-vault'])
     expect(storeState.vaults.some(v => v.id === 'example')).toBe(false)
     expect(metaStore.get('exampleVaultRemoved')).toBe(true)
+  })
+
+  it('loads what was cached when a first connect fails partway', async () => {
+    vi.mocked(applyRemoteBatch).mockImplementationOnce(async (vaultId: string) => {
+      cacheConfig.rows.set(vaultId, [{ path: 'a.md', content: 'A', status: 'clean' }])
+      throw new Error('quota')
+    })
+    vi.mocked(diskPickDirectory).mockResolvedValue(
+      { name: 'My Vault' } as unknown as FileSystemDirectoryHandle,
+    )
+
+    expect(await addLocalVault()).toBeUndefined()
+
+    expect(storeState.layers.get('my-vault')?.size).toBe(1)
   })
 
   it('does not report the Tutorial hidden when it was removed earlier', async () => {

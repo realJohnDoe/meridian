@@ -374,7 +374,12 @@ async function registerAndMount(ref: VaultRef, backend: StorageBackend, joined =
   try {
     mountBackend(backend)
     const files = await backend.readAll((loaded, total) => setStoreState({ vaultLoadProgress: { loaded, total } }))
-    await applyRemoteBatch(backend.id, files)
+    await applyRemoteBatch(backend.id, files).catch(async (e: unknown) => {
+      // The chunks that committed before the failure are cached as current, so
+      // no later sync would load them into the store.
+      await hydrateFromCache(backend.id)
+      throw e
+    })
     // Once a real vault is showing the user their own calendar, the
     // Tutorial's sample entries are noise in that same agenda — remove it by
     // default, the same as if the user had removed it themselves. A no-op if
