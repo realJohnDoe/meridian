@@ -3,7 +3,8 @@ import { describe, it, expect, vi, beforeEach, afterAll } from 'vitest'
 import { cleanup, render, screen, fireEvent, act } from '@testing-library/react'
 import { addDays } from 'date-fns'
 import type * as ReactRouter from '@tanstack/react-router'
-import type * as CreateOptionsModule from '@/search/CreateOptions'
+import type * as SearchModule from '@/search'
+import { CreateOptions, type CreateOptionsProps } from '@/search'
 import { SidebarProvider } from '@/components/primitives/sidebar'
 import { setMediaQuery, setupStore, seedStore, makeOcc, makeRoots, testKey, installFakePersistence, TEST_VAULT } from '@/test-utils'
 import { Toaster } from '@/components/primitives/toaster'
@@ -30,13 +31,12 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
 // SearchResults.test.tsx; -searchBar.tsx's own job is the docked field and
 // wiring props through to the (lazily-loaded) overlay, so the overlay is
 // stood in for a marker exposing its props via test-only controls.
-const { default: CreateOptions } = await vi.importActual<typeof CreateOptionsModule>('@/search/CreateOptions')
-
-vi.mock('@/search', () => ({
+vi.mock('@/search', async (importOriginal) => ({
+  ...await importOriginal<typeof SearchModule>(),
   SearchOverlay: ({ query, createHint, createOptions, onClose, onCreate, onOpen, highlightedIndex, onRowsChange, activeDescendantId }: {
     query: string
     createHint?: string
-    createOptions: CreateOptionsModule.CreateOptionsProps
+    createOptions: CreateOptionsProps
     onClose: () => void
     onCreate: (title: string) => void
     onOpen: (occ: ReturnType<typeof makeOcc>) => void
