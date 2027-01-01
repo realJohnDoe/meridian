@@ -244,7 +244,7 @@ as any calendar app — pick how far the change reaches from the dropdown above 
 *before* you edit:
 - **Edit this occurrence** — only this one occurrence
 - **Edit this and all following occurrences** — split the series from here onward
-- **Edit repeat pattern** — the whole series
+- **Edit whole series** — every occurrence
 
 That part is standard. What isn't: you can mix multiple patterns in one item, like
 *first and second Friday* of the month, instead of being locked to a single rule.`,
@@ -273,7 +273,7 @@ It repeats on a schedule, and any single occurrence can be overridden — here t
 past ones are marked done while future ones stay open.
 
 See [[recurring-events]] for the *Edit this occurrence / this and all following /
-repeat pattern* edit choices.`,
+whole series* edit choices.`,
     },
 
     // ── morning-run: recurring task ──

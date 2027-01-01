@@ -13,11 +13,16 @@ interface PickerProps {
   placed:           string[]
   allParticipants?: string[]
   onPick:           (name: string) => void
+  /** The picker's heading; "Add person" by default. */
+  title?:           string
+  /** A line under the heading. */
+  hint?:            string
 }
 
 /** "+ label" chip that opens the name picker. */
 export function PersonPicker(props: PickerProps) {
-  const { label, placed, onPick } = props
+  const { label, placed, onPick, hint } = props
+  const title = props.title ?? 'Add person'
   const allParticipants = props.allParticipants ?? EMPTY_PARTICIPANTS
   const existing = new Set(placed.map(p => p.trim()))
   const canAddNew = (query: string) => query.trim().length > 0 && !existing.has(query.trim())
@@ -59,7 +64,8 @@ export function PersonPicker(props: PickerProps) {
       className="inline-block"
       trigger={open => <AddChip label={label} onClick={open} />}
       placeholder="Name…"
-      title="Add person"
+      title={title}
+      hint={hint}
       inputClassName="flex items-center rounded-lg"
       listClassName="w-48"
       // Enter adds the typed name, whatever is highlighted.

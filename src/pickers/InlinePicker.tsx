@@ -15,6 +15,8 @@ interface Props {
   placeholder:      string
   /** The sheet's heading. */
   title:            string
+  /** A line under the heading, e.g. what a picker is for. Shown, and announced too. */
+  hint?:            string
   className?:       string
   inputClassName?:  string
   listClassName:    string
@@ -36,7 +38,7 @@ export function NoSuggestions({ children }: { children: ReactNode }) {
  * On a phone both are in a sheet instead: a list floating beside an inline input
  * jumps from below it to above when the keyboard opens.
  */
-export function InlinePicker({ trigger, children, placeholder, title, className, inputClassName, listClassName, onInputKeyDown, onClose }: Props) {
+export function InlinePicker({ trigger, children, placeholder, title, hint, className, inputClassName, listClassName, onInputKeyDown, onClose }: Props) {
   const [state, setState] = useState<'closed' | 'open' | 'refocus'>('closed')
   const [query, setQuery] = useState('')
   const open = state === 'open'
@@ -92,7 +94,8 @@ export function InlinePicker({ trigger, children, placeholder, title, className,
               )}
             >
               <ResponsiveModalTitle>{title}</ResponsiveModalTitle>
-              <ResponsiveModalDescription>Type to search, then pick a suggestion.</ResponsiveModalDescription>
+              {hint && <p className="mx-4 mt-1 text-sm text-muted-foreground">{hint}</p>}
+              <ResponsiveModalDescription>{hint && `${hint} `}Type to search, then pick a suggestion.</ResponsiveModalDescription>
               <Command shouldFilter={false} className="min-h-0 flex-1 bg-transparent">
                 <div className={cn(inputBox, 'mx-4 mt-4 mb-2 shrink-0 rounded-lg')}>{input}</div>
                 {/* Rows as wide as the search box, their content under its magnifier. */}
@@ -107,6 +110,8 @@ export function InlinePicker({ trigger, children, placeholder, title, className,
             {input}
           </div>
           <FloatingComboboxList placement={placement} listRef={listRef} className={listClassName}>
+            {/* Outside the listbox, which may only hold options. */}
+            {hint && <p className="px-3 pt-2 text-sm text-muted-foreground">{hint}</p>}
             <CommandList className="max-h-64">{suggestions()}</CommandList>
           </FloatingComboboxList>
         </Command>

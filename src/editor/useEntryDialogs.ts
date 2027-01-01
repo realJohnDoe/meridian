@@ -131,7 +131,7 @@ export function useEntryDialogs(
    * Adding a repeat to a single, non-recurring occurrence converts it into a
    * series (see `applySingle`/`applyFieldsToItem` in model/storeOps.ts) — so
    * "this occurrence" is no longer what the form is showing. Switch to 'all'
-   * ("Edit repeat pattern") along with the save, rather than leaving the
+   * ("Edit whole series") along with the save, rather than leaving the
    * scope selector pointed at a question the save just answered differently.
    */
   const handleRepeatConfirm = (repeat: EntryState['repeat']) => {
