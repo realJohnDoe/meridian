@@ -30,6 +30,8 @@ export const BASE_URL = `http://${HOST}:${PORT}`
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
+  // A committed `test.only` fails CI instead of running alone and passing.
+  forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   // A test that only passed on retry fails the job instead of passing quietly.
   failOnFlakyTests: !!process.env.CI,
