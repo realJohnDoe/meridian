@@ -292,10 +292,13 @@ const REMOTE_BATCH_CHUNK = 500
  * records keep their stale base `version`, so the next push CASes against it
  * and correctly detects the conflict rather than silently winning.
  *
- * Returns the paths actually written, so the caller only merges those into
- * the store — a skipped path's cache and store both keep whatever they held
- * (typically the user's still-in-progress edit) rather than either the
- * pre-edit snapshot or the now-superseded remote content.
+ * Returns the paths actually written, and hands each chunk's to `onCommit` as
+ * soon as it commits, so the caller only merges those into the store — a
+ * skipped path's cache and store both keep whatever they held (typically the
+ * user's still-in-progress edit) rather than either the pre-edit snapshot or
+ * the now-superseded remote content. Merging per chunk matters because a later
+ * chunk can throw, or the user can edit while it is in flight: a committed row
+ * the store hasn't seen is one the next edit silently overwrites.
  *
  * One transaction per chunk, not per pull: a single transaction held the
  * store for 21 s at 30 000 rows on first connect (2026-08-28). Each chunk's
@@ -305,25 +308,28 @@ const REMOTE_BATCH_CHUNK = 500
 export async function applyRemoteBatch(
   vaultId: string,
   records: Array<{ path: string; content: string; version?: string; lastModified?: number }>,
+  onCommit?: (paths: string[]) => void,
 ): Promise<string[]> {
   const d = await cacheInit()
   const now = Date.now()
   const written: string[] = []
   for (let i = 0; i < records.length; i += REMOTE_BATCH_CHUNK) {
     const chunk = records.slice(i, i + REMOTE_BATCH_CHUNK)
-    await d.transaction('rw', d.files, async () => {
+    const committed = await d.transaction('rw', d.files, async () => {
       const existingRecords = await d.files.bulkGet(chunk.map(r => vp(vaultId, r.path)))
       const toPut: DexieFileRow[] = []
       chunk.forEach((r, j) => {
         const existing = existingRecords[j]
         if (existing && existing.dirty !== DIRTY_BY_STATUS.clean) return
         toPut.push({ vaultPath: vp(vaultId, r.path), vaultId, ...r, dirty: DIRTY_BY_STATUS.clean, updatedAt: now })
-        written.push(r.path)
       })
       if (toPut.length > 0) await d.files.bulkPut(toPut)
+      return toPut.map(r => r.path)
     })
+    written.push(...committed)
+    publishCacheChange(vaultId, committed)
+    onCommit?.(committed)
   }
-  publishCacheChange(vaultId, written)
   return written
 }
 

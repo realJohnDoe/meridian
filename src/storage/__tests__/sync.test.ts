@@ -116,7 +116,7 @@ vi.mock('@/storage/cache/files', () => {
       }
       cacheStore.set(key, { vaultPath: key, vaultId, path, content: mergedContent, status: 'clean', updatedAt: Date.now(), version })
     }),
-    applyRemoteBatch: vi.fn(async (vaultId: string, records: Array<{ path: string; content: string; version?: string }>) => {
+    applyRemoteBatch: vi.fn(async (vaultId: string, records: Array<{ path: string; content: string; version?: string }>, onCommit?: (paths: string[]) => void) => {
       const written: string[] = []
       for (const r of records) {
         const key = vp(vaultId, r.path)
@@ -125,6 +125,7 @@ vi.mock('@/storage/cache/files', () => {
         cacheStore.set(key, { vaultPath: key, vaultId, path: r.path, content: r.content, status: 'clean', updatedAt: Date.now(), version: r.version })
         written.push(r.path)
       }
+      onCommit?.(written)
       return written
     }),
     cacheLoadAll: vi.fn(async (vaultId: string) => {

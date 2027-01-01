@@ -525,12 +525,6 @@ export async function reconcileWithBackend(
   const { changed, deleted } = planReconcile(diskTokens, cached, effectiveSkip, Date.now())
   const changedSet = new Set(changed)
 
-  // Paths applyRemoteBatch actually wrote — it skips any path a local edit
-  // or delete touched since the cacheLoadAll snapshot above (readFiles/readAll
-  // below is a real await, and a genuine window). A skipped path's cache and
-  // store both stay untouched this cycle rather than being merged from either
-  // stale snapshot.
-  let written = new Set<string>()
   if (changed.length > 0) {
     let freshFiles: RawFile[]
     if (changed.length > LARGE_RECONCILE_THRESHOLD) {
@@ -544,19 +538,28 @@ export async function reconcileWithBackend(
       // for a per-file history lookup on every ordinary sync.
       freshFiles = (await backend.readFiles(changed)).map(f => ({ ...f, lastModified: Date.now() }))
     }
-    written = new Set(await applyRemoteBatch(vaultId, freshFiles))
-    for (const f of freshFiles) {
-      if (!written.has(f.path)) continue
-      cacheMap.set(f.path, { vaultPath: `${vaultId}::${f.path}`, vaultId, path: f.path, content: f.content, status: 'clean', updatedAt: Date.now(), version: f.version, lastModified: f.lastModified })
-      // A pull is the other way a record's base version changes, so it belongs
-      // in the same journal as the pushes — a conflict caused by a reconcile
-      // stamping an older token over a fresher one is otherwise invisible.
-      journal('pull', vaultId, f.path, {
-        expected: cached.find(r => r.path === f.path)?.version,
-        actual:   f.version,
-        remoteHash: hashContent(f.content),
-      }, backend.kind)
-    }
+    // Merge only what applyRemoteBatch wrote — it skips any path a local edit
+    // or delete touched since the cacheLoadAll snapshot above (readFiles/readAll
+    // is a real await, and a genuine window). A skipped path's cache and store
+    // both stay untouched this cycle rather than being merged from either stale
+    // snapshot.
+    await applyRemoteBatch(vaultId, freshFiles, paths => {
+      const committed = new Set(paths)
+      const records = freshFiles.filter(f => committed.has(f.path))
+      for (const f of records) {
+        // A pull is the other way a record's base version changes, so it belongs
+        // in the same journal as the pushes — a conflict caused by a reconcile
+        // stamping an older token over a fresher one is otherwise invisible.
+        journal('pull', vaultId, f.path, {
+          expected: cacheMap.get(f.path)?.version,
+          actual:   f.version,
+          remoteHash: hashContent(f.content),
+        }, backend.kind)
+      }
+      // Skipped for an unregistered vault — see the guard below.
+      if (records.length === 0 || !getBackend(vaultId)) return
+      mergeChangedIntoStore(vaultId, records)
+    })
   }
 
   // A row this cycle never touches — content unchanged since it was cached,
@@ -577,7 +580,6 @@ export async function reconcileWithBackend(
 
   await Promise.all(deleted.map(p => confirmDeleted(vaultId, p)))
   for (const p of deleted) {
-    cacheMap.delete(p)
     journal('drop', vaultId, p, undefined, backend.kind)
   }
 
@@ -591,17 +593,8 @@ export async function reconcileWithBackend(
   // reconcile writes only its own layer.
   if (!getBackend(vaultId)) return
 
-  const changedWritten = changed.filter(p => written.has(p))
-  if (changedWritten.length === 0 && deleted.length === 0) { updateSyncUI(backend); return }
-
-  // Parse only the changed files; deleted paths have no replacement record and
-  // are evicted via alsoAffected.
-  const changedRecords = changedWritten
-    .map(p => cacheMap.get(p))
-    .filter((r): r is NonNullable<typeof r> => r != null)
-  const deletedKeys = deleted.map(p => pathToKey(vaultId, p))
-
-  mergeChangedIntoStore(vaultId, changedRecords, deletedKeys)
+  // Deleted paths have no replacement record and are evicted via alsoAffected.
+  if (deleted.length > 0) mergeChangedIntoStore(vaultId, [], deleted.map(p => pathToKey(vaultId, p)))
   updateSyncUI(backend)
 }
 
