@@ -163,6 +163,10 @@ describe('useEntryEditor', () => {
   }
 
   describe('removing a repeat', () => {
+    // The fixtures are dated 2026; pin "today" to that year so the dates the
+    // message names omit the year, whatever the runner's clock says.
+    beforeEach(() => { vi.setSystemTime(new Date(2026, 5, 1, 12)) })
+
     // An override is a change *to an occurrence of a series*, so it cannot
     // outlive the rule — `applyAll` drops the children with it. The user is
     // asked first, but only where that costs them something.
