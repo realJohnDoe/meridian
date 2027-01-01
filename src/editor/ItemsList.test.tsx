@@ -445,3 +445,47 @@ describe('ItemsList link picker', () => {
     expect(onAddTask.mock.calls).toEqual([['eggs']])
   })
 })
+
+describe('ItemsList without items', () => {
+  const heading = () => screen.queryByText('In this list')
+  const addTask = async (text: string) => {
+    Element.prototype.scrollIntoView = () => {}
+    const input = screen.getByPlaceholderText('Add an item or link an entry…')
+    fireEvent.change(input, { target: { value: text } })
+    await waitFor(() => expect(document.querySelector('[cmdk-item][aria-selected="true"]')).not.toBeNull())
+    fireEvent.keyDown(input, { key: 'Enter' })
+  }
+
+  it('shows only the add button, and opens the picker in one click', () => {
+    render(<Harness initialItems={[]} roots={makeRoots('current.md')} />)
+
+    expect(heading()).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Add item…' }))
+    expect(screen.getByPlaceholderText('Add an item or link an entry…')).toBeInTheDocument()
+  })
+
+  it('shows the heading once the first item is added, keeping the focus on the same button', async () => {
+    render(<Harness initialItems={[]} roots={makeRoots('current.md')} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Add item…' }))
+
+    await addTask('eggs')
+
+    expect(heading()).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add item…' })).toHaveFocus()
+  })
+
+  it('keeps the heading while the last row animates out', () => {
+    render(<Harness initialItems={['[ ] eggs']} roots={makeRoots('current.md')} />)
+
+    fireEvent.click(screen.getByLabelText('Remove'))
+
+    expect(collapsingRows()).toHaveLength(1)
+    expect(heading()).toBeInTheDocument()
+  })
+
+  it('keeps the heading when every item is done', () => {
+    render(<Harness initialItems={['[x] eggs']} roots={makeRoots('current.md')} />)
+
+    expect(heading()).toBeInTheDocument()
+  })
+})
