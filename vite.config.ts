@@ -135,6 +135,16 @@ function socialUrlPlugin(): Plugin {
   }
 }
 
+/**
+ * A manifest icon's URL, changing with its content. Chrome (144+) updates an
+ * installed app's icon only when the manifest's `icons` field changes, so a new
+ * image under the old URL never reaches the home screen.
+ */
+function iconUrl(file: string): string {
+  const bytes = fs.readFileSync(resolve(import.meta.dirname, 'public', file))
+  return `${file}?v=${createHash('sha256').update(bytes).digest('hex').slice(0, 8)}`
+}
+
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(getCommitSha()),
@@ -152,6 +162,8 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      // The manifest's `?v=` URLs match no file, so name the icons to precache.
+      includeAssets: ['icon-*.png'],
       workbox: {
         cleanupOutdatedCaches: true,
         // Do not redirect debug.html navigations to index.html.
@@ -189,9 +201,9 @@ export default defineConfig({
         display: 'standalone',
         start_url: '/',
         icons: [
-          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: iconUrl('icon-192.png'), sizes: '192x192', type: 'image/png' },
+          { src: iconUrl('icon-512.png'), sizes: '512x512', type: 'image/png' },
+          { src: iconUrl('icon-maskable-512.png'), sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         // Chrome/Android use these for the richer install prompt (installability
         // itself doesn't need them — name, icons, start_url and display cover
