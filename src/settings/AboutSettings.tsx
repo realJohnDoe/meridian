@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Code2, Scale, Bug, ExternalLink } from 'lucide-react'
+import { Code2, Scale, Bug, ExternalLink, User } from 'lucide-react'
 import { Button } from '@/components/primitives/button'
 import { perfJournalCount, perfJournalDump } from '@/lib/perfJournal'
 import { copyDetails } from '@/storage'
@@ -8,6 +8,7 @@ import { SettingsSection, SettingsRow } from './SettingsSection'
 const REPO_URL    = 'https://github.com/realJohnDoe/meridian'
 const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`
 const ISSUES_URL  = `${REPO_URL}/issues`
+const AUTHOR_URL  = 'https://realjohndoe.github.io/'
 
 /**
  * A settings row that leaves the app. `SettingsLinkRow` is a TanStack `Link`
@@ -61,6 +62,11 @@ export default function AboutSettings() {
   return (
     <SettingsSection title="About">
       <SettingsRow label="Meridian" control={<span className="text-[0.8125rem] text-muted-foreground">{__APP_VERSION__}</span>} />
+      <AboutLinkRow
+        icon={<User className="size-4.5 shrink-0 stroke-[1.7] text-muted-foreground" />}
+        label="Made by Johannes Döllinger"
+        href={AUTHOR_URL}
+      />
       <AboutLinkRow
         icon={<Code2 className="size-4.5 shrink-0 stroke-[1.7] text-muted-foreground" />}
         label="Source code"

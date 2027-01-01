@@ -11,6 +11,14 @@ describe('AboutSettings', () => {
     expect(screen.getByText('test')).toBeInTheDocument() // __APP_VERSION__, stubbed for tests
   })
 
+  it('links to the author homepage', () => {
+    render(<AboutSettings />)
+
+    expect(screen.getByRole('link', { name: /Made by Johannes Döllinger/ })).toHaveAttribute(
+      'href', 'https://realjohndoe.github.io/',
+    )
+  })
+
   it('links to the source repository', () => {
     render(<AboutSettings />)
 
