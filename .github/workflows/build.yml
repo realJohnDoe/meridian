@@ -38,6 +38,12 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
+    # The suite is split by test across two runners. Every leg must pass for
+    # `needs.e2e.result` to be success in `build` below.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     steps:
@@ -69,17 +75,17 @@ jobs:
       - run: pnpm exec playwright install --with-deps --only-shell chromium
       # A flaky new test passes one run, so repeat the specs a PR touches.
       # The contrast sweep is left out: over 100 tests, none timing-sensitive.
-      - if: github.event_name == 'pull_request'
+      - if: github.event_name == 'pull_request' && matrix.shard == 1
         run: >-
           pnpm exec playwright test --only-changed="origin/$GITHUB_BASE_REF"
           --grep-invert=contrast-sweep --pass-with-no-tests --repeat-each=5 --retries=0
-      - run: pnpm run test:e2e
+      - run: pnpm run test:e2e --shard=${{ matrix.shard }}/2
       # A flake passes on retry and leaves no trace, so keep the traces and
       # page snapshots of every failed attempt (retain-on-failure).
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: e2e-test-results
+          name: e2e-test-results-${{ matrix.shard }}
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7
