@@ -239,7 +239,8 @@ meanwhile:
   await page.getByRole('checkbox', { name: 'Mia' }).click()
   await page.keyboard.press('Escape')
 
-  const withMia = page.locator('[data-occ-key]').filter({ hasText: /With Mia/ })
+  // Not inside an inert pane: a month grid also draws the day in the neighbouring month's pane.
+  const withMia = page.locator('[data-occ-key]:not([inert] *)').filter({ hasText: /With Mia/ })
   for (const route of ['/day/', '/week/', '/calendar/']) {
     await page.goto(route + isoDay(0))
     await expect(withMia).toBeVisible()
