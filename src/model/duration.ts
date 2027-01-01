@@ -7,7 +7,7 @@
  *   Abbreviated — "30m", "2h", "3d", "1w", "2mo", "1y"
  *
  * parseDuration also reads hand-written hour forms, "2h 30m", "1 hour 30 minutes"
- * and "1.5 hours", as whole minutes. The stored text is left as written; the UI
+ * and "1.5 hours", as whole minutes, and a bare positive number as hours. The stored text is left as written; the UI
  * only writes single-unit full-word strings via serialise().
  */
 
@@ -43,7 +43,11 @@ export function parseDuration(s: string): { n: number; unit: DurationUnit } | nu
   const single = parseSingleDuration(s)
   if (single) return single
   const m = s.trim().match(HOURS_MINUTES)
-  if (!m) return null
+  if (!m) {
+    const n = Number(s)
+    if (!(n > 0 && Number.isFinite(n))) return null
+    return Number.isInteger(n) ? { n, unit: 'hours' } : { n: Math.round(n * 60), unit: 'minutes' }
+  }
   return { n: Math.round(Number(m[1]) * 60 + Number(m[2] ?? 0)), unit: 'minutes' }
 }
 
@@ -72,17 +76,12 @@ export function parseDurationHours(dur: unknown): number {
   if (!dur) return 0.75
   const str = toStr(dur)
   if (str === undefined) return 0.75
-  const s = str.trim()
-  const p = parseDuration(s)
-  if (p) {
-    if (p.unit === 'minutes') return p.n / 60
-    if (p.unit === 'hours')   return p.n
-    if (p.unit === 'days')    return p.n * 24
-    if (p.unit === 'weeks')   return p.n * 7 * 24
-    if (p.unit === 'months')  return p.n * 30 * 24
-    return p.n * 365 * 24
-  }
-  // Bare number → hours
-  const n = Number(s)
-  return n > 0 ? n : 0.75
+  const p = parseDuration(str)
+  if (!p) return 0.75
+  if (p.unit === 'minutes') return p.n / 60
+  if (p.unit === 'hours')   return p.n
+  if (p.unit === 'days')    return p.n * 24
+  if (p.unit === 'weeks')   return p.n * 7 * 24
+  if (p.unit === 'months')  return p.n * 30 * 24
+  return p.n * 365 * 24
 }

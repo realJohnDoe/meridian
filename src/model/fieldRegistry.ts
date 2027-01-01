@@ -50,6 +50,11 @@ export const OCCURRENCE_FIELDS = INLINE_FIELDS.filter(s => s.level === 'occurren
 /** File-level inline field specs (derived from level; replaces FILE_LEVEL_FIELDS). */
 export const FILE_LEVEL_SPECS = INLINE_FIELDS.filter(s => s.level === 'file')
 
+/** Registry keys read as text, where `60` and `"60"` mean the same. */
+export const TEXT_KEYS: ReadonlySet<string> = new Set(
+  INLINE_FIELDS.filter(s => s.kind === 'string' || s.kind === 'stringArray').map(s => s.key),
+)
+
 // ── Unknown-key preservation ──────────────────────────────────────────────────
 // Everything outside this vocabulary is carried verbatim in an `extra` bag so a
 // save never deletes frontmatter the model has no name for. See
@@ -97,7 +102,8 @@ type StructuralShape = 'scalar' | 'flag' | 'mapping' | 'nodeList'
  *  - `excluded` is read as `=== true`, which quietly calls every other value
  *    "not excluded" — the case that resurrects an occurrence the user hid.
  *  - `repeat` is passed to the expansion engine as a `Repeat` without a cast
- *    check; a scalar there yields a series that generates nothing.
+ *    check; a scalar there, or a block without a known `type`, yields a series
+ *    that generates nothing.
  *  - `defaults` is spread (`{ ...defaults, ...rawNode }`), so a scalar spreads
  *    character by character and *adds* `"0": e`, `"1": v`, … to the file.
  *  - `instances` is `Array.isArray(…) ? … : []`, and each element is walked
@@ -182,6 +188,12 @@ export function structuralShapeErrors(node: Record<string, unknown>, at = ''): s
       if (text && !parseDateString(text)) {
         out.push(`'date' must be a date like 2026-12-31, not '${text}'${where}`)
         continue
+      }
+    }
+    if (key === 'repeat' && isMapping(value)) {
+      const type = rawScalarValue(value.type)
+      if (type !== 'schedule' && type !== 'after_completion') {
+        out.push(`'repeat' needs 'type: schedule' or 'type: after_completion'${where}`)
       }
     }
     if (key === 'defaults' && isMapping(value)) {

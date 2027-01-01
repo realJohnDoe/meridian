@@ -23,7 +23,8 @@
  * **Value keys vs. source keys.** A key Meridian types (a registry field, or a
  * structural key the model reads directly) is compared by its PARSED value:
  * emission for these is deliberately normalised — a numeric-looking title gets
- * quoted, `duration: 90` becomes `duration: "90"` — and flagging that would
+ * quoted, `duration: 90` becomes `duration: "90"` (the same text, so equal
+ * here) — and flagging that would
  * fire on every ordinary file. Everything else (the `extra` bag) is compared
  * by SOURCE TEXT — the exact characters the user wrote — because nothing there
  * may legitimately be reformatted: an unknown key surviving with a different
@@ -42,7 +43,7 @@
  */
 
 import { parseDocument, isMap, isSeq, isScalar, isNode } from 'yaml'
-import { yamlKeyRole } from './fieldRegistry'
+import { scalarToString, TEXT_KEYS, yamlKeyRole } from './fieldRegistry'
 import { collapseToYaml } from './collapse'
 import { saveFile } from './inheritance'
 import type { ParseResult } from './storeItems'
@@ -63,6 +64,11 @@ function sourceOf(node: unknown): string {
   if (isMap(node)) return `{${node.items.map(p => `${String(p.key)}:${sourceOf(p.value)}`).sort().join(',')}}`
   if (isSeq(node)) return `[${node.items.map(sourceOf).join(',')}]`
   return JSON.stringify(node)
+}
+
+/** A text field's value as the registry reads it: a number is its text. */
+function asText(v: unknown): unknown {
+  return Array.isArray(v) ? v.map(asText) : scalarToString(v) ?? v
 }
 
 /**
@@ -97,9 +103,11 @@ function collectFromNode(node: unknown): string[] {
       // Meridian re-derives these on every save by design, so the source text
       // it wrote them with is not the user's to keep — compare what they mean.
       case 'plain':
-      case 'leaf':
-        out.push(`${k}=${JSON.stringify(isNode(pair.value) ? pair.value.toJSON() : pair.value)}`)
+      case 'leaf': {
+        const value: unknown = isNode(pair.value) ? pair.value.toJSON() : pair.value
+        out.push(`${k}=${JSON.stringify(TEXT_KEYS.has(k) ? asText(value) : value)}`)
         continue
+      }
       // Nothing here may legitimately be reformatted, so compare the bytes.
       case 'opaque':
         out.push(`${k}=${sourceOf(pair.value)}`)
