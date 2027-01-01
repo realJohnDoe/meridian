@@ -1,6 +1,6 @@
-import { isValid, parseISO, addDays, startOfDay, endOfDay } from 'date-fns'
+import { addDays, startOfDay, endOfDay } from 'date-fns'
 
-import { scalarToString } from './fieldRegistry'
+import { parseDateString } from './fieldRegistry'
 
 /** firstDayOfWeek uses Intl getWeekInfo values: 1=Mon, 6=Sat, 7=Sun. */
 export type LocalePrefs = {
@@ -73,16 +73,7 @@ export function fmtT(v: unknown, hour12 = false): string | null {
   return null
 }
 
-export function parseDateString(s: unknown): Date | null {
-  if (!s) return null
-  if (s instanceof Date) return isValid(s) ? s : null
-  const str = scalarToString(s)
-  if (str === undefined) return null
-  const dm = str.match(/^(\d{4})-(\d{2})-(\d{2})$/)
-  if (dm) return new Date(+dm[1]!, +dm[2]! - 1, +dm[3]!)  // 3 capture groups, all matched
-  const d = parseISO(str)
-  return isValid(d) ? d : null
-}
+export { parseDateString }
 
 /** Parse a date string + optional time string into a Date, or null if the date is invalid. */
 export function parseDateTime(date: string, time: string | null): Date | null {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AlertTriangle } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
 import type { ErrorComponentProps } from '@tanstack/react-router'
 import { Button } from '@/components/primitives/button'
 import { PageSkeleton } from '@/components/primitives/page-skeleton'
@@ -62,6 +63,9 @@ export default function AppErrorFallback({ error, reset }: ErrorComponentProps) 
       </div>
       <div className="flex gap-2">
         <Button variant="outline" onClick={reset}>Try again</Button>
+        <Button variant="outline" asChild>
+          <Link to="/" onClick={reset}>Go to agenda</Link>
+        </Button>
         <Button onClick={() => window.location.reload()}>Reload app</Button>
       </div>
     </div>

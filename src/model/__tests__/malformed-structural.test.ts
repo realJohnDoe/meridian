@@ -82,6 +82,18 @@ describe('malformed structural keys are refused, not silently dropped', () => {
   })
 })
 
+describe('an unreadable date', () => {
+  it.each([
+    ['a dotted date', 'date: 31.12.2026', "'date' must be a date like 2026-12-31, not '31.12.2026'"],
+    ['in instances', 'date: 2026-04-08\ninstances:\n  - date: 31.12.2026',
+      "'date' must be a date like 2026-12-31, not '31.12.2026' (at instances[0])"],
+    ['in defaults', 'date: 2026-04-08\ndefaults:\n  date: soon',
+      "'date' must be a date like 2026-12-31, not 'soon' (at defaults)"],
+  ])('refuses %s', (_name, frag, message) => {
+    expect(() => parse(frag)).toThrow(message)
+  })
+})
+
 describe('what is NOT malformed', () => {
   // The refusal must be narrow: it exists to stop a silent deletion, not to
   // start rejecting files that load fine today. An explicit YAML `null` is how
@@ -97,6 +109,7 @@ describe('what is NOT malformed', () => {
     ['an empty list of instances', 'date: 2026-04-08\ninstances: []'],
     ['excluded: false',   'date: 2026-04-08\nexcluded: false'],
     ['a numeric date',    'date: 2026'],
+    ['a date with a time', 'date: 2026-04-08T09:30:00'],
     ['a quoted time',     'date: 2026-04-08\ntime: "09:00"'],
     ['an empty defaults block', 'date: 2026-04-08\ndefaults: {}'],
   ])('still loads %s', (_name, frag) => {

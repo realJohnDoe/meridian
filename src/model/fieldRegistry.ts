@@ -177,6 +177,13 @@ export function structuralShapeErrors(node: Record<string, unknown>, at = ''): s
       out.push(`'${key}' must be ${SHAPE_WANTED[shape]}, not ${describeShape(value)}${where}`)
       continue
     }
+    if (key === 'date') {
+      const text = scalarToString(rawScalarValue(value))
+      if (text && !parseDateString(text)) {
+        out.push(`'date' must be a date like 2026-12-31, not '${text}'${where}`)
+        continue
+      }
+    }
     if (key === 'defaults' && isMapping(value)) {
       out.push(...structuralShapeErrors(value, childPath(at, 'defaults')))
     } else if (key === 'instances' && Array.isArray(value)) {
@@ -358,6 +365,18 @@ export function scalarToString(v: unknown): string | undefined {
   if (typeof v === 'string') return v
   if (typeof v === 'number' || typeof v === 'boolean') return String(v)
   return undefined
+}
+
+/** Read a scalar as a date, or null. Lives here, not in `dateUtils`, which imports this module. */
+export function parseDateString(s: unknown): Date | null {
+  if (!s) return null
+  if (s instanceof Date) return isValid(s) ? s : null
+  const str = scalarToString(s)
+  if (str === undefined) return null
+  const dm = str.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (dm) return new Date(+dm[1]!, +dm[2]! - 1, +dm[3]!)  // 3 capture groups, all matched
+  const d = parseISO(str)
+  return isValid(d) ? d : null
 }
 
 /** A `YYYY-MM-DD` day that exists: `2026-02-30` is not one. */

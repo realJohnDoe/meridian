@@ -3,6 +3,10 @@ import { act, render, screen } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import type { ErrorComponentProps } from '@tanstack/react-router'
 
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ to, children, ...rest }: { to: string; children: React.ReactNode }) => <a href={to} {...rest}>{children}</a>,
+}))
+
 const reload = vi.fn()
 const realLocation = window.location
 
@@ -28,6 +32,16 @@ describe('AppErrorFallback', () => {
     expect(screen.getByText('Something went wrong')).toBeInTheDocument()
     expect(screen.getByText('bad occurrence')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Reload app' })).toBeInTheDocument()
+  })
+
+  it('offers a way back to the agenda that also clears the error', async () => {
+    const { default: AppErrorFallback } = await import('./AppErrorFallback')
+    const p = props('Invalid time value')
+    render(<AppErrorFallback {...p} />)
+    const link = screen.getByRole('link', { name: 'Go to agenda' })
+    expect(link).toHaveAttribute('href', '/')
+    link.click()
+    expect(p.reset).toHaveBeenCalled()
   })
 
   it('shows a skeleton, not the error, once a stale chunk has triggered a reload', async () => {

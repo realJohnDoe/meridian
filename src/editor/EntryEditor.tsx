@@ -391,7 +391,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
               <div className="flex gap-2 flex-wrap mb-3.5">
                 {showDateChip && (
                   <PropChip icon={Calendar} label="Date" pressed={!!scheduled} onClick={() => handleOpenDlg('dlgSched')}
-                    value={scheduled ? (fmtShort(parseDateString(scheduled.date) ?? new Date(scheduled.date))) : undefined} />
+                    value={scheduled ? ((() => { const d = parseDateString(scheduled.date); return d ? fmtShort(d) : scheduled.date })()) : undefined} />
                 )}
                 {showDateChip && hasDate && (
                   <PropChip icon={Clock} label="Time" pressed={hasTime} onClick={() => handleOpenDlg('dlgTime')}
