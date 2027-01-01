@@ -5,14 +5,18 @@ import { parseInterval } from '../repeat'
 describe('parseDuration — hand-written hour forms', () => {
   it.each([
     ['2h 30m', 150], ['1h30m', 90], ['1 hour 30 minutes', 90], ['1 hour, 30 minutes', 90],
-    ['2 hours and 15 mins', 135], ['1.5 hours', 90],
+    ['2 hours and 15 mins', 135], ['1.5 hours', 90], ['1.5', 90],
   ])('reads %s as %d minutes', (s, n) => {
     expect(parseDuration(s)).toEqual({ n, unit: 'minutes' })
   })
 
-  it.each(['soon', '2', '1h 30', '1.5 days'])('does not read %s', s => {
+  it.each(['soon', '0', '-2', '1h 30', '1.5 days'])('does not read %s', s => {
     expect(parseDuration(s)).toBeNull()
   })
+})
+
+it('reads a bare whole number as hours', () => {
+  expect(parseDuration('60')).toEqual({ n: 60, unit: 'hours' })
 })
 
 describe('parseDurationHours', () => {

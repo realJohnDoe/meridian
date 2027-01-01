@@ -65,6 +65,15 @@ describe('malformed structural keys are refused, not silently dropped', () => {
     expect(() => parse('instances:\n  - just-a-string')).toThrow("'instances' must be a list of entries, not a list")
   })
 
+  it.each([
+    ['without a type', 'date: 2026-04-08\nrepeat: {freq: daily}', ''],
+    ['with an unknown type', 'date: 2026-04-08\nrepeat:\n  type: weekly', ''],
+    ['without a type, in defaults', 'date: 2026-04-08\ndefaults:\n  repeat: {freq: daily}', ' (at defaults)'],
+    ['without a type, in instances', 'instances:\n  - date: 2026-04-08\n    repeat: {freq: daily}', ' (at instances[0])'],
+  ])('refuses a repeat %s, naming the valid types', (_name, frag, where) => {
+    expect(() => parse(frag)).toThrow(`'repeat' needs 'type: schedule' or 'type: after_completion'${where}`)
+  })
+
   it('says where the bad key is, not just which one', () => {
     expect(() => parse('instances:\n  - date: 2026-04-08\n  - date:\n      - 2026-04-09'))
       .toThrow("'date' must be a single value, not a list (at instances[1])")
@@ -104,6 +113,7 @@ describe('what is NOT malformed', () => {
     ['a null date',       'date: null'],
     ['an empty date',     'date:'],
     ['an empty time',     'date: 2026-04-08\ntime:'],
+    ['a null repeat',     'date: 2026-04-08\nrepeat: null'],
     ['an empty defaults', 'date: 2026-04-08\ndefaults:'],
     ['an empty instances','date: 2026-04-08\ninstances:'],
     ['an empty list of instances', 'date: 2026-04-08\ninstances: []'],

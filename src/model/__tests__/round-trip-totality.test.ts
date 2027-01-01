@@ -117,6 +117,26 @@ describe('roundTripLoss — the runtime guard', () => {
     expect(roundTripLoss('n.md', source, flattened)).toEqual(['zip=01234'])
   })
 
+  it.each(['duration: 60', 'timezone: 1', 'title: 2026', 'tags: [2026, a]'])(
+    'counts a number and its text as the same in a text field: %s',
+    (line) => {
+      const source = `---\n${line}\ndate: 2026-04-08\n---\n`
+      const parsed = parseToStoreItems('n.md', source, TEST_VAULT)
+      expect(roundTripLoss('n.md', source, parsed)).toEqual([])
+    },
+  )
+
+  it('still reports a numeric text field a save would drop', () => {
+    const source = '---\ntitle: T\nduration: 60\n---\n'
+    const parsed = parseToStoreItems('n.md', source, TEST_VAULT)
+    const [head, ...tail] = parsed.items
+    const dropped: Entry = {
+      ...parsed,
+      items: [{ ...head, metadata: { ...head.metadata, duration: undefined, sources: undefined } }, ...tail],
+    }
+    expect(roundTripLoss('n.md', source, dropped)).toEqual(['duration="60"'])
+  })
+
   // Finding #5, fixed (the other half): `date`/`time`/`repeat`/`excluded` used
   // to be skipped outright, so a save that dropped one of them was as invisible
   // as the value-level losses above. The guard now watches these keys too.

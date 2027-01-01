@@ -1223,6 +1223,7 @@ instances:
 title: Weekly standup
 date: 2026-04-06
 repeat:
+  type: schedule
   freq: weekly
 `
     const { items, root } = parseToStoreItems('standup.md', yaml, TEST_VAULT)
