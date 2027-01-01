@@ -1069,6 +1069,17 @@
    Direct property overrides (specificity 030) beat Sonner's base styles (020)
    even when Sonner's runtime \3c style> is injected after this linked stylesheet. */
 
+/* A bottom sheet (phone pickers) owns the bottom of the screen: toasts move to
+   the top. They still stack from the toaster's lower edge, so it takes the front
+   toast's height. */
+:root:has([data-vaul-drawer-direction='bottom'][data-state='open']) [data-sonner-toaster] {
+  top: calc(env(safe-area-inset-top, 0px) + 16px);
+  bottom: auto;
+  height: var(--front-toast-height);
+  /* The sheet turns pointer events off on everything behind it. */
+  pointer-events: auto;
+}
+
 /* Default (undo) toast — use Meridian card surface */
 [data-sonner-toast][data-styled='true'][data-sonner-toast] {
   background: var(--card);

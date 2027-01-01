@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Flag } from 'lucide-react'
 import {
   ResponsiveModal,
@@ -9,7 +8,6 @@ import {
 import { badgeVariants } from '@/components/primitives/badge'
 import { PRIORITY_CLASS } from '@/components/primitives/occurrence-variants'
 import { cn } from '@/lib/cn'
-import { useResetOnChange } from '@/hooks'
 import type { Priority } from '@/types'
 
 const PRIORITIES: { value: Priority; label: string }[] = [
@@ -26,11 +24,6 @@ interface Props {
 }
 
 export default function PriorityDrawer({ open, value, onSelect, onClose }: Props) {
-  const [pending, setPending] = useState<Priority | null>(value)
-
-  // Sync pending to current value whenever the drawer opens
-  useResetOnChange([open, value], () => { if (open) setPending(value) })
-
   return (
     <ResponsiveModal open={open} onOpenChange={(o) => !o && onClose()}>
       <ResponsiveModalContent>
@@ -42,8 +35,8 @@ export default function PriorityDrawer({ open, value, onSelect, onClose }: Props
             <button
               key={p.value}
               type="button"
-              onClick={() => setPending(p.value)}
-              aria-pressed={pending === p.value}
+              onClick={() => { if (value !== p.value) onSelect(p.value); onClose() }}
+              aria-pressed={value === p.value}
               className={cn(badgeVariants({ variant: 'chip' }), 'flex-1 justify-center', PRIORITY_CLASS[p.value])}
             >
               <Flag size={13} />
@@ -52,11 +45,7 @@ export default function PriorityDrawer({ open, value, onSelect, onClose }: Props
           ))}
         </div>
 
-        <ResponsiveModalActions
-          onRemove={value ? () => { onSelect(null); onClose() } : undefined}
-          onCancel={onClose}
-          onSet={() => { onSelect(pending); onClose() }}
-        />
+        {value && <ResponsiveModalActions onRemove={() => { onSelect(null); onClose() }} />}
 
       </ResponsiveModalContent>
     </ResponsiveModal>
