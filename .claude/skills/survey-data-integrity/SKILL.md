@@ -67,28 +67,28 @@ Findings must be anchored to one or more of these. An issue that cannot violate 
 
 ## Known suspects
 
-> **Surveyed 2026-10-31 — parent issue #1219.** Each suspect's original
+> **Surveyed 2026-12-31 — parent issue #1901.** Each suspect's original
 > hypothesis is kept verbatim with the latest verdict appended; earlier
-> verdicts (2026-07-31, 2026-09-05) are in git history. Finding numbers in
+> verdicts are in git history. Finding numbers in
 > those older verdicts, and in `data-integrity survey, finding #N` code
 > comments, are per-run and never renumbered; from this run on, a finding is
 > its issue number.
 
 - **The `collapseToYaml` contract is the central claim of the whole model layer.** `src/model/AGENTS.md` describes its output as "the most compact `Record<string, unknown>` that round-trips back to the same store state." Verify that claim adversarially — especially the three hoisting branches (simple, single-series-with-instances, multi-series/container) and the `hoistSharedMetadata` diffing — rather than trusting it.
-  - **2026-10-31: holds.** A 31-shape hand-authored corpus × {unedited save, title edit at `all` with `touchedKeys`, `toggleDone`} found no collapse defect; the 2026-09-05 structural-key and flattened-scalar losses are fixed (`malformed-structural.test.ts`, `scalar-fidelity.test.ts`). The same corruption now lives *beside* collapse, in the merge (#1220).
+  - **2026-12-31: holds.** The fields added since (`archived`/`archivedAt`, `retention`, `meanwhile`, malformed variants) survive every scope through `entryFromOccurrence` → `applyEdit`; `meanwhile` hoists into `defaults:` and still reads back. #1220's merge corruption is fixed.
 
 - **Unknown / hand-authored frontmatter.** A user's own keys, comments, anchors, aliases, multi-line block scalars, and key order all pass through `fileIO.ts` and `inheritance.ts`'s `serializeRawNode`. Determine what survives an edit-and-save cycle and what does not.
-  - **2026-10-31: sound on the store path, broken on the merge path.** Unknown keys, block scalars, quoted/odd scalars and malformed known keys all survive both round trips (the edit side's strip is now scoped by `touchedKeys`). A successful sync merge re-parses with all-plain roles and rewrites them (#1220). Comments/anchors/key order are still lost, deliberately per `AGENTS.md`.
+  - **2026-12-31: sound on both paths** (#1220 fixed). Comments/anchors/key order are still lost, deliberately per `AGENTS.md`. New deliberate loss: `dedupeTasks` (#1873) drops duplicate checklist lines on the next list change.
 
 - **`src/model/AGENTS.md`'s layering table is stale** — it points persistence at `src/meridian.ts` and React state at `src/App.tsx`, neither of which exists (persistence now lives in `src/storage/cache.ts`, state in `src/store.ts`). Treat that as a warning that the documented invariants in that file may also have drifted from the code, and check rather than cite them.
-  - **2026-10-31: one stale line left, third run running.** `AGENTS.md:25` still calls `nodeSchema.ts` a "Zod schema"; there is no Zod. Validation now exists, though, as `structuralShapeErrors` + `malformedKnownFields`, and held for every malformed shape probed. A doc defect, so not filed here.
+  - **2026-12-31: one stale line left, fourth run running.** `AGENTS.md:25` still calls `nodeSchema.ts` a "Zod schema". A doc defect for the health survey.
 
 ### Two suspects the survey adds
 
-- **`src/storage/cache.ts` is at 3.73% statement / 0% branch coverage.** Every real Dexie transaction (`recordLocalEdit`, `markPushed`, `applyRemoteBatch`, `recordLocalDelete`, `confirmDeleted`) is exercised only through **hand-written re-implementations** in `sync.test.ts`'s `vi.mock('@/storage/cache')`. Mock and real code agree today only because someone kept them in sync by hand. This is the least-defended integrity-critical file in the repo.
-  - **2026-10-31: REFUTED (since 2026-09-05).** `cache.test.ts` and the two-client harness drive real Dexie. The `sync.test.ts` fake's `applyRemoteBatch` still drops `lastModified` — a testing gap, no loss.
+- **Cache and store must agree on what is clean.** A change that commits one without the other (a performance split of a transaction, a write that skips `publishCacheChange` on its error path) makes the next edit CAS against a version the store never saw.
+  - **2026-12-31: CONFIRMED (#1899).** #1266's per-500-row `applyRemoteBatch` chunks leave earlier chunks clean in the cache and absent from the store when a later one throws.
 - **Two tabs of one vault have no coherence mechanism at all.** No `BroadcastChannel`, `storage` event or Dexie `liveQuery` anywhere in `src/`. Tab B's in-memory store never learns of Tab A's edits, so B's next `writeEntityToCache` collapses from a stale store and overwrites A. **Unverified** — settling it needs a two-store harness the current test-utils don't support.
-  - **2026-10-31: fixed, one narrow race unverified.** `cache/broadcast.ts` + `crossTabSync.ts` fold another view's writes into the store. `foldCacheChange` skips paths this tab has in flight, so an overlap of one Dexie transaction can still drop the other tab's change from this store before this tab's next write. Settling it needs two store instances over one Dexie DB, which `twoClientHarness` (one store, two vault ids) cannot express.
+  - **2026-10-31 (unchanged 2026-12-31): fixed, one narrow race unverified.** `cache/broadcast.ts` + `crossTabSync.ts` fold another view's writes into the store. `foldCacheChange` skips paths this tab has in flight, so an overlap of one Dexie transaction can still drop the other tab's change from this store before this tab's next write. Settling it needs two store instances over one Dexie DB, which `twoClientHarness` (one store, two vault ids) cannot express.
 
 ## Budget
 
@@ -110,8 +110,11 @@ Findings must be anchored to one or more of these. An issue that cannot violate 
   on another device. Copy `twoClient.test.ts`'s mocks and `beforeEach` into a
   scratch file — that is the whole setup.
 - **Run the temporal probes under other timezones.** Category 6 is unreachable
-  from a single `TZ`. `TZ=<zone> pnpm exec vitest run <file>` is the whole
-  recipe; a differential sweep — same rules, several zones, diff the emitted
+  from a single `TZ`. `vitest.config.ts` overwrites `TZ` with New York, and so
+  does assigning `process.env.TZ` inside a test, so run the scratch test under
+  a scratch config with only the `@` alias: `TZ=<zone> pnpm exec vitest run
+  --config <scratch>.config.ts <file>`, after checking `getTimezoneOffset()`
+  changes. A differential sweep — same rules, several zones, diff the emitted
   occurrence sets — finds in one pass what no single-zone assertion will. Zones
   worth including, and why: **America/New_York** and **Europe/Berlin** (ordinary
   one-hour spring-forward, the two halves of the user base), **Antarctica/Troll**
@@ -125,7 +128,7 @@ Findings must be anchored to one or more of these. An issue that cannot violate 
 - **Exercise realistic scale where it matters** (recipe in `docs/agents/survey.md`, `## Environment limits`) — for anything where volume changes behaviour: batch writes, partial failure, reconcile over many files.
 - **Run the quality gates once** — `pnpm run build`, `pnpm run lint`, `pnpm test` — and report each gate's status in the coverage statement. Generate the gitignored types first, per the same section.
 - **Check coverage where it is cheap:** `pnpm run test:coverage` is already configured. Use it to find integrity-critical branches with no coverage at all — but treat the number as a pointer to look, never as a finding by itself.
-- Skim the rest of the tree so nothing is invisible. UI presentation, styling, and render performance are **out of scope** — they have their own surveys ([health-ui.md](health-ui.md), [performance.md](performance.md)) — except where a UI affordance causes an integrity failure (e.g. a save path that reports success before the write is durable, or a destructive gesture with no undo).
+- Skim the rest of the tree so nothing is invisible. UI presentation, styling, and render performance are **out of scope** — they have their own surveys (`survey-health-ui`, `survey-performance`) — except where a UI affordance causes an integrity failure (e.g. a save path that reports success before the write is durable, or a destructive gesture with no undo).
 
 ## Output structure
 
@@ -248,13 +251,10 @@ Ranking and bullets: see Running a survey.
 
 **Scope:** what happens when a vault file isn't what the app expects.
 
-- Values that reach the model in a shape it does not expect. There is **no**
-  validation layer — `nodeSchema.ts` is a bare `type RawNode` and Zod is not a
-  dependency, whatever `src/model/AGENTS.md` still says — so every coercion is
-  ad hoc and per-field. Check both halves: an *inline* field (where
-  `malformedKnownFields` routes the raw value into `extra`) and a *structural*
-  key (`date`, `time`, `repeat`, `excluded`, `instances`, `defaults`), which
-  `RESERVED_KEYS` keeps out of `extra` and nothing else catches
+- Values that reach the model in a shape it does not expect. Check both
+  halves: an *inline* field (`malformedKnownFields` parks it in `extra`) and a
+  *structural* key (`structuralShapeErrors`), for every field added since the
+  last run
 - Malformed YAML, wrong types, deeply nested or cyclic structures, enormous files — and whether a single bad file can prevent the rest of the vault from loading
 - Path handling in `pathToSlug` / `slugToPath` / `titleToSlug`: collisions between distinct titles, traversal-ish paths, case-insensitive filesystems, or characters a backend rejects — any of which can make two entries fight over one file
 - Files added out of band (hand-created, synced by a desktop client) that the app then normalizes destructively on first save
