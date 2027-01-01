@@ -16,6 +16,8 @@ export interface PendingMove {
   inbound:    number
   /** Links inside this entry that pointed into the source vault and will stop resolving. */
   outbound:   number
+  /** Names on this entry (any occurrence) that the target folder doesn't know yet. */
+  newPeople?: string[]
 }
 
 interface Props {
@@ -65,6 +67,12 @@ export default function MoveVaultDialog({ move, onConfirm, onClose }: Props) {
                 </p>
               ) : (
                 <p>No wikilinks break — nothing links to this entry, and it links to nothing in {move?.fromVault}.</p>
+              )}
+              {move?.newPeople && move.newPeople.length > 0 && (
+                <p>
+                  {move.toVault} doesn&rsquo;t know {move.newPeople.join(', ')} yet; they
+                  will appear in its participant suggestions.
+                </p>
               )}
               {move?.slugTaken && (
                 <p>

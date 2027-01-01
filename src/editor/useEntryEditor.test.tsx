@@ -1007,6 +1007,27 @@ describe('useEntryEditor — moving between vaults', () => {
     expect(result.current.pendingMove).toMatchObject({ inbound: 1, outbound: 1 })
   })
 
+  it('names the people the target folder does not know yet', () => {
+    // Ann is known to Personal through one of its entries; Bob (in a meanwhile group) and Cy are not.
+    const occ = makeOcc({
+      id: 'occ-1', entryKey: testKey('note.md'),
+      metadata: { participants: ['Ann', 'Cy'], meanwhile: [{ participants: ['Bob'] }] },
+    })
+    seedStore([occ], makeRoots('note.md'))
+    useStore.setState({ vaults: VAULTS })
+    seedEntry(otherKey('known'), { title: 'Known', tags: [], items: [], vaultId: OTHER, fileSlug: 'known' })
+    act(() => {
+      const items = [...useStore.getState().items]
+      items[items.length - 1] = makeOcc({ id: 'occ-known', entryKey: otherKey('known'), metadata: { participants: ['Ann'], vaultId: OTHER, fileSlug: 'known' } })
+      useStore.getState().setData(entriesOf(items, useStore.getState().roots))
+    })
+
+    const { result } = renderHook(() => useEntryEditor(occ))
+    act(() => { result.current.onVaultChange?.(OTHER) })
+
+    expect(result.current.pendingMove?.newPeople).toEqual(['Bob', 'Cy'])
+  })
+
   it('confirming moves the entry and navigates to its new URL', async () => {
     const occ = seedTwoVaults()
     const { result } = renderHook(() => useEntryEditor(occ))

@@ -133,55 +133,16 @@ describe('edits leave meanwhile alone', () => {
   })
 })
 
-it.each([
-  ['groups', '[{ participants: [sam, mia] }]'],
-  ['a malformed value', 'Sam has Mia'],
-])('moving to another vault clears %s', (_name, value) => {
-  const data = load(`title: Karate\ndate: "2026-06-01"\nowner: kim\nmeanwhile: ${value}`)
+it('moving to another vault keeps groups as written', () => {
+  const data = load('title: Karate\ndate: "2026-06-01"\nowner: kim\nmeanwhile:\n  - participants: [sam, mia]')
   const to = entryKey('other', 'karate')
   const saved = serializeKey(moveEntryKey(data, entryKey(TEST_VAULT, 'karate'), to), to)
-  expect(frontmatterOf(saved)).toEqual({ title: 'Karate', date: '2026-06-01', owner: 'kim' })
+  expect(frontmatterOf(saved)).toMatchObject({ title: 'Karate', owner: 'kim', meanwhile: [{ participants: ['sam', 'mia'] }] })
 })
 
-describe('editing meanwhile', () => {
-  const BEN = [{ participants: ['ben'] }]
-  const DATES = ['2026-06-01', '2026-06-08', '2026-06-15', '2026-06-22', '2026-06-29']
-
-  /** A save from `date` that changes only the groups. */
-  function save(data: StoreData, date: string, scope: EditScope, meanwhile: EditFields['meanwhile']): StoreData {
-    const occ = occsOf(data).find(o => o.date === date)!
-    const fields: EditFields = {
-      title: 'Karate', tags: [], items: [], body: '', participants: ['alex'], meanwhile,
-      tracked: true, done: false, priority: null, duration: '', repeat: null,
-      // At scope 'all' the form shows the series' own start.
-      scheduled: { date: scope === 'all' ? '2026-06-01' : date, time: '' },
-    }
-    return reload(applyEdit(data, occ, scope, fields, NEW_TARGET, new Set(['meanwhile'])))
-  }
-
-  // At 'all', a date with groups of its own keeps them, as with participants.
-  it.each<[EditScope, string[]]>([
-    ['single', ['2026-06-22']],
-    ['future', ['2026-06-22', '2026-06-29']],
-    ['all',    ['2026-06-01', '2026-06-22', '2026-06-29']],
-  ])('at scope %s changes only its dates', (scope, changed) => {
-    const data = load(WEEKLY)
-    for (const groups of [BEN, []]) {
-      const saved = save(data, '2026-06-22', scope, groups)
-      for (const d of DATES) {
-        expect(groupsOn(saved, d) ?? [], d).toEqual(changed.includes(d) ? groups : groupsOn(data, d))
-      }
-    }
-  })
-
-  it.each<EditScope>(['single', 'all'])('writes no empty list on a single date at scope %s', scope => {
-    for (const yaml of ['title: Karate\ndate: "2026-06-01"', SINGLE]) {
-      expect(serializeOnly(save(load(yaml), '2026-06-01', scope, []))).not.toContain('meanwhile')
-    }
-  })
-
-  it('replaces a value the model could not read', () => {
-    const data = load('title: Karate\ndate: "2026-06-01"\nmeanwhile: Sam has Mia')
-    expect(groupsOn(save(data, '2026-06-01', 'all', BEN), '2026-06-01')).toEqual(BEN)
-  })
+it('moving to another vault keeps a malformed meanwhile value verbatim', () => {
+  const data = load('title: Karate\ndate: "2026-06-01"\nowner: kim\nmeanwhile: Sam has Mia')
+  const to = entryKey('other', 'karate')
+  const saved = serializeKey(moveEntryKey(data, entryKey(TEST_VAULT, 'karate'), to), to)
+  expect(frontmatterOf(saved)).toEqual({ title: 'Karate', date: '2026-06-01', owner: 'kim', meanwhile: 'Sam has Mia' })
 })

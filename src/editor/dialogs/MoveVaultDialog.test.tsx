@@ -81,4 +81,14 @@ describe('MoveVaultDialog', () => {
     render(<MoveVaultDialog move={null} onConfirm={vi.fn()} onClose={vi.fn()} />)
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
+
+  it('names the participants the target folder will learn', () => {
+    show({ newPeople: ['Ann', 'Bob'] })
+    expect(body()).toContain("Personal doesn’t know Ann, Bob yet")
+  })
+
+  it('shows no people warning when every name is already known', () => {
+    show({ newPeople: [] })
+    expect(body()).not.toContain('participant suggestions')
+  })
 })

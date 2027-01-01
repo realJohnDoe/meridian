@@ -7,7 +7,8 @@ import { isWritableVault } from '@/vaultRef'
 import { keyVaultId, keySlug } from '@/fileIO'
 import type { EntryKey } from '@/fileIO'
 import { moveEntryToVault } from '@/occurrenceActions'
-import { newEntryVault } from '@/newEntry'
+import { defaultParticipants, newEntryVault } from '@/newEntry'
+import { participantsOf } from '@/hooks'
 import { getSlugSnapshot } from '@/storeBridge'
 import type { PendingMove } from './dialogs/MoveVaultDialog'
 import type { EntryState } from './state'
@@ -97,7 +98,13 @@ export function useVaultTarget(
     const snapshot = getSlugSnapshot()
     const toKey = freeEntryKey(snapshot, toVaultId, keySlug(savedKey))
     const { inbound, outbound } = moveLinkBreakage(snapshot, savedKey, toVaultId)
+    const known = new Set([
+      ...defaultParticipants(toVaultId),
+      ...participantsOf([...snapshot.entries.values()].filter(e => keyVaultId(e.key) === toVaultId).flatMap(e => e.items)),
+    ])
+    const newPeople = participantsOf(snapshot.entries.get(savedKey)?.items ?? []).filter(p => !known.has(p))
     setPendingMove({
+      newPeople,
       toVaultId,
       title:     entry.title,
       fromVault: vaults.find(v => v.id === vaultId)?.name ?? 'this folder',
