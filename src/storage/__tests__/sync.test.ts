@@ -880,7 +880,7 @@ describe('pushDirty — a refused write that did not actually diverge', () => {
   })
 
   it('retries the post-conflict read once when it looks staler than our own already-confirmed write', async () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
     try {
       const backend = new FakeBackend()
       mountBackend(backend)
@@ -1246,7 +1246,7 @@ describe('pushDirty — a held cross-vault delete', () => {
     // acts on it, which has to leave the observable behaviour untouched: the
     // source's held delete goes out on its own 1s debounce, not whenever the
     // source vault next happens to fall due.
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
     try {
       const { source } = stageMove()
 
@@ -2006,11 +2006,8 @@ describe('attemptPush — piggybacks a pull once the vault is overdue for one', 
     mountBackend(backend)
     backend.seed('remote.md', '# from another device', 'v-remote')
 
-    let now = 5_000_000
-    const nowSpy = vi.spyOn(Date, 'now').mockImplementation(() => now)
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
     try {
-      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-
       seedDirty('fake-vault', 'task.md', 'local edit', undefined)
       scheduleAutoPush(backend)
       await vi.advanceTimersByTimeAsync(1000) // the 1s debounce fires attemptPush
@@ -2023,7 +2020,7 @@ describe('attemptPush — piggybacks a pull once the vault is overdue for one', 
       // Advance well past the local vault's 30s pull interval, then edit again.
       // A vault inside its own interval must still skip the pull (see the
       // no-op test above) — this is the case where it's actually overdue.
-      now += 40_000
+      vi.setSystemTime(Date.now() + 40_000)
       seedDirty('fake-vault', 'task.md', 'second local edit', backend.get('task.md')?.version)
       backend.seed('remote2.md', '# a second remote file', 'v-remote2')
       scheduleAutoPush(backend)
@@ -2033,7 +2030,6 @@ describe('attemptPush — piggybacks a pull once the vault is overdue for one', 
       expect(cacheStore.get(vp('fake-vault', 'remote2.md'))?.content).toBe('# a second remote file')
     } finally {
       vi.useRealTimers()
-      nowSpy.mockRestore()
     }
   })
 
@@ -2043,7 +2039,7 @@ describe('attemptPush — piggybacks a pull once the vault is overdue for one', 
     await syncOnActivate(backend) // establishes lastPullAt just now
     backend.seed('remote.md', '# should not be pulled yet', 'v-remote')
 
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
     try {
       seedDirty('fake-vault', 'task.md', 'local edit', undefined)
       scheduleAutoPush(backend)
