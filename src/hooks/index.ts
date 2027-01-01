@@ -5,7 +5,7 @@ export { useVisibleViewport, useKeyboardInset, useVisibleViewportCssVars } from 
 export { useResetOnChange } from './useResetOnChange'
 export { useFloatingCombobox, type FloatingComboboxPlacement } from './use-floating-combobox'
 export { useScrollIntoViewAboveKeyboard } from './use-scroll-into-view-above-keyboard'
-export { useAllParticipants } from './useAllParticipants'
+export { useAllParticipants, participantsOf } from './useAllParticipants'
 export { useFileOccurrenceMap } from './useFileOccurrenceMap'
 export { useEntryAccess } from './useEntryAccess'
 export { useVaultsInView } from './useVaultsInView'

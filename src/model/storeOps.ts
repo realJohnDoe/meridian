@@ -1457,10 +1457,9 @@ export function setRetention(data: StoreData, entryKey: EntryKey, keep: boolean)
  * copied from the old root) for the same reason `editedEntry` does it — the
  * root's provenance and the map key must be incapable of disagreeing. Every
  * other field, including `extra` and `fileConvention`, is carried over
- * verbatim: a move is not an edit of the file's contents. The one exception is
- * people (participants and `meanwhile` groups), which are a vault's own address
- * book (its default participants and the suggestions all come from it) and so
- * are cleared rather than leaked into the target vault.
+ * verbatim: a move is not an edit of the file's contents, people (participants
+ * and `meanwhile` groups) included, as in a device move. The target folder's
+ * suggestions will pick up names it didn't know; the move dialog says which.
  *
  * **No other file is touched, by design.** Wikilinks are per vault and stored
  * bare, so the links pointing at this entry from its old vault — and the links
@@ -1477,9 +1476,7 @@ export function moveEntryKey(data: StoreData, fromKey: EntryKey, toKey: EntryKey
   next.set(toKey, {
     key:   toKey,
     root:  { ...entry.root, ...parseEntryKey(toKey) },
-    items: mapItems(entry.items, i => ({ ...i, entryKey: toKey, metadata: {
-      ...i.metadata, participants: [], meanwhile: undefined, extra: withoutKeys(i.metadata.extra, ['meanwhile']),
-    } })),
+    items: mapItems(entry.items, i => ({ ...i, entryKey: toKey })),
   })
   return { ...data, entries: next }
 }

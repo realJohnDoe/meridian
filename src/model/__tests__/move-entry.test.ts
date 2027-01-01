@@ -149,11 +149,14 @@ describe('moveEntryKey', () => {
     )
   })
 
-  it('clears participants rather than carrying them into the target vault', () => {
+  it('keeps participants and meanwhile groups, as a device move does', () => {
     const d = add(EMPTY, WORK, 'standup', `---
 title: Standup
 date: "2026-05-01"
 participants: [Ana, Ben]
+meanwhile:
+  - title: Kids
+    participants: [Cy]
 ---
 `)
     const before = itemsOf(d).filter(i => i.entryKey === k(WORK, 'standup'))
@@ -162,7 +165,8 @@ participants: [Ana, Ben]
     const after = moveEntryKey(d, k(WORK, 'standup'), k(HOME, 'standup'))
     const moved = itemsOf(after).filter(i => i.entryKey === k(HOME, 'standup'))
     expect(moved).toHaveLength(before.length)
-    expect(moved.every(i => i.metadata.participants.length === 0)).toBe(true)
+    expect(moved.every(i => i.metadata.participants.length === 2)).toBe(true)
+    expect(moved.some(i => i.metadata.meanwhile?.[0]?.participants[0] === 'Cy')).toBe(true)
   })
 
   it('moves the root to the new key and re-derives its provenance', () => {
