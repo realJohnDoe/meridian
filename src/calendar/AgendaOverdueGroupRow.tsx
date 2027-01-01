@@ -1,7 +1,9 @@
-import { memo } from 'react'
-import { toast } from 'sonner'
+import { memo, useId, useRef, useState } from 'react'
 import type { Occurrence } from '@/types'
 import { OccurrenceCard } from '@/components'
+import { Button } from '@/components/primitives/button'
+import { Popover, PopoverTrigger } from '@/components/ui/popover'
+import { PopoverContent } from '@/components/primitives/popover'
 import { useStore } from '@/store'
 import { useEntryAccess } from '@/hooks'
 import { fmtShort } from '@/format'
@@ -12,13 +14,54 @@ import { AGENDA_SHEET_PAD } from './timelineGeometry'
 interface Props {
   /** The group's oldest overdue occurrence — see overduePool.ts's OverdueGroup. */
   occ: Occurrence
-  /** How many overdue occurrences the group pools; 1 renders no count chip. */
-  count: number
-  /** The oldest overdue instant, for the count chip's tooltip. */
+  /** Every overdue occurrence the group pools; one alone renders no count chip. */
+  occs: Occurrence[]
+  /** The oldest overdue instant, for the count chip's menu. */
   oldest: Date
   onOpen: (occ: Occurrence) => void
-  onToggleDone: (occ: Occurrence) => void
+  /** Ticks `occ`, or all of `occs` when given. */
+  onToggleDone: (occ: Occurrence, occs?: Occurrence[]) => void
+  onSkipAll: (occ: Occurrence, occs: Occurrence[]) => void
   onSwipeDelete: (occ: Occurrence) => (() => void)
+}
+
+/** The ×N count, and what can be done about all of them at once; view-only vaults get the count alone. */
+function MissedMenu({ count, oldest, onLeave, onMarkDone, onSkip }: {
+  count: number; oldest: Date; onLeave: () => void; onMarkDone: (() => void) | undefined; onSkip: () => void
+}) {
+  const [open, setOpen] = useState(false)
+  const headingId = useId()
+  const heading = `Missed ${count} times, oldest ${fmtShort(oldest)}`
+
+  const run = (action: () => void) => () => {
+    onLeave()
+    setOpen(false)
+    action()
+  }
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className="pointer-events-auto -m-2 shrink-0 p-2 text-[0.9375rem] leading-[1.375rem] font-bold tabular-nums active:opacity-70"
+          title={heading}
+          aria-label={heading}
+        >
+          ×{count}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent className="w-60 p-1" aria-labelledby={headingId}>
+        <div id={headingId} className="px-3 py-2 text-[0.8125rem] font-semibold text-muted-foreground">{heading}</div>
+        {onMarkDone && (
+          <div className="flex flex-col">
+            <Button variant="ghost" className="h-11 justify-start" onClick={run(onMarkDone)}>Mark all done</Button>
+            <Button variant="ghost" className="h-11 justify-start" onClick={run(onSkip)}>Skip all missed</Button>
+          </div>
+        )}
+      </PopoverContent>
+    </Popover>
+  )
 }
 
 /**
@@ -30,7 +73,8 @@ interface Props {
  *
  *   - **It has a count after its title.** A group spans many days; the line's own
  *     date (`showDate`) says which day the representative is from, and the
- *     count says how many there are behind it.
+ *     count says how many there are behind it, and opens the actions on all of
+ *     them.
  *
  * Swipe-to-delete deletes the occurrence under the finger, same as the
  * checkbox: it means exactly what it shows (the count drops by one, and the
@@ -42,7 +86,7 @@ interface Props {
  * Tapping anywhere else opens that occurrence's entry; the rest of the group
  * is reachable by scrolling back to its own days.
  */
-function AgendaOverdueGroupRow({ occ, count, oldest, onOpen, onToggleDone, onSwipeDelete }: Props) {
+function AgendaOverdueGroupRow({ occ, occs, oldest, onOpen, onToggleDone, onSkipAll, onSwipeDelete }: Props) {
   const roots     = useStore(s => s.roots)
   const backlinks = useStore(s => s.backlinks)
   const listedOn  = (backlinks.get(occ.entryKey) ?? []).map(key => roots.get(key)?.title ?? key)
@@ -51,9 +95,14 @@ function AgendaOverdueGroupRow({ occ, count, oldest, onOpen, onToggleDone, onSwi
   // back to, so the swipe gesture is disabled there.
   const isViewOnly = useEntryAccess(occ).mode === 'view-only'
 
+  // The menu and the row are about to go: from the row's checkbox, a tick from
+  // Overdue already knows where focus goes next.
+  const rowRef = useRef<HTMLDivElement>(null)
+  const focusCheckbox = () => rowRef.current?.querySelector<HTMLElement>('[role="checkbox"]')?.focus()
+
   return (
     <div className={cn('[--row-bg:var(--background)]', AGENDA_SHEET_PAD)}>
-      <div className="relative rounded-sm" data-occ-key={occ.id}>
+      <div ref={rowRef} className="relative rounded-sm" data-occ-key={occ.id}>
         <SwipeToDeleteRow occ={occ} onSwipeDelete={onSwipeDelete} disabled={isViewOnly}>
           <OccurrenceCard
             occ={occ}
@@ -65,18 +114,14 @@ function AgendaOverdueGroupRow({ occ, count, oldest, onOpen, onToggleDone, onSwi
             animate={false}
             showMeanwhile
             plain
-            titleSuffix={count > 1 && (
-              // A button rather than a `title` alone: a hover tooltip never
-              // surfaces on a touchscreen (#1129), so a tap shows the same
-              // explanation as a toast.
-              <button
-                type="button"
-                className="pointer-events-auto -m-2 shrink-0 p-2 text-[0.9375rem] leading-[1.375rem] font-bold tabular-nums active:opacity-70"
-                title={`${count} overdue, oldest ${fmtShort(oldest)}`}
-                onClick={() => toast(`Missed ${count} times — oldest ${fmtShort(oldest)}`)}
-              >
-                ×{count}
-              </button>
+            titleSuffix={occs.length > 1 && (
+              <MissedMenu
+                count={occs.length}
+                oldest={oldest}
+                onLeave={focusCheckbox}
+                onMarkDone={isViewOnly ? undefined : () => onToggleDone(occ, occs)}
+                onSkip={() => onSkipAll(occ, occs)}
+              />
             )}
           />
         </SwipeToDeleteRow>

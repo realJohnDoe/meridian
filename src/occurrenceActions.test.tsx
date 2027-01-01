@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import {
-  beginSwipeDelete, toggleOccDone, completeOverdueOcc, reopenOcc, moveEntryToVault,
+  beginSwipeDelete, toggleOccDone, completeOverdueOccs, skipOverdueOccs, reopenOcc, moveEntryToVault,
   deleteOccurrenceWithUndo, deleteFutureWithUndo, deleteSeriesWithUndo, deleteWholeFileWithUndo, flushPendingDelete, onNavigationResolved,
 } from './occurrenceActions'
 import { entryKey as makeEntryKey } from '@/fileIO'
@@ -619,7 +619,7 @@ describe('moveEntryToVault', () => {
   })
 })
 
-describe('completeOverdueOcc', () => {
+describe('completeOverdueOccs', () => {
   const override = (id: string, date: string) =>
     makeOcc({ id, date, entryKey: testKey('note.md'), ownerId: 'series-1', metadata: { done: false } })
   const dones = () => items().flatMap(i => 'ownerId' in i && i.ownerId ? [`${i.id}:${i.metadata.done}`] : [])
@@ -631,9 +631,9 @@ describe('completeOverdueOcc', () => {
     seedStore([series, a], makeRoots('note.md'))
     render(<Toaster />)
 
-    act(() => completeOverdueOcc(a))
+    act(() => completeOverdueOccs([a]))
     // Generated, so this tick creates its override.
-    act(() => completeOverdueOcc(override('b', '2026-01-02')))
+    act(() => completeOverdueOccs([override('b', '2026-01-02')]))
     flushToastMount()
 
     expect(persistence.writes).toHaveLength(2)
@@ -645,5 +645,74 @@ describe('completeOverdueOcc', () => {
     act(() => { vi.advanceTimersByTime(1_000) })
     undo(0)
     expect(dones()).toEqual(['a:false'])
+  })
+
+  const seedMissed = () => {
+    const series = makeSeries({ id: 'series-1', entryKey: testKey('note.md'), repeat: { type: 'schedule', freq: 'daily' } })
+    const a = override('a', '2026-01-01')
+    seedStore([series, a], makeRoots('note.md'))
+    render(<Toaster />)
+    return [series, a, override('b', '2026-01-02'), override('c', '2026-01-03')] as const
+  }
+
+  it('ticks a whole group in one write, with one Undo that restores the entry', () => {
+    const [series, a, b, c] = seedMissed()
+
+    act(() => completeOverdueOccs([a, b, c]))
+    flushToastMount()
+
+    expect(persistence.writes).toHaveLength(1)
+    expect(dones()).toEqual(['a:true', 'b:true', 'c:true'])
+    expect(screen.getByText('Done: Standup ×3')).toBeInTheDocument()
+    undo(0)
+    expect(items()).toEqual([series, a])
+  })
+
+  it('skips a whole group under one Undo, writing once the toast closes', () => {
+    const [series, a, b, c] = seedMissed()
+    const excluded = () => items().filter(i => 'excluded' in i && i.excluded)
+
+    act(() => skipOverdueOccs([a, b, c]))
+    flushToastMount()
+    expect(excluded()).toHaveLength(3)
+    expect(persistence.writes).toEqual([])
+    undo(0)
+    expect(items()).toEqual([series, a])
+
+    act(() => skipOverdueOccs([a, b, c]))
+    persistence.writes.length = 0
+    act(() => { vi.advanceTimersByTime(10_100) })
+    expect(persistence.writes).toEqual([testKey('note.md')])
+  })
+
+  it('skips a lone task spanning several days as a swipe would, taking its file', () => {
+    const task = makeOcc({ id: 'trip', entryKey: testKey('note.md'), metadata: { done: false } })
+    seedStore([task], makeRoots('note.md'))
+
+    act(() => skipOverdueOccs([task, task]))
+    act(() => { flushPendingDelete() })
+
+    expect(items()).toEqual([])
+    expect(persistence.deletes).toEqual([testKey('note.md')])
+  })
+
+  it('warns when skipping every open occurrence ends an after-completion series', () => {
+    const series = makeSeries({ id: 'series-1', entryKey: testKey('note.md'), repeat: { type: 'after_completion', interval: '1d' } })
+    const a = override('a', '2026-01-01')
+    const b = override('b', '2026-01-02')
+    seedStore([series, a, b], makeRoots('note.md'))
+    render(<Toaster />)
+
+    act(() => skipOverdueOccs([a, b]))
+    flushToastMount()
+
+    expect(screen.getByText(/only repeats after completion/)).toBeInTheDocument()
+  })
+
+  it('does nothing for an empty group', () => {
+    completeOverdueOccs([])
+    skipOverdueOccs([])
+
+    expect(persistence.writes).toEqual([])
   })
 })

@@ -421,6 +421,8 @@ interface MeridianStore {
    *  hidden/shown state untouched). This is what clicking a `some`
    *  (indeterminate) vault checkbox does — it never hides the vault itself. */
   clearVaultParticipants: (vaultId: string) => void
+  /** Leave one person visible in one vault: hide `others` there, and show the vault if it was hidden. */
+  showOnlyParticipant: (vaultId: string, others: string[]) => void
   /** Un-hide everything, in every vault. */
   clearViewFilter:      () => void
 
@@ -679,6 +681,13 @@ export const useStore = create<MeridianStore>((set, get) => {
       const next = { ...hiddenParticipants, [vaultId]: [] }
       writeJSON(HIDDEN_PARTICIPANTS_KEY, next)
       set({ hiddenParticipants: next })
+    },
+    showOnlyParticipant: (vaultId: string, others: string[]) => {
+      const hiddenVaultIds = get().hiddenVaultIds.filter(v => v !== vaultId)
+      const hiddenParticipants = { ...get().hiddenParticipants, [vaultId]: others }
+      writeJSON(HIDDEN_VAULTS_KEY, hiddenVaultIds)
+      writeJSON(HIDDEN_PARTICIPANTS_KEY, hiddenParticipants)
+      set({ hiddenVaultIds, hiddenParticipants })
     },
     clearViewFilter: () => {
       writeJSON(HIDDEN_VAULTS_KEY, [])

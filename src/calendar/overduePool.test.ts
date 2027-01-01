@@ -55,7 +55,7 @@ describe('computeOverduePool', () => {
 
     expect(groups).toHaveLength(1)
     expect(groups[0]!.key).toBe('s1')
-    expect(groups[0]!.count).toBe(52)
+    expect(groups[0]!.occs.length).toBe(52)
     expect(groups[0]!.oldest).toEqual(new Date(2025, 5, 16))
     expect(groups[0]!.occ.ownerId).toBe('s1')
   })
@@ -75,8 +75,8 @@ describe('computeOverduePool', () => {
     ])
     const withoutOverride = pool([series('s1', '2026-06-01')])
 
-    expect(withoutOverride[0]!.count).toBe(2)  // Jun 1 and Jun 8
-    expect(withDone[0]!.count).toBe(1)         // Jun 8 is done, so only Jun 1
+    expect(withoutOverride[0]!.occs.length).toBe(2)  // Jun 1 and Jun 8
+    expect(withDone[0]!.occs.length).toBe(1)         // Jun 8 is done, so only Jun 1
     expect(withDone[0]!.oldest).toEqual(new Date(2026, 5, 1))
   })
 
@@ -86,7 +86,7 @@ describe('computeOverduePool', () => {
       override('o1', 's1', '2026-06-08', { excluded: true }),
     ])
 
-    expect(groups[0]!.count).toBe(1)
+    expect(groups[0]!.occs.length).toBe(1)
     expect(groups[0]!.oldest).toEqual(new Date(2026, 5, 1))
   })
 
@@ -100,7 +100,7 @@ describe('computeOverduePool', () => {
     ])
 
     expect(groups).toHaveLength(1)
-    expect(groups[0]!.count).toBe(1)
+    expect(groups[0]!.occs.length).toBe(1)
     expect(groups[0]!.oldest).toEqual(new Date(2026, 5, 8))
   })
 
@@ -108,14 +108,14 @@ describe('computeOverduePool', () => {
     const groups = pool([series('s1', '2026-06-01'), series('s2', '2026-06-02')])
 
     expect(groups.map(g => g.key).sort()).toEqual(['s1', 's2'])
-    expect(groups.every(g => g.count === 2)).toBe(true)
+    expect(groups.every(g => g.occs.length === 2)).toBe(true)
   })
 
   it('groups a standalone dated task alone, under its own id', () => {
     const groups = pool([occ('a', '2026-06-10'), occ('b', '2026-06-11')])
 
     expect(groups.map(g => g.key)).toEqual(['a', 'b'])
-    expect(groups.every(g => g.count === 1)).toBe(true)
+    expect(groups.every(g => g.occs.length === 1)).toBe(true)
   })
 
   it('ignores done tasks, events and notes', () => {
@@ -132,7 +132,7 @@ describe('computeOverduePool', () => {
     const groups = pool([occ('trip', '2026-06-10', { metadata: { participants: [], done: false, duration: '3d' } })])
 
     expect(groups).toHaveLength(1)
-    expect(groups[0]!.count).toBe(3)
+    expect(groups[0]!.occs.length).toBe(3)
     expect(groups[0]!.oldest).toEqual(new Date(2026, 5, 10))
   })
 
@@ -199,7 +199,7 @@ describe('computeOverduePool', () => {
     const groups = pool([series('s1', '2026-06-01'), occ('x', '2026-06-03')])
     const s1 = groups.find(g => g.key === 's1')!
     expect(s1.oldest).toEqual(new Date(2026, 5, 1))
-    expect(s1.count).toBe(2)
+    expect(s1.occs.length).toBe(2)
   })
 
   it('carries the file-level title onto the representative occurrence', () => {

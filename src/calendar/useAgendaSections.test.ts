@@ -33,7 +33,7 @@ const occIdsFor = (rows: AgendaRow[], dateKey: string) =>
 
 /** The overdue block's grouped rows, as `id ×count`. */
 const overdueGroups = (rows: AgendaRow[]) =>
-  rows.filter(r => r.kind === 'overdue-group').map(r => `${r.occ.id} ×${r.count}`)
+  rows.filter(r => r.kind === 'overdue-group').map(r => `${r.occ.id} ×${r.occs.length}`)
 
 /** Content rows only — strips the always-present month/week dividers so tests
  * can assert on the day/overdue structure without hardcoding however many

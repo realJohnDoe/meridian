@@ -5,19 +5,18 @@ import AgendaOverdueGroupRow from './AgendaOverdueGroupRow'
 import { setupStore, makeOcc, TEST_VAULT } from '@/test-utils'
 import { useStore } from '@/store'
 import type { VaultRef } from '@/vaultRef'
-
-const { toastMock } = vi.hoisted(() => ({ toastMock: vi.fn() }))
-vi.mock('sonner', () => ({ toast: toastMock }))
+import type { Occurrence } from '@/types'
 
 setupStore()
 
 function baseProps() {
   return {
     occ: makeOcc({ id: 'overdue-1', metadata: { fileSlug: 'note', title: 'Pay the invoice', done: false } }),
-    count: 1,
+    occs: [] as Occurrence[],
     oldest: new Date(),
     onOpen: vi.fn(),
     onToggleDone: vi.fn(),
+    onSkipAll: vi.fn(),
     onSwipeDelete: vi.fn(() => vi.fn()),
   }
 }
@@ -53,18 +52,49 @@ describe('AgendaOverdueGroupRow', () => {
     expect(props.onSwipeDelete).not.toHaveBeenCalled()
   })
 
-  // #1129: a hover-only title tooltip never surfaces on a touchscreen, which
-  // is exactly where this chip showed up unexplained. Tapping it must work
-  // without opening the card underneath (onOpen).
-  it('explains the ×N chip on tap instead of only on hover', () => {
-    const oldest = new Date(2026, 0, 3)
-    const props = { ...baseProps(), count: 3, oldest }
+  // #1129: a hover-only title tooltip never surfaces on a touchscreen, so the
+  // count explains itself on tap, without opening the card underneath.
+  it('opens a menu from the ×N count that acts on every missed occurrence', () => {
+    const props = baseProps()
+    props.occs = [props.occ, props.occ, props.occ]
     render(<AgendaOverdueGroupRow {...props} />)
 
     fireEvent.click(screen.getByText('×3'))
+    expect(screen.getByRole('dialog', { name: /Missed 3 times, oldest/ })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Mark all done' }))
+    fireEvent.click(screen.getByText('×3'))
+    fireEvent.click(screen.getByRole('button', { name: 'Skip all missed' }))
 
-    expect(toastMock).toHaveBeenCalledTimes(1)
-    expect(toastMock.mock.calls[0]![0]).toContain('3')
+    expect(props.onToggleDone).toHaveBeenCalledWith(props.occ, props.occs)
+    expect(props.onSkipAll).toHaveBeenCalledWith(props.occ, props.occs)
     expect(props.onOpen).not.toHaveBeenCalled()
+  })
+
+  it('offers no actions on the count in a read-only (iCal) vault', () => {
+    const vault: VaultRef = { id: TEST_VAULT, name: 'Family calendar', kind: 'ical', ical: { url: 'https://example.com/cal.ics' } }
+    useStore.setState({ vaults: [vault] })
+    const props = baseProps()
+    props.occs = [props.occ, props.occ]
+    render(<AgendaOverdueGroupRow {...props} />)
+
+    fireEvent.click(screen.getByText('×2'))
+
+    expect(screen.getByRole('dialog', { name: /Missed 2 times/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Mark all done' })).not.toBeInTheDocument()
+  })
+
+  it('springs back and deletes nothing when the swipe is cancelled, short of the threshold or past it', () => {
+    const props = baseProps()
+    render(<AgendaOverdueGroupRow {...props} />)
+    const row = screen.getByRole('button', { name: 'Pay the invoice' }).closest<HTMLElement>('.swipe-row')!
+
+    for (const clientX of [250, 100]) {
+      fireEvent.touchStart(row, { touches: [{ clientX: 300, clientY: 0 }] })
+      fireEvent.touchMove(row, { touches: [{ clientX, clientY: 0 }] })
+      fireEvent.touchCancel(row)
+      expect(row.style.getPropertyValue('--swipe-x')).toBe('0px')
+    }
+
+    expect(props.onSwipeDelete).not.toHaveBeenCalled()
   })
 })
