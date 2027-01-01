@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import type { Entries, Roots, StoreOcc, Entry } from '@/types'
 import { testKey, makeRootMeta } from '@/test-utils'
 import { fileOccurrenceMap, updateFileOccurrenceMap, warmFileOccurrenceMap } from './fileOccurrence'
@@ -11,13 +11,14 @@ const item = (id: string, date: string): StoreOcc => ({
 const entries = (...items: StoreOcc[]): Entries =>
   new Map([[KEY, { key: KEY, root: makeRootMeta('note.md'), items } as unknown as Entry]])
 
+afterEach(() => { vi.useRealTimers() })
+
 describe('warmFileOccurrenceMap', () => {
   it('publishes a map equal to a full recompute, only once the sweep is done', () => {
     vi.useFakeTimers()
     const e = entries(item('a', '2026-06-01'))
     warmFileOccurrenceMap(e, ROOTS)
     vi.runAllTimers()
-    vi.useRealTimers()
     expect(fileOccurrenceMap(e, ROOTS)).toEqual(updateFileOccurrenceMap(new Map(), new Map(), e, ROOTS))
   })
 
@@ -28,7 +29,6 @@ describe('warmFileOccurrenceMap', () => {
     warmFileOccurrenceMap(e1, ROOTS)
     warmFileOccurrenceMap(e2, ROOTS)
     vi.runAllTimers()
-    vi.useRealTimers()
     expect(fileOccurrenceMap(e2, ROOTS)).toEqual(updateFileOccurrenceMap(new Map(), new Map(), e2, ROOTS))
   })
 })
