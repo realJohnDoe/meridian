@@ -17,12 +17,13 @@ import { IconButton } from '@/components/primitives/icon-button'
 import { Input } from '@/components/primitives/input'
 import { newEntryRoute, type RouteSeed } from '@/entryRoute'
 import { fileEntries, namesEntry } from '@/fileOccurrence'
-import { newEntryLists, newEntryVault } from '@/newEntry'
+import type { EntryKey } from '@/fileIO'
+import { newEntryLists, newEntryVault, scheduleEntry } from '@/newEntry'
 import { useStore } from '@/store'
 import { typedDate } from '@/typedDate'
 import { getFom } from '@/storeBridge'
 import { useOpenEntry, useToday } from '@/hooks'
-import { useCurrentDate } from '@/calendar'
+import { flashEntry, useCurrentDate } from '@/calendar'
 import { fmtISO } from '@/model'
 import { useSidebar } from '@/components/ui/sidebar'
 import { cn } from '@/lib/cn'
@@ -35,6 +36,8 @@ import { destination, useQuickAdd } from './-quickAdd'
 // shouldn't sit on the agenda's cold-start critical path — deferred until
 // search is actually opened.
 const SearchOverlay = lazyChunk(() => import('@/search').then(m => m.SearchOverlay))
+
+const DatePickerDialog = lazyChunk(() => import('@/pickers').then(m => m.DatePickerDialog))
 
 const NO_CHOICE: RouteSeed = {}
 
@@ -172,8 +175,8 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
   const resolve = useCallback((text: string) => {
     const typed = keepText || base.itemType === 'note' ? null : typedDate(text, today)
     if (!typed?.auto) return { title: text, seed: base, applied: false }
-    const typedSeed = { date: typed.date ?? start.date ?? fmtISO(today), ...(typed.time && { time: typed.time }) }
-    return { title: typed.title, seed: { ...start, ...typedSeed, ...choice }, applied: true }
+    const typedSeed = { date: typed.date === null ? null : typed.date ?? start.date ?? fmtISO(today), ...(typed.time && { time: typed.time }) }
+    return { title: typed.title, seed: { ...start, ...typedSeed, ...choice }, applied: true, unreadDay: typed.date === null }
   }, [keepText, base, today, start, choice])
   const resolved = useMemo(() => resolve(filterQuery.trim()), [resolve, filterQuery])
   const seed = resolved.seed
@@ -188,10 +191,12 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
     })
   }, [navigate, resolve])
 
+  // The entry whose day is being picked from its toast.
+  const [dayFor, setDayFor] = useState<EntryKey | null>(null)
   const quickAdd = useQuickAdd()
   const handleCreate = useCallback((title: string) => {
-    const { title: created, seed } = resolve(title.trim())
-    if (!quickAdd(created.trim(), seed)) {
+    const { title: created, seed, unreadDay } = resolve(title.trim())
+    if (!quickAdd(created.trim(), seed, unreadDay && seed.date === null ? setDayFor : undefined)) {
       openForm(title)
       return
     }
@@ -339,6 +344,17 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
             onRowsChange={handleRowsChange}
             activeDescendantId={activeDescendantId}
             onInputKeyDown={handleInputKeyDown}
+          />
+        </Suspense>
+      )}
+
+      {dayFor && (
+        <Suspense fallback={null}>
+          <DatePickerDialog
+            open
+            initialDate={fmtISO(today)}
+            onConfirm={day => { scheduleEntry(dayFor, day); flashEntry(dayFor) }}
+            onClose={() => { setDayFor(null) }}
           />
         </Suspense>
       )}

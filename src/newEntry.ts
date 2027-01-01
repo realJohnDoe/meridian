@@ -1,5 +1,5 @@
 import { startOfToday } from 'date-fns'
-import type { Roots } from '@/types'
+import { isStandaloneOcc, type Roots } from '@/types'
 import { applyEdit, fmtISO, newEntryKey } from '@/model'
 import type { EditFields } from '@/model'
 import { keySlug, keyVaultId } from './fileIO'
@@ -123,6 +123,16 @@ export function addEntry(title: string, seed?: RouteSeed): { key: EntryKey; list
       lists.forEach(list => { removeItemLink(list, slug) })
     },
   }
+}
+
+/** Put an entry that was added without a date on `date`. */
+export function scheduleEntry(key: EntryKey, date: string): void {
+  const entries = getEntries()
+  const entry = entries.get(key)
+  if (!entry) return
+  const [item, ...rest] = entry.items
+  if (!isStandaloneOcc(item)) return
+  commitNext({ entries: new Map(entries).set(key, { ...entry, items: [{ ...item, date }, ...rest] }) }, [key])
 }
 
 // ── LIST LINKS ────────────────────────────────────────────────

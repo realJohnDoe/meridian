@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from 'react'
 import { toast } from 'sonner'
 import { flashEntry, isHiddenByFilter, showHiddenOcc } from '@/calendar'
 import type { RouteSeed } from '@/entryRoute'
-import { keyVaultId } from '@/fileIO'
+import { keyVaultId, type EntryKey } from '@/fileIO'
 import { fmtDay, sameDay } from '@/format'
 import { useOpenEntry } from '@/hooks'
 import { formatHHMM, parseDateString } from '@/model'
@@ -41,7 +41,7 @@ function quoted(title: string): string {
  * while the vaults are still loading (the default vault and the taken slugs
  * aren't known yet) or when there is no vault to create in.
  */
-export function useQuickAdd(): (title: string, seed: RouteSeed) => boolean {
+export function useQuickAdd(): (title: string, seed: RouteSeed, onPickDay?: (key: EntryKey) => void) => boolean {
   const openEntry = useOpenEntry()
 
   // The toasts go with the screen: left up over the entry's editor, Undo would
@@ -56,7 +56,7 @@ export function useQuickAdd(): (title: string, seed: RouteSeed) => boolean {
     }
   }, [])
 
-  return useCallback((title, seed) => {
+  return useCallback((title, seed, onPickDay) => {
     const added = useStore.getState().vaultLoading ? null : addEntry(title, seed)
     if (!added) return false
     const { key, lists, undo } = added
@@ -93,7 +93,9 @@ export function useQuickAdd(): (title: string, seed: RouteSeed) => boolean {
           cancel: { label: 'Undo', onClick: () => { settle(); undo() } },
           action: hidden
             ? { label: 'Show', onClick: () => { settle(); showHiddenOcc(occ); flashEntry(key) } }
-            : { label: 'Open', onClick: () => { settle(); void openEntry(getFom().get(key) ?? occ) } },
+            : onPickDay
+              ? { label: 'Pick a day', onClick: () => { settle(); onPickDay(key) } }
+              : { label: 'Open', onClick: () => { settle(); void openEntry(getFom().get(key) ?? occ) } },
           onDismiss: settle,
           onAutoClose: settle,
         })
