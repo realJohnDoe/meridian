@@ -427,6 +427,10 @@ export default [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
+      'no-restricted-syntax': ['error', {
+        selector: "CallExpression[callee.property.name='waitForTimeout']",
+        message: 'Wait for a condition (expect.poll, waitForStableLayout in e2e/settle.ts), not a fixed time.',
+      }],
     },
   },
 

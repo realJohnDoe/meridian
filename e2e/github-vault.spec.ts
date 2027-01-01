@@ -36,6 +36,16 @@ async function syncNow(page: Page): Promise<void> {
   await page.keyboard.press('Escape')
 }
 
+/**
+ * Syncs from /notes and waits for a file added just before to arrive. A cycle
+ * pushes before it pulls, so by then anything saved earlier is in the repo.
+ */
+async function syncRoundTrip(page: Page, repo: MockRepo): Promise<void> {
+  repo.write('marker.md', note('Marker', 'Added remotely.'))
+  await syncNow(page)
+  await expect(card(page, 'Marker')).toBeVisible()
+}
+
 test('connect: signing in and picking the repo loads its files', async ({ page, repo }) => {
   repo.write('hello.md', note('Hello from GitHub', 'Stored on the remote.'))
   await connectGitHubVault(page)
@@ -137,8 +147,9 @@ test('join: new entries stay on this device, also after a reload', async ({ page
     await page.goto('/') // the reload; the entry is on the agenda
     await expect(card(page, name)).toBeVisible()
   }
-  await page.waitForTimeout(1500) // a push would have happened by now
-  expect(repo.paths()).toEqual([])
+  await page.goto('/notes')
+  await syncRoundTrip(page, repo)
+  expect(repo.paths()).toEqual(['marker.md'])
 })
 
 test('join: a repo the account cannot reach is explained', async ({ page }) => {
@@ -165,15 +176,13 @@ test('a link to /entry/new?title=… only prefills the draft; typing saves it', 
   repo.write('groceries.md', note('Groceries', 'Milk.'))
   await connectGitHubVault(page)
   await page.goto('/notes')
-  const before = repo.paths()
 
   // What any other site can send: it must not write to the vault by itself.
   await page.goto('/entry/new?title=x&date=2026-12-31&lists=["octo-notes::groceries"]')
   await expect(title(page)).toHaveValue('x')
-  await page.waitForTimeout(1500)
   await page.goBack()
-  await page.waitForTimeout(1500)
-  expect(repo.paths()).toEqual(before)
+  await syncRoundTrip(page, repo)
+  expect(repo.paths()).toEqual(['groceries.md', 'marker.md'])
 
   await page.goForward()
   await title(page).fill('xy')
