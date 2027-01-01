@@ -304,8 +304,11 @@ export default [
         {
           zones: [
             ...MODULES.map(protected_ => ({
+              // routes/ has no barrel, so it's listed by hand. debug/ is left
+              // out: dev-only tooling that never ships.
               target: [
                 './src/*.{ts,tsx}',
+                './src/routes',
                 ...MODULES.filter(m => m !== protected_ && !nested(m, protected_)).map(m => `./src/${m}`),
               ],
               from: `./src/${protected_}`,

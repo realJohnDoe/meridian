@@ -1,2 +1,2 @@
 export { default as CoachTour } from './CoachTour'
-export { subscribeOnboarding, isTutorialOfferDue, markTutorialOfferAnswered } from './tourState'
+export { subscribeOnboarding, isTutorialOfferDue, markTutorialOfferAnswered, markTourDone } from './tourState'
