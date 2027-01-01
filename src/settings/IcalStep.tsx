@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react'
+import { useId, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { cn } from '@/lib/cn'
 import { SETTINGS_HEADING } from './SettingsSection'
 import { Button } from '@/components/primitives/button'
@@ -14,9 +14,11 @@ interface FeedPreview {
 }
 
 /** The calendar-subscription step of the add-vault wizard. */
-export default function IcalStep({ onBack, onDone }: { onBack: () => void; onDone: (vault: ConnectedVault) => void }) {
-  const [feedUrl,   setFeedUrl]   = useState('')
-  const [feedName,  setFeedName]  = useState('')
+export default function IcalStep({ url: feedUrl, setUrl: setFeedUrl, name: feedName, setName: setFeedName, onBack, onDone }: {
+  url: string; setUrl: (url: string) => void
+  name: string; setName: Dispatch<SetStateAction<string>>
+  onBack: () => void; onDone: (vault: ConnectedVault) => void
+}) {
   const [checking,  setChecking]  = useState(false)
   const [feedError, setFeedError] = useState<string | null>(null)
   const [preview,   setPreview]   = useState<FeedPreview | null>(null)
@@ -56,7 +58,10 @@ export default function IcalStep({ onBack, onDone }: { onBack: () => void; onDon
   }
 
     return (
-      <div className="flex flex-col gap-4">
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={e => { e.preventDefault(); void (preview ? handleAddFeed() : handleCheckFeed()) }}
+      >
         <h2 className={cn('px-1', SETTINGS_HEADING)}>Subscribe to a calendar</h2>
 
         <div className="flex flex-col gap-1.5">
@@ -104,15 +109,15 @@ export default function IcalStep({ onBack, onDone }: { onBack: () => void; onDon
         )}
 
         <div className="flex justify-between">
-          <Button variant="ghost" onClick={onBack} disabled={checking || adding}>Back</Button>
+          <Button type="button" variant="ghost" onClick={onBack} disabled={checking || adding}>Back</Button>
           {preview
-            ? <Button onClick={() => void handleAddFeed()} disabled={adding}>{adding ? 'Adding…' : 'Add calendar'}</Button>
+            ? <Button type="submit" disabled={adding}>{adding ? 'Adding…' : 'Add calendar'}</Button>
             : (
-              <Button onClick={() => void handleCheckFeed()} disabled={checking || feedUrl.trim().length === 0}>
+              <Button type="submit" disabled={checking || feedUrl.trim().length === 0}>
                 {checking ? 'Checking…' : 'Check calendar'}
               </Button>
             )}
         </div>
-      </div>
+      </form>
     )
 }

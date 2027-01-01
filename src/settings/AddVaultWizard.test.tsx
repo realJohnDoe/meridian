@@ -15,8 +15,29 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn() } }))
 
 const connected = { id: 'notes', name: 'Notes', tutorialHidden: false }
 
-const navigate = vi.fn()
-vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigate }))
+// A stand-in for the router: `navigate` to the wizard moves `step`, as the
+// `step` search param does. Real history is covered by e2e/add-vault-wizard.
+const fakeRouter = vi.hoisted(() => {
+  const listeners = new Set<() => void>()
+  const location = { step: undefined as string | undefined, state: {} as { wizardStep?: boolean } }
+  const go = (step?: string, state: { wizardStep?: boolean } = {}) => {
+    Object.assign(location, { step, state })
+    listeners.forEach(l => { l() })
+  }
+  const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l) } }
+  return { location, go, subscribe, back: () => { go() } }
+})
+const navigate = vi.fn((to: { search?: { step: string }; state?: { wizardStep: boolean } }) => {
+  fakeRouter.go(to.search?.step, to.state)
+})
+vi.mock('@tanstack/react-router', async () => {
+  const { useSyncExternalStore } = await import('react')
+  return {
+    useNavigate: () => navigate,
+    useRouter: () => ({ history: fakeRouter }),
+    useSearch: () => ({ step: useSyncExternalStore(fakeRouter.subscribe, () => fakeRouter.location.step) }),
+  }
+})
 
 // isFolderPickerSupported and GITHUB_APP_INSTALL_URL stay real — the former is
 // driven by stubbing window.showDirectoryPicker directly (see
@@ -45,6 +66,7 @@ function setFolderPickerSupported(supported: boolean) {
 
 afterEach(() => {
   vi.clearAllMocks()
+  fakeRouter.go()
   setFolderPickerSupported(false)
 })
 
@@ -222,7 +244,7 @@ describe('AddVaultWizard — iCal step', () => {
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Add calendar' })); await Promise.resolve() })
 
     expect(screen.getByRole('button', { name: 'Add calendar' })).toBeEnabled()
-    expect(navigate).not.toHaveBeenCalled()
+    expect(navigate).not.toHaveBeenCalledWith({ to: '/', replace: true })
     expect(toast.success).not.toHaveBeenCalled()
   })
 
@@ -354,7 +376,7 @@ describe('AddVaultWizard — GitHub step — reusing an existing sign-in', () =>
     await act(async () => { fireEvent.click(repoButton); await Promise.resolve() })
 
     expect(screen.getByRole('button', { name: 'acme/journal' })).toBeInTheDocument()
-    expect(navigate).not.toHaveBeenCalled()
+    expect(navigate).not.toHaveBeenCalledWith({ to: '/', replace: true })
   })
 
   it('maps a network failure on the repo list to an actionable message', async () => {

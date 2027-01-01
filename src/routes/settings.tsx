@@ -47,6 +47,8 @@ function SettingsLayout() {
   const navigate = useNavigate()
   const pathname = useRouterState({ select: s => s.location.pathname })
   const vaults   = useStore(s => s.vaults)
+  // The add wizard's second step pushed an entry of its own, so back pops it.
+  const wizardStep = useRouterState({ select: s => (s.location.state as { wizardStep?: boolean } | undefined)?.wizardStep })
 
   const topbar = settingsTopbar(pathname, id => vaults.find(v => v.id === id)?.name)
   const upTo   = topbar?.backTo ?? null
@@ -77,7 +79,7 @@ function SettingsLayout() {
   // leaves Settings the same way the entry editor does.
   const onBack = () => {
     if (upTo) {
-      if (cameFromListRef.current) router.history.back()
+      if (cameFromListRef.current || wizardStep) router.history.back()
       else void navigate({ to: upTo })
     } else if (window.history.length > 1) router.history.back()
     else void navigate({ to: '/' })
