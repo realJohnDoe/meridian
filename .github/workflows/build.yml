@@ -38,12 +38,12 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
-    # The suite is split by test across two runners. Every leg must pass for
+    # The suite is split by test across three runners. Every leg must pass for
     # `needs.e2e.result` to be success in `build` below.
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     steps:
@@ -79,7 +79,7 @@ jobs:
         run: >-
           pnpm exec playwright test --only-changed="origin/$GITHUB_BASE_REF"
           --grep-invert=contrast-sweep --pass-with-no-tests --repeat-each=5 --retries=0
-      - run: pnpm run test:e2e --shard=${{ matrix.shard }}/2
+      - run: pnpm run test:e2e --shard=${{ matrix.shard }}/3
       # A flake passes on retry and leaves no trace, so keep the traces and
       # page snapshots of every failed attempt (retain-on-failure).
       - if: ${{ !cancelled() }}
