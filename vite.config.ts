@@ -143,7 +143,7 @@ export default defineConfig({
     debugPagePlugin(),
     cspPlugin(),
     socialUrlPlugin(),
-    TanStackRouterVite({ target: 'react', autoCodeSplitting: true, routeFileIgnorePattern: '(^|/)index\\.tsx?$' }),
+    TanStackRouterVite({ target: 'react', autoCodeSplitting: true, routeFileIgnorePattern: '(^|/)index\\.tsx?$|\\.test\\.tsx?$' }),
     react(),
     // babel-plugin-react-compiler auto-memoizes components/hooks at build time.
     // The react-hooks eslint preset (recommended-latest) already enforces the
