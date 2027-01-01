@@ -21,6 +21,8 @@ interface OccurrencePillProps {
   title: string
   /** Follows the title in a lighter weight, truncated with it. */
   note?: string
+  /** Named to screen readers on an interactive pill; a one-line pill draws none. */
+  participants?: string[]
   /** The occurrence's id, on an interactive pill — how leaving its entry finds this pill again. */
   occId?: string
   /** Present -> an interactive SurfaceButton. Absent -> a plain, non-interactive
@@ -61,7 +63,7 @@ interface OccurrencePillProps {
  * width so `truncate` still applies once the title itself is the long side.
  */
 export function OccurrencePill({
-  entryKey, hue, dimmed, done, title, note, occId, onClick, continuesLeft, continuesRight,
+  entryKey, hue, dimmed, done, title, note, participants, occId, onClick, continuesLeft, continuesRight,
   chevronHiddenOnMobile, style, className,
 }: OccurrencePillProps) {
   const chevronCls = chevronHiddenOnMobile ? 'hidden sm:block' : undefined
@@ -89,7 +91,7 @@ export function OccurrencePill({
 
   if (onClick) {
     return (
-      <SurfaceButton className={cls} style={style} onClick={onClick} aria-label={note ? `${title}, ${note}` : title} data-occ-key={occId}>
+      <SurfaceButton className={cls} style={style} onClick={onClick} aria-label={[title, note, participants?.length && `Participants: ${participants.join(', ')}`].filter(Boolean).join(', ')} data-occ-key={occId}>
         {content}
       </SurfaceButton>
     )

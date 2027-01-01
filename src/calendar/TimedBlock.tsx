@@ -6,6 +6,7 @@ import type { Occurrence } from '@/types'
 import { shownAs } from '@/occView'
 import { useOccPainter } from '@/hooks'
 import { dvBlockVariants } from '@/components/primitives/occurrence-variants'
+import { ParticipantCircles } from '@/components/primitives/participant-circles'
 import { isDimmed } from './occSort'
 import { HP, TOP_PAD, blockGeometry } from './timelineGeometry'
 
@@ -22,8 +23,15 @@ const EVENT_BADGE_MIN_HOURS = 1
 // block itself (see the `@container` marker on SurfaceButton below), so no JS
 // measurement is involved. These must stay literal class strings — Tailwind
 // only generates what it can see in the source.
-const BADGE_WIDTH_GATE = '@max-[280px]:hidden'      // start time + duration chip
-const TIME_ONLY_WIDTH_GATE = '@max-[96px]:hidden'   // start-time chip alone
+const BADGE_WIDTH_GATE = '@max-[280px]/block:hidden'      // start time + duration chip
+const TIME_ONLY_WIDTH_GATE = '@max-[96px]/block:hidden'   // start-time chip alone
+// Participant circles, by how many there are: shown only where the room left
+// under everything else holds them whole.
+const CIRCLES_GATE = [
+  '[@container(min-width:1rem)_and_(min-height:1rem)]:block',
+  '[@container(min-width:1.75rem)_and_(min-height:1rem)]:block',
+  '[@container(min-width:2.5rem)_and_(min-height:1rem)]:block',
+]
 // Block heights, in px: the title line, a `meanwhile` line, and the badge row.
 const TITLE_H = 16
 const MEANWHILE_H = 14
@@ -97,7 +105,8 @@ export function TimedBlock({ o, dh, colIndex, totalCols, reserve, hour12, onOpen
   // the second in half.
   const titleLines = Math.max(1, Math.floor((height - (relaxed ? 16 : 8)) / 16))
   const badgeWidthGate = durationLabel ? BADGE_WIDTH_GATE : TIME_ONLY_WIDTH_GATE
-  const ariaLabel = [shown.title, timeLabel, o.metadata.duration, chip?.label, fmtMeanwhile(groups)].filter(Boolean).join(', ')
+  const people = shown.participants
+  const ariaLabel = [shown.title, timeLabel, o.metadata.duration, chip?.label, fmtMeanwhile(groups), people.length > 0 && `Participants: ${people.join(', ')}`].filter(Boolean).join(', ')
 
   return (
     <SurfaceButton
@@ -108,7 +117,7 @@ export function TimedBlock({ o, dh, colIndex, totalCols, reserve, hour12, onOpen
         // that gap lands between the title and the badge row, and its 8px is
         // what pushed a 1h block's content (8+16+8+14+8 = 54px) past the 52px
         // it has to render in. At gap-1 that comes to 50px and fits.
-        '@container absolute flex flex-col items-start px-2 text-xs font-medium overflow-hidden transition-colors',
+        '@container/block absolute flex flex-col items-start px-2 text-xs font-medium overflow-hidden transition-colors',
         // Square, to fill the day column; Button's base classes round it otherwise.
         'rounded-none',
         // Sub-hour blocks bottom out at a 28px floor, which py-2 would overflow
@@ -146,11 +155,25 @@ export function TimedBlock({ o, dh, colIndex, totalCols, reserve, hour12, onOpen
           {groupLines.map((line, i) => <div key={i} className="truncate">{line}</div>)}
         </div>
       )}
-      {showBadges && (
-        <div className={cn('flex flex-wrap gap-1', badgeWidthGate)}>
-          {timeLabel && <span className={eventPillCls}>{timeLabel}</span>}
-          {durationLabel && <span className={eventPillCls}>{durationLabel}</span>}
-          {chip && <span className={eventPillCls}>{chip.label}</span>}
+      {/* Whatever height the lines above leave. A size container, so the
+          circles show only where they fit, and go before anything else does. */}
+      {(showBadges || people.length > 0) && (
+        <div className="flex-1 self-stretch min-h-0 flex flex-wrap content-start items-start gap-1 overflow-hidden [container-type:size]">
+          {showBadges && (
+            <div className={cn('contents', badgeWidthGate)}>
+              {timeLabel && <span className={eventPillCls}>{timeLabel}</span>}
+              {durationLabel && <span className={eventPillCls}>{durationLabel}</span>}
+              {chip && <span className={eventPillCls}>{chip.label}</span>}
+            </div>
+          )}
+          {people.length > 0 && (
+            // The inline-flex inside keeps a done block's line-through off the initials.
+            <div aria-hidden className={cn('hidden h-4 leading-none', CIRCLES_GATE[Math.min(people.length, 3) - 1])}>
+              <span className="inline-flex align-top">
+                <ParticipantCircles participants={people} count={2} className="size-4 border border-input bg-card text-2xs leading-none text-foreground" overlapClassName="-ml-1" />
+              </span>
+            </div>
+          )}
         </div>
       )}
     </SurfaceButton>
