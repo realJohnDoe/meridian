@@ -19,6 +19,8 @@ export interface CreateOptionsProps {
   seed: RouteSeed
   /** Where an entry started from `seed` is filed, e.g. "today". */
   destination: string
+  /** The folder the entry is saved to, named only while there is more than one. */
+  folder?: string
   /** The title the entry gets when the typed date was applied; the Create row shows it in place of `query`. */
   title?: string
   /** Present while the typed date is applied: puts the whole text back as the title, with the original date. */
@@ -32,7 +34,7 @@ export interface CreateOptionsProps {
 }
 
 /** The date and time typed in `query`, to set with one tap, when Enter alone leaves them in the text: "Read Monday magazine" is a title. */
-function TypedDateChip({ query, seed, onChange, focusInput }: Omit<CreateOptionsProps, 'destination'>) {
+function TypedDateChip({ query, seed, onChange, focusInput }: Omit<CreateOptionsProps, 'destination' | 'folder'>) {
   const today = useToday()
   const hour12 = useStore(s => s.localePrefs.hour12)
   const typed = typedDate(query, today)
@@ -57,7 +59,7 @@ function TypedDateChip({ query, seed, onChange, focusInput }: Omit<CreateOptions
 
 /** The lower half of the new entry's sheet, under the Create row: the date and lists the entry gets, each changeable before adding it. */
 export default function CreateOptions(props: CreateOptionsProps) {
-  const { seed, destination, onChange, focusInput, onMoreDetails, onKeepText } = props
+  const { seed, destination, folder, onChange, focusInput, onMoreDetails, onKeepText } = props
   const roots = useStore(s => s.roots)
   const today = useToday()
   const [dateOpen, setDateOpen] = useState(false)
@@ -83,6 +85,8 @@ export default function CreateOptions(props: CreateOptionsProps) {
               ? <AddChip icon={Undo2} label="Keep as text" onClick={() => { onKeepText(); focusInput() }} />
               : <TypedDateChip {...props} />}
           </>}
+      {/* Plain text: changing the folder is in "More details". */}
+      {folder && <span className="max-w-40 truncate">in {folder}</span>}
       <ListedOnRow
         label=""
         className="contents"

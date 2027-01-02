@@ -6,11 +6,12 @@ import { keyVaultId, type EntryKey } from '@/fileIO'
 import { fmtDay, sameDay } from '@/format'
 import { useOpenEntry } from '@/hooks'
 import { formatHHMM, parseDateString } from '@/model'
-import { addEntry, liveDefaultLists } from '@/newEntry'
+import { addEntry, liveDefaultLists, newEntryVault } from '@/newEntry'
 import { holdWhileFocused } from '@/occurrenceActions'
 import { lastWrite } from '@/persistencePort'
 import { useStore } from '@/store'
 import { getFom } from '@/storeBridge'
+import { isFolderVault, type VaultRef } from '@/vaultRef'
 
 /** Where an entry started from `seed` is filed, as the Create row and the toast name it. */
 export function destination({ itemType, date, time }: RouteSeed, hour12: boolean): string {
@@ -21,7 +22,21 @@ export function destination({ itemType, date, time }: RouteSeed, hour12: boolean
   return time ? `${dayName}, ${formatHHMM(time, hour12)}` : dayName
 }
 
+/**
+ * The name of the folder a new entry from `seed` is saved to, once there is more
+ * than one folder to choose from; undefined while there is only one, so it
+ * needn't be named. Counted as the editor's folder picker counts: subscriptions
+ * and the Tutorial aren't folders.
+ */
+export function folderName(seed: RouteSeed, vaults: readonly VaultRef[]): string | undefined {
+  if (vaults.filter(isFolderVault).length < 2) return undefined
+  const id = newEntryVault(seed.vault)
+  return vaults.find(v => v.id === id)?.name
+}
+
 const MAX_TITLE = 40
+/** A folder name in the toast, cut short so a long one can't push Undo off a phone's screen. */
+const MAX_FOLDER = 24
 
 /** Set once the toast has said where device entries are kept, so it never says it again. */
 const DEVICE_HINT_KEY = 'meridian_device_hint_shown'
@@ -61,13 +76,15 @@ export function useQuickAdd(): (title: string, seed: RouteSeed, onPickDay?: (key
     if (!added) return false
     const { key, lists, undo } = added
     flashEntry(key)
-    const { roots, localePrefs } = useStore.getState()
+    const { roots, localePrefs, vaults } = useStore.getState()
     // Only the lists picked for this entry are named, not the vault's default ones.
     const defaults = liveDefaultLists(keyVaultId(key), roots)
     const [list, ...more] = lists.filter(k => !defaults.includes(k)).map(k => roots.get(k)!.title)
+    const folder = folderName(seed, vaults)
     const where = [
       list && `${list}${more.length ? ` +${more.length}` : ''}`,
       destination(seed, localePrefs.hour12),
+      folder && `in ${folder.length > MAX_FOLDER ? `${folder.slice(0, MAX_FOLDER - 1).trimEnd()}…` : folder}`,
     ].filter(Boolean).join(', ')
 
     // A sandbox entry is never stored, so it isn't "saved". A write that failed
