@@ -156,7 +156,7 @@ function ResponsiveModalActions({ onRemove, onCancel, onSet, removeLabel, setDis
   return (
     <div className="sticky bottom-0 z-10 bg-background">
       <Separator />
-      <div className={cn('flex items-center px-4 pt-4', isDesktop && 'pb-4')}>
+      <div className={cn('flex flex-wrap items-center gap-2 px-4 pt-4', isDesktop && 'pb-4')}>
         {onRemove && (
           <Button
             variant="outline"
@@ -168,7 +168,7 @@ function ResponsiveModalActions({ onRemove, onCancel, onSet, removeLabel, setDis
             {removeLabel ?? 'Remove'}
           </Button>
         )}
-        <div className="ml-auto flex gap-2">
+        <div className="ml-auto flex flex-wrap justify-end gap-2">
           {onCancel && <Button variant="outline" size="sm" className={FOOTER_BUTTON} onClick={onCancel}>Cancel</Button>}
           {onSet && <Button size="sm" className={FOOTER_BUTTON} disabled={setDisabled} onClick={onSet}>Set</Button>}
         </div>
