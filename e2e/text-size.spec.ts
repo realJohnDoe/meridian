@@ -53,6 +53,8 @@ test('menu, filter and sync popovers fit the screen at 200% on 390px', async ({ 
   await expect(page.locator('[data-slot=popover-content]')).toBeVisible()
   await expectInside('[data-slot=popover-content]')
   await page.keyboard.press('Escape')
+  // It stays in the DOM while it animates out.
+  await expect(page.locator('[data-slot=popover-content]')).toHaveCount(0)
 
   await page.getByRole('button', { name: /^Sync status/ }).click()
   await expect(page.locator('[data-slot=popover-content]')).toBeVisible()
