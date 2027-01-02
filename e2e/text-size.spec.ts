@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { addLocalVault } from './localVault'
+import { addLocalVault, VAULT_ID } from './localVault'
 
 /**
  * WCAG 1.4.4: at 150–200% text size on a phone, an event with five
@@ -59,4 +59,35 @@ test('menu, filter and sync popovers fit the screen at 200% on 390px', async ({ 
   await page.getByRole('button', { name: /^Sync status/ }).click()
   await expect(page.locator('[data-slot=popover-content]')).toBeVisible()
   await expectInside('[data-slot=popover-content]')
+})
+
+/**
+ * WCAG 1.4.4 at 200%: the Time, Duration and Repeat dialogs keep Remove, Cancel
+ * and Set on screen, so a touch user can still save. The footer wraps rather
+ * than running off the dialog's right edge.
+ */
+test('Time, Duration and Repeat keep Set on screen and saving works at 200% on 390px', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await addLocalVault(page, {
+    'standup.md': `---\ntitle: Standup\ndate: ${today}\ntime: '09:00'\nduration: 1h\nrepeat:\n  type: schedule\n  freq: daily\n---\n`,
+  })
+  await page.goto(`/entry/${VAULT_ID}/standup`)
+  await page.addStyleTag({ content: 'html { font-size: 200% !important }' })
+  const dialog = page.getByRole('dialog')
+  for (const label of ['Time', 'Duration', 'Repeat']) {
+    await page.getByRole('button', { name: new RegExp(`^${label}`) }).click()
+    await expect(dialog).toBeVisible()
+    const inside = async (name: string) => {
+      const box = await dialog.getByRole('button', { name, exact: true }).boundingBox()
+      const shell = await dialog.boundingBox()
+      expect(box, `${label}: ${name}`).not.toBeNull()
+      expect(box!.x, `${label}: ${name} left`).toBeGreaterThanOrEqual(shell!.x)
+      expect(box!.x + box!.width, `${label}: ${name} right`).toBeLessThanOrEqual(shell!.x + shell!.width)
+    }
+    await inside('Remove')
+    await inside('Cancel')
+    await inside('Set')
+    await dialog.getByRole('button', { name: 'Set', exact: true }).click()
+    await expect(dialog, `${label} closes on Set`).toHaveCount(0)
+  }
 })

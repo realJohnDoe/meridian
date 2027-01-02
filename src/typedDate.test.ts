@@ -32,6 +32,9 @@ describe('typedDate', () => {
     ['Party Feb 29', 'Party', '2028-02-29', undefined],
     ['Call bank in 3 days', 'Call bank', '2026-12-29', undefined],
     ['Call bank in 2 weeks at 9:00', 'Call bank', '2027-01-09', '09:00'],
+    ['Dentist March 5th', 'Dentist', '2027-03-05', undefined],
+    ['Dentist 5th March', 'Dentist', '2027-03-05', undefined],
+    ['Call Jan 5th 3pm', 'Call', '2027-01-05', '15:00'],
   ])('reads the date in "%s"', (text, title, date, time) => {
     expect(typedDate(text, SATURDAY)).toEqual({ title, date, time, auto: true })
   })
@@ -39,7 +42,12 @@ describe('typedDate', () => {
   it.each([
     'Meeting next Friday 3pm', 'Standup every Monday 9:00', 'Meeting next week 3pm',
     'Away until Jan 5 3pm', 'Trip Jan 5-8 3pm', 'Trip Jan 5 - Jan 8 3pm', 'Trip 5-8 Jan 3pm',
-    'Call 1/15 3pm', 'Call 5/1 at 3pm', 'Call Feb 30 3pm', 'Call Jan 5th 3pm', 'Call in 2 months 3pm',
+    'Call 1/15 3pm', 'Call 5/1 at 3pm', 'Call Feb 30 3pm', 'Call in 2 months 3pm',
+    'Meeting in a week 3pm', 'Trip 5th-8th Jan 3pm',
+    'Pay rent next Friday', 'Water plants every Monday', 'Dinner next Friday', 'Away until Tuesday',
+    'Away until Jan 5', 'Away until Jan 5th, 2028', 'Trip Jan 5-8', 'Trip Jan 5 - Jan 8', 'Trip 5th-8th Jan',
+    'Call 1/15', 'Pay rent 15/3', 'Pay rent 15/3/2027', 'Call Feb 30', 'Hike this weekend', 'Hike next weekend',
+    'Call bank in two weeks', 'Call bank in a month', 'Call bank in ten days', 'Call bank in 2 months',
   ])('gives "%s" no date, keeping it whole', text => {
     expect(typedDate(text, SATURDAY)).toEqual({ title: text, date: null, auto: true })
   })
@@ -62,9 +70,9 @@ describe('typedDate', () => {
 
   it.each([
     'Call plumber', 'Monday', 'tomorrow 3pm', '',
-    'Jan 5', 'We may go', 'Feb 30 party', 'Away until Jan 5', 'Trip Jan 5-8', 'Call 1/15',
+    'Jan 5', 'We may go', 'Feb 30 party', 'next Friday', 'every Monday', '15/3', 'this weekend', 'in two weeks', 'Jan 5-8',
     "Read today's paper", 'Listen to Blue Mondays', 'Mondayish mood',
-    'Water plants every Monday', 'Dinner next Friday', 'Away until Tuesday',
+    'Buy 1/2 lb butter', 'Read last week notes', 'Dinner next Friday with Sam',
     'Meeting 3pm-5pm', 'Meeting 3pm to 5pm', 'Meeting 3 - 5pm', 'Meeting 10:00 – 11:00',
     'Print 16:9 slides', 'Buy 3 pm2 licences', 'Run 10:30:15', 'Try 25:00', 'Try 13pm',
   ])('offers nothing for "%s"', text => {

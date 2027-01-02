@@ -1067,7 +1067,9 @@
 
 /* ── SONNER TOAST THEMING ──
    Direct property overrides (specificity 030) beat Sonner's base styles (020)
-   even when Sonner's runtime \3c style> is injected after this linked stylesheet. */
+   even when Sonner's runtime \3c style> is injected after this linked stylesheet.
+   They would only tie with its rich-colour rules, which load later and win, so
+   the toaster must not pass `richColors`. */
 
 /* A bottom sheet (phone pickers) owns the bottom of the screen: toasts move to
    the top. They still stack from the toaster's lower edge, so it takes the front
@@ -1093,13 +1095,18 @@
   color: inherit;
 }
 
+/* Success toast — the neutral card above; only the icon carries the green. */
+[data-sonner-toast][data-type='success'][data-styled='true'] [data-icon] {
+  color: var(--green);
+}
+
 /* Error toast — same solid destructive swatch + paired ink as the
    destructive button variant (button.tsx), instead of a one-off mixed
    background paired with a hardcoded literal that drifts from it per theme. */
 [data-sonner-toast][data-type='error'][data-styled='true'] {
   background: var(--destructive);
   border-color: var(--destructive);
-  color: var(--destructive-foreground);
+  color: var(--primary-foreground);
 }
 
 /* Warning toast — solid warning swatch + its own per-theme ink pick,
