@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useState, type RefObject } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useState, type RefObject } from 'react'
 import { Plus } from 'lucide-react'
 import BeforeTyping from './BeforeTyping'
 import CreateOptions, { type CreateOptionsProps } from './CreateOptions'
@@ -44,7 +44,10 @@ export default function SearchResults(props: Props) {
   const query = props.query.trim()
   const title = createOptions?.title ?? query
   const highlightedIndex = props.highlightedIndex ?? -1
-  const [results, setResults] = useState<FileSearchResult[]>([])
+  // Which query `results` answer: they trail `query`, and "no matches" is only
+  // true once they have caught up.
+  const [{ results, forQuery }, setFound] = useState<{ results: FileSearchResult[]; forQuery: string }>({ results: [], forQuery: '' })
+  const handleResults = useCallback((results: FileSearchResult[], forQuery: string) => { setFound({ results, forQuery }) }, [])
   // The input and the Create row follow `query` with each keystroke; the
   // ranked list gets a deferred copy, so it re-renders in an interruptible
   // background pass that the next keystroke abandons rather than waits for.
@@ -75,6 +78,7 @@ export default function SearchResults(props: Props) {
   useEffect(() => { onRowsChange?.(rows, defaultIndex) }, [rows, defaultIndex, onRowsChange])
 
   const highlighted = rows[highlightedIndex]
+  const noMatch = !!query && forQuery === query && deferredQuery === query && !results.length
   const createPicked = highlighted?.entryKey === null
 
   return (
@@ -118,10 +122,15 @@ export default function SearchResults(props: Props) {
             query={query && deferredQuery}
             onOpen={onOpen}
             scrollRef={scrollRef}
-            onResultsChange={setResults}
+            onResultsChange={handleResults}
             highlightedEntryKey={highlighted?.entryKey ?? null}
           />
         </div>
+      </div>
+      {/* Outside the listbox, which may only hold options. Always mounted, so the
+          text is announced when it appears. */}
+      <div role="status" className={cn('order-4 px-3.5', noMatch && 'pt-3 pb-2')}>
+        {noMatch && <p className="break-words px-3 text-sm text-muted-foreground">No entries match “{query}”</p>}
       </div>
     </div>
   )

@@ -30,7 +30,7 @@ import { cn } from '@/lib/cn'
 import type { SearchRow } from '@/search'
 import type { Roots } from '@/types'
 import { lazyChunk } from './-lazyChunk'
-import { destination, useQuickAdd } from './-quickAdd'
+import { destination, folderName, useQuickAdd } from './-quickAdd'
 
 // Lazy: SearchResults/FileResultsList pull in enough weight that they
 // shouldn't sit on the agenda's cold-start critical path — deferred until
@@ -49,10 +49,10 @@ function newEntryDate(currentDate: string) {
 }
 
 /** Where the entry goes, then the lists it joins, for the Create row's accessible name. */
-function createHint(seed: RouteSeed, where: string, roots: Roots) {
+function createHint(seed: RouteSeed, where: string, folder: string | undefined, roots: Roots) {
   const vaultId = newEntryVault(seed.vault)
   const lists = vaultId ? newEntryLists(vaultId, roots, seed).map(key => roots.get(key)!.title) : []
-  return [`Adds to ${where}`, ...lists].join(' · ')
+  return [`Adds to ${where}${folder ? `, in ${folder}` : ''}`, ...lists].join(' · ')
 }
 
 /** `newEntrySeed`: see `ViewChrome`. */
@@ -181,7 +181,8 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
   const resolved = useMemo(() => resolve(filterQuery.trim()), [resolve, filterQuery])
   const seed = resolved.seed
   const where = destination(seed, useStore(s => s.localePrefs.hour12))
-  const hint = useStore(s => searchOpen ? createHint(seed, where, s.roots) : undefined)
+  const folder = useStore(s => folderName(seed, s.vaults))
+  const hint = useStore(s => searchOpen ? createHint(seed, where, folder, s.roots) : undefined)
 
   const openForm = useCallback((text: string, replace = true) => {
     const { title, seed } = resolve(text.trim())
@@ -334,6 +335,7 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
               title: resolved.applied ? resolved.title : undefined,
               onKeepText: resolved.applied ? () => { setKeepText(true); setPickedId('search-option-create') } : undefined,
               destination: where,
+              folder,
               onChange: handleChoice,
               focusInput: () => { (overlayInputRef.current ?? inputRef.current)?.focus() },
               // The phone's full-screen search covers the "+".
