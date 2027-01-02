@@ -9,6 +9,7 @@ import { useStore } from '@/store'
 import { formatDurationChip, fmtDuration, durationToEndDateTime, fmtEndTime, fmtMeanwhileGroup } from '@/format'
 import { useOccPainter } from '@/hooks'
 import { PRIORITY_LABELS, shownAs } from '@/occView'
+import { ParticipantCircles } from '@/components/primitives/participant-circles'
 import { Checkbox } from './primitives/checkbox'
 import { Badge } from './primitives/badge'
 import { DimmableCard } from './DimmableCard'
@@ -86,12 +87,9 @@ const FADED_CLS = 'text-muted-foreground'
  */
 function ParticipantAvatars({ participants, dimmed, plain, onOpen }: { participants: string[]; dimmed: boolean; plain: boolean | undefined; onOpen: () => void }) {
   if (!participants.length) return null
-  // A "+1" circle would take the room of the person it stands for.
-  const shown = participants.slice(0, participants.length > 4 ? 3 : 4)
-  const hidden = participants.slice(shown.length)
   const avatarCls = cn(
     'size-5.5 rounded-full border-2 border-card group-hover/card:border-accent bg-avatar',
-    'flex items-center justify-center text-2xs font-semibold text-chip-tint-foreground',
+    'text-2xs text-chip-tint-foreground',
     // Opaque, so stacked circles don't show through each other.
     dimmed && ['bg-card ring-1 ring-inset ring-input', FADED_CLS],
     plain && ['size-6 text-[0.8125rem] border-(--row-bg)', dimmed && 'bg-(--row-bg)'],
@@ -106,20 +104,12 @@ function ParticipantAvatars({ participants, dimmed, plain, onOpen }: { participa
       {/* Narrow for its text size (a container query in rem follows both the
           card's width and the root font size): one count in place of the
           stack, so the title keeps the width. */}
-      <div title={participants.join(', ')} className={cn(avatarCls, '@min-[14rem]/occ:hidden')}>
+      <div title={participants.join(', ')} className={cn(avatarCls, 'flex items-center justify-center font-semibold @min-[14rem]/occ:hidden')}>
         {participants.length}
       </div>
       <div className={cn('items-center', 'hidden @min-[14rem]/occ:flex')}>
-        {shown.map((name, i) => (
-          <div key={name} title={name} className={cn(avatarCls, i > 0 && overlap)}>
-            {name.trim().split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 2) || '?'}
-          </div>
-        ))}
-        {hidden.length > 0 && (
-          <div title={hidden.join(', ')} className={cn(avatarCls, overlap)}>
-            +{hidden.length}
-          </div>
-        )}
+        {/* A "+1" circle would take the room of the person it stands for. */}
+        <ParticipantCircles participants={participants} count={participants.length > 4 ? 3 : 4} className={avatarCls} overlapClassName={overlap} />
       </div>
     </div>
   )

@@ -52,3 +52,19 @@ describe('TimedBlock strikethrough', () => {
     expect(show()).not.toHaveClass('line-through')
   })
 })
+
+describe('TimedBlock participants', () => {
+  const show = (participants: string[]) => {
+    const o = makeOcc({ metadata: { participants, jsTime: new Date('2026-06-15T09:00:00') } })
+    render(<TimedBlock o={o} dh={1} colIndex={0} totalCols={1} hour12={false} onOpen={vi.fn()} />)
+    return screen.getByRole('button')
+  }
+
+  it('names them all and draws two circles and a count', () => {
+    const block = show(['Alice', 'Bob', 'Cleo', 'Dan', 'Eve'])
+    expect(block).toHaveAccessibleName('Standup, 09:00, Participants: Alice, Bob, Cleo, Dan, Eve')
+    expect(screen.getByTitle('Alice')).toHaveTextContent('A')
+    expect(screen.getByTitle('Bob')).toHaveTextContent('B')
+    expect(screen.getByTitle('Cleo, Dan, Eve')).toHaveTextContent('+3')
+  })
+})

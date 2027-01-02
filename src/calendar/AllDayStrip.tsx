@@ -217,6 +217,7 @@ export function AllDayStrip({ days, cardsRight, clockValue, onOpen, allDayExpand
         done={dayEndOcc.metadata.done}
         title={titleOf(b.occ)}
         note={fmtMeanwhile(shownAs(b.occ).meanwhile)}
+        participants={shownAs(b.occ).participants}
         occId={b.occ.id}
         onClick={() => onOpen(b.occ)}
         continuesLeft={b.continuesLeft}
@@ -238,6 +239,7 @@ export function AllDayStrip({ days, cardsRight, clockValue, onOpen, allDayExpand
       done={o.metadata.done}
       title={shownAs(o).title}
       note={fmtMeanwhile(shownAs(o).meanwhile)}
+      participants={shownAs(o).participants}
       occId={o.id}
       onClick={() => onOpen(o)}
       className="px-1.5 text-xs min-h-6"
