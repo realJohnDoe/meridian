@@ -8,7 +8,7 @@ function ToggleGroup(props: React.ComponentProps<typeof ShadcnToggleGroup>) {
 }
 
 function ToggleGroupItem(props: React.ComponentProps<typeof ShadcnToggleGroupItem>) {
-  return <ShadcnToggleGroupItem {...props} className={cn('min-w-9 shrink transition-colors [&_svg]:size-4', props.className)} />
+  return <ShadcnToggleGroupItem {...props} className={cn('min-w-9 shrink transition-colors focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4', props.className)} />
 }
 
 export { ToggleGroup, ToggleGroupItem }

@@ -127,7 +127,7 @@ export default function SearchOverlay({ open, query, onQueryChange, onClose, onO
               onKeyDown={onInputKeyDown}
             />
             {query && (
-              <IconButton variant="ghost" hit="pad" className="w-7 h-7 text-muted-foreground" label="Clear search" onClick={() => onQueryChange('')}>
+              <IconButton variant="ghost" className="w-7 h-7 text-muted-foreground" label="Clear search" onClick={() => onQueryChange('')}>
                 <X size={13} />
               </IconButton>
             )}

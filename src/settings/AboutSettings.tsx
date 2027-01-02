@@ -26,7 +26,7 @@ function AboutLinkRow({ icon, label, value, href }: {
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="flex items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+      className="flex items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
     >
       {icon}
       <span className="flex-1 truncate text-[1.03125rem] font-medium text-foreground">{label}</span>
