@@ -23,7 +23,7 @@ function PopoverContent(props: React.ComponentProps<typeof ShadcnPopoverContent>
       // mx-3.5) the rest of the app sits on.
       collisionPadding={{ top: 14, bottom: keyboardInset + 14, left: 14, right: 14 }}
       {...props}
-      className={cn('max-h-[calc(var(--vv-height,100svh)-2rem)] overflow-y-auto rounded-lg border-input p-0 shadow-lg', props.className)}
+      className={cn('max-h-[calc(var(--vv-height,100svh)-2rem)] max-w-[calc(100vw-28px)] overflow-y-auto rounded-lg border-input p-0 shadow-lg', props.className)}
     />
   )
 }

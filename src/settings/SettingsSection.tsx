@@ -53,9 +53,9 @@ export function SettingsRow({ label, description, control, children, className }
 }) {
   return (
     <div className={cn('flex flex-col gap-2 px-4 py-3.5', className)}>
-      <div className="flex min-h-8 items-center justify-between gap-4">
+      <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <span className="text-[1.03125rem] font-medium text-foreground">{label}</span>
-        {control ? <div className="shrink-0">{control}</div> : null}
+        {control ? <div className="max-w-full shrink-0 [&_[data-slot=button]]:h-auto [&_[data-slot=button]]:min-h-8 [&_[data-slot=button]]:max-w-full [&_[data-slot=button]]:whitespace-normal [&_[data-slot=button]]:break-words">{control}</div> : null}
       </div>
       {description ? <p className="-mt-1 text-sm leading-relaxed text-muted-foreground">{description}</p> : null}
       {children}
@@ -84,7 +84,7 @@ export function SettingsLinkRow({ icon, label, description, value, badge, ...lin
   return (
     <Link
       {...link}
-      className="flex items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-accent active:bg-accent focus-visible:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+      className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3.5 text-left transition-colors hover:bg-accent active:bg-accent focus-visible:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
     >
       {icon}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -94,7 +94,7 @@ export function SettingsLinkRow({ icon, label, description, value, badge, ...lin
         </div>
         {description ? <span className="truncate text-sm text-muted-foreground">{description}</span> : null}
       </div>
-      {value ? <span className="shrink-0 text-sm text-muted-foreground">{value}</span> : null}
+      {value ? <span className="text-sm text-muted-foreground">{value}</span> : null}
       <ChevronRight className="size-4 shrink-0 stroke-[1.7] text-muted-foreground" />
     </Link>
   )

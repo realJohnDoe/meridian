@@ -174,18 +174,6 @@ export function fmtDuration(duration: string): string {
   return pluralize(n, unit.replace(/s$/, ''))
 }
 
-export function fmtDurationCompact(duration: string): string {
-  const p = parseDuration(duration)
-  if (!p) return duration
-  const { n, unit } = p
-  if (unit === 'minutes') { if (n < 60) return `${n}m`; const h = Math.floor(n/60), m = n%60; return m ? `${h}h ${m}m` : `${h}h` }
-  if (unit === 'hours')   { if (n < 24) return `${n}h`; const d = Math.floor(n/24), h = n%24; return h ? `${d}d ${h}h` : `${d}d` }
-  if (unit === 'days')    return `${n}d`
-  if (unit === 'weeks')   return `${n}w`
-  if (unit === 'months')  return `${n}mo`
-  return `${n}y`
-}
-
 export function formatDurationChip(duration: string, scheduled: Scheduled, hour12 = false): string {
   const display = fmtDuration(duration)
   if (scheduled.time) {

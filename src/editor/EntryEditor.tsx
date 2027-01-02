@@ -392,7 +392,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
                   {t === 'task' && <CircleCheck />}
                   {t === 'event' && <CalendarDays />}
                   {t === 'note' && <FileText />}
-                  {t}
+                  <span className="truncate">{t}</span>
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
