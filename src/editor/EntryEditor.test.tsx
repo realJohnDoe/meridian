@@ -4,7 +4,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react'
 import type * as ReactRouter from '@tanstack/react-router'
 import { useStore } from '@/store'
 import { setupStore, seedStore, installFakePersistence, makeOcc, makeSeries, makeRoots, testKey, TEST_VAULT } from '@/test-utils'
-import type { FileMetadata, Occurrence, Roots } from '@/types'
+import type { EditScope, FileMetadata, Occurrence, Roots } from '@/types'
 import { useEntryEditor } from './useEntryEditor'
 import { DEVICE_REF } from '@/vaultRef'
 import EntryEditor from './EntryEditor'
@@ -399,5 +399,37 @@ describe('EntryEditor — repeat chip on a recurring occurrence', () => {
     const scope = openAndReadScope()
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(scope()).toHaveTextContent('Edit whole series')
+  })
+})
+
+describe('EntryEditor — what every occurrence shares', () => {
+  const line = 'Title, lists and description are the same for every occurrence.'
+
+  function setup(scope: EditScope, recurring = true) {
+    const entryKey = testKey('note.md')
+    const series = makeSeries({ id: 'series-1', entryKey, date: '2026-05-25', time: null, repeat: { type: 'schedule', freq: 'weekly' } })
+    const occ = makeOcc({ id: 'occ-1', entryKey, date: '2026-09-14', time: null, ...(recurring && { ownerId: 'series-1', source: 'generated' }) })
+    seedStore(recurring ? [series, occ] : [occ], makeRoots('note.md', { title: 'Standup' }))
+    function ScopedHarness() {
+      const hooks = useEntryEditor(occ, scope)
+      return <EntryEditor hooks={hooks} items={[occ]} roots={makeRoots('note.md')} />
+    }
+    render(<ScopedHarness />)
+    return screen.getByPlaceholderText('Title')
+  }
+
+  it.each(['single', 'future'] as const)('says so at scope %s, and describes the title by it', (scope) => {
+    const title = setup(scope)
+    expect(screen.getByText(line)).toBeInTheDocument()
+    expect(title).toHaveAccessibleDescription(line)
+
+    fireEvent.change(title, { target: { value: '' } })
+    expect(title).toHaveAccessibleDescription(`Add a title to save changes ${line}`)
+  })
+
+  it.each([['all', true], ['add', true], ['single', false]] as const)('says nothing at scope %s (recurring: %s)', (scope, recurring) => {
+    const title = setup(scope, recurring)
+    expect(screen.queryByText(line)).not.toBeInTheDocument()
+    expect(title).not.toHaveAccessibleDescription()
   })
 })
