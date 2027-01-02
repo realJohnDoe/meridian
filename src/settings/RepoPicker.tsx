@@ -22,7 +22,7 @@ function ExternalRow({ href, label, description }: { href: string; label: string
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="flex items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+      className="flex items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
     >
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate text-[1.03125rem] font-medium text-foreground">{label}</span>
@@ -89,7 +89,7 @@ export default function RepoPicker({ repos, onPick, onSignInAgain }: RepoPickerP
                   'flex items-center gap-3 px-4 py-3.5 text-left transition-colors',
                   taken
                     ? 'cursor-default'
-                    : 'hover:bg-accent focus-visible:bg-accent focus-visible:outline-none',
+                    : 'hover:bg-accent focus-visible:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                 )}
               >
                 <span className={cn(
@@ -127,7 +127,7 @@ export default function RepoPicker({ repos, onPick, onSignInAgain }: RepoPickerP
           <button
             type="button"
             onClick={onSignInAgain}
-            className="flex items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+            className="flex items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="truncate text-[1.03125rem] font-medium text-foreground">Sign in with a different account</span>

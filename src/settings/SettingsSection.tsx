@@ -84,7 +84,7 @@ export function SettingsLinkRow({ icon, label, description, value, badge, ...lin
   return (
     <Link
       {...link}
-      className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3.5 text-left transition-colors hover:bg-accent active:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+      className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3.5 text-left transition-colors hover:bg-accent active:bg-accent focus-visible:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
     >
       {icon}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">

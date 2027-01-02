@@ -27,7 +27,7 @@ interface Props {
   /** entryKey of the row the keyboard currently has highlighted, or null when none of these results is (e.g. the Create row is highlighted instead). */
   highlightedEntryKey?: string | null
   /** Reports the current ranked results up to SearchResults whenever they change, so it can build the combined Create+results row list for keyboard nav. */
-  onResultsChange?: (results: FileSearchResult[]) => void
+  onResultsChange?: (results: FileSearchResult[], query: string) => void
 }
 
 // A plain OccurrenceCard (min-h-13.5 = 54px) + the 6px gap between sheets.
@@ -87,7 +87,7 @@ export default function FileResultsList(props: Props) {
     })
   }, [roots, backlinks, occBySlug, query, linkIndex])
 
-  useEffect(() => { onResultsChange?.(results) }, [results, onResultsChange])
+  useEffect(() => { onResultsChange?.(results, query) }, [results, query, onResultsChange])
 
   // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Virtual's useVirtualizer() returns functions the compiler can't memoize safely; it correctly skips optimizing this component instead.
   const virtualizer = useVirtualizer({
