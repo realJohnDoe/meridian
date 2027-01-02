@@ -3,8 +3,10 @@ import { cn } from '@/lib/cn'
 import { useStore } from '@/store'
 
 // The column geometry is load-bearing and must stay consistent: the viewport is
-// exactly three rows tall (h-30 = 120px), rows are one row (h-10), and the
-// highlight sits on the middle row (top-10 h-10). Because the viewport is a
+// exactly three rows tall (h-[120px]), rows are one row (h-[40px]), and the
+// highlight sits on the middle row (top-[40px] h-[40px]). These are px, like
+// ITEM_H, and never rem: rem grows with the browser's default text size, and
+// scroll positions would then read as the wrong values. Because the viewport is a
 // whole number of rows, `snap-center` resolves to exactly `idx * ITEM_H` — the
 // same offset the programmatic scroll writes and the same one the highlight is
 // drawn at. A viewport height that isn't a multiple of ITEM_H shifts every snap
@@ -35,7 +37,7 @@ export function geometry(len: number) {
 }
 
 const rowClass =
-  'w-full h-10 flex items-center justify-center snap-center text-sm select-none cursor-pointer shrink-0'
+  'w-full h-[40px] flex items-center justify-center snap-center text-sm select-none cursor-pointer shrink-0'
 
 // Rows are memoised and clicks are delegated to the scroller, so a value
 // change re-renders only the few rows whose selected state actually flipped
@@ -222,12 +224,12 @@ function ScrollColumn({ items, value, fmt, onChange, label }: ScrollColumnProps)
   )
 
   return (
-    <div className="relative w-12 h-30 rounded-md has-focus-visible:ring-2 has-focus-visible:ring-ring">
+    <div className="relative w-12 h-[120px] rounded-md has-focus-visible:ring-2 has-focus-visible:ring-ring">
       {/* selection highlight */}
-      <div className="pointer-events-none absolute inset-x-0 top-10 h-10 rounded-md bg-state-selected z-10" />
+      <div className="pointer-events-none absolute inset-x-0 top-[40px] h-[40px] rounded-md bg-state-selected z-10" />
       {/* fade top / bottom */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-background to-transparent z-20" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-background to-transparent z-20" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[40px] bg-gradient-to-b from-background to-transparent z-20" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[40px] bg-gradient-to-t from-background to-transparent z-20" />
       <div
         ref={ref}
         role="listbox"
@@ -260,11 +262,11 @@ function ScrollColumn({ items, value, fmt, onChange, label }: ScrollColumnProps)
         }}
         style={{ scrollbarWidth: 'none' }}
       >
-        <div className="h-10 shrink-0" /> {/* pad, so the first row can reach the centre */}
+        <div className="h-[40px] shrink-0" /> {/* pad, so the first row can reach the centre */}
         {rows.map(r => (
           <Row key={r.k} n={r.n} text={fmt(r.n)} selected={r.n === value} canonical={r.canonical} />
         ))}
-        <div className="h-10 shrink-0" /> {/* pad, so the last row can reach the centre */}
+        <div className="h-[40px] shrink-0" /> {/* pad, so the last row can reach the centre */}
       </div>
     </div>
   )
