@@ -7,11 +7,11 @@ function Toaster(props: React.ComponentProps<typeof ShadcnToaster>) {
   const edge = { bottom: 'var(--toast-bottom)' }
   return (
     <ShadcnToaster
-      // Toast surfaces come from --card/--destructive vars (index.css), so they
-      // follow the active theme regardless of this.
+      // Toast surfaces come from --card/--destructive/--warning vars (index.css),
+      // so they follow the active theme. No `richColors`: Sonner's rich-colour
+      // rules tie with ours on specificity and load later, so they would win.
       theme="dark"
       position="bottom-center"
-      richColors
       // assignOffset writes these as inline CSS vars, beating the runtime stylesheet.
       // Just above the search bar where there is one (--toast-bottom,
       // index.css). 14px left/right matches the filter overlay horizontal
