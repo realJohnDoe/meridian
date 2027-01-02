@@ -135,7 +135,7 @@ const HUES = ['event', 'green', 'note', 'red', 'orange', 'yellow']
 const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
 const PAIRS: Pair[] = [
   ...['background', 'card', 'popover'].map(s => ({ role: 'body' as const, text: 'foreground', on: [s] })),
-  ...['background', 'card'].map(s => ({ role: 'body' as const, text: 'secondary-foreground', on: [s] })),
+  ...['background', 'card', 'secondary'].map(s => ({ role: 'body' as const, text: 'secondary-foreground', on: [s] })),
   { role: 'body', text: 'sidebar-foreground', on: ['sidebar'] },
   { role: 'body', text: 'accent-foreground', on: ['accent'] },
   // The sidebar's active row, on the bare rail and inside its Calendar card.
