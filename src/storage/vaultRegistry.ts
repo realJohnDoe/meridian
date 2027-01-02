@@ -112,6 +112,9 @@ async function updateVaultRefs(mutate: (current: VaultRef[]) => VaultRef[], pref
   await publishVaults(updated, prefer)
 }
 
+/** The read of the device vault's cache that its latest mount started. */
+let devicePaint: Promise<boolean> | undefined
+
 /**
  * Publish the registered set: the `persisted` refs plus the two vaults the app
  * registers itself. The only writer of the store's `vaults`, so neither can be
@@ -140,10 +143,13 @@ async function publishVaults(persisted: VaultRef[], prefer?: string | null): Pro
   reconcileDefaultVault(vaults, prefer, keepDevice)
 
   if (!device) { dropVault(DEVICE_REF.id); return false }
-  if (getBackend(DEVICE_REF.id)) return false
+  // Mounted is not yet painted: a folder connected during boot must still see
+  // the entries here, or it is never asked to take them.
+  if (getBackend(DEVICE_REF.id)) { await devicePaint; return false }
   const backend = new DeviceBackend()
   mountBackend(backend)
-  const painted = await hydrateFromCache(backend.id)
+  devicePaint = hydrateFromCache(backend.id)
+  const painted = await devicePaint
   updateSyncUI(backend)
   return painted
 }
