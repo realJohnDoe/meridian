@@ -8,7 +8,7 @@
  */
 
 import type { StoreItem, Occurrence, OccurrenceMetadata, Priority, Repeat, Roots, EditScope, OccurrenceEntry, RepeatPattern, Entry, Entries, MeanwhileGroup } from '@/types'
-import { isSeries, isStandaloneOcc } from '@/types'
+import { isSeries, isStandaloneOcc, isTracked } from '@/types'
 import { titleToSlug, entryKey as makeEntryKey, parseEntryKey } from '@/fileIO'
 import type { EntryKey } from '@/fileIO'
 import { fmtISO, dayBefore } from './dateUtils'
@@ -1115,6 +1115,34 @@ function applyAdd(data: StoreData, occ: Occurrence, fields: EditFields, touched?
     metadata: { ...occMeta(base, fields, touched, baseSeries?.metadata), done: fields.tracked ? false : undefined },
   }
   return commit(addItem(items, newOcc))
+}
+
+/**
+ * Give `occ`'s entry one more date, from outside the editor: what `applyAdd`
+ * does, without rewriting the file's own fields. An open task with no date yet
+ * is given this one instead, so it isn't left behind in Unscheduled.
+ */
+export function addDate(data: StoreData, occ: Occurrence, date: string, time: string | null): StoreData {
+  const entry = data.entries.get(occ.entryKey)
+  if (!entry) return data
+  const commit = (items: Entry['items']): StoreData =>
+    ({ ...data, entries: withEntry(data.entries, { ...entry, items }) })
+  if (!occ.date && occ.metadata.done === false) {
+    return commit(mapItems(entry.items, i => i.id === occ.id ? { ...i, date, time } : i))
+  }
+  // A deleted occurrence of the series on this very slot is taken over, not doubled.
+  const stub = entry.items.find(i => !isSeries(i) && !!occ.ownerId && i.ownerId === occ.ownerId
+    && i.excluded && i.date === date && i.time === time)
+  const added: OccurrenceEntry<OccurrenceMetadata> = {
+    date,
+    time,
+    source:  'explicit',
+    entryKey: occ.entryKey,
+    id:      stub?.id ?? crypto.randomUUID(),
+    ownerId: occ.ownerId,
+    metadata: { ...(findSeries(entry.items, occ)?.metadata ?? occFromAppMeta(occ.metadata)), done: isTracked(occ) ? false : undefined },
+  }
+  return commit(stub ? mapItems(entry.items, i => i === stub ? added : i) : addItem(entry.items, added))
 }
 
 /**

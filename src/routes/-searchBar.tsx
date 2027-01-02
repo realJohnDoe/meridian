@@ -30,7 +30,7 @@ import { cn } from '@/lib/cn'
 import type { SearchRow } from '@/search'
 import type { Roots } from '@/types'
 import { lazyChunk } from './-lazyChunk'
-import { destination, folderName, useQuickAdd } from './-quickAdd'
+import { destination, folderName, useExistingMatch, useQuickAdd } from './-quickAdd'
 
 // Lazy: SearchResults/FileResultsList pull in enough weight that they
 // shouldn't sit on the agenda's cold-start critical path — deferred until
@@ -180,7 +180,9 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
   }, [keepText, base, today, start, choice])
   const resolved = useMemo(() => resolve(filterQuery.trim()), [resolve, filterQuery])
   const seed = resolved.seed
-  const where = destination(seed, useStore(s => s.localePrefs.hour12))
+  const hour12 = useStore(s => s.localePrefs.hour12)
+  const where = destination(seed, hour12)
+  const existing = useExistingMatch(searchOpen ? resolved.title.trim() : '', seed)
   const folder = useStore(s => folderName(seed, s.vaults))
   const hint = useStore(s => searchOpen ? createHint(seed, where, folder, s.roots) : undefined)
 
@@ -194,18 +196,30 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
 
   // The entry whose day is being picked from its toast.
   const [dayFor, setDayFor] = useState<EntryKey | null>(null)
-  const quickAdd = useQuickAdd()
+  const { quickAdd, addToExisting } = useQuickAdd()
+  // Emptied now rather than when the navigation lands, so a second Enter
+  // finds nothing to act on.
+  const finishAdding = useCallback(() => {
+    setFilterState(prev => ({ ...prev, query: '' }))
+    closeSearch()
+  }, [closeSearch])
   const handleCreate = useCallback((title: string) => {
     const { title: created, seed, unreadDay } = resolve(title.trim())
     if (!quickAdd(created.trim(), seed, unreadDay && seed.date === null ? setDayFor : undefined)) {
       openForm(title)
       return
     }
-    // Emptied now rather than when the navigation lands, so a second Enter
-    // finds nothing to act on.
-    setFilterState(prev => ({ ...prev, query: '' }))
-    closeSearch()
-  }, [quickAdd, openForm, closeSearch, resolve])
+    finishAdding()
+  }, [quickAdd, openForm, finishAdding, resolve])
+  const addExisting = useMemo(() => existing ? {
+    title: existing.occ.metadata.title,
+    when: destination({ date: existing.date, time: existing.time ?? undefined }, hour12),
+  } : undefined, [existing, hour12])
+  const handleAddExisting = useCallback(() => {
+    if (!existing) return
+    addToExisting(existing)
+    finishAdding()
+  }, [existing, addToExisting, finishAdding])
 
   // Keyboard row nav: ArrowUp/Down pick a row, Enter acts on it. Lives here
   // (view-local, not store.ts — invariant 5) because it's the one state both
@@ -229,7 +243,7 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
       const picked = rows[pickedIndex]
       if (!picked) openOrCreate(e.currentTarget.value)
       // Not its `activate`: rows trail a render behind, so it could apply a date just kept as text.
-      else if (picked.entryKey === null) handleCreate(e.currentTarget.value)
+      else if (picked.id === 'search-option-create') handleCreate(e.currentTarget.value)
       else picked.activate()
     }
   }
@@ -329,6 +343,8 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
             onOpen={handleOpen}
             onCreate={handleCreate}
             createHint={hint}
+            addExisting={addExisting}
+            onAddExisting={handleAddExisting}
             createOptions={{
               query: filterQuery,
               seed,

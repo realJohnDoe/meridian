@@ -234,3 +234,19 @@ describe('SearchResults before typing', () => {
     expect(screen.queryByText(/Type to find an entry/)).not.toBeInTheDocument()
   })
 })
+
+describe('SearchResults with an entry to add a date to', () => {
+  it('lists that row after Create, reachable by keyboard, in place of "no matches"', () => {
+    const onRowsChange = vi.fn<(rows: SearchRow[], defaultIndex: number) => void>()
+    const run = vi.fn()
+    render(<SearchResults query="dentist friday" onOpen={vi.fn()} onCreate={vi.fn()} scrollRef={createRef()} onRowsChange={onRowsChange}
+      highlightedIndex={1} addExisting={{ title: 'Dentist', when: 'today' }} onAddExisting={run} />)
+
+    const row = screen.getByRole('option', { name: /Add date to existing "Dentist"/ })
+    expect(row).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+    expect(onRowsChange.mock.calls.at(-1)![0].map(r => r.id)).toEqual(['search-option-create', 'search-option-add-date'])
+    fireEvent.click(row)
+    expect(run).toHaveBeenCalled()
+  })
+})

@@ -18,6 +18,8 @@ interface Props {
   onCreate: (title: string) => void
   createHint?: string
   createOptions?: CreateOptionsProps
+  addExisting?: { title: string; when: string }
+  onAddExisting?: () => void
   /** The mobile layer's own input. */
   inputRef: RefObject<HTMLInputElement | null>
   /** Keyboard row nav, owned by -searchBar.tsx so both this overlay's mobile input and its own desktop input can drive the same highlighted row. */
@@ -44,7 +46,7 @@ interface Props {
  *   right of the sidebar (offset by --sidebar-width when expanded) rather
  *   than the sidebar itself.
  */
-export default function SearchOverlay({ open, query, onQueryChange, onClose, onOpen, onCreate, createHint, createOptions, inputRef, highlightedIndex, onRowsChange, activeDescendantId, onInputKeyDown }: Props) {
+export default function SearchOverlay({ open, query, onQueryChange, onClose, onOpen, onCreate, createHint, createOptions, addExisting, onAddExisting, inputRef, highlightedIndex, onRowsChange, activeDescendantId, onInputKeyDown }: Props) {
   const { isMobile, open: sidebarOpen } = useSidebar()
   const mobileLayerRef = useRef<HTMLDivElement>(null)
   const mobileScrollRef = useRef<HTMLDivElement>(null)
@@ -142,6 +144,8 @@ export default function SearchOverlay({ open, query, onQueryChange, onClose, onO
             onCreate={onCreate}
             createHint={createHint}
             createOptions={createOptions}
+            addExisting={addExisting}
+            onAddExisting={onAddExisting}
             scrollRef={mobileScrollRef}
             highlightedIndex={highlightedIndex}
             onRowsChange={onRowsChange}
@@ -184,6 +188,8 @@ export default function SearchOverlay({ open, query, onQueryChange, onClose, onO
             onCreate={onCreate}
             createHint={createHint}
             createOptions={createOptions}
+            addExisting={addExisting}
+            onAddExisting={onAddExisting}
             scrollRef={desktopScrollRef}
             highlightedIndex={highlightedIndex}
             onRowsChange={onRowsChange}
