@@ -727,6 +727,21 @@ describe('SearchBar — the toast after adding', () => {
     expect(screen.queryByText(hint)).not.toBeInTheDocument()
   })
 
+  it('names the folder in the toast and the Create row only when there is more than one', async () => {
+    const folder = (id: string, name: string) => ({ id, name, kind: 'local' as const })
+    useStore.setState({ vaults: [folder(TEST_VAULT, 'Personal'), folder('other', 'Shared with Alex')] })
+    renderSearchBar({ date: FUTURE })
+    expect(await screen.findByTestId('overlay-hint')).toHaveTextContent(`Adds to ${fmtDay(new Date(2999, 5, 15))}, in Personal`)
+    expect(screen.getByText('in Personal')).toBeInTheDocument()
+    pressEnter()
+    expect(await screen.findByText(`Saved “Call mom” to ${fmtDay(new Date(2999, 5, 15))}, in Personal`)).toBeInTheDocument()
+    cleanup()
+    useStore.setState({ vaults: [folder(TEST_VAULT, 'Personal'), { id: 'sub', name: 'Holidays', kind: 'subscription' as never }] })
+    renderSearchBar({ date: FUTURE })
+    expect(await screen.findByTestId('overlay-hint')).not.toHaveTextContent('Personal')
+    expect(screen.queryByText(/^in /)).not.toBeInTheDocument()
+  })
+
   it('cuts a long title short in the toast', async () => {
     searchMock.mockReturnValue({ sq: 'x'.repeat(100) })
     renderSearchBar()

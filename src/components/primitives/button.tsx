@@ -12,11 +12,11 @@ import { cn } from '@/lib/cn'
 const PHONE_TOUCH_AREA =
   "max-sm:[&:not(.absolute,.fixed,.sticky)]:relative max-sm:before:absolute max-sm:before:inset-x-0 max-sm:before:top-1/2 max-sm:before:h-11 max-sm:before:-translate-y-1/2 max-sm:before:content-['']"
 
-const overrides = cva(`shrink transition-colors [&_svg]:size-4 ${PHONE_TOUCH_AREA}`, {
+const overrides = cva(`shrink transition-colors focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4 ${PHONE_TOUCH_AREA}`, {
   variants: {
     variant: {
       default: '',
-      destructive: 'text-destructive-foreground focus-visible:ring-ring-tint',
+      destructive: 'text-destructive-foreground',
       outline: 'border-input shadow-none',
       secondary: '',
       ghost: '',

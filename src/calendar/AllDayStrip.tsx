@@ -306,7 +306,9 @@ export function AllDayStrip({ days, cardsRight, clockValue, onOpen, allDayExpand
                 type="button"
                 onClick={() => setAllDayExpanded(true)}
                 style={{ gridColumn: col + 1, gridRow: label.row + 1 }}
-                className="text-2xs text-muted-foreground hover:text-secondary-foreground active:opacity-70 text-left px-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                aria-label={`Show ${label.hidden} more on ${d.toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}`}
+                // On a phone the touch area grows 10px downward only: the chip above is 24px away at most, and the row must not get taller.
+                className="relative text-[0.8125rem] text-muted-foreground hover:text-secondary-foreground active:opacity-70 text-left px-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset max-sm:before:absolute max-sm:before:inset-x-0 max-sm:before:top-0 max-sm:before:-bottom-2.5 max-sm:before:content-['']"
               >
                 +{label.hidden}
               </button>

@@ -81,6 +81,20 @@ describe('SearchResults', () => {
     expect(screen.getByText('Standup')).toBeInTheDocument()
   })
 
+  it('says when nothing matches, only once the results have caught up', () => {
+    const occ = makeOcc({ entryKey: testKey('note.md') })
+    seedStore([occ], makeRoots('note.md', { title: 'Standup' }))
+    const { type } = renderResults()
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+
+    type('zzqx')
+    expect(screen.getByRole('status')).toHaveTextContent('No entries match “zzqx”')
+
+    type('stand')
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+    expect(screen.getByText('Standup')).toBeInTheDocument()
+  })
+
   it('calls onOpen with the occurrence when a result is clicked', () => {
     const occ = makeOcc({ entryKey: testKey('note.md') })
     seedStore([occ], makeRoots('note.md', { title: 'Standup' }))
