@@ -276,7 +276,7 @@ import { ensureFreshAccessToken, revokeGitHubToken } from '@/storage/githubOAuth
 import { vaultRefsLoad, vaultRefsSave } from '@/storage/cache/registry'
 import { diskPickDirectory } from '@/storage/fs'
 import { replayStashedWrites } from '@/storage/writeStash'
-import { applyRemoteBatch } from '@/storage/cache/files'
+import { applyRemoteBatch, cacheLoadAll } from '@/storage/cache/files'
 
 const LOCAL_REF: VaultRef = { id: 'local-1', name: 'My Vault', kind: 'local' }
 const GITHUB_REF: VaultRef = { id: 'gh-1', name: 'me/repo', kind: 'github', github: { owner: 'me', repo: 'repo', branch: 'main' } }
@@ -1096,6 +1096,22 @@ describe('the device vault', () => {
     })
     await restoreVaults()
     expect(vaultIds()).toContain('_device')
+  })
+
+  it('has its entries painted when a folder is connected while boot is still reading them', async () => {
+    cacheConfig.rows.set('_device', [{ path: 'a.md', content: 'a' }])
+    const reading = makeGate()
+    vi.mocked(cacheLoadAll).mockImplementationOnce(async () => {
+      await reading.promise
+      return cacheConfig.rows.get('_device') as Awaited<ReturnType<typeof cacheLoadAll>>
+    })
+    const restored = restoreVaults()
+    await vi.waitFor(() => { expect(getBackend('_device')).toBeDefined() })
+    let size: number | undefined
+    const connected = connectFolder().then(() => { size = storeState.layers.get('_device')?.size })
+    setTimeout(reading.release, 10)
+    await Promise.all([restored, connected])
+    expect(size).toBe(1)
   })
 
   it('goes when a folder is connected and it holds nothing', async () => {
