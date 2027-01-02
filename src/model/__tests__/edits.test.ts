@@ -77,7 +77,7 @@ describe('edit operations → serialized YAML', () => {
   })
 
   it('all-scope edit converts a standalone occurrence into a series when a repeat is added', () => {
-    // "Edit repeat pattern" (scope 'all') is exactly where a not-yet-recurring
+    // "Edit whole series" (scope 'all') is exactly where a not-yet-recurring
     // occurrence gains its first repeat — applySingle already promoted a
     // standalone to a series for scope 'single'; applyFieldsToItem (the
     // scope-'all' equivalent) used to silently ignore `repeat` instead.
@@ -1020,7 +1020,7 @@ instances:
 
 describe('a pattern never starts after its own end', () => {
   // Leg one of a split series: its `until` is the split's, which the
-  // "Edit repeat pattern" form shows but the user never typed.
+  // "Edit whole series" form shows but the user never typed.
   const SPLIT = `---
 title: Run
 instances:

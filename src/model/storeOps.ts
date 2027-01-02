@@ -539,7 +539,7 @@ type SeriesShape = Pick<RepeatPattern<OccurrenceMetadata>, 'date' | 'time' | 're
  * A pattern whose start is past its own `until` end: it generates nothing.
  * An edit that would make one is refused — the store keeps what it had —
  * the way a calendar's form refuses an end date before the start. The usual
- * way there is "Edit repeat pattern" on the earlier leg of a split series,
+ * way there is "Edit whole series" on the earlier leg of a split series,
  * whose `until` the split wrote, moved past it. The editor's pickers stop
  * that before it reaches here; this is the backstop.
  */
@@ -605,7 +605,7 @@ function applyFieldsToItem(item: StoreItem, fields: EditFields, touched?: Touche
   }
   // A standalone gaining a repeat becomes a series in place — same conversion
   // `applySingle` does for scope 'single'. Without this, a repeat added at
-  // scope 'all' (a brand-new entry's default scope, and "edit repeat pattern"
+  // scope 'all' (a brand-new entry's default scope, and "edit whole series"
   // on an entry that isn't recurring yet) was silently dropped.
   if (repeat && !item.ownerId) {
     const time = scheduled?.date ? scheduled.time || null : null

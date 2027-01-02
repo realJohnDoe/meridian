@@ -46,6 +46,12 @@ describe('PeopleRows', () => {
     expect(onChange).toHaveBeenLastCalledWith({ meanwhile: [{ participants: ['sam'] }, { participants: ['mia'] }] })
   })
 
+  it('explains the meanwhile picker', () => {
+    setup([{ participants: ['sam'] }])
+    fireEvent.click(screen.getByRole('button', { name: 'meanwhile…' }))
+    expect(screen.getByText('What others are doing at the same time, e.g. Sam: picks up Mia.')).toBeInTheDocument()
+  })
+
   it('heads the participants with the title only once there is a group', () => {
     setup([])
     expect(screen.queryByText('Karate')).not.toBeInTheDocument()

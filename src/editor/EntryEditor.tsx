@@ -356,7 +356,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
                   <SelectItem value="add">Add another date</SelectItem>
                   <SelectItem value="single">{isRecurring ? 'Edit this occurrence' : 'Edit this entry'}</SelectItem>
                   {isScheduled && <SelectItem value="future">Edit this and all following occurrences</SelectItem>}
-                  {(isScheduled || isAfterCompletion) && <SelectItem value="all">Edit repeat pattern</SelectItem>}
+                  {(isScheduled || isAfterCompletion) && <SelectItem value="all">Edit whole series</SelectItem>}
                 </SelectContent>
               </Select>
             )}

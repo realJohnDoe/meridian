@@ -358,10 +358,10 @@ describe('EntryEditor — repeat chip on a recurring occurrence', () => {
     expect(screen.getByRole('button', { name: /repeat/i })).toHaveTextContent('2 days after completion')
   })
 
-  it('tapping it selects "Edit repeat pattern" and opens the dialog with the series rule', () => {
+  it('tapping it selects "Edit whole series" and opens the dialog with the series rule', () => {
     setup({ type: 'schedule', freq: 'weekly', byweekday: ['mo', 'we', 'fr'] })
     fireEvent.click(screen.getByRole('button', { name: /repeat/i }))
-    expect(screen.getByRole('combobox', { name: /edit/i, hidden: true })).toHaveTextContent('Edit repeat pattern')
+    expect(screen.getByRole('combobox', { name: /edit/i, hidden: true })).toHaveTextContent('Edit whole series')
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     expect(persistence.writes).toEqual([])
   })
@@ -382,22 +382,22 @@ describe('EntryEditor — repeat chip on a recurring occurrence', () => {
     expect(persistence.writes).toEqual([])
   })
 
-  it('Set keeps "Edit repeat pattern"', () => {
+  it('Set keeps "Edit whole series"', () => {
     setup({ type: 'schedule', freq: 'weekly', byweekday: ['mo'] })
     const scope = openAndReadScope()
     fireEvent.click(screen.getByRole('button', { name: 'Set' }))
-    expect(scope()).toHaveTextContent('Edit repeat pattern')
+    expect(scope()).toHaveTextContent('Edit whole series')
   })
 
-  it('Cancel keeps "Edit repeat pattern" when it was chosen before', () => {
+  it('Cancel keeps "Edit whole series" when it was chosen before', () => {
     setup({ type: 'schedule', freq: 'weekly', byweekday: ['mo'] })
     // Dismissing once first: a later open must not reuse its restore.
     openAndReadScope()
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     fireEvent.click(screen.getByRole('combobox', { name: /edit/i }))
-    fireEvent.click(screen.getByRole('option', { name: 'Edit repeat pattern' }))
+    fireEvent.click(screen.getByRole('option', { name: 'Edit whole series' }))
     const scope = openAndReadScope()
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
-    expect(scope()).toHaveTextContent('Edit repeat pattern')
+    expect(scope()).toHaveTextContent('Edit whole series')
   })
 })

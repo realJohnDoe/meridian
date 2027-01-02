@@ -104,6 +104,8 @@ export default function PeopleRows({ title, participants, meanwhile, allParticip
           <div className={cn(split && 'mt-3.5')}>
             <PersonPicker
               label="meanwhile…"
+              title="Meanwhile…"
+              hint="What others are doing at the same time, e.g. Sam: picks up Mia."
               placed={placed}
               allParticipants={allParticipants}
               onPick={name => onChange({ meanwhile: [...meanwhile, { participants: [name] }] })}
