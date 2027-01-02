@@ -2,11 +2,14 @@ import { Plus, CircleCheck } from 'lucide-react'
 import type { Roots } from '@/types'
 import { fileEntries } from '@/fileOccurrence'
 import { rankByQuery } from '@/lib/matching'
+import { cn } from '@/lib/cn'
 import { CommandGroup } from '@/components/ui/command'
 import { CommandItem } from '@/components/primitives/command-item'
 import { InlinePicker, NoSuggestions } from '@/pickers'
 
 interface Props {
+  /** No sheet around it: the button lines up with the text above. */
+  bare?:        boolean
   roots:        Roots
   vaultId:      string | null
   /** Bare slugs already linked from this entry — never offered again. */
@@ -24,7 +27,7 @@ interface Props {
  * list is only built while open. Mutations that animate rows (`onRedo`)
  * call back into ItemsList, which owns the leaving-row state.
  */
-export function ItemsPicker({ roots, vaultId, linkedSlugs, doneItems, onAddTask, onAddLink, onRedo }: Props) {
+export function ItemsPicker({ bare, roots, vaultId, linkedSlugs, doneItems, onAddTask, onAddLink, onRedo }: Props) {
   function suggestions(query: string, close: () => void) {
     const allFiles = fileEntries(roots, vaultId ?? undefined).filter(e => !linkedSlugs.has(e.fileSlug))
     const filtered = query ? rankByQuery(query, allFiles, e => e.title) : allFiles
@@ -72,13 +75,14 @@ export function ItemsPicker({ roots, vaultId, linkedSlugs, doneItems, onAddTask,
   return (
     <div className="flex items-start">
       {/* The drag grip's width, likewise */}
-      <span className="w-6 shrink-0" aria-hidden="true" />
+      {!bare && <span className="w-6 shrink-0" aria-hidden="true" />}
       <InlinePicker
         className="flex-1"
         trigger={open => (
           <button
             type="button"
-            className="flex w-full items-center gap-2.5 h-13.5 rounded-sm px-2 text-left text-primary-text transition-colors hover:bg-accent"
+            // Bare, the plus sits 15px in, where the description's text starts.
+            className={cn('flex w-full items-center gap-2.5 h-13.5 rounded-sm text-left text-primary-text transition-colors hover:bg-accent', bare ? 'px-3.25' : 'px-2')}
             onClick={open}
           >
             <span className="flex w-5.5 shrink-0 justify-center"><Plus size={18} /></span>
@@ -93,7 +97,7 @@ export function ItemsPicker({ roots, vaultId, linkedSlugs, doneItems, onAddTask,
         {suggestions}
       </InlinePicker>
       {/* The X button's width */}
-      <span className="w-5 shrink-0" aria-hidden="true" />
+      {!bare && <span className="w-5 shrink-0" aria-hidden="true" />}
     </div>
   )
 }

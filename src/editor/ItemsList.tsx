@@ -15,6 +15,7 @@ import { CollapsibleBody } from '@/components/primitives/collapsible-body'
 import { ItemsPicker } from './ItemsPicker'
 import { reopenOcc } from '@/occurrenceActions'
 import { useFileOccurrenceMap, useLeavingRows } from '@/hooks'
+import { cn } from '@/lib/cn'
 
 interface Props {
   items:           string[]
@@ -199,11 +200,16 @@ export default function ItemsList({ items: storedItems, onChange, roots, vaultId
     )
   }
 
+  // A row still animating out counts, so the sheet outlives the last removal.
+  const empty = activeList.rows.length === 0 && doneList.rows.length === 0
+
   return (
     <div className="mt-6">
-      <div className="text-sm font-semibold text-muted-foreground mb-2.5">In this list</div>
-      {/* One sheet of plain lines, as the agenda and the undated lists draw them. */}
-      <div className="flex flex-col rounded-[1.25rem] bg-day-sheet px-1 py-2 [--row-bg:var(--day-sheet)]">
+      {!empty && <div className="text-sm font-semibold text-muted-foreground mb-2.5">In this list</div>}
+      {/* One sheet of plain lines, as the agenda and the undated lists draw them.
+          Only classes change with `empty`, so adding the first item doesn't
+          remount the picker and drop the focus. */}
+      <div className={cn('flex flex-col', !empty && 'rounded-[1.25rem] bg-day-sheet px-1 py-2 [--row-bg:var(--day-sheet)]')}>
         {/* A leaving row squeezes shut in flow (CollapseRow), which is what
             shrinks the section — no height is measured or pinned. The FlipList
             only glides rows that *move*, and stands down while a collapse is
@@ -217,6 +223,7 @@ export default function ItemsList({ items: storedItems, onChange, roots, vaultId
         </SortableRows>
 
         <ItemsPicker
+          bare={empty}
           roots={roots}
           vaultId={vaultId}
           linkedSlugs={linkedSlugs}
