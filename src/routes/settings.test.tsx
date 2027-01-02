@@ -8,6 +8,7 @@ const { navigateMock, backMock, pathnameRef } = vi.hoisted(() => ({
   backMock: vi.fn(),
   pathnameRef: { current: '/settings' },
 }))
+const stateRef = vi.hoisted((): { current: { wizardStep?: boolean } } => ({ current: {} }))
 
 // createFileRoute is mocked to hand back the component directly, same as
 // __root.test.tsx — the real route is bound to the generated tree. Outlet
@@ -19,8 +20,8 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
     createFileRoute: () => (opts: Record<string, unknown>) => opts,
     Outlet: () => <div data-testid="outlet" />,
     ...navigateStub({ navigate: navigateMock, back: backMock }),
-    useRouterState: <T,>({ select }: { select: (s: { location: { pathname: string } }) => T }) =>
-      select({ location: { pathname: pathnameRef.current } }),
+    useRouterState: <T,>({ select }: { select: (s: { location: { pathname: string; state: { wizardStep?: boolean } } }) => T }) =>
+      select({ location: { pathname: pathnameRef.current, state: stateRef.current } }),
   }
 })
 
@@ -40,6 +41,7 @@ beforeEach(() => {
   navigateMock.mockClear()
   backMock.mockClear()
   pathnameRef.current = '/settings'
+  stateRef.current = {}
 })
 
 describe('SettingsLayout back button', () => {
@@ -65,6 +67,17 @@ describe('SettingsLayout back button', () => {
 
     expect(navigateMock).toHaveBeenCalledWith({ to: '/settings' })
     expect(backMock).not.toHaveBeenCalled()
+  })
+
+  it("pops the add wizard's second step even without the list in history", () => {
+    pathnameRef.current = '/settings/vault/new'
+    stateRef.current = { wizardStep: true }
+    render(<SettingsLayout />)
+
+    fireEvent.click(screen.getByTitle('Back'))
+
+    expect(backMock).toHaveBeenCalledTimes(1)
+    expect(navigateMock).not.toHaveBeenCalled()
   })
 
   it('pops history at the list root when there is history to pop', () => {

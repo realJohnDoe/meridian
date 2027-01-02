@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from '@tanstack/react-router'
+import { useNavigate, useRouter, useSearch } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { HardDrive, GitBranch, CalendarDays, BookOpen } from 'lucide-react'
 import { Button } from '@/components/primitives/button'
@@ -11,7 +11,6 @@ import { connectedMessage } from './connectedMessage'
 import IcalStep from './IcalStep'
 import GithubStep from './GithubStep'
 
-type WizardStep = 'source' | 'github' | 'ical'
 type Source = 'local' | 'github' | 'ical' | 'example'
 
 const SOURCE_CARDS: { id: Source; Icon: typeof HardDrive; title: string; desc: string }[] = [
@@ -47,15 +46,30 @@ const TUTORIAL_CARD: { id: Source; Icon: typeof HardDrive; title: string; desc: 
  *
  * It was previously a second `step` of the settings modal, which meant a
  * multi-step flow nested inside a surface already showing another one. As a
- * route it gets the room its source cards want, a real back button, and its
- * own entry in history — so a half-finished iCal subscription survives the
- * back gesture instead of dismissing the whole of Settings.
+ * route it gets the room its source cards want and a real back button. The
+ * second step is the `step` search param, so it has its own history entry and
+ * the back gesture returns to the source cards instead of leaving the wizard.
  */
 export default function AddVaultWizard() {
   const navigate = useNavigate()
+  const router = useRouter()
+  const step = useSearch({ strict: false }).step
 
-  const [step,   setStep]   = useState<WizardStep>('source')
   const [source, setSource] = useState<Source>('github')
+  // Here rather than in the step, so they outlast going back. Never in the URL
+  // or storage: the address works like a password.
+  const [feedUrl,  setFeedUrl]  = useState('')
+  const [feedName, setFeedName] = useState('')
+
+  // Marked on the history entry, so it survives a reload and is absent when the
+  // step was reached by its URL, with no source step behind it.
+  const pushedStep = () => (router.history.location.state as { wizardStep?: boolean }).wizardStep
+  const openStep = (step: 'github' | 'ical') =>
+    void navigate({ to: '/settings/vault/new', search: { step }, state: { wizardStep: true } as Record<string, unknown> })
+  const leaveStep = () => {
+    if (pushedStep()) router.history.back()
+    else void navigate({ to: '/settings/vault/new', replace: true })
+  }
 
   // Read from the store rather than taken as a prop: the wizard is now reached
   // by URL, so there is no parent left to compute it.
@@ -68,7 +82,12 @@ export default function AddVaultWizard() {
   const sourceCards = offerTutorial ? [...available, TUTORIAL_CARD] : available
 
   const done = async (vault: ConnectedVault) => {
-    void navigate({ to: '/', replace: true })
+    const toAgenda = () => void navigate({ to: '/', replace: true })
+    // Pop the step's entry first, so Back from the agenda skips the wizard.
+    if (pushedStep()) {
+      const unsubscribe = router.history.subscribe(() => { unsubscribe(); toAgenda() })
+      router.history.back()
+    } else toAgenda()
     await offerDeviceMove(vault.id)
     toast.success(connectedMessage(vault))
   }
@@ -80,15 +99,20 @@ export default function AddVaultWizard() {
     } else if (source === 'example') {
       void navigate({ to: '/settings', replace: true })
       await addExampleVault()
-    } else if (source === 'ical') {
-      setStep('ical')
     } else {
-      setStep('github')
+      openStep(source)
     }
   }
 
-  if (step === 'ical') return <IcalStep onBack={() => { setStep('source') }} onDone={vault => void done(vault)} />
-  if (step === 'github') return <GithubStep onBack={() => { setStep('source') }} onDone={vault => void done(vault)} />
+  if (step === 'ical') {
+    return (
+      <IcalStep
+        url={feedUrl} setUrl={setFeedUrl} name={feedName} setName={setFeedName}
+        onBack={leaveStep} onDone={vault => void done(vault)}
+      />
+    )
+  }
+  if (step === 'github') return <GithubStep onBack={leaveStep} onDone={vault => void done(vault)} />
 
     return (
       <div className="flex flex-col gap-5">
