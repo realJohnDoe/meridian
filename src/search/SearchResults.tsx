@@ -23,7 +23,8 @@ interface Props {
   /** The line under the Create row. */
   createOptions?: CreateOptionsProps
   /** Offered when the text names an entry that can take another date, instead of creating a second one. */
-  addExisting?: { title: string; when: string }
+  /** `preferred`: the text names a date, so Enter adds it there rather than creating. */
+  addExisting?: { title: string; when: string; preferred?: boolean }
   onAddExisting?: () => void
   /** Scroll container the results virtualizer measures against — owned by SearchOverlay. */
   scrollRef: RefObject<HTMLDivElement | null>
@@ -60,19 +61,20 @@ export default function SearchResults(props: Props) {
 
   const rows = useMemo<SearchRow[]>(() => {
     const list: SearchRow[] = []
-    if (query) list.push({ id: 'search-option-create', entryKey: null, activate: () => onCreate(query) })
     if (query && addExisting) list.push({ id: 'search-option-add-date', entryKey: null, activate: () => onAddExisting?.() })
+    if (query) list.push({ id: 'search-option-create', entryKey: null, activate: () => onCreate(query) })
     for (const r of results) list.push({ id: `search-option-${r.entry.entryKey}`, entryKey: r.entry.entryKey, activate: () => onOpen(r.occ) })
     return list
   }, [query, results, addExisting, onAddExisting, onCreate, onOpen])
 
-  // Exact (case-insensitive) title match wins the default highlight; otherwise
-  // it's the Create row — which is also what a phone's Enter key needs to hit
+  // The preferred add-date row wins the default highlight, then an exact
+  // (case-insensitive) title match; otherwise it's the Create row — which is also what a phone's Enter key needs to hit
   // when there's no exact match, since there's no arrow key to move off it.
   const defaultIndex = useMemo(() => {
-    if (!query) return 0
+    if (!query || addExisting?.preferred) return 0
     const i = results.findIndex(r => namesEntry(query, r.entry.title))
-    return i >= 0 ? i + (addExisting ? 2 : 1) : 0
+    const create = addExisting ? 1 : 0
+    return i >= 0 ? create + i + 1 : create
   }, [query, results, addExisting])
 
   // An effect, not an inline call during render: onRowsChange reaches into a
@@ -94,8 +96,31 @@ export default function SearchResults(props: Props) {
       {query && createOptions && <div className="order-2 px-3.5"><CreateOptions {...createOptions} /></div>}
       {!query && <BeforeTyping onOpen={onOpen} />}
       <div className="contents" id="search-results" role="listbox" aria-label="Search results">
-        {query && (
+        {query && addExisting && (
           <div className="order-1 px-3.5 pt-2">
+            <button
+              type="button"
+              role="option"
+              aria-selected={addPicked}
+              id="search-option-add-date"
+              className="group flex w-full items-center gap-2.5 px-3 py-3 rounded-[20px] bg-card text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              onClick={onAddExisting}
+            >
+              <span className={cn(
+                'grid size-8 shrink-0 place-items-center rounded-full group-active:opacity-70 transition-colors',
+                addPicked ? 'bg-add text-add-foreground' : 'bg-muted text-muted-foreground',
+              )}>
+                <CalendarPlus size={18} />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-[1.03125rem] font-medium text-foreground">Add date to existing "{addExisting.title}"</span>
+                <span className="block truncate text-sm text-muted-foreground">{addExisting.when}</span>
+              </span>
+            </button>
+          </div>
+        )}
+        {query && (
+          <div className={cn('order-1 px-3.5', addExisting ? 'pt-1.5' : 'pt-2')}>
             {/* The top of the new entry's sheet; CreateOptions is the rest of it,
                 drawn apart because a listbox may only hold options. */}
             <button
@@ -122,31 +147,7 @@ export default function SearchResults(props: Props) {
           </div>
         )}
 
-        {query && addExisting && (
-          <div className="order-3 px-3.5 pt-1.5">
-            <button
-              type="button"
-              role="option"
-              aria-selected={addPicked}
-              id="search-option-add-date"
-              className="group flex w-full items-center gap-2.5 px-3 py-3 rounded-[20px] bg-card text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-              onClick={onAddExisting}
-            >
-              <span className={cn(
-                'grid size-8 shrink-0 place-items-center rounded-full group-active:opacity-70 transition-colors',
-                addPicked ? 'bg-add text-add-foreground' : 'bg-muted text-muted-foreground',
-              )}>
-                <CalendarPlus size={18} />
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate text-[1.03125rem] font-medium text-foreground">Add date to existing "{addExisting.title}"</span>
-                <span className="block truncate text-sm text-muted-foreground">{addExisting.when}</span>
-              </span>
-            </button>
-          </div>
-        )}
-
-        <div className="order-4">
+        <div className="order-3">
           <FileResultsList
             query={query && deferredQuery}
             onOpen={onOpen}
@@ -158,7 +159,7 @@ export default function SearchResults(props: Props) {
       </div>
       {/* Outside the listbox, which may only hold options. Always mounted, so the
           text is announced when it appears. */}
-      <div role="status" className={cn('order-5 px-3.5', noMatch && 'pt-3 pb-2')}>
+      <div role="status" className={cn('order-4 px-3.5', noMatch && 'pt-3 pb-2')}>
         {noMatch && <p className="break-words px-3 text-sm text-muted-foreground">No entries match “{query}”</p>}
       </div>
     </div>

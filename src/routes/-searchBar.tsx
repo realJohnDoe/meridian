@@ -214,7 +214,8 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
   const addExisting = useMemo(() => existing ? {
     title: existing.occ.metadata.title,
     when: destination({ date: existing.date, time: existing.time ?? undefined }, hour12),
-  } : undefined, [existing, hour12])
+    preferred: resolved.applied,
+  } : undefined, [existing, hour12, resolved.applied])
   const handleAddExisting = useCallback(() => {
     if (!existing) return
     addToExisting(existing)
@@ -249,7 +250,8 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
   }
 
   /**
-   * Enter with no row picked: open the entry the text names, else create it.
+   * Enter with no row picked: open the entry the text names, add the typed date
+   * to the one it names without it, else create it.
    * Asks the store rather than `rows`, which trail the typing (and are empty
    * until the overlay has loaded) — a stale list would create a duplicate.
    */
@@ -257,6 +259,7 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
     const entry = fileEntries(useStore.getState().roots).find(e => namesEntry(query, e.title))
     const occ = entry && getFom().get(entry.entryKey)
     if (occ) handleOpen(occ)
+    else if (addExisting?.preferred) handleAddExisting()
     else handleCreate(query)
   }
 

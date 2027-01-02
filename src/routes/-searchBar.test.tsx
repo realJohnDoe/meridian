@@ -792,6 +792,15 @@ describe('SearchBar — adding a date to the entry the text names', () => {
     expect(entry('dentist')?.items).toEqual([past])
   })
 
+  it('does that on Enter when the text names a date', async () => {
+    seedStore([past], dentist)
+    await type('dentist today 3pm')
+    pressEnter()
+
+    expect(created()).toEqual([testKey('dentist')])
+    expect(entry('dentist')?.items).toHaveLength(2)
+  })
+
   it('keeps the entry\'s usual time when none is typed', async () => {
     seedStore([past], dentist)
     await type('dentist')

@@ -18,7 +18,7 @@ interface Props {
   onCreate: (title: string) => void
   createHint?: string
   createOptions?: CreateOptionsProps
-  addExisting?: { title: string; when: string }
+  addExisting?: { title: string; when: string; preferred?: boolean }
   onAddExisting?: () => void
   /** The mobile layer's own input. */
   inputRef: RefObject<HTMLInputElement | null>
