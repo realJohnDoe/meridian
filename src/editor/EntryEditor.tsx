@@ -166,6 +166,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
   const onDevice           = useStore(s => s.vaults.some(v => v.id === vaultId && v.kind === 'device'))
   const titleRef  = useRef<HTMLTextAreaElement>(null)
   const titleHintId = useId()
+  const sharedHintId = useId()
   const viewRef   = useRef<EditorView | null>(null)
   const [showFile, setShowFile] = useState(false)
 
@@ -223,6 +224,9 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
   const bodyKey = item ? `${item.entryKey || 'item'}-${item.date || ''}-${editScope}` : 'new'
 
   const showScopeRow = isRecurring || hasSched
+  // These scopes read as one day, but title, lists and description are the file's.
+  const showSharedHint = isRecurring && (editScope === 'single' || editScope === 'future')
+  const titleDescribedBy = cn(titleMissing && titleHintId, showSharedHint && sharedHintId)
 
   // Archived state lives on the file root, not the occurrence — reading it
   // this way (rather than occ.metadata.archived) is what keeps this correct
@@ -287,7 +291,7 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
               placeholder="Title"
               aria-label="Title"
               aria-invalid={titleMissing}
-              aria-describedby={titleMissing ? titleHintId : undefined}
+              aria-describedby={titleDescribedBy || undefined}
               rows={1}
               value={title}
               onKeyDown={e => {
@@ -323,6 +327,12 @@ export default function EntryEditor({ hooks, items, roots }: Props) {
             </div>
           </div>
         </div>
+
+        {showSharedHint && (
+          <p id={sharedHintId} className="mb-3 text-[0.8125rem] text-muted-foreground">
+            Title, lists and description are the same for every occurrence.
+          </p>
+        )}
 
         {/* ── FILE-LEVEL: listed-on reverse chips ── */}
         <ListedOnRow
