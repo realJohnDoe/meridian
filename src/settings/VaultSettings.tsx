@@ -9,7 +9,7 @@ import { CollapsibleBody } from '@/components/primitives/collapsible-body'
 import { Input } from '@/components/primitives/input'
 import { useStore } from '@/store'
 import {
-  syncToBackend, renameVault, setVaultColor, setVaultRetentionDays, setVaultDeleteAfterDays,
+  syncToBackend, renameVault, setVaultColor, setVaultRetentionDays,
   startGitHubSignIn, GITHUB_APP_INSTALL_URL,
 } from '@/storage'
 import { exportVaultIcs } from './vaultIcs'
@@ -29,6 +29,7 @@ import { DeviceMoveRow } from './DeviceMoveRow'
 import { VaultInviteRow } from './VaultInviteRow'
 import { SkippedEvents } from './SkippedEvents'
 import { RemoveVaultRow } from './RemoveVaultRow'
+import { DaysRow, DeleteAfterRow } from './DaysRow'
 import { NewEntryDefaultsSection } from './NewEntryDefaultsSection'
 import { vaultNoun, vaultSummary } from './vaultSummary'
 import { archivedEntriesFor } from './archivedEntries'
@@ -72,43 +73,6 @@ function ArchivedRows({ archived }: { archived: ArchivedEntry[] }) {
         </li>
       ))}
     </ul>
-  )
-}
-
-/** A century: far enough for "never", near enough that the date it gives still exists. */
-const MAX_DAYS = 36_500
-
-/** A setting that is a number of days, or off when blank. `onChange` gets null for off. */
-function DaysRow({ label, description, days, onChange }: {
-  label: string
-  description: string
-  days: number | undefined
-  onChange: (days: number | null) => void
-}) {
-  const [text, setText] = useState(days?.toString() ?? '')
-
-  function handleBlur() {
-    const parsed = parseInt(text, 10)
-    const next = parsed > 0 ? Math.min(parsed, MAX_DAYS) : null
-    setText(next?.toString() ?? '')
-    if (next !== (days ?? null)) onChange(next)
-  }
-
-  return (
-    <SettingsRow label={label} description={description}>
-      <Input
-        type="number"
-        min={1}
-        max={MAX_DAYS}
-        inputMode="numeric"
-        placeholder="Off"
-        aria-label={label}
-        value={text}
-        onChange={e => { setText(e.target.value) }}
-        onBlur={handleBlur}
-        className="w-20"
-      />
-    </SettingsRow>
   )
 }
 
@@ -355,16 +319,7 @@ export function VaultSettings({ vault }: Props) {
             onChange={days => void setVaultRetentionDays(vault.id, days)}
           />
         )}
-        {isFolderVault(vault) && (
-          <DaysRow
-            label="Delete archived entries after"
-            description={`Delete an entry this many days after it was archived. ${vault.kind === 'local'
-              ? 'In a local folder this is permanent.'
-              : 'The repository\'s history still has it.'} An entry can be set to Keep to skip this. Leave blank to turn it off.`}
-            days={vault.deleteAfterDays}
-            onChange={days => void setVaultDeleteAfterDays(vault.id, days)}
-          />
-        )}
+        {isFolderVault(vault) && <DeleteAfterRow vault={vault} />}
         {isWritableVault(vault) && <VaultImportRow vault={vault} />}
         {vault.kind === 'ical' && <VaultMoveInRow vault={vault} />}
         <SettingsRow
