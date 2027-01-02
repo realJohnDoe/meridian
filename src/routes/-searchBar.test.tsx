@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterAll } from 'vitest'
-import { cleanup, render, screen, fireEvent, act } from '@testing-library/react'
+import { cleanup, render, screen, fireEvent, act, within } from '@testing-library/react'
 import { addDays } from 'date-fns'
 import type * as ReactRouter from '@tanstack/react-router'
 import type * as SearchModule from '@/search'
@@ -33,10 +33,12 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
 // stood in for a marker exposing its props via test-only controls.
 vi.mock('@/search', async (importOriginal) => ({
   ...await importOriginal<typeof SearchModule>(),
-  SearchOverlay: ({ query, createHint, createOptions, onClose, onCreate, onOpen, highlightedIndex, onRowsChange, activeDescendantId }: {
+  SearchOverlay: ({ query, createHint, createOptions, addExisting, onAddExisting, onClose, onCreate, onOpen, highlightedIndex, onRowsChange, activeDescendantId }: {
     query: string
     createHint?: string
     createOptions: CreateOptionsProps
+    addExisting?: { title: string; when: string }
+    onAddExisting: () => void
     onClose: () => void
     onCreate: (title: string) => void
     onOpen: (occ: ReturnType<typeof makeOcc>) => void
@@ -49,6 +51,7 @@ vi.mock('@/search', async (importOriginal) => ({
       <span data-testid="overlay-hint">{createHint}</span>
       <span data-testid="overlay-create-title">{createOptions.title}</span>
       <CreateOptions {...createOptions} />
+      {addExisting && <button type="button" onClick={onAddExisting}>Add {addExisting.when} to {addExisting.title}</button>}
       <span data-testid="overlay-highlighted-index">{highlightedIndex}</span>
       <span data-testid="overlay-active-id">{activeDescendantId}</span>
       <button type="button" onClick={onClose}>overlay-close</button>
@@ -763,5 +766,64 @@ describe('SearchBar — the toast after adding', () => {
     expect(await screen.findByText(`Saved “Call mom” to ${fmtDay(new Date(2999, 5, 15))}. Hidden by your filter`)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Show' }))
     expect(useStore.getState().showTasks).toBe(true)
+  })
+})
+
+describe('SearchBar — adding a date to the entry the text names', () => {
+  const dentist = makeRoots('dentist', { title: 'Dentist' })
+  const past = { date: '2020-03-02', time: '09:00', source: 'explicit' as const, entryKey: testKey('dentist'), id: 'a', metadata: { participants: ['Sam'] } }
+  const add = () => screen.queryByRole('button', { name: /^Add .* to Dentist$/ })
+  const type = async (sq: string) => {
+    searchMock.mockReturnValue({ sq })
+    renderSearchBar()
+    await screen.findByTestId('search-overlay')
+  }
+
+  it('gives that entry another occurrence on the typed date instead of a second file, and Undo takes it back', async () => {
+    seedStore([past], dentist)
+    await type('dentist today 3pm')
+    fireEvent.click(add()!)
+
+    expect(created()).toEqual([testKey('dentist')])
+    expect(entry('dentist')?.items).toMatchObject([past, { date: fmtISO(new Date()), time: '15:00', metadata: { participants: ['Sam'] } }])
+
+    const toast = (await screen.findByText('Added today, 15:00 to “Dentist”')).closest('li')!
+    fireEvent.click(within(toast).getByRole('button', { name: 'Undo' }))
+    expect(entry('dentist')?.items).toEqual([past])
+  })
+
+  it('does that on Enter when the text names a date', async () => {
+    seedStore([past], dentist)
+    await type('dentist today 3pm')
+    pressEnter()
+
+    expect(created()).toEqual([testKey('dentist')])
+    expect(entry('dentist')?.items).toHaveLength(2)
+  })
+
+  it('keeps the entry\'s usual time when none is typed', async () => {
+    seedStore([past], dentist)
+    await type('dentist')
+    fireEvent.click(add()!)
+
+    expect(entry('dentist')?.items[1]).toMatchObject({ date: FUTURE, time: '09:00' })
+  })
+
+  it('dates an open task that has no date, rather than leaving it in Unscheduled', async () => {
+    seedStore([{ ...past, date: '', time: null, metadata: { participants: [], done: false } }], dentist)
+    await type('dentist')
+    fireEvent.click(add()!)
+
+    expect(entry('dentist')?.items).toMatchObject([{ id: 'a', date: FUTURE, metadata: { done: false } }])
+  })
+
+  it.each([
+    ['a note', { ...past, date: '', time: null }],
+    ['an entry already on that day', { ...past, date: FUTURE }],
+  ])('offers nothing for %s', async (_, item) => {
+    seedStore([item], dentist)
+    await type('dentist')
+
+    expect(add()).not.toBeInTheDocument()
   })
 })

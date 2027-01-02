@@ -117,6 +117,7 @@ const OPERATIONS: Record<string, (data: StoreData) => StoreData> = {
     const ticked = storeOps.toggleDone(d, occOn(itemsOf(d), rootsIn(d), DIVERGING))
     return storeOps.undoToggleDone(ticked, [...d.entries.values()][0]!, [...ticked.entries.values()][0]!)
   },
+  addDate: d => storeOps.addDate(d, occOn(itemsOf(d), rootsIn(d), GENERATED), '2031-05-05', '09:00'),
   excludeOccurrence: d => storeOps.excludeOccurrence(d, occOn(itemsOf(d), rootsIn(d), GENERATED)),
   deleteFollowing: d => storeOps.deleteFollowing(d, occOn(itemsOf(d), rootsIn(d), GENERATED)),
   // Removes the whole series — root included, since it's the fixture's only
