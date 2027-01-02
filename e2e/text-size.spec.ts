@@ -28,3 +28,33 @@ for (const [width, percent] of [[390, 200], [320, 150]] as const) {
     expect((await month.boundingBox())?.width).toBeGreaterThan(50)
   })
 }
+
+test('menu, filter and sync popovers fit the screen at 200% on 390px', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await addLocalVault(page, { 'a.md': `---\ntitle: A\ndate: ${today}\nparticipants: [Alice Ann, Bob Bee]\n---\n` })
+  await page.goto('/')
+  await page.addStyleTag({ content: 'html { font-size: 200% !important }' })
+  await expect(page.getByTestId('entry-card').first()).toBeVisible()
+
+  // Every button in the open panel ends inside the screen.
+  async function expectInside(panel: string) {
+    const right = await page.locator(`${panel} button, ${panel} a`).evaluateAll(els =>
+      Math.max(...els.filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().right)))
+    expect(right).toBeLessThanOrEqual(390)
+    expect((await page.locator(panel).boundingBox())!.x + (await page.locator(panel).boundingBox())!.width).toBeLessThanOrEqual(390)
+  }
+
+  await page.getByRole('button', { name: 'Menu' }).click()
+  await expect(page.locator('[data-slot=sidebar][data-mobile]')).toBeVisible()
+  await expectInside('[data-slot=sidebar][data-mobile]')
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('button', { name: /Filter calendars and people|Filters active/ }).click()
+  await expect(page.locator('[data-slot=popover-content]')).toBeVisible()
+  await expectInside('[data-slot=popover-content]')
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('button', { name: /^Sync status/ }).click()
+  await expect(page.locator('[data-slot=popover-content]')).toBeVisible()
+  await expectInside('[data-slot=popover-content]')
+})

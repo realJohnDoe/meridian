@@ -24,7 +24,7 @@ import TimePickerDialog from './TimePickerDialog'
 import { parseDuration } from '@/model'
 import {
   durationToEndDate, durationToEndDateTime, fmtEndDate, fmtEndTime,
-  endDateToDuration, endDateTimeToDuration, fmtDurationCompact,
+  endDateToDuration, endDateTimeToDuration, fmtDuration,
 } from '@/format'
 import { useStore } from '@/store'
 
@@ -117,22 +117,21 @@ export default function DurationDialog({ open, value, scheduled, itemType, onCon
         : endDateToDuration(scheduled.date, endDate))
     : null
 
-  function getChipLabel(t: Tab): string {
-    if (t === tab || !scheduled) return t === 'interval' ? 'Interval' : endDateTabLabel
-    if (t === 'endDate' && n >= 1) {
+  // What the other tab works out to, shown under the switch so the segments stay short.
+  function otherTabHint(): string | null {
+    if (!scheduled) return null
+    if (tab === 'interval') {
+      if (n < 1) return null
       const dur = serialiseInterval(n, unit)
-      if (hasTime) {
-        const end = durationToEndDateTime(scheduled.date, scheduled.time, dur)!
-        return `${endDateTabLabel} (${fmtEndDate(end.date)} ${fmtEndTime(end.time, hour12)})`
-      }
-      const endDateStr = durationToEndDate(scheduled.date, dur)
-      if (endDateStr !== scheduled.date) return `${endDateTabLabel} (${fmtEndDate(endDateStr)})`
+      const end = hasTime ? durationToEndDateTime(scheduled.date, scheduled.time, dur) : null
+      const endDay = end?.date ?? durationToEndDate(scheduled.date, dur)
+      if (!hasTime && endDay === scheduled.date) return null
+      const day = parseDateString(endDay)?.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) ?? endDay
+      return `Ends ${day}${end ? `, ${fmtEndTime(end.time, hour12)}` : ''}`
     }
-    if (t === 'interval' && computedDuration) {
-      return `Interval (${fmtDurationCompact(computedDuration)})`
-    }
-    return t === 'interval' ? 'Interval' : endDateTabLabel
+    return computedDuration ? `Lasts ${fmtDuration(computedDuration)}` : null
   }
+  const hint = otherTabHint()
 
   function handleSet() {
     const dur = tab === 'interval' ? serialiseInterval(Math.max(1, n), unit) : computedDuration
@@ -168,10 +167,11 @@ export default function DurationDialog({ open, value, scheduled, itemType, onCon
                   value={t}
                   className={segmentedItemVariants()}
                 >
-                  {getChipLabel(t)}
+                  <span className="truncate">{t === 'interval' ? 'Interval' : endDateTabLabel}</span>
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
+            {hint && <p className="text-[0.8125rem] text-muted-foreground">{hint}</p>}
           </div>}
 
           {/* Quick presets — interval tab only */}

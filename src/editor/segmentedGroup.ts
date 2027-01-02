@@ -4,7 +4,7 @@ import { cva } from 'class-variance-authority'
 // interval/end-date tabs. Pair with ToggleGroup/ToggleGroupItem. The track is
 // recessed (--background, inset shadow); the selected item is marked by a
 // --primary-text border, which src/themeContrast.test.ts holds to 3:1 on it.
-const segmentedGroupVariants = cva('flex gap-0 bg-background rounded-lg border border-input w-fit shadow-(--shadow-inset)')
+const segmentedGroupVariants = cva('flex gap-0 bg-background rounded-lg border border-input w-fit max-w-full shadow-(--shadow-inset)')
 
 const segmentedItemVariants = cva([
   'relative inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-sm font-medium text-muted-foreground border-[1.5px] border-transparent',

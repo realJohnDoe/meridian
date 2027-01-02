@@ -28,8 +28,8 @@ export function Notice(props: NoticeProps) {
   const tone = TONE[props.tone]
   const Icon = props.icon ?? tone.icon
   return (
-    <div className={cn('flex items-center gap-2 rounded-lg px-3 py-2 text-[0.8125rem]', tone.className, props.className)}>
-      <span className="flex flex-1 items-start gap-2">
+    <div className={cn('flex flex-wrap items-center gap-2 rounded-lg px-3 py-2 text-[0.8125rem]', tone.className, props.className)}>
+      <span className="flex flex-1 basis-48 items-start gap-2">
         <Icon size={14} className="mt-px shrink-0" />
         <span>{props.children}</span>
       </span>
