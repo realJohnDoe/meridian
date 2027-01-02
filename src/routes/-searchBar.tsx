@@ -303,7 +303,7 @@ export default function SearchBar({ newEntrySeed }: { newEntrySeed?: RouteSeed }
             onKeyDown={handleInputKeyDown}
           />
           {filterQuery && (
-            <IconButton variant="ghost" hit="pad" className="w-7 h-7 text-muted-foreground" label="Clear search" onClick={closeSearch}>
+            <IconButton variant="ghost" className="w-7 h-7 text-muted-foreground" label="Clear search" onClick={closeSearch}>
               <X size={13} />
             </IconButton>
           )}
