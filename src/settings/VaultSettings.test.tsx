@@ -13,9 +13,9 @@ import type * as Storage from '@/storage'
 import { fmtShort } from '@/format'
 import { VaultSettings } from './VaultSettings'
 
-// Only setVaultColor/setVaultRetentionDays are faked — everything else
+// Only the vault setters are faked — everything else
 // (exportVaultIcs et al.) stays real, since the export test below exercises
-// it for real. Faking just these two sidesteps a real Dexie/IndexedDB write,
+// it for real. Faking just these sidesteps a real Dexie/IndexedDB write,
 // which jsdom has no backing store for.
 vi.mock('@/storage', async (importOriginal) => ({
   ...(await importOriginal<typeof Storage>()),
@@ -325,6 +325,69 @@ describe('VaultSettings — GitHub attention rows', () => {
 
     expect(screen.queryByText(/no longer has access/)).not.toBeInTheDocument()
     expect(screen.queryByText(/isn.t reachable/)).not.toBeInTheDocument()
+  })
+})
+
+describe('VaultSettings — confirming auto-delete', () => {
+  const LOCAL_VAULT: VaultRef = { id: TEST_VAULT, name: 'Notes', kind: 'local' }
+  afterEach(() => { vi.mocked(setVaultDeleteAfterDays).mockClear() })
+
+  /** `due` entries archived long ago, plus a kept one that never counts. */
+  function seed(due: number) {
+    const slugs = [...Array.from({ length: due }, (_, i) => `old-${i + 1}`), 'kept']
+    const occs = slugs.map(slug => makeOcc({ entryKey: testKey(slug), metadata: { vaultId: TEST_VAULT, fileSlug: slug } }))
+    seedStore(occs, new Map(slugs.map(slug => [testKey(slug), {
+      title: slug, tags: [], items: [], vaultId: TEST_VAULT, fileSlug: slug, archived: true, archivedAt: '2000-01-01',
+      ...(slug === 'kept' && { retention: 'keep' as const }),
+    }])))
+  }
+
+  function enter(value: string, vault: VaultRef = LOCAL_VAULT) {
+    render(<VaultSettings vault={vault} />)
+    const input = screen.getByLabelText('Delete archived entries after')
+    fireEvent.change(input, { target: { value } })
+    fireEvent.blur(input)
+    return input
+  }
+
+  it('asks before saving a value that makes entries due, and saves on confirm', () => {
+    seed(2)
+    enter('3')
+    const dialog = screen.getByRole('alertdialog', { name: 'Delete 2 archived entries?' })
+    expect(dialog).toHaveAccessibleDescription(/old-1.*old-2.*This can’t be undone/)
+    expect(dialog).not.toHaveTextContent('kept')
+    expect(setVaultDeleteAfterDays).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete after 3 days' }))
+    expect(setVaultDeleteAfterDays).toHaveBeenCalledExactlyOnceWith(TEST_VAULT, 3)
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Delete archived entries after')).toHaveValue(3)
+  })
+
+  it.each([
+    ['Cancel', () => { fireEvent.click(screen.getByRole('button', { name: 'Cancel' })) }],
+    ['Escape', () => { fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' }) }],
+  ])('saves nothing and restores the field on %s', (_, dismiss) => {
+    seed(1)
+    const input = enter('3', { ...LOCAL_VAULT, deleteAfterDays: 36_500 })
+    dismiss()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(input).toHaveValue(36_500)
+    expect(setVaultDeleteAfterDays).not.toHaveBeenCalled()
+  })
+
+  it('names five entries and counts the rest', () => {
+    seed(8)
+    enter('3', { ...GITHUB_VAULT, id: TEST_VAULT })
+    expect(screen.getAllByRole('listitem')).toHaveLength(5)
+    expect(screen.getByRole('alertdialog')).toHaveTextContent(/and 3 more.*history still has them/)
+  })
+
+  it('saves without asking when only a kept entry is old enough', () => {
+    seed(0)
+    enter('3')
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(setVaultDeleteAfterDays).toHaveBeenCalledExactlyOnceWith(TEST_VAULT, 3)
   })
 })
 
