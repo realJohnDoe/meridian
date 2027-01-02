@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { defineConfig } from '@playwright/test'
 
@@ -24,7 +25,9 @@ import { defineConfig } from '@playwright/test'
 // loopback never answers.
 const CLOUD_CHROMIUM = '/opt/pw-browsers/chromium'
 const HOST = '127.0.0.1'
-const PORT = 4183
+// One port per checkout, so worktrees can run e2e side by side. Derived from the
+// path, not random: every worker loads this file again and must get the same one.
+const PORT = 20000 + (createHash('sha1').update(import.meta.dirname).digest().readUInt16BE() % 10000)
 export const BASE_URL = `http://${HOST}:${PORT}`
 
 export default defineConfig({
@@ -41,7 +44,8 @@ export default defineConfig({
   webServer: {
     command: `pnpm exec vite preview --host ${HOST} --port ${PORT} --strictPort`,
     url: `${BASE_URL}/`,
-    reuseExistingServer: !process.env.CI,
+    // Never reuse: whatever already holds the port may serve another build.
+    reuseExistingServer: false,
     timeout: 60_000,
   },
   use: {
